@@ -508,6 +508,9 @@ a.btn { text-decoration: none; }
 @media (max-width: 480px) {
   .comparar-cols, .comparar-selects { grid-template-columns: 1fr; }
 }
+.huella-datos { display: flex; flex-direction: column; gap: 10px; }
+.huella-dato strong { display: block; margin-bottom: 2px; }
+.huella-dato p { margin: 0; }
 .consejos { display: flex; flex-direction: column; gap: 10px; }
 .consejo { border: 1px solid rgba(232, 176, 75, 0.35); border-radius: 12px; padding: 10px 12px; background: rgba(232, 176, 75, 0.06); }
 .consejo p { margin: 0 0 8px; }

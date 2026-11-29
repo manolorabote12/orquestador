@@ -197,6 +197,7 @@ interface ProyectoDemo {
   tienda?: TiendaJuego | null;
   ios?: { bundle?: string; build?: number; estado?: string; subido_en?: number } | null;
   entrevista?: Record<string, string>;
+  huella?: Proyecto["huella"];
 }
 
 interface Guardado {
@@ -577,7 +578,14 @@ export class Demo implements Backend {
     const ahora = new Date().toISOString();
     const p: ProyectoDemo = { id: "p-" + t.id, titulo: t.titulo ?? "Bigotes Veloces", version: 1, files: t.result, updated_at: ahora,
       versiones: [{ version: 1, prompt: t.idea, created_at: ahora, files: t.result, titulo: t.titulo ?? "Bigotes Veloces" }],
-      entrevista: this.entrevistas.get(t.id) };
+      entrevista: this.entrevistas.get(t.id),
+      huella: guion === GUION_LIBRE ? {
+        metafora: "Un pueblo de gatos relojeros que corre contrarreloj entre tejados antes de que amanezca.",
+        navegacion: "Mapa de tejados con atajos que se desbloquean al completar cada barrio.",
+        estructura: "Carreras cortas de 60-90 segundos con una campaña de 12 barrios y un modo diario.",
+        estetica: "Recortables de cartón pintados a mano, con sombras largas de farol y una paleta de cobre y azul noche.",
+        mecanica: "Saltos encadenados con un resorte de cuerda que hay que recargar tocando el suelo.",
+      } : undefined };
     this.entrevistas.delete(t.id);
     this.s.proyectos.unshift(p);
     t.project_id = p.id;

@@ -2054,6 +2054,16 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
         bajar();
       }).catch((e) => aviso(mensajeError(e, "No se pudo preparar el cambio.")));
     });
+    // 5 - Solo en juegos a medida: la "huella" creativa que anotó el estudio (idea de un dato que ya existía, nunca mostrado).
+    const huella = p.huella;
+    const huellaSeccion = huella ? h("section", { class: "sheet" },
+      h("div", { class: "sheet-head" }, h("h2", {}, "Qué hace único a este juego")),
+      h("div", { class: "huella-datos" },
+        h("div", { class: "huella-dato" }, h("strong", {}, "Idea central"), h("p", { class: "muted small" }, huella.metafora)),
+        h("div", { class: "huella-dato" }, h("strong", {}, "Cómo se navega"), h("p", { class: "muted small" }, huella.navegacion)),
+        h("div", { class: "huella-dato" }, h("strong", {}, "Estructura"), h("p", { class: "muted small" }, huella.estructura)),
+        h("div", { class: "huella-dato" }, h("strong", {}, "Estética"), h("p", { class: "muted small" }, huella.estetica)),
+        h("div", { class: "huella-dato" }, h("strong", {}, "Mecánica"), h("p", { class: "muted small" }, huella.mecanica)))) : "";
     const camino = seccionLanzamiento(p, (a) => {
       if (a === "jugar") void jugar(p, (t) => pedirDesdeJuego?.(t));
       else if (a === "lanzadera") app.ir("lanzadera");
@@ -2065,7 +2075,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     });
     // Hasta estar en la prueba cerrada manda el camino a Google Play; después, el asesor (crecer).
     const enCerrada = Boolean(p.play?.estado && p.play.estado !== "primer_aab" && p.play.pista && p.play.pista !== "internal");
-    raiz.replaceChildren(volver, cabecera, camino, ...(enCerrada ? [asesor] : []), barra, ...Object.values(paneles));
+    raiz.replaceChildren(volver, cabecera, huellaSeccion, camino, ...(enCerrada ? [asesor] : []), barra, ...Object.values(paneles));
     window.scrollTo({ top: 0 });
 
     function bloquear(si: boolean) {
