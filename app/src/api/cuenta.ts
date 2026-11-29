@@ -26,6 +26,8 @@ export function mensajeInvitacion(m: string): string {
 /** Lo que la app puede pedir en esta area (servidor real o demostracion). */
 export interface ApiCuenta {
   usuario(): Promise<{ email: string } | null>;
+  /** Manda un fallo no previsto de la app al servidor (nunca lanza: si no se puede, se pierde y ya). */
+  reportarError(info: { mensaje: string; pila: string; vista: string; version: string; plataforma: string }): Promise<void>;
   pedirCodigo(email: string): Promise<void>;
   verificarCodigo(email: string, codigo: string): Promise<void>;
   /** Entrar con Google: "dentro" (ya hay sesion), "redirigiendo" (la web se va a Google y
@@ -45,6 +47,15 @@ export interface ApiCuenta {
 /** Servidor real (Supabase). */
 export function supaCuenta(con: Conexion): ApiCuenta {
   const api: ApiCuenta = {
+    async reportarError(info) {
+      try {
+        await con.sb.rpc("report_app_error", {
+          p_mensaje: info.mensaje, p_pila: info.pila, p_vista: info.vista, p_version: info.version, p_plataforma: info.plataforma,
+        });
+      } catch {
+        /* sin red o sin servidor: no se insiste */
+      }
+    },
     async usuario() {
       const { data } = await con.sb.auth.getSession();
       const u = data.session?.user;

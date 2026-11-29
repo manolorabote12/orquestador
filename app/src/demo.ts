@@ -474,6 +474,10 @@ export class Demo implements Backend {
     this.s = { email: null, tuercas: 200, trabajos: [], proyectos: [], planes: {} };
     return { premium_activo: premium };
   }
+  async reportarError(): Promise<void> {
+    /* en la demostración no hay servidor */
+  }
+
   async tuercas() {
     return this.s.tuercas;
   }

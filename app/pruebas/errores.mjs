@@ -12,7 +12,7 @@ globalThis.window = {
 let enLinea = true;
 Object.defineProperty(globalThis, "navigator", { configurable: true, get: () => ({ onLine: enLinea }) });
 
-const { ErrorApp, SIN_CONEXION, esSinConexion, mensajeError, vigilarErrores } = await import("./.errores.mjs");
+const { ErrorApp, SIN_CONEXION, esSinConexion, mensajeError, vigilarErrores, filtroInformes } = await import("./.errores.mjs");
 
 check("ErrorApp: se muestra su mensaje", mensajeError(new ErrorApp("Código incorrecto o caducado."), "x") === "Código incorrecto o caducado.");
 check("error técnico: nunca se enseña, va el texto por defecto", mensajeError(new Error("Cannot read properties of undefined (reading 'id')"), "No se pudo abrir.") === "No se pudo abrir.");
@@ -43,6 +43,23 @@ check("errores sin objeto (imágenes, scripts de fuera): no molestan", avisos.le
 check("todo queda en la consola para depurar", consola.length === 3);
 dejar();
 check("se puede dejar de vigilar", (oyentes.unhandledrejection ?? []).length === 0 && (oyentes.error ?? []).length === 0);
+
+// 29 nov: los fallos no previstos se mandan al servidor; los explicados y los de red, no.
+const mandados = [];
+const filtro = filtroInformes(3);
+const dejar2 = vigilarErrores(() => {}, { error: () => {} }, (e) => { const i = filtro(e, "taller"); if (i) mandados.push(i); });
+oyentes.unhandledrejection.forEach((h) => h({ reason: new ErrorApp("No se pudo guardar.") }));
+oyentes.unhandledrejection.forEach((h) => h({ reason: new Error("x is not a function") }));
+oyentes.unhandledrejection.forEach((h) => h({ reason: new Error("x is not a function") }));
+oyentes.error.forEach((h) => h({ error: new TypeError("Failed to fetch") }));
+oyentes.error.forEach((h) => h({ error: new RangeError("a") }));
+oyentes.error.forEach((h) => h({ error: new RangeError("b") }));
+oyentes.error.forEach((h) => h({ error: new RangeError("c") }));
+check("solo se mandan los no previstos", mandados.every((m) => !m.mensaje.includes("guardar") && !m.mensaje.includes("fetch")), JSON.stringify(mandados));
+check("el mismo fallo se manda una vez", mandados.filter((m) => m.mensaje.includes("not a function")).length === 1);
+check("como mucho el tope por sesión", mandados.length === 3, String(mandados.length));
+check("con la pantalla y la pila", mandados[0].vista === "taller" && typeof mandados[0].pila === "string");
+dejar2();
 
 console.log(`== ${fallos} fallos ==`);
 process.exit(fallos ? 1 : 0);

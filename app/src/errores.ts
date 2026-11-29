@@ -24,17 +24,45 @@ export function mensajeError(e: unknown, porDefecto: string): string {
   return porDefecto;
 }
 
-/** Fallo no previsto (promesa sin catch o error de código): se avisa y se deja rastro en la consola. */
-export function vigilarErrores(avisar: (texto: string) => void, consola: Pick<Console, "error"> = console): () => void {
+/** Lo que se manda al servidor de un fallo no previsto (sin datos de la persona: solo el error y dónde). */
+export interface InformeError {
+  mensaje: string;
+  pila: string;
+  vista: string;
+}
+
+/** Decide qué fallos se mandan: solo los no previstos (ni los ya explicados ni los de red), cada mensaje una
+ *  vez y como mucho 5 por sesión, para no gastar datos ni llenar la tabla con el mismo fallo en bucle. */
+export function filtroInformes(maximo = 5): (e: unknown, vista: string) => InformeError | null {
+  const vistos = new Set<string>();
+  return (e, vista) => {
+    if (e instanceof ErrorApp || esSinConexion(e)) return null;
+    const err = e instanceof Error ? e : new Error(typeof e === "string" ? e : JSON.stringify(e) ?? "desconocido");
+    const mensaje = `${err.name}: ${err.message}`.slice(0, 300);
+    if (vistos.has(mensaje) || vistos.size >= maximo) return null;
+    vistos.add(mensaje);
+    return { mensaje, pila: (err.stack ?? "").slice(0, 2000), vista: vista.slice(0, 40) };
+  };
+}
+
+/** Fallo no previsto (promesa sin catch o error de código): se avisa, se deja rastro en la consola y, si se
+ *  pasa «reportar», se manda al servidor (29 nov: sin esto nadie se enteraba de lo que falla en los móviles). */
+export function vigilarErrores(
+  avisar: (texto: string) => void,
+  consola: Pick<Console, "error"> = console,
+  reportar?: (e: unknown) => void,
+): () => void {
   const promesa = (ev: PromiseRejectionEvent) => {
     consola.error("[orquestador] promesa sin atender:", ev.reason);
     avisar(mensajeError(ev.reason, "Algo ha fallado. Inténtalo de nuevo."));
+    reportar?.(ev.reason);
   };
   const codigo = (ev: ErrorEvent) => {
     // Solo errores de código (los de imágenes o scripts que no cargan no llegan con ev.error).
     if (!(ev.error instanceof Error)) return;
     consola.error("[orquestador] error:", ev.error);
     avisar(mensajeError(ev.error, "Algo ha fallado. Si se repite, cierra y vuelve a abrir la app."));
+    reportar?.(ev.error);
   };
   window.addEventListener("unhandledrejection", promesa);
   window.addEventListener("error", codigo);

@@ -37,6 +37,13 @@ d = vigilante.decidir(dict(tranquilo, en_marcha=0), {"currentSpendPerHr": 0.01},
 check("el disco de modelos (0,01 $/h) no es una fuga", not d["alarmas"])
 d = vigilante.decidir(tranquilo, {"currentSpendPerHr": 0, "clientBalance": 1.5}, u)
 check("saldo bajo: aviso amarillo, sin correo", d["avisos"] and not d["alarmas"])
+top = [{"mensaje": "TypeError: x is undefined", "veces": 40, "version": "1.4.0"}]
+d = vigilante.decidir(dict(tranquilo, errores_24h=45, errores_top=top), None, u)
+check("fallos de la app: aviso amarillo con el mas repetido", not d["alarmas"] and any("TypeError" in a for a in d["avisos"]), str(d["avisos"]))
+d = vigilante.decidir(dict(tranquilo, errores_24h=260, errores_top=top), None, u)
+check("muchos fallos de la app: correo", any("260 fallos" in a for a in d["alarmas"]))
+d = vigilante.decidir(dict(tranquilo, errores_24h=3), None, u)
+check("pocos fallos: nada", not d["alarmas"] and not d["avisos"])
 d = vigilante.decidir(dict(tranquilo, correos_24h=380), None, u)
 check("correos cerca del limite: aviso amarillo", d["avisos"] and not d["alarmas"])
 d = vigilante.decidir(dict(tranquilo, correos_24h=470), None, u)
