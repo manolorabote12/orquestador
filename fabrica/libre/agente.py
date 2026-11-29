@@ -108,8 +108,11 @@ Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
   monigotes ni iconos hechos con draw_circle/draw_rect: desentonan y el jugador lo nota al momento.
 - Antes de la primera imagen, decide el estilo visual del juego en una frase (en ingles) y pasalo en dibujar(estilo=...):
   se queda fijado y se antepone solo a partir de ahi, para que todo luzca de la misma mano sin repetirlo en cada prompt.
-  Si necesitas otra variante de algo ya pintado (otra pose, otro color del mismo obstaculo), repite el mismo prompt con
-  una semilla distinta en vez de inventar un prompt nuevo.
+- Un MISMO personaje u objeto en varias vistas (su ficha, su retrato de habilidad, su icono, su pose de ataque) se
+  pinta UNA vez con dibujar y las demas vistas con variar(referencia=<esa pieza>), no repitiendo el mismo personaje
+  con dibujar otra vez: variar parte de la imagen real, dibujar solo del texto, y dos dibujar del "mismo" personaje
+  casi nunca salen identicos aunque el prompt se parezca. Si solo quieres otra variante de algo ya pintado (otra
+  pose, otro color del mismo obstaculo, sin cambiar de diseno), usa variar; para algo nuevo de cero, dibujar.
 - Interfaz propia del juego: pinta un boton (horizontal, vacio, sin texto), un boton dorado y un panel con la estetica
   del juego y usalos con StyleBoxTexture (texture_margin a los lados para no deformar las esquinas). Nada de cajas planas.
 - Personajes completos (de la cabeza a los pies) y sobre fondo liso; apoyalos en el suelo con una sombra eliptica bajo
@@ -181,6 +184,16 @@ HERRAMIENTAS = [
 			"recorte": {"type": "boolean", "description": "pieza suelta: se pinta sobre croma y se recorta el fondo"},
 			"estilo": {"type": "string", "description": "FIJA el estilo visual del juego (en ingles, p. ej. 'dark gothic nautical storybook illustration, painterly, warm rim light'). Ponlo SOLO en la primera llamada de cada tanda de arte: se guarda y se antepone a partir de esta imagen (las anteriores no cambian), para que todo el juego luzca coherente sin repetirlo a mano en cada prompt. Dejalo vacio en las siguientes llamadas para seguir usando el mismo."},
 			"semilla": {"type": "integer", "description": "opcional: numero fijo para pedir OTRA variante de lo mismo (misma idea, otra pose o color), repitiendo el mismo prompt con una semilla distinta cada vez"}}}},
+	{"name": "variar", "description": "Dibuja una variacion de una pieza YA pintada con dibujar, partiendo de ella como referencia REAL "
+		"(no solo del mismo texto de estilo): es la forma de que un mismo personaje salga IGUAL de cara en su retrato, su icono de "
+		"habilidad y su sprite del juego, o de que un mismo objeto cambie de pose o de escena sin cambiar de diseno. Usala siempre que "
+		"pintes OTRA vista de algo que ya existe; para algo nuevo de cero usa dibujar.",
+		"input_schema": {"type": "object", "required": ["id", "referencia", "prompt"], "properties": {
+			"id": {"type": "string", "description": "nombre de archivo nuevo, minusculas y _"},
+			"referencia": {"type": "string", "description": "id de una imagen YA pintada con dibujar (sin .png), la que se usa de base"},
+			"prompt": {"type": "string", "description": "en ingles: que cambia respecto a la referencia (pose, expresion, encuadre, escena); sin texto en la imagen"},
+			"recorte": {"type": "boolean", "description": "pieza suelta: se recorta el fondo igual que en dibujar"},
+			"semilla": {"type": "integer", "description": "opcional: numero fijo para repetir la misma variacion o pedir otra distinta"}}}},
 	{"name": "animar", "description": "Anima un personaje o monstruo YA pintado (con dibujar y recorte=true) con una IA de video. "
 		"Deja hojas de sprites en res://assets/libre/anim/<id>_<anim>.png (celdas de 256x256 en fila, pies abajo) para usar con "
 		"Hoja.crear(id, [anims], alto_px). Veras la hoja: si el bicho se transforma en otro, no uses esa animacion.",
@@ -225,8 +238,8 @@ HERRAMIENTAS = [
 
 
 ## Pasos que la app ensena mientras el estudio trabaja (mismos nombres que su lista de pasos).
-FASE = {"escribir": "programar", "anadir": "programar", "editar": "programar", "dibujar": "arte", "animar": "arte", "narrar": "arte",
-	"musica": "arte", "probar": "pruebas"}
+FASE = {"escribir": "programar", "anadir": "programar", "editar": "programar", "dibujar": "arte", "variar": "arte", "animar": "arte",
+	"narrar": "arte", "musica": "arte", "probar": "pruebas"}
 
 
 class Estudio:
@@ -444,6 +457,47 @@ class Estudio:
 		img.save(dest)
 		self._evento("arte", "ok", f"He pintado «{nombre.replace('_', ' ')}»", foto=self._foto(img))
 		return [{"type": "text", "text": f"Guardado res://assets/libre/{nombre}.png ({img.size[0]}x{img.size[1]}). Asi ha quedado:"},
+			_imagen(img, 384)]
+
+	def t_variar(self, id: str, referencia: str, prompt: str, recorte: bool = False, semilla: int | None = None) -> list:
+		"""Variacion de una pieza YA pintada, partiendo de ella como referencia de verdad (Qwen-Image-Edit / FLUX.2
+		klein, el mismo flujo que ya usa la cadena de arte de plantillas para que un personaje no cambie de cara entre
+		su ficha, su retrato y su sprite). Coherencia real, no solo "mismo estilo de texto"."""
+		from PIL import Image
+		from arte import post
+		if self.usd() + USD_IMAGEN > self.tope:
+			return [{"type": "text", "text": "Sin presupuesto para mas imagenes."}]
+		ref_nombre = re.sub(r"[^a-z0-9_]", "_", referencia.lower())[:40]
+		ref_ruta = self.p / "assets" / "libre" / f"{ref_nombre}.png"
+		if not ref_ruta.exists():
+			return [{"type": "text", "text": f"No existe res://assets/libre/{ref_nombre}.png todavia: pintala primero con dibujar."}]
+		nombre = re.sub(r"[^a-z0-9_]", "_", id.lower())[:40] or "imagen"
+		if self.cli_img is None:
+			from arte.runpod import cliente
+			self.cli_img = cliente(os.environ.get("ORQ_COMFY", ""))
+			if hasattr(self.cli_img, "timeout"):
+				self.cli_img.timeout = 600.0
+		flujo = json.loads((RAIZ / "plantillas" / "runpod" / "editar_qwen.json").read_text(encoding="utf-8"))
+		base = f"{self.estilo_arte}. {prompt}" if self.estilo_arte else prompt
+		p = base + (", isolated single object, centered, on a plain solid flat pure magenta background, no shadow, no text" if recorte else ", no text")
+		semilla_final = int(semilla) % 100000 if semilla is not None else abs(hash(nombre)) % 100000
+		try:
+			subida = self.cli_img.subir_imagen(f"{ref_nombre}_ref.png", ref_ruta.read_bytes())
+			datos = self.cli_img.generar(flujo, {"PROMPT": p, "SEED": semilla_final, "REF1": subida})[0]
+		except Exception as e:  # noqa: BLE001
+			return [{"type": "text", "text": f"No se pudo variar: {str(e)[:200]}"}]
+		self.usd_img += USD_IMAGEN
+		img = Image.open(io.BytesIO(datos)).convert("RGBA")
+		if recorte:
+			img = post.limpiar_magenta(post.quitar_fondo_borde(post.quitar_fondo(img, (255, 0, 255))))
+			bb = post.caja(img)
+			if bb:
+				img = img.crop(bb)
+		dest = self.p / "assets" / "libre" / f"{nombre}.png"
+		dest.parent.mkdir(parents=True, exist_ok=True)
+		img.save(dest)
+		self._evento("arte", "ok", f"He variado «{ref_nombre.replace('_', ' ')}» en «{nombre.replace('_', ' ')}»", foto=self._foto(img))
+		return [{"type": "text", "text": f"Guardado res://assets/libre/{nombre}.png, variacion de {ref_nombre} ({img.size[0]}x{img.size[1]}). Asi ha quedado:"},
 			_imagen(img, 384)]
 
 	def _cli_gpu(self):
