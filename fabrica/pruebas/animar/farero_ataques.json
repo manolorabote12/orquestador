@@ -1,0 +1,62 @@
+{
+ "tipo_video": "A painted 2D dark nautical fantasy video game monster",
+ "estilo": {
+  "familia": "painterly",
+  "descripcion": "painterly dark nautical fantasy 2D game art",
+  "fondo_chroma": "#FF00FF"
+ },
+ "personajes": [
+  {
+   "id": "m_tentaculo",
+   "descripcion": "a dark nautical fantasy monster",
+   "ficha": "fabrica/pruebas/animar/farero_m/m_tentaculo.png",
+   "movimientos": {
+    "attack": {
+     "que": "the tentacle rears up and whips down hard toward the viewer, slapping, then curls back to its pose, stays centered",
+     "frames": 10,
+     "bucle": false
+    }
+   },
+   "semilla": 7406
+  },
+  {
+   "id": "m_cangrejo_rojo",
+   "descripcion": "a dark nautical fantasy monster",
+   "ficha": "fabrica/pruebas/animar/farero_m/m_cangrejo_rojo.png",
+   "movimientos": {
+    "attack": {
+     "que": "the crab raises its big claws and snaps them down hard in front of it, its shell rocking, then returns to its pose, stays centered",
+     "frames": 10,
+     "bucle": false
+    }
+   },
+   "semilla": 7409
+  },
+  {
+   "id": "m_anguila",
+   "descripcion": "a dark nautical fantasy monster",
+   "ficha": "fabrica/pruebas/animar/farero_m/m_anguila.png",
+   "movimientos": {
+    "attack": {
+     "que": "the eel coils back then lunges forward with its jaws wide open, snapping at the viewer, then slides back to its pose, stays centered",
+     "frames": 10,
+     "bucle": false
+    }
+   },
+   "semilla": 7410
+  },
+  {
+   "id": "m_jefe_coral",
+   "descripcion": "a dark nautical fantasy monster",
+   "ficha": "fabrica/pruebas/animar/farero_m/m_jefe_coral.png",
+   "movimientos": {
+    "attack": {
+     "que": "the giant coral boss rears up, raises its arms and slams down with great force, coral shards flying, then returns to its pose, stays centered",
+     "frames": 10,
+     "bucle": false
+    }
+   },
+   "semilla": 7422
+  }
+ ]
+}
