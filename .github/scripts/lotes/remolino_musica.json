@@ -1,0 +1,17 @@
+{
+ "familia": "cheerful bouncy cartoon pop, playful and sweet, like a cozy candy puzzle game soundtrack",
+ "pistas": [
+  {"id": "menu", "papel": "menu", "tempo": 96, "tonalidad": "C major", "segundos": 70,
+   "ambiente": "a cozy pastry shop floating on pink clouds in the morning, sweet, warm and welcoming",
+   "instrumentos": ["marimba", "ukulele", "glockenspiel", "soft brushed drums", "pizzicato strings"]},
+  {"id": "nivel_1", "papel": "nivel", "tempo": 116, "tonalidad": "F major", "segundos": 90,
+   "ambiente": "matching candies in a swirl of sugar wind, upbeat, bouncy, focused but happy",
+   "instrumentos": ["bright piano", "marimba", "funky bass", "claps", "whistle melody"]},
+  {"id": "nivel_2", "papel": "nivel", "tempo": 124, "tonalidad": "G major", "segundos": 90,
+   "ambiente": "a playful candy storm, energetic and silly, fun rising tension",
+   "instrumentos": ["synth bells", "bouncy bass", "pop drums", "kazoo", "pizzicato strings"]},
+  {"id": "fin", "papel": "victoria", "tempo": 110, "tonalidad": "C major", "segundos": 8, "bucle": false,
+   "ambiente": "sweet victory fanfare, a cake comes out of the oven",
+   "instrumentos": ["brass", "glockenspiel", "cymbal swell"]}
+ ]
+}
