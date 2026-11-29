@@ -45,6 +45,7 @@ jobs:
           junto("EXPERIMENTOS", "select genero, count(*) n, round(avg(nota),1) nota, max(creado) ultimo from public.experimentos group by 1 order by 2 desc")
           junto("COSTES", "select created_at::date dia, kind, status, count(*), round(sum(coalesce(provider_cost_usd,0)),3) usd, round(sum(extract(epoch from finished_at-started_at))) seg from public.jobs where created_at > now() - interval '4 days' group by 1,2,3 order by 1,2")
           junto("EMBUDO", "select public.embudo(30) as e")
+          junto("MARGEN", "select public.margen_real(30) as m")
           junto("LEDGER", "select reason, count(*), sum(amount) from public.credit_ledger group by 1 order by 1")
           lento = sql("select progress from public.jobs where status = 'running' or finished_at - created_at > interval '10 minutes' order by created_at desc limit 1")
           if isinstance(lento, list) and lento:
