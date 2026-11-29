@@ -1,0 +1,40 @@
+{
+ "piezas": [
+  {
+   "id": "a_estrella",
+   "estilo": "Glossy cartoon candy game art for a cute mobile match-3 game, soft volumetric shading, thick clean dark plum outlines, juicy glossy highlights, vibrant saturated colors, cheerful, polished high quality",
+   "prompt": "a single glossy golden candy star with a happy shine, front view",
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "semilla": 4705
+  },
+  {
+   "id": "b_estrella",
+   "estilo": "",
+   "prompt": "Isolated sticker-like game asset on a plain solid flat pure magenta background. Glossy cartoon candy game art for a cute mobile match-3 game, soft volumetric shading, thick clean dark plum outlines, juicy glossy highlights, vibrant saturated colors, cheerful, polished high quality. a single glossy golden candy star with a happy shine, front view",
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "semilla": 4705
+  },
+  {
+   "id": "a_fresa",
+   "estilo": "Glossy cartoon candy game art for a cute mobile match-3 game, soft volumetric shading, thick clean dark plum outlines, juicy glossy highlights, vibrant saturated colors, cheerful, polished high quality",
+   "prompt": "a single round strawberry jelly candy, glossy red translucent gummy with tiny seeds and a small green leaf on top, front view",
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "semilla": 4101
+  },
+  {
+   "id": "b_fresa",
+   "estilo": "",
+   "prompt": "Isolated sticker-like game asset on a plain solid flat pure magenta background. Glossy cartoon candy game art for a cute mobile match-3 game, soft volumetric shading, thick clean dark plum outlines, juicy glossy highlights, vibrant saturated colors, cheerful, polished high quality. a single round strawberry jelly candy, glossy red translucent gummy with tiny seeds and a small green leaf on top, front view",
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "semilla": 4101
+  }
+ ]
+}
