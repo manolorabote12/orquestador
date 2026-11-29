@@ -53,29 +53,48 @@ def main() -> int:
 		if ref and ref not in crudos:
 			inf["fallos"][p["id"]] = f"referencia «{ref}» no pintada antes en el lote"
 			continue
-		try:
-			semilla = int(p.get("semilla", 1000 + 37 * i))
-			if ref:
-				subida = cli.subir_imagen(f"{ref}_ref.png", crudos[ref])
-				datos = cli.generar(editores[str(p.get("editor", "klein"))], {"PROMPT": prompt, "SEED": semilla, "REF1": subida})[0]
-			else:
-				datos = cli.generar(flujos[str(p.get("motor", "qwen"))], {"PROMPT": prompt, "SEED": semilla,
-					"ANCHO": int(p.get("ancho", 1024)), "ALTO": int(p.get("alto", 1024))})[0]
-			crudos[p["id"]] = datos
-		except TopeGPU as e:
-			inf["fallos"][p["id"]] = str(e)
+		semilla = int(p.get("semilla", 1000 + 37 * i))
+		img, resto, repintes, parar = None, 9.0, 0, False
+		## 29 nov: una pieza recortada que sale con restos de fondo (el «magenta» pintado granate o rosa con
+		## manchas) se repinta con otra semilla hasta 2 veces y se queda la mas limpia.
+		for intento in range(3 if p.get("recorte") else 1):
+			sem = (semilla + 7919 * intento) % 100000
+			try:
+				if ref:
+					subida = cli.subir_imagen(f"{ref}_ref.png", crudos[ref])
+					datos = cli.generar(editores[str(p.get("editor", "klein"))], {"PROMPT": prompt, "SEED": sem, "REF1": subida})[0]
+				else:
+					datos = cli.generar(flujos[str(p.get("motor", "qwen"))], {"PROMPT": prompt, "SEED": sem,
+						"ANCHO": int(p.get("ancho", 1024)), "ALTO": int(p.get("alto", 1024))})[0]
+			except TopeGPU as e:
+				inf["fallos"][p["id"]] = str(e)
+				parar = True
+				break
+			except Exception as e:  # noqa: BLE001 - una pieza que falla no para las demas
+				inf["fallos"][p["id"]] = str(e)[:300]
+				break
+			cand = Image.open(io.BytesIO(datos)).convert("RGBA")
+			r = 0.0
+			if p.get("recorte"):
+				cand = post.limpiar_magenta(post.quitar_fondo_borde(post.quitar_fondo(cand, chroma)))
+				r = post.resto_fondo(cand)
+				bb = post.caja(cand)
+				if bb:
+					cand = cand.crop(bb)
+			if r < resto:
+				img, resto = cand, r
+				crudos[p["id"]] = datos
+			if r <= post.RESTO_MAXIMO:
+				break
+			repintes += 1
+		if parar and img is None:
 			break
-		except Exception as e:  # noqa: BLE001 - una pieza que falla no para las demas
-			inf["fallos"][p["id"]] = str(e)[:300]
+		if img is None:
 			continue
-		img = Image.open(io.BytesIO(datos)).convert("RGBA")
-		if p.get("recorte"):
-			img = post.quitar_fondo_borde(post.quitar_fondo(img, chroma))
-			bb = post.caja(img)
-			if bb:
-				img = img.crop(bb)
+		inf["fallos"].pop(p["id"], None)
 		img.save(out / f"{p['id']}.png")
-		inf["piezas"][p["id"]] = {"tam": list(img.size), **({"referencia": ref} if ref else {})}
+		inf["piezas"][p["id"]] = {"tam": list(img.size), **({"referencia": ref} if ref else {}),
+			**({"repintes": repintes, "resto": round(resto, 3)} if repintes else {})}
 		print(f"[dibujar] {p['id']}: {img.size}", flush=True)
 	inf["segundos"] = round(time.time() - t0, 1)
 	inf["usd"] = round(float(getattr(cli, "usd", 0.0)), 4)

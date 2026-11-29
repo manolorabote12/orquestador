@@ -474,22 +474,16 @@ class Estudio:
 		ancho = max(256, min(1536, int(ancho) // 32 * 32))
 		alto = max(256, min(1536, int(alto) // 32 * 32))
 		semilla_final = int(semilla) % 100000 if semilla is not None else abs(hash(nombre)) % 100000
-		try:
-			datos = self.cli_img.generar(flujo, {"PROMPT": p, "SEED": semilla_final, "ANCHO": ancho, "ALTO": alto})[0]
-		except Exception as e:  # noqa: BLE001
-			return [{"type": "text", "text": f"No se pudo dibujar: {str(e)[:200]}"}]
-		self.usd_img += USD_IMAGEN
-		img = Image.open(io.BytesIO(datos)).convert("RGBA")
-		if recorte:
-			img = post.limpiar_magenta(post.quitar_fondo_borde(post.quitar_fondo(img, (255, 0, 255))))
-			bb = post.caja(img)
-			if bb:
-				img = img.crop(bb)
+		img, repintes, error = self._pintar_limpio(lambda sem: self.cli_img.generar(flujo, {"PROMPT": p, "SEED": sem, "ANCHO": ancho, "ALTO": alto})[0],
+			semilla_final, recorte)
+		if img is None:
+			return [{"type": "text", "text": f"No se pudo dibujar: {error}"}]
 		dest = self.p / "assets" / "libre" / f"{nombre}.png"
 		dest.parent.mkdir(parents=True, exist_ok=True)
 		img.save(dest)
 		self._evento("arte", "ok", f"He pintado «{nombre.replace('_', ' ')}»", foto=self._foto(img))
-		return [{"type": "text", "text": f"Guardado res://assets/libre/{nombre}.png ({img.size[0]}x{img.size[1]}). Asi ha quedado:"},
+		nota = f" Repintada {repintes} vez/veces: salia con restos de fondo." if repintes else ""
+		return [{"type": "text", "text": f"Guardado res://assets/libre/{nombre}.png ({img.size[0]}x{img.size[1]}).{nota} Asi ha quedado:"},
 			_imagen(img, 384)]
 
 	def t_variar(self, id: str, referencia: str, prompt: str, recorte: bool = False, semilla: int | None = None) -> list:
@@ -518,22 +512,50 @@ class Estudio:
 		semilla_final = int(semilla) % 100000 if semilla is not None else abs(hash(nombre)) % 100000
 		try:
 			subida = self.cli_img.subir_imagen(f"{ref_nombre}_ref.png", _ref_para_editar(Image.open(ref_ruta)))
-			datos = self.cli_img.generar(flujo, {"PROMPT": p, "SEED": semilla_final, "REF1": subida})[0]
 		except Exception as e:  # noqa: BLE001
 			return [{"type": "text", "text": f"No se pudo variar: {str(e)[:200]}"}]
-		self.usd_img += USD_IMAGEN
-		img = Image.open(io.BytesIO(datos)).convert("RGBA")
-		if recorte:
-			img = post.limpiar_magenta(post.quitar_fondo_borde(post.quitar_fondo(img, (255, 0, 255))))
-			bb = post.caja(img)
-			if bb:
-				img = img.crop(bb)
+		img, repintes, error = self._pintar_limpio(lambda sem: self.cli_img.generar(flujo, {"PROMPT": p, "SEED": sem, "REF1": subida})[0],
+			semilla_final, recorte)
+		if img is None:
+			return [{"type": "text", "text": f"No se pudo variar: {error}"}]
 		dest = self.p / "assets" / "libre" / f"{nombre}.png"
 		dest.parent.mkdir(parents=True, exist_ok=True)
 		img.save(dest)
 		self._evento("arte", "ok", f"He variado «{ref_nombre.replace('_', ' ')}» en «{nombre.replace('_', ' ')}»", foto=self._foto(img))
-		return [{"type": "text", "text": f"Guardado res://assets/libre/{nombre}.png, variacion de {ref_nombre} ({img.size[0]}x{img.size[1]}). Asi ha quedado:"},
+		nota = f" Repintada {repintes} vez/veces: salia con restos de fondo." if repintes else ""
+		return [{"type": "text", "text": f"Guardado res://assets/libre/{nombre}.png, variacion de {ref_nombre} ({img.size[0]}x{img.size[1]}).{nota} Asi ha quedado:"},
 			_imagen(img, 384)]
+
+	def _pintar_limpio(self, generar, semilla: int, recorte: bool):
+		"""Pinta y, si es una pieza recortada que sale con restos de fondo (el «magenta» pintado granate o rosa
+		con manchas), la repinta con otra semilla hasta 2 veces y se queda la mas limpia. Devuelve
+		(imagen, repintes, error)."""
+		from PIL import Image
+		from arte import post
+		mejor, mejor_resto, repintes, error = None, 9.0, 0, ""
+		for intento in range(3 if recorte else 1):
+			if intento > 0 and (self.usd() + USD_IMAGEN > self.tope):
+				break
+			try:
+				datos = generar((semilla + 7919 * intento) % 100000)
+			except Exception as e:  # noqa: BLE001
+				error = str(e)[:200]
+				break
+			self.usd_img += USD_IMAGEN
+			img = Image.open(io.BytesIO(datos)).convert("RGBA")
+			resto = 0.0
+			if recorte:
+				img = post.limpiar_magenta(post.quitar_fondo_borde(post.quitar_fondo(img, (255, 0, 255))))
+				resto = post.resto_fondo(img)
+				bb = post.caja(img)
+				if bb:
+					img = img.crop(bb)
+			if resto < mejor_resto:
+				mejor, mejor_resto = img, resto
+			if resto <= post.RESTO_MAXIMO:
+				break
+			repintes += 1
+		return mejor, repintes, error
 
 	def _cli_gpu(self):
 		if self.cli_img is None:

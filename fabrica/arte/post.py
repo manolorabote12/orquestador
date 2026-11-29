@@ -252,3 +252,23 @@ def limpiar_magenta(img: Image.Image, borde: int = 14) -> Image.Image:
 	a[..., 0] = r - exceso
 	a[..., 2] = b - exceso
 	return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+
+def resto_fondo(img: Image.Image) -> float:
+	"""Cuanto fondo queda en una pieza YA recortada (0 = limpia, 1 = el borde entero sigue pintado). Se mira el
+	marco exterior antes de ajustar la caja: una pieza bien recortada tiene ese marco transparente. En franjas de
+	paisaje anchas no cuenta el borde de abajo (ahi llega el dibujo a proposito).
+	29 nov, Luna v9: 9 de 19 piezas salieron con restos granates o rosas que ningun recorte por color quita sin
+	romper los contornos oscuros de otras piezas; lo fiable es medir y repintar con otra semilla."""
+	a = np.asarray(img.convert("RGBA"))[..., 3]
+	h, w = a.shape
+	g = max(2, min(h, w) // 40)
+	if w >= 2 * h:
+		trozos = [a[:g].ravel(), a[: h // 2, :g].ravel(), a[: h // 2, -g:].ravel()]
+	else:
+		trozos = [a[:g].ravel(), a[:, :g].ravel(), a[:, -g:].ravel(), a[-g:].ravel()]
+	marco = np.concatenate(trozos)
+	return float((marco > 60).mean())
+
+
+RESTO_MAXIMO = 0.22  # por encima, la pieza se repinta con otra semilla (hasta 2 veces) y se queda la mas limpia
