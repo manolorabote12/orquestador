@@ -106,6 +106,10 @@ Calidad que se espera (lo minimo para publicar):
 Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
 - TODO lo que se ve, pintado con dibujar: personajes, monedas, iconos, puestos, efectos, botones y paneles. Nada de
   monigotes ni iconos hechos con draw_circle/draw_rect: desentonan y el jugador lo nota al momento.
+- Antes de la primera imagen, decide el estilo visual del juego en una frase (en ingles) y pasalo en dibujar(estilo=...):
+  se queda fijado y se antepone solo a partir de ahi, para que todo luzca de la misma mano sin repetirlo en cada prompt.
+  Si necesitas otra variante de algo ya pintado (otra pose, otro color del mismo obstaculo), repite el mismo prompt con
+  una semilla distinta en vez de inventar un prompt nuevo.
 - Interfaz propia del juego: pinta un boton (horizontal, vacio, sin texto), un boton dorado y un panel con la estetica
   del juego y usalos con StyleBoxTexture (texture_margin a los lados para no deformar las esquinas). Nada de cajas planas.
 - Personajes completos (de la cabeza a los pies) y sobre fondo liso; apoyalos en el suelo con una sombra eliptica bajo
@@ -174,7 +178,9 @@ HERRAMIENTAS = [
 			"id": {"type": "string", "description": "nombre de archivo, minusculas y _"},
 			"prompt": {"type": "string", "description": "en ingles: que se ve y en que estilo; sin texto en la imagen"},
 			"ancho": {"type": "integer", "minimum": 256, "maximum": 1536}, "alto": {"type": "integer", "minimum": 256, "maximum": 1536},
-			"recorte": {"type": "boolean", "description": "pieza suelta: se pinta sobre croma y se recorta el fondo"}}}},
+			"recorte": {"type": "boolean", "description": "pieza suelta: se pinta sobre croma y se recorta el fondo"},
+			"estilo": {"type": "string", "description": "FIJA el estilo visual del juego (en ingles, p. ej. 'dark gothic nautical storybook illustration, painterly, warm rim light'). Ponlo SOLO en la primera llamada de cada tanda de arte: se guarda y se antepone a partir de esta imagen (las anteriores no cambian), para que todo el juego luzca coherente sin repetirlo a mano en cada prompt. Dejalo vacio en las siguientes llamadas para seguir usando el mismo."},
+			"semilla": {"type": "integer", "description": "opcional: numero fijo para pedir OTRA variante de lo mismo (misma idea, otra pose o color), repitiendo el mismo prompt con una semilla distinta cada vez"}}}},
 	{"name": "animar", "description": "Anima un personaje o monstruo YA pintado (con dibujar y recorte=true) con una IA de video. "
 		"Deja hojas de sprites en res://assets/libre/anim/<id>_<anim>.png (celdas de 256x256 en fila, pies abajo) para usar con "
 		"Hoja.crear(id, [anims], alto_px). Veras la hoja: si el bicho se transforma en otro, no uses esa animacion.",
@@ -248,6 +254,8 @@ class Estudio:
 		self.cli_img = None
 		self.error = ""
 		self.errores_vistos: list[str] = []
+		## Estilo visual fijado con dibujar(estilo=...): se antepone solo a los prompts de ahi en adelante.
+		self.estilo_arte = ""
 
 	# ------------------------------------------------------------------ utilidades
 
@@ -400,11 +408,14 @@ class Estudio:
 	def t_piezas(self, tema: str = "") -> str:
 		return piezas.tema(tema)
 
-	def t_dibujar(self, id: str, prompt: str, ancho: int = 1024, alto: int = 1024, recorte: bool = False) -> list:
+	def t_dibujar(self, id: str, prompt: str, ancho: int = 1024, alto: int = 1024, recorte: bool = False,
+			estilo: str = "", semilla: int | None = None) -> list:
 		from PIL import Image
 		from arte import post
 		if self.usd() + USD_IMAGEN > self.tope:
 			return [{"type": "text", "text": "Sin presupuesto para mas imagenes."}]
+		if estilo.strip():
+			self.estilo_arte = estilo.strip()
 		nombre = re.sub(r"[^a-z0-9_]", "_", id.lower())[:40] or "imagen"
 		if self.cli_img is None:
 			from arte.runpod import cliente
@@ -412,11 +423,13 @@ class Estudio:
 			if hasattr(self.cli_img, "timeout"):
 				self.cli_img.timeout = 600.0
 		flujo = json.loads((RAIZ / "plantillas" / "runpod" / "crear_qwen.json").read_text(encoding="utf-8"))
-		p = prompt + (", isolated single object, centered, on a plain solid flat pure magenta background, no shadow, no text" if recorte else ", no text")
+		base = f"{self.estilo_arte}. {prompt}" if self.estilo_arte else prompt
+		p = base + (", isolated single object, centered, on a plain solid flat pure magenta background, no shadow, no text" if recorte else ", no text")
 		ancho = max(256, min(1536, int(ancho) // 32 * 32))
 		alto = max(256, min(1536, int(alto) // 32 * 32))
+		semilla_final = int(semilla) % 100000 if semilla is not None else abs(hash(nombre)) % 100000
 		try:
-			datos = self.cli_img.generar(flujo, {"PROMPT": p, "SEED": abs(hash(nombre)) % 100000, "ANCHO": ancho, "ALTO": alto})[0]
+			datos = self.cli_img.generar(flujo, {"PROMPT": p, "SEED": semilla_final, "ANCHO": ancho, "ALTO": alto})[0]
 		except Exception as e:  # noqa: BLE001
 			return [{"type": "text", "text": f"No se pudo dibujar: {str(e)[:200]}"}]
 		self.usd_img += USD_IMAGEN
