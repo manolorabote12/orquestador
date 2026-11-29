@@ -138,6 +138,17 @@ Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
   los pies, tintalos con la luz del momento (dia/noche) y anade algo delante (hierba, niebla) para que no floten.
 - Fondos con profundidad: capas lejanas que se mueven mas despacio (parallax) y bruma entre ellas. Mapas largos y con
   variedad (monumentos, agua, ruinas...), no el mismo tramo repetido.
+- Mira cada pieza recortada que te devuelve dibujar: si trae un disco o halo de fondo (granate, gris, con grano)
+  alrededor, no la uses asi; repitela con otra semilla o sacala con variar de una pieza que ya salio limpia (las
+  variaciones heredan el fondo limpio de su referencia).
+- Botones y paneles pintados con StyleBoxTexture: la textura tiene que tener tamano de interfaz (un boton de ~120 px
+  de alto, un panel de ~340 px de ancho). Si los margenes de las nueve partes suman mas que el boton, Godot NO lo
+  dibuja y solo se ve el texto (29 nov, Remolino Dulce: todos los botones invisibles con texturas de 1440x720).
+- Si limpias restos de croma con un shader, quita solo magenta casi puro (min(r,b)-g > 0.55): uno mas agresivo
+  borra tambien lo morado y lo rosa del propio dibujo (la uva salia transparente).
+- Puzles con objetivos (glaseado, bloqueos, recoger): nunca pongas un objetivo en una casilla aislada (entre huecos
+  o en una esquina a la que solo se llega en una direccion); juega los niveles con un bot y ajusta movimientos y
+  estrellas con lo que pasa de verdad, no a ojo.
 - Pantallas alargadas: usa get_viewport_rect().size (no 720x1280 fijo) para fondos, capas y posiciones de la interfaz.
 - Para voltear un dibujo usa draw_set_transform con escala -1: un Rect2 de ancho negativo lo DESPLAZA en Godot 4.
 - Variedad y profundidad: varias habilidades, mejoras, modos y algo que el jugador quiera desbloquear manana.
