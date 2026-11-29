@@ -84,3 +84,6 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   dunas y oasis en el Cañón, cementerio en las Ruinas, con su decorado (cactus, palmeras, pinos nevados, lápidas,
   rocas de lava). Encargos del valle: tres objetivos propios en cada valle con premio en fragmentos.
   Arte nuevo: 19 piezas pintadas en RunPod.
+- v9.1 (29 nov): murallas pintadas (empalizada, muro de piedra y muralla con estandarte; antes eran rectángulos
+  dibujados por código); halos de luz suaves en vez de discos planos; de noche cada sombra cercana deja ver su
+  silueta con un brillo tenue; la reina un 15 % más grande. Bot: 6/6 valles y 4/4 retos.

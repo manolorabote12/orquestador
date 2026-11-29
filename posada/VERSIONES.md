@@ -29,3 +29,6 @@ Goblins al Abismo sin Fondo). Vuelven con oro y fama... o no vuelven y entran en
   «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.
 - 29 nov: menos ventanas encima: solo el consejo de bienvenida para el juego; el resto («¡A la mazmorra!», el Libro
   de Leyendas, el tablón) sale como una nota arriba que se va sola o al tocarla.
+- 29 nov: conquista de mazmorras: tras 10 expediciones que vuelven, el señor de la mazmorra cae, su trofeo se cuelga
+  en la taberna y da +5 % de oro en toda la posada para siempre (se conserva al vender la posada). Progreso en la
+  lista de mazmorras.
