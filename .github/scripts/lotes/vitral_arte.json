@@ -1,0 +1,855 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "h_iris",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 32000,
+   "recorte": true,
+   "prompt": "a young glazier apprentice girl in a hooded cloak holding a glowing glass prism lantern, brave, full body",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "h_iris_ataque",
+   "referencia": "h_iris",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 32001,
+   "recorte": true,
+   "prompt": "make her swing the prism lantern forward in a bright attack, light bursting from the prism, same character, same glass colors",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "h_bruno",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 32002,
+   "recorte": true,
+   "prompt": "a stout bearded bell-ringer monk holding a heavy bronze bell hammer, strong and kind, full body",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "h_bruno_ataque",
+   "referencia": "h_bruno",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 32003,
+   "recorte": true,
+   "prompt": "make him smash the bell hammer down in a powerful attack, same character, same glass colors",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "h_sor",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 32004,
+   "recorte": true,
+   "prompt": "a calm nun knight in lead-grey robes with a tall cathedral shield of amber glass and a short sword, full body",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "h_sor_ataque",
+   "referencia": "h_sor",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 32005,
+   "recorte": true,
+   "prompt": "make her thrust the sword forward behind her raised shield, same character, same glass colors",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_acolito",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32006,
+   "recorte": true,
+   "prompt": "a hunched acolyte made of soot-black glass with a smoking censer, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_cuervo",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32007,
+   "recorte": true,
+   "prompt": "a lead-feathered crow with ruby eyes, wings spread, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_arquero",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32008,
+   "recorte": true,
+   "prompt": "a skeletal archer of green glass drawing a glass bow, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_vela",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32009,
+   "recorte": true,
+   "prompt": "a living wax candle creature with a fierce flame head, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_gargola",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32010,
+   "recorte": true,
+   "prompt": "a small crouching stone gargoyle with bat wings, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_ahogado",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32011,
+   "recorte": true,
+   "prompt": "a drowned monk of pale aqua glass dripping water, reaching hands, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_medusa",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32012,
+   "recorte": true,
+   "prompt": "a floating glass jellyfish with long glowing tentacles, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_caballero",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32013,
+   "recorte": true,
+   "prompt": "a knight in lead armor holding a big blue glass tower shield, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_cangrejo",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32014,
+   "recorte": true,
+   "prompt": "a crab carrying a golden reliquary box as its shell, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_campana",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32015,
+   "recorte": true,
+   "prompt": "a cracked bronze church bell with an angry face and tiny legs, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_momia",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32016,
+   "recorte": true,
+   "prompt": "a mummy wrapped in amber glass bandages with glowing eyes, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_escarabajo",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32017,
+   "recorte": true,
+   "prompt": "a large golden scarab beetle with emerald glass wings, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_invocador",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32018,
+   "recorte": true,
+   "prompt": "a wax-dripping hooded summoner holding two candles, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_osario",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32019,
+   "recorte": true,
+   "prompt": "a pile of skulls and bones bound together into a creature, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_angel",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32020,
+   "recorte": true,
+   "prompt": "a fallen angel with cracked ruby glass wings and a spear, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_ojo",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32021,
+   "recorte": true,
+   "prompt": "a floating eye inside a ring of rose window petals, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_serafin",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32022,
+   "recorte": true,
+   "prompt": "a broken seraph with six glass wings and many eyes, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "e_sombra",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 32023,
+   "recorte": true,
+   "prompt": "a shadowy mirror copy of a glazier girl made of black and violet glass, full body, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "x_inquisidor",
+   "motor": "qwen",
+   "ancho": 704,
+   "alto": 896,
+   "semilla": 32024,
+   "recorte": true,
+   "prompt": "a tall lead inquisitor with a burning glass torch and chains, full body, imposing elite enemy",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "x_gargola_madre",
+   "motor": "qwen",
+   "ancho": 704,
+   "alto": 896,
+   "semilla": 32025,
+   "recorte": true,
+   "prompt": "a huge winged mother gargoyle of cracked stone, full body, imposing elite enemy",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "x_abad",
+   "motor": "qwen",
+   "ancho": 704,
+   "alto": 896,
+   "semilla": 32026,
+   "recorte": true,
+   "prompt": "a giant drowned abbot crowned with coral and seaweed, full body, imposing elite enemy",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "x_guardian",
+   "motor": "qwen",
+   "ancho": 704,
+   "alto": 896,
+   "semilla": 32027,
+   "recorte": true,
+   "prompt": "a towering amber glass guardian statue with a halberd, full body, imposing elite enemy",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "j_obispo",
+   "motor": "qwen",
+   "ancho": 896,
+   "alto": 896,
+   "semilla": 32028,
+   "recorte": true,
+   "prompt": "a colossal soot bishop with a tall mitre and a smoking crozier, boss, full body, huge and terrifying",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "j_ballena",
+   "motor": "qwen",
+   "ancho": 896,
+   "alto": 896,
+   "semilla": 32029,
+   "recorte": true,
+   "prompt": "a gigantic glass whale-leviathan rising from a flooded cloister, boss, full body, huge and terrifying",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "j_faraon",
+   "motor": "qwen",
+   "ancho": 896,
+   "alto": 896,
+   "semilla": 32030,
+   "recorte": true,
+   "prompt": "an amber pharaoh king with a scarab crown and golden staff, boss, full body, huge and terrifying",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "j_roseton",
+   "motor": "qwen",
+   "ancho": 896,
+   "alto": 896,
+   "semilla": 32031,
+   "recorte": true,
+   "prompt": "a monstrous black rose window with a single burning eye and thorned glass petals, final boss, full body, huge and terrifying",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_linterna",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32032,
+   "recorte": true,
+   "prompt": "an amber glass lantern with a glowing heart",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_prisma",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32033,
+   "recorte": true,
+   "prompt": "a cut crystal prism splitting light into colors",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_rubi",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32034,
+   "recorte": true,
+   "prompt": "a ruby glass eye gem",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_esmeralda",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32035,
+   "recorte": true,
+   "prompt": "an emerald glass leaf",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_zafiro",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32036,
+   "recorte": true,
+   "prompt": "a sapphire glass teardrop",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_clavo",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32037,
+   "recorte": true,
+   "prompt": "a lead iron nail",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_rosario",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32038,
+   "recorte": true,
+   "prompt": "a broken rosary of glass beads",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_caliz",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32039,
+   "recorte": true,
+   "prompt": "a cracked golden chalice",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_llave",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32040,
+   "recorte": true,
+   "prompt": "an ornate crypt key",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_campanilla",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32041,
+   "recorte": true,
+   "prompt": "a small bronze hand bell",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_pluma",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32042,
+   "recorte": true,
+   "prompt": "a black crow feather",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_vela",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32043,
+   "recorte": true,
+   "prompt": "an eternal candle with a blue flame",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_espejo",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32044,
+   "recorte": true,
+   "prompt": "a small hand mirror with a gothic frame",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_corona",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32045,
+   "recorte": true,
+   "prompt": "a crown of glass thorns",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_moneda",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32046,
+   "recorte": true,
+   "prompt": "an amber coin with a rose stamp",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_hostia",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32047,
+   "recorte": true,
+   "prompt": "a glowing white holy wafer with a halo",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_cincel",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32048,
+   "recorte": true,
+   "prompt": "a glazier chisel and small hammer",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_tijeras",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32049,
+   "recorte": true,
+   "prompt": "a pair of lead-cutting shears",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_mapa",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32050,
+   "recorte": true,
+   "prompt": "a rolled map of a rose window",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_incensario",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32051,
+   "recorte": true,
+   "prompt": "a swinging censer with green smoke",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_escapulario",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32052,
+   "recorte": true,
+   "prompt": "a cloth scapular with a stained glass medal",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_reloj",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32053,
+   "recorte": true,
+   "prompt": "an hourglass with glowing sand",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_lupa",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32054,
+   "recorte": true,
+   "prompt": "a magnifying glass lens",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_ala",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32055,
+   "recorte": true,
+   "prompt": "a single white glass angel wing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_diente",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32056,
+   "recorte": true,
+   "prompt": "a stone gargoyle fang",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_pez",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32057,
+   "recorte": true,
+   "prompt": "a little glass fish",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_escarabajo",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32058,
+   "recorte": true,
+   "prompt": "a golden scarab amulet",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_ojo_cuervo",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32059,
+   "recorte": true,
+   "prompt": "a crow eye in a gold setting",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_calavera",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32060,
+   "recorte": true,
+   "prompt": "an amber glass skull",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "r_rosa",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32061,
+   "recorte": true,
+   "prompt": "a rose made of stained glass",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "n_combate",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32062,
+   "recorte": true,
+   "prompt": "two crossed swords",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "n_elite",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32063,
+   "recorte": true,
+   "prompt": "a horned skull",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "n_tienda",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32064,
+   "recorte": true,
+   "prompt": "a glazier workbench with glass panes",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "n_capilla",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32065,
+   "recorte": true,
+   "prompt": "a small chapel with a question mark window",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "n_pila",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32066,
+   "recorte": true,
+   "prompt": "a stone baptismal font with glowing water",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "n_relicario",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32067,
+   "recorte": true,
+   "prompt": "a golden reliquary chest",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "n_jefe",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32068,
+   "recorte": true,
+   "prompt": "a crowned demon face",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "i_ambar",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32069,
+   "recorte": true,
+   "prompt": "a jagged shard of amber glass, currency",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "i_luz",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32070,
+   "recorte": true,
+   "prompt": "a glowing orb of white light",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "i_vida",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32071,
+   "recorte": true,
+   "prompt": "a red glass heart",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  },
+  {
+   "id": "f_nave",
+   "motor": "qwen",
+   "ancho": 864,
+   "alto": 1536,
+   "semilla": 32072,
+   "recorte": false,
+   "prompt": "the vast nave of a ruined gothic cathedral, crimson stained glass windows, soot and broken pews, a clear flat floor area in the lower half",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no characters, no text"
+  },
+  {
+   "id": "f_claustro",
+   "motor": "qwen",
+   "ancho": 864,
+   "alto": 1536,
+   "semilla": 32073,
+   "recorte": false,
+   "prompt": "a flooded gothic cloister with arches reflected in still teal water, green and aqua stained glass, a clear flat floor area in the lower half",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no characters, no text"
+  },
+  {
+   "id": "f_cripta",
+   "motor": "qwen",
+   "ancho": 864,
+   "alto": 1536,
+   "semilla": 32074,
+   "recorte": false,
+   "prompt": "an amber-lit crypt with golden tombs and candles, warm gold stained glass, a clear flat floor area in the lower half",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no characters, no text"
+  },
+  {
+   "id": "f_roseton",
+   "motor": "qwen",
+   "ancho": 864,
+   "alto": 1536,
+   "semilla": 32075,
+   "recorte": false,
+   "prompt": "the inside of a colossal rose window tower, every color of glass blazing, a clear flat floor area in the lower half",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no characters, no text"
+  },
+  {
+   "id": "f_titulo",
+   "motor": "qwen",
+   "ancho": 864,
+   "alto": 1536,
+   "semilla": 32076,
+   "recorte": false,
+   "prompt": "a heroic glazier apprentice girl raising a glowing prism lantern before a giant shattered rose window, epic key art, title screen",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no characters, no text"
+  },
+  {
+   "id": "f_mapa",
+   "motor": "qwen",
+   "ancho": 864,
+   "alto": 1536,
+   "semilla": 32077,
+   "recorte": false,
+   "prompt": "a giant circular rose window seen from the front filling the image, intricate petals and tracery, glowing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no characters, no text"
+  },
+  {
+   "id": "t_nave",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32078,
+   "recorte": false,
+   "prompt": "a single square floor tile of stained glass in crimson and soot-black glass with a lead border, seen straight from above, filling the whole image",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, flat top-down texture, no characters, no text"
+  },
+  {
+   "id": "t_claustro",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32079,
+   "recorte": false,
+   "prompt": "a single square floor tile of stained glass in teal and aqua glass with a lead border, seen straight from above, filling the whole image",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, flat top-down texture, no characters, no text"
+  },
+  {
+   "id": "t_cripta",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32080,
+   "recorte": false,
+   "prompt": "a single square floor tile of stained glass in amber and gold glass with a lead border, seen straight from above, filling the whole image",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, flat top-down texture, no characters, no text"
+  },
+  {
+   "id": "t_roseton",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 32081,
+   "recorte": false,
+   "prompt": "a single square floor tile of stained glass in many jewel colors glass with a lead border, seen straight from above, filling the whole image",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, flat top-down texture, no characters, no text"
+  },
+  {
+   "id": "ui_panel",
+   "motor": "qwen",
+   "ancho": 704,
+   "alto": 896,
+   "semilla": 32082,
+   "recorte": true,
+   "prompt": "an ornate gothic stained glass frame border, empty dark center",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, isolated on a flat solid pure magenta background, no text"
+  },
+  {
+   "id": "ui_boton",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 224,
+   "semilla": 32083,
+   "recorte": true,
+   "prompt": "a wide rounded gothic stained glass button plaque in cobalt blue with lead border, empty",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, isolated on a flat solid pure magenta background, no text"
+  },
+  {
+   "id": "ui_boton_oro",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 224,
+   "semilla": 32084,
+   "recorte": true,
+   "prompt": "a wide rounded gothic stained glass button plaque in amber gold with lead border, empty",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, isolated on a flat solid pure magenta background, no text"
+  }
+ ]
+}

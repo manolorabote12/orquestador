@@ -1,0 +1,79 @@
+{
+ "familia": "dark gothic choral orchestral with glass harmonics, cathedral reverb, mysterious and epic, like a roguelike dungeon soundtrack",
+ "pistas": [
+  {
+   "id": "menu",
+   "papel": "menu",
+   "tempo": 72,
+   "tonalidad": "D minor",
+   "segundos": 80,
+   "ambiente": "standing alone before a giant shattered rose window at dawn, solemn, hopeful",
+   "instrumentos": [
+    "pipe organ",
+    "choir pads",
+    "glass harmonica",
+    "celesta",
+    "low strings"
+   ]
+  },
+  {
+   "id": "mapa",
+   "papel": "nivel",
+   "tempo": 84,
+   "tonalidad": "A minor",
+   "segundos": 80,
+   "ambiente": "choosing a path through a ruined cathedral, curious and tense",
+   "instrumentos": [
+    "harp",
+    "glass harmonica",
+    "soft choir",
+    "cello",
+    "frame drum"
+   ]
+  },
+  {
+   "id": "combate",
+   "papel": "nivel",
+   "tempo": 128,
+   "tonalidad": "E minor",
+   "segundos": 90,
+   "ambiente": "tactical battle against glass monsters, driving and dark",
+   "instrumentos": [
+    "staccato strings",
+    "taiko",
+    "pipe organ stabs",
+    "choir",
+    "glass percussion"
+   ]
+  },
+  {
+   "id": "jefe",
+   "papel": "nivel",
+   "tempo": 140,
+   "tonalidad": "C minor",
+   "segundos": 90,
+   "ambiente": "epic boss battle under a burning rose window, apocalyptic",
+   "instrumentos": [
+    "full orchestra",
+    "pipe organ",
+    "epic choir",
+    "war drums",
+    "brass"
+   ]
+  },
+  {
+   "id": "victoria",
+   "papel": "victoria",
+   "tempo": 96,
+   "tonalidad": "D major",
+   "segundos": 30,
+   "ambiente": "light floods through restored stained glass, triumphant and warm",
+   "instrumentos": [
+    "choir",
+    "bells",
+    "organ",
+    "strings"
+   ]
+  }
+ ]
+}
