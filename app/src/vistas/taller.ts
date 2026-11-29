@@ -512,7 +512,13 @@ export function vistaTaller(app: App): VistaHecha {
     modos, usos, idea, marca, cajaEntrevista,
     h("div", { class: "btn-row composer-acciones" }, verPrevia, fabricar), previaCaja, estado, nota,
     subIdeas, chips, subTipos, rapidos, tipos, mas);
-  queueMicrotask(() => ponerModo(true));
+  // 29 nov: el regalo de bienvenida (120) llega para el juego rápido pero no para el a medida (150). Si no le
+  // alcanza para el a medida y sí para el rápido, el taller abre en rápido: nadie nuevo choca con «te faltan».
+  queueMicrotask(() => {
+    const rapido = app.tuercas < PRECIO_LIBRE && app.tuercas >= app.precio;
+    ponerModo(!rapido);
+    if (rapido) chispa.decir(`Con tus ${app.tuercas} tuercas te da para un juego rápido. Elige un tipo o una idea y lo fabrico. El juego a medida cuesta ${PRECIO_LIBRE}.`, "happy");
+  });
 
   function actualizar() {
     const n = idea.value.trim().length;
