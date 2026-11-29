@@ -63,6 +63,25 @@ AVISOS = [
 ]
 
 
+def _ref_para_editar(img, lado: int = 1024) -> bytes:
+	"""Referencia para variar: una pieza recortada (fondo transparente) se pone centrada sobre el croma
+	magenta en un lienzo cuadrado, como la ficha que usa la cadena de plantillas; asi el modelo de edicion
+	ve el mismo fondo que se le pide y la variacion se puede recortar igual. Una escena sin transparencia
+	se manda tal cual."""
+	from PIL import Image
+	img = img.convert("RGBA")
+	if img.getextrema()[3][0] < 250:
+		w, h = img.size
+		k = (lado * 0.8) / max(w, h)
+		img = img.resize((max(1, round(w * k)), max(1, round(h * k))), Image.LANCZOS)
+		lienzo = Image.new("RGBA", (lado, lado), (255, 0, 255, 255))
+		lienzo.alpha_composite(img, ((lado - img.size[0]) // 2, (lado - img.size[1]) // 2))
+		img = lienzo
+	b = io.BytesIO()
+	img.convert("RGB").save(b, "PNG")
+	return b.getvalue()
+
+
 def _avisos(txt: str) -> str:
 	vistos = [msg for pat, msg in AVISOS if re.search(pat, txt)]
 	return ("\nAviso: " + " / ".join(vistos)) if vistos else ""
@@ -477,12 +496,14 @@ class Estudio:
 			self.cli_img = cliente(os.environ.get("ORQ_COMFY", ""))
 			if hasattr(self.cli_img, "timeout"):
 				self.cli_img.timeout = 600.0
-		flujo = json.loads((RAIZ / "plantillas" / "runpod" / "editar_qwen.json").read_text(encoding="utf-8"))
+		## FLUX.2 klein por defecto (siempre instalado); ORQ_EDITAR=qwen para Qwen-Image-Edit (opcional en el volumen).
+		motor = "qwen" if os.environ.get("ORQ_EDITAR", "klein").strip().lower() == "qwen" else "klein"
+		flujo = json.loads((RAIZ / "plantillas" / "runpod" / f"editar_{motor}.json").read_text(encoding="utf-8"))
 		base = f"{self.estilo_arte}. {prompt}" if self.estilo_arte else prompt
 		p = base + (", isolated single object, centered, on a plain solid flat pure magenta background, no shadow, no text" if recorte else ", no text")
 		semilla_final = int(semilla) % 100000 if semilla is not None else abs(hash(nombre)) % 100000
 		try:
-			subida = self.cli_img.subir_imagen(f"{ref_nombre}_ref.png", ref_ruta.read_bytes())
+			subida = self.cli_img.subir_imagen(f"{ref_nombre}_ref.png", _ref_para_editar(Image.open(ref_ruta)))
 			datos = self.cli_img.generar(flujo, {"PROMPT": p, "SEED": semilla_final, "REF1": subida})[0]
 		except Exception as e:  # noqa: BLE001
 			return [{"type": "text", "text": f"No se pudo variar: {str(e)[:200]}"}]

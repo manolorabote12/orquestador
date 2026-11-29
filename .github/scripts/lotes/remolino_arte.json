@@ -1,0 +1,50 @@
+{
+ "estilo": "Glossy cartoon candy game art for a cute mobile match-3 game, soft volumetric shading, thick clean dark plum outlines, juicy glossy highlights, vibrant saturated colors, cheerful, polished high quality",
+ "piezas": [
+  {"id": "c_fresa", "prompt": "a single round strawberry jelly candy, glossy red translucent gummy with tiny seeds and a small green leaf on top, front view", "ancho": 768, "alto": 768, "recorte": true, "semilla": 4101},
+  {"id": "c_limon", "referencia": "c_fresa", "prompt": "change it into a yellow lemon drop candy shaped like a fat crescent moon, same glossy gummy material, same outline and lighting, no leaf", "recorte": true, "semilla": 4102},
+  {"id": "c_menta", "referencia": "c_fresa", "prompt": "change it into a mint green square candy with rounded corners and a swirl pattern, same glossy gummy material, same outline and lighting, no leaf", "recorte": true, "semilla": 4103},
+  {"id": "c_uva", "referencia": "c_fresa", "prompt": "change it into a purple grape gumdrop shaped like a drop of water pointing up, same glossy gummy material, same outline and lighting, no leaf", "recorte": true, "semilla": 4104},
+  {"id": "c_arandano", "referencia": "c_fresa", "prompt": "change it into a blue five-pointed star candy, same glossy gummy material, same outline and lighting, no leaf", "recorte": true, "semilla": 4105},
+  {"id": "c_naranja", "referencia": "c_fresa", "prompt": "change it into an orange heart shaped candy, same glossy gummy material, same outline and lighting, no leaf", "recorte": true, "semilla": 4106},
+
+  {"id": "r_fresa", "referencia": "c_fresa", "prompt": "the same strawberry candy with three bright white glowing horizontal stripes across it, like a striped power candy", "recorte": true, "semilla": 4201},
+  {"id": "r_limon", "referencia": "c_limon", "prompt": "the same lemon candy with three bright white glowing horizontal stripes across it, like a striped power candy", "recorte": true, "semilla": 4202},
+  {"id": "r_menta", "referencia": "c_menta", "prompt": "the same mint candy with three bright white glowing horizontal stripes across it, like a striped power candy", "recorte": true, "semilla": 4203},
+  {"id": "r_uva", "referencia": "c_uva", "prompt": "the same grape candy with three bright white glowing horizontal stripes across it, like a striped power candy", "recorte": true, "semilla": 4204},
+  {"id": "r_arandano", "referencia": "c_arandano", "prompt": "the same blue star candy with three bright white glowing horizontal stripes across it, like a striped power candy", "recorte": true, "semilla": 4205},
+  {"id": "r_naranja", "referencia": "c_naranja", "prompt": "the same orange heart candy with three bright white glowing horizontal stripes across it, like a striped power candy", "recorte": true, "semilla": 4206},
+
+  {"id": "e_fresa", "referencia": "c_fresa", "prompt": "the same strawberry candy wrapped in shiny twisted cellophane candy wrapper with sparkles, like a wrapped bomb candy", "recorte": true, "semilla": 4301},
+  {"id": "e_limon", "referencia": "c_limon", "prompt": "the same lemon candy wrapped in shiny twisted cellophane candy wrapper with sparkles, like a wrapped bomb candy", "recorte": true, "semilla": 4302},
+  {"id": "e_menta", "referencia": "c_menta", "prompt": "the same mint candy wrapped in shiny twisted cellophane candy wrapper with sparkles, like a wrapped bomb candy", "recorte": true, "semilla": 4303},
+  {"id": "e_uva", "referencia": "c_uva", "prompt": "the same grape candy wrapped in shiny twisted cellophane candy wrapper with sparkles, like a wrapped bomb candy", "recorte": true, "semilla": 4304},
+  {"id": "e_arandano", "referencia": "c_arandano", "prompt": "the same blue star candy wrapped in shiny twisted cellophane candy wrapper with sparkles, like a wrapped bomb candy", "recorte": true, "semilla": 4305},
+  {"id": "e_naranja", "referencia": "c_naranja", "prompt": "the same orange heart candy wrapped in shiny twisted cellophane candy wrapper with sparkles, like a wrapped bomb candy", "recorte": true, "semilla": 4306},
+
+  {"id": "c_remolino", "referencia": "c_fresa", "prompt": "change it into a magical rainbow swirl lollipop ball with all candy colors spiralling, glowing sparkles, no stick, same glossy material and outline", "recorte": true, "semilla": 4401},
+
+  {"id": "canela", "prompt": "a cute little orange fox girl pastry chef character, full body standing from head to toe, white chef hat and pink apron with a candy pocket, big sparkly eyes, fluffy tail, holding a whisk, friendly smile, front three-quarter view", "ancho": 768, "alto": 1024, "recorte": true, "semilla": 4501},
+  {"id": "canela_feliz", "referencia": "canela", "prompt": "the same fox chef character jumping with joy, both arms raised, eyes closed happily, big open smile, full body", "recorte": true, "semilla": 4502},
+  {"id": "canela_triste", "referencia": "canela", "prompt": "the same fox chef character looking sad and disappointed, ears down, small tear, holding the whisk lowered, full body", "recorte": true, "semilla": 4503},
+  {"id": "canela_piensa", "referencia": "canela", "prompt": "the same fox chef character thinking, one paw on her chin, looking up curiously, full body", "recorte": true, "semilla": 4504},
+  {"id": "canela_busto", "referencia": "canela", "prompt": "close-up bust portrait of the same fox chef character, head and shoulders only, smiling warmly at the viewer", "recorte": true, "semilla": 4505},
+  {"id": "icono", "referencia": "canela", "prompt": "app icon: the same fox chef character's happy face hugging a big glossy strawberry candy, centered, filling the square, bright pink and orange swirl background, no text", "semilla": 4506},
+
+  {"id": "fondo_titulo", "prompt": "a whimsical pastry shop floating on fluffy pink and peach clouds at sunrise, candy-striped awning, cupcake chimney puffing sugar smoke, swirling candy wind, wide open sky, portrait mobile game title screen background, empty space in the middle", "ancho": 864, "alto": 1536, "semilla": 4601},
+  {"id": "fondo_juego", "referencia": "fondo_titulo", "prompt": "the same floating pastry shop scene seen from further away and softer, the shop small at the bottom, mostly calm pastel clouds and sky, gentle and uncluttered, perfect as a game board background", "semilla": 4602},
+  {"id": "fondo_mapa", "referencia": "fondo_titulo", "prompt": "the same candy cloud world seen from high above as a vertical level map: a winding path of round candy stepping stones climbing from the bottom to the top across many floating cloud islands with tiny pastry houses", "semilla": 4603},
+
+  {"id": "ui_tablero", "prompt": "an empty square game board frame made of light wafer biscuit with pink frosting edges and tiny sprinkles, soft cream inside, flat front view, symmetrical", "ancho": 1024, "alto": 1024, "recorte": true, "semilla": 4701},
+  {"id": "ui_boton", "prompt": "an empty wide horizontal rounded game button made of glossy pink candy with a cream frosting rim, no text, no icon, front view", "ancho": 1024, "alto": 512, "recorte": true, "semilla": 4702},
+  {"id": "ui_boton_oro", "referencia": "ui_boton", "prompt": "the same empty button but in glossy golden caramel with a white frosting rim, no text", "recorte": true, "semilla": 4703},
+  {"id": "ui_panel", "referencia": "ui_tablero", "prompt": "the same wafer and frosting material as a tall empty rounded rectangle panel, cream center, no grid, front view", "recorte": true, "semilla": 4704},
+  {"id": "ui_estrella", "prompt": "a single glossy golden candy star with a happy shine, front view", "ancho": 512, "alto": 512, "recorte": true, "semilla": 4705},
+  {"id": "ui_estrella_gris", "referencia": "ui_estrella", "prompt": "the same star but dull grey and flat, unlit, empty slot", "recorte": true, "semilla": 4706},
+
+  {"id": "o_glaseado", "prompt": "a square block of thick white sugar frosting with drips, slightly translucent, front view, game tile", "ancho": 512, "alto": 512, "recorte": true, "semilla": 4801},
+  {"id": "o_glaseado2", "referencia": "o_glaseado", "prompt": "the same frosting block but cracked and half melted, thinner", "recorte": true, "semilla": 4802},
+  {"id": "o_nube", "prompt": "a small fluffy grey storm cloud block with a grumpy face, square-ish, front view, game blocker tile", "ancho": 512, "alto": 512, "recorte": true, "semilla": 4803},
+  {"id": "fx_chispa", "prompt": "a bright cartoon sparkle burst explosion of candy sugar stars and confetti, radial, front view", "ancho": 512, "alto": 512, "recorte": true, "semilla": 4804}
+ ]
+}

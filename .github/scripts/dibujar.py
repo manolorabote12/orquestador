@@ -6,6 +6,9 @@ prompts en el endpoint de imagenes, para probar arte (interfaz, mapas, retratos)
 lote.json: {"estilo": "texto de estilo comun", "chroma": "#FF00FF"?, "piezas": [
 	{"id": "fondo", "prompt": "...", "ancho": 864, "alto": 1536, "motor": "qwen"|"zimage", "recorte": false, "semilla": 7}]}
 recorte=true: se pide sobre el croma y se quita el fondo (piezas sueltas: iconos, marcos...).
+"referencia": "<id de una pieza anterior del lote>" la pinta EDITANDO esa pieza (FLUX.2 klein; "editor": "qwen" para
+Qwen-Image-Edit si esta en el volumen) en vez de crearla de cero: el mismo personaje u objeto en otra pose, otro
+color o otra escena sin que cambie de diseno. Es lo que hace coherente un juego entero (29 nov).
 Salida: <id>.png por pieza e informe.json (coste y fallos). Lo usa animaciones.yml (accion dibujar).
 """
 
@@ -33,6 +36,8 @@ def main() -> int:
 	if hasattr(cli, "timeout"):
 		cli.timeout = 600.0
 	flujos = {m: json.loads((RAIZ / "plantillas" / "runpod" / f"crear_{m}.json").read_text(encoding="utf-8")) for m in ("qwen", "zimage")}
+	editores = {m: json.loads((RAIZ / "plantillas" / "runpod" / f"editar_{m}.json").read_text(encoding="utf-8")) for m in ("klein", "qwen")}
+	crudos: dict[str, bytes] = {}  # imagen tal cual salio (con su croma): es la referencia de sus variaciones
 	chroma_hex = str(lote.get("chroma", "#FF00FF")).upper()
 	chroma = tuple(int(chroma_hex[i:i + 2], 16) for i in (1, 3, 5))
 	nombre_chroma = {"#FF00FF": "pure magenta", "#00FF00": "pure green"}.get(chroma_hex, chroma_hex)
@@ -44,9 +49,19 @@ def main() -> int:
 		prompt = (est + ". " if est else "") + str(p["prompt"])
 		if p.get("recorte"):
 			prompt += f", isolated, centered, on a plain solid flat {nombre_chroma} background, no shadow, no text"
+		ref = p.get("referencia")
+		if ref and ref not in crudos:
+			inf["fallos"][p["id"]] = f"referencia «{ref}» no pintada antes en el lote"
+			continue
 		try:
-			datos = cli.generar(flujos[str(p.get("motor", "qwen"))], {"PROMPT": prompt, "SEED": int(p.get("semilla", 1000 + 37 * i)),
-				"ANCHO": int(p.get("ancho", 1024)), "ALTO": int(p.get("alto", 1024))})[0]
+			semilla = int(p.get("semilla", 1000 + 37 * i))
+			if ref:
+				subida = cli.subir_imagen(f"{ref}_ref.png", crudos[ref])
+				datos = cli.generar(editores[str(p.get("editor", "klein"))], {"PROMPT": prompt, "SEED": semilla, "REF1": subida})[0]
+			else:
+				datos = cli.generar(flujos[str(p.get("motor", "qwen"))], {"PROMPT": prompt, "SEED": semilla,
+					"ANCHO": int(p.get("ancho", 1024)), "ALTO": int(p.get("alto", 1024))})[0]
+			crudos[p["id"]] = datos
 		except TopeGPU as e:
 			inf["fallos"][p["id"]] = str(e)
 			break
@@ -60,7 +75,7 @@ def main() -> int:
 			if bb:
 				img = img.crop(bb)
 		img.save(out / f"{p['id']}.png")
-		inf["piezas"][p["id"]] = {"tam": list(img.size)}
+		inf["piezas"][p["id"]] = {"tam": list(img.size), **({"referencia": ref} if ref else {})}
 		print(f"[dibujar] {p['id']}: {img.size}", flush=True)
 	inf["segundos"] = round(time.time() - t0, 1)
 	inf["usd"] = round(float(getattr(cli, "usd", 0.0)), 4)
