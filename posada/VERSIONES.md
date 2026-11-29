@@ -32,3 +32,4 @@ Goblins al Abismo sin Fondo). Vuelven con oro y fama... o no vuelven y entran en
 - 29 nov: conquista de mazmorras: tras 10 expediciones que vuelven, el señor de la mazmorra cae, su trofeo se cuelga
   en la taberna y da +5 % de oro en toda la posada para siempre (se conserva al vender la posada). Progreso en la
   lista de mazmorras.
+- 29 nov (auditoría): lista de aventureros vacía con retrato y qué hacer (antes un pergamino en blanco); más margen en las ventanas.

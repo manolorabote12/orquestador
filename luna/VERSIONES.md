@@ -87,3 +87,4 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - v9.1 (29 nov): murallas pintadas (empalizada, muro de piedra y muralla con estandarte; antes eran rectángulos
   dibujados por código); halos de luz suaves en vez de discos planos; de noche cada sombra cercana deja ver su
   silueta con un brillo tenue; la reina un 15 % más grande. Bot: 6/6 valles y 4/4 retos.
+- 29 nov (auditoría): portada con botones más grandes y legibles (antes la letra quedaba diminuta).

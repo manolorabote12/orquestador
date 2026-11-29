@@ -44,3 +44,4 @@ saltar; tocar el otro lado = cruzar al reflejo. Lo que bloquea un mundo no siemp
 - 29 nov: los botones bajan la letra solos cuando el texto no cabe (en inglés y portugués se cortaba, p. ej.
   «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.
 - 29 nov: la corredora un 25 % más grande (la caja de choque no cambia) y fuera el halo rosa del panel pintado.
+- 29 nov (auditoría): los títulos de las ventanas ya no se montan sobre el marco (la textura del panel tenía margen transparente).

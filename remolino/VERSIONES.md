@@ -14,3 +14,4 @@ y los nuevos entran por el lado contrario, así que cada jugada decide hacia dó
   mismo material en todas). Niveles calibrados con un bot: movimientos y estrellas medidos jugando
   (casi siempre ganable al principio, ~3 de cada 4 al final).
   Pruebas: compila, 350+ toques al azar sin errores, bot 11-13 de 13 niveles de prueba.
+- 29 nov (auditoría): botones secundarios arreglados: se veían como una tira fina con texto casi invisible; ahora caramelo rojo con texto blanco contorneado.
