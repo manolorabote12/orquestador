@@ -39,3 +39,5 @@
 - v8 (23 nov): las 10 escenas y los 3 finales narrados con voz de farero viejo (Qwen3-TTS); muertes con juice
   (destello, el cuerpo se deshace en niebla que sube; los jefes caen a cámara lenta con tres estallidos).
   Bot: 60 noches en 61 intentos, reto, eterna y torre.
+- 29 nov: los botones bajan la letra solos cuando el texto no cabe (en inglés y portugués se cortaba, p. ej.
+  «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.

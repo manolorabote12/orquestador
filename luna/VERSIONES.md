@@ -69,3 +69,5 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   Eclipse perpetuo; racha de días = más fragmentos); el aliento del dragón lanza bolas de fuego pintadas en abanico.
   Bot: 6/6 valles y los 4 retos superados.
 - v8.1: los seis capítulos narrados con voz (Qwen3-TTS) y hojas de animación en paleta (proyecto de 101 a 72 MB).
+- 29 nov: los botones bajan la letra solos cuando el texto no cabe (en inglés y portugués se cortaba, p. ej.
+  «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.

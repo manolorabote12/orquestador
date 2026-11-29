@@ -25,3 +25,5 @@ Goblins al Abismo sin Fondo). Vuelven con oro y fama... o no vuelven y entran en
   Bot (10 h): 8 salas, Fortaleza del Camino, 43 pedidos, 12 sellos al vender.
 - v3.1: la barra de arriba ya no corta la estación en pantallas anchas.
 - v3.2: icono nuevo (el posadero enano con su jarra).
+- 29 nov: los botones bajan la letra solos cuando el texto no cabe (en inglés y portugués se cortaba, p. ej.
+  «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.

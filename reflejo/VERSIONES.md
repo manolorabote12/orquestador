@@ -41,3 +41,5 @@ saltar; tocar el otro lado = cruzar al reflejo. Lo que bloquea un mundo no siemp
   de hielo, medusa cósmica, tortuga de coral, zorro de otoño, esfinge, ballena de tormenta y búho de aurora) que lanza
   orbes: salta o cruza al reflejo. Si no te toca, +luces y logro. Bot: 3 de 4 carreras a 7200 m y 10 guardianes en cada una.
 - v7.1: arreglado el reflejo del agua en móviles de 1080 px (solo se veía un trozo de la mitad de abajo).
+- 29 nov: los botones bajan la letra solos cuando el texto no cabe (en inglés y portugués se cortaba, p. ej.
+  «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.
