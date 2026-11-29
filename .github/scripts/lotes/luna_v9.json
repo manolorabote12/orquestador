@@ -1,0 +1,195 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "lr_estatua_arquero",
+   "motor": "qwen",
+   "ancho": 448,
+   "alto": 640,
+   "semilla": 24000,
+   "recorte": true,
+   "prompt": "a weathered grey stone statue of a hooded archer drawing a longbow, standing on a carved stone pedestal, moss in the cracks",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_estatua_muros",
+   "motor": "qwen",
+   "ancho": 448,
+   "alto": 640,
+   "semilla": 24001,
+   "recorte": true,
+   "prompt": "a weathered grey stone statue of a bearded dwarf builder holding a big hammer and a stone block, on a carved stone pedestal, moss in the cracks",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_estatua_granjero",
+   "motor": "qwen",
+   "ancho": 448,
+   "alto": 640,
+   "semilla": 24002,
+   "recorte": true,
+   "prompt": "a weathered grey stone statue of a farmer woman holding a sheaf of wheat and a sickle, on a carved stone pedestal, moss in the cracks",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_estatua_caballero",
+   "motor": "qwen",
+   "ancho": 448,
+   "alto": 640,
+   "semilla": 24003,
+   "recorte": true,
+   "prompt": "a weathered grey stone statue of an armored knight leaning on a greatsword, on a carved stone pedestal, moss in the cracks",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_ermitano",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 512,
+   "semilla": 24004,
+   "recorte": true,
+   "prompt": "an old bearded hermit in a ragged brown hooded robe, holding a gnarled wooden staff with a small lantern and a curved hunting horn on his belt",
+   "estilo": "Moody painterly 2D side-scrolling game art, dark fantasy storybook, side view facing right, rich silhouettes with soft warm rim light, muted earthy palette with crimson and gold accents, clean shapes, high quality, the whole character fully visible, isolated on a flat solid pure magenta background, no ground, no text"
+  },
+  {
+   "id": "lr_fuente",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 448,
+   "semilla": 24005,
+   "recorte": true,
+   "prompt": "an ancient mossy stone wishing fountain with a carved moon basin, glowing pale blue water and a few gold coins",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_establo",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 512,
+   "semilla": 24006,
+   "recorte": true,
+   "prompt": "a small abandoned wooden horse stable with a sagging thatched roof, an open stall with hay and a hanging lantern",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_moneda",
+   "motor": "qwen",
+   "ancho": 256,
+   "alto": 256,
+   "semilla": 24007,
+   "recorte": true,
+   "prompt": "a single shiny gold coin seen from the front, embossed crescent moon emblem, thick rim, warm highlights",
+   "estilo": "2D game icon, painterly fantasy style, the whole object centered and fully visible, completely isolated on a flat solid pure magenta background, no shadow, no text"
+  },
+  {
+   "id": "lr_d_cactus",
+   "motor": "qwen",
+   "ancho": 320,
+   "alto": 576,
+   "semilla": 24008,
+   "recorte": true,
+   "prompt": "a tall desert saguaro cactus with two arms and a few dry stones at its base",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_d_lapidas",
+   "motor": "qwen",
+   "ancho": 576,
+   "alto": 384,
+   "semilla": 24009,
+   "recorte": true,
+   "prompt": "a cluster of three old crooked mossy tombstones with a small iron fence",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_d_pino_nevado",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 768,
+   "semilla": 24010,
+   "recorte": true,
+   "prompt": "a tall snow-laden fir tree with heavy white snow on its branches",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_d_roca_lava",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 384,
+   "semilla": 24011,
+   "recorte": true,
+   "prompt": "a jagged black volcanic rock with glowing orange lava cracks and a wisp of smoke",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_d_palmera",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 704,
+   "semilla": 24012,
+   "recorte": true,
+   "prompt": "a leaning desert palm tree with a few coconuts",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_bio_dunas_medio",
+   "motor": "qwen",
+   "ancho": 1536,
+   "alto": 512,
+   "semilla": 24013,
+   "recorte": true,
+   "prompt": "golden desert dunes with wind-carved sandstone rock arches and dry thorny bushes",
+   "estilo": "painterly dark fantasy 2D side-scroller parallax background layer, wide panoramic strip, the subject fills the whole width and the bottom edge, irregular natural silhouette on top, rich detail, soft atmospheric light, isolated on a flat solid pure magenta background above the silhouette, no sky, no text"
+  },
+  {
+   "id": "lr_bio_oasis_medio",
+   "motor": "qwen",
+   "ancho": 1536,
+   "alto": 512,
+   "semilla": 24014,
+   "recorte": true,
+   "prompt": "a desert oasis with tall palm trees, reeds and half-buried ancient sandstone ruins, no water",
+   "estilo": "painterly dark fantasy 2D side-scroller parallax background layer, wide panoramic strip, the subject fills the whole width and the bottom edge, irregular natural silhouette on top, rich detail, soft atmospheric light, isolated on a flat solid pure magenta background above the silhouette, no sky, no text"
+  },
+  {
+   "id": "lr_bio_pantano_medio",
+   "motor": "qwen",
+   "ancho": 1536,
+   "alto": 512,
+   "semilla": 24015,
+   "recorte": true,
+   "prompt": "a misty swamp with twisted mangrove trees, hanging grey moss and rotten dead stumps",
+   "estilo": "painterly dark fantasy 2D side-scroller parallax background layer, wide panoramic strip, the subject fills the whole width and the bottom edge, irregular natural silhouette on top, rich detail, soft atmospheric light, isolated on a flat solid pure magenta background above the silhouette, no sky, no text"
+  },
+  {
+   "id": "lr_bio_nevado_medio",
+   "motor": "qwen",
+   "ancho": 1536,
+   "alto": 512,
+   "semilla": 24016,
+   "recorte": true,
+   "prompt": "a snowy pine forest with snow-laden firs, icicles and frozen boulders",
+   "estilo": "painterly dark fantasy 2D side-scroller parallax background layer, wide panoramic strip, the subject fills the whole width and the bottom edge, irregular natural silhouette on top, rich detail, soft atmospheric light, isolated on a flat solid pure magenta background above the silhouette, no sky, no text"
+  },
+  {
+   "id": "lr_bio_volcan_medio",
+   "motor": "qwen",
+   "ancho": 1536,
+   "alto": 512,
+   "semilla": 24017,
+   "recorte": true,
+   "prompt": "a volcanic wasteland with black jagged rocks, glowing lava cracks and burnt dead trees",
+   "estilo": "painterly dark fantasy 2D side-scroller parallax background layer, wide panoramic strip, the subject fills the whole width and the bottom edge, irregular natural silhouette on top, rich detail, soft atmospheric light, isolated on a flat solid pure magenta background above the silhouette, no sky, no text"
+  },
+  {
+   "id": "lr_bio_cementerio_medio",
+   "motor": "qwen",
+   "ancho": 1536,
+   "alto": 512,
+   "semilla": 24018,
+   "recorte": true,
+   "prompt": "an old overgrown graveyard with crooked tombstones, a ruined gothic chapel and dead twisted trees",
+   "estilo": "painterly dark fantasy 2D side-scroller parallax background layer, wide panoramic strip, the subject fills the whole width and the bottom edge, irregular natural silhouette on top, rich detail, soft atmospheric light, isolated on a flat solid pure magenta background above the silhouette, no sky, no text"
+  }
+ ]
+}
