@@ -144,6 +144,13 @@ Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
 - Botones y paneles pintados con StyleBoxTexture: la textura tiene que tener tamano de interfaz (un boton de ~120 px
   de alto, un panel de ~340 px de ancho). Si los margenes de las nueve partes suman mas que el boton, Godot NO lo
   dibuja y solo se ve el texto (29 nov, Remolino Dulce: todos los botones invisibles con texturas de 1440x720).
+- Recorta las texturas de botones y paneles a su caja (sin margen transparente alrededor): con margen, el boton
+  estirado se ve como una tira fina y el titulo de la ventana cae encima del marco (29 nov, Remolino y El Reflejo).
+- Todo lo que el jugador construye o ve a menudo necesita su pieza pintada: un draw_rect de sustituto se nota en
+  cuanto lo demas esta pintado (29 nov, Luna: las murallas eran rectangulos verdosos de noche). Repasa la lista
+  de cosas que dibuja el codigo y pinta las que falten.
+- Ventanas vacias (sin heroes, sin objetos todavia): no dejes un pergamino enorme en blanco; un dibujo pequeno y
+  una frase de que hacer para llenarla.
 - Los juegos salen en espanol, ingles y portugues: un boton de ancho fijo con letra fija corta el texto en ingles
   o portugues («Daily challen»). Baja la letra hasta que el texto quepa en el boton (mide con
   get_string_size al cambiar de tamano) en vez de usar clip_text.
