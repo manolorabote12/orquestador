@@ -117,7 +117,7 @@ export function vistaCuenta(app: App): VistaHecha {
   // 3 - Ayuda: preguntas frecuentes y escribir a soporte (con la versión, para saber qué APK tiene).
   const ayuda = h("section", { class: "sheet" },
     h("div", { class: "sheet-head" }, h("h2", {}, "Ayuda")),
-    ...PREGUNTAS.map(([p, r]) => h("details", { class: "pregunta" }, h("summary", {}, p), h("p", { class: "muted small" }, r))));
+    ...PREGUNTAS.map(([p, r]) => h("details", { class: "faq" }, h("summary", {}, p), h("p", { class: "muted small" }, r))));
   if (SOPORTE) {
     const escribir = h("button", { class: "btn btn-line", style: "width:100%;margin-top:12px" }, "Escribir a soporte");
     escribir.addEventListener("click", () => {

@@ -40,12 +40,28 @@ export interface Entrevista {
   /** Faltan respuestas obligatorias (devuelve la primera pregunta sin contestar, o null). */
   falta(): string | null;
   alCambiar(cb: () => void): void;
+  /** Pone de golpe varias respuestas (las ideas listas del taller). */
+  rellenar(v: Record<string, string>): void;
 }
+
+/** Ideas listas (29 nov): alguien nuevo sin ideas crea su primer juego con un toque y luego lo retoca.
+ *  Cada una es coherente de punta a punta y usa las mismas sugerencias que las preguntas. */
+export const IDEAS_LISTAS: { nombre: string; idea: string; respuestas: Record<string, string> }[] = [
+  { nombre: "Reino maldito", idea: "Una reina defiende su valle maldito: de día levanta murallas y recluta aldeanos, de noche resiste a las sombras que salen de las grietas.",
+    respuestas: { genero: "Estrategia de reino", fantasia: "Una reina en un valle maldito", mecanica: "De día construyo, de noche defiendo", unico: "Cada partida el mapa es distinto", estetica: "Pintado oscuro y épico" } },
+  { nombre: "Entre dos mundos", idea: "Una corredora salta entre su mundo y su reflejo en el agua para esquivar obstáculos que solo existen en uno de los dos.",
+    respuestas: { genero: "Runner", fantasia: "Una corredora entre dos mundos", mecanica: "Corro y salto entre mundos", unico: "El mundo se refleja en el agua", estetica: "Acuarela suave" } },
+  { nombre: "La posada", idea: "Un posadero junto a una mazmorra mejora su posada, contrata personal y manda grupos de aventureros a por tesoros.",
+    respuestas: { genero: "Gestión / tycoon", fantasia: "Un posadero junto a una mazmorra", mecanica: "Mejoro mi negocio y mando a gente a misiones", unico: "Los que mueren quedan en un libro de leyendas", estetica: "Cuento ilustrado cálido" } },
+  { nombre: "El faro", idea: "Un farero protege su isla de las criaturas de la niebla con un equipo de guardianes que combaten por turnos cada noche.",
+    respuestas: { genero: "RPG por turnos", fantasia: "Un farero en una isla con niebla", mecanica: "Combato por turnos con un equipo", unico: "Tus decisiones cambian la historia", estetica: "Grabado antiguo" } },
+];
 
 export function crearEntrevista(): Entrevista {
   const valores: Record<string, string> = { orientacion: "Vertical", publico: "Para todos" };
   let aviso: (() => void) | null = null;
   const lista = h("div", { class: "entrevista" });
+  const controles = new Map<string, { botones: HTMLButtonElement[]; campo: HTMLInputElement | null }>();
   PREGUNTAS.forEach((p, i) => {
     const chips = h("div", { class: "chips desliza", role: "group", "aria-label": p.texto });
     const campo = p.cerrada ? null : h("input", { type: "text", maxlength: "300", placeholder: "Escríbelo a tu manera...", "aria-label": p.texto }) as HTMLInputElement;
@@ -61,6 +77,7 @@ export function crearEntrevista(): Entrevista {
       botones.push(b);
       chips.append(b);
     }
+    controles.set(p.id, { botones, campo });
     campo?.addEventListener("input", () => {
       valores[p.id] = campo.value.trim();
       for (const x of botones) x.setAttribute("aria-pressed", String(x.textContent === campo.value.trim()));
@@ -76,5 +93,15 @@ export function crearEntrevista(): Entrevista {
     valores: () => Object.fromEntries(Object.entries(valores).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim().slice(0, 300)])),
     falta: () => PREGUNTAS.find((p) => !p.opcional && !(valores[p.id] ?? "").trim())?.texto ?? null,
     alCambiar: (cb) => { aviso = cb; },
+    rellenar: (v) => {
+      for (const [id, valor] of Object.entries(v)) {
+        const c = controles.get(id);
+        if (!c) continue;
+        valores[id] = valor;
+        if (c.campo) c.campo.value = valor;
+        for (const x of c.botones) x.setAttribute("aria-pressed", String(x.textContent === valor));
+      }
+      aviso?.();
+    },
   };
 }

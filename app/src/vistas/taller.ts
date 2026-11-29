@@ -14,7 +14,7 @@ import { USOS, infoUso, type Uso } from "../usos";
 import { abrirSeccion } from "./juegos";
 import { fanfarria, musica, sonar } from "../sonido";
 import { chispas } from "../efectos";
-import { crearEntrevista } from "../entrevista";
+import { IDEAS_LISTAS, crearEntrevista } from "../entrevista";
 
 /** Juego a medida (estudio, sin plantilla): precio orientativo; el de verdad lo pone el servidor (pricing.game_libre). */
 const PRECIO_LIBRE = 150;
@@ -468,6 +468,21 @@ export function vistaTaller(app: App): VistaHecha {
     h("p", { class: "muted small" }, "Con tus respuestas escribo la biblia del juego. Lo pinto, lo programo y lo pruebo desde cero: verás cómo se monta y podrás jugarlo antes de que termine."),
     entrevista.el);
   entrevista.alCambiar(() => actualizar());
+  // Ideas listas (29 nov): sin ideas, un toque rellena la idea y todas las respuestas; luego se retoca o se crea.
+  const listas = h("div", { class: "chips desliza", role: "group", "aria-label": "Ideas listas" },
+    ...IDEAS_LISTAS.map((il) => {
+      const b = h("button", { class: "chip", type: "button" }, il.nombre) as HTMLButtonElement;
+      b.addEventListener("click", () => {
+        (idea as HTMLTextAreaElement).value = il.idea;
+        entrevista.rellenar(il.respuestas);
+        actualizar();
+        chispa.decir("Listo. Cambia lo que quieras de las respuestas o pulsa «Crear a medida» tal cual.", "happy");
+        fabricar.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      });
+      return b;
+    }));
+  cajaEntrevista.prepend(h("h3", { class: "composer-sub" }, "¿Sin ideas? Empieza con una lista"),
+    h("p", { class: "muted small" }, "Rellena la idea y todas las preguntas de un toque. Luego cambias lo que quieras."), listas);
   const modoLibre = h("button", { class: "chip", type: "button", "aria-pressed": "true" }, "A medida") as HTMLButtonElement;
   const modoRapido = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, "Rápido con plantilla") as HTMLButtonElement;
   const modos = h("div", { class: "chips modos", role: "group", "aria-label": "Cómo crear el juego" }, modoLibre, modoRapido);

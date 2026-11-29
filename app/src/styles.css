@@ -1342,14 +1342,14 @@ details.como summary { cursor: pointer; color: var(--brass-hi); font-weight: 700
 .player-cambio .btn-row { display: flex; gap: 10px; justify-content: flex-end; }
 
 /* Ayuda: preguntas frecuentes (29 nov). */
-details.pregunta { border-top: 1px solid var(--grid-strong); }
-details.pregunta:last-of-type { border-bottom: 1px solid var(--grid-strong); }
-details.pregunta > summary {
+details.faq { border-top: 1px solid var(--grid-strong); }
+details.faq:last-of-type { border-bottom: 1px solid var(--grid-strong); }
+details.faq > summary {
   list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px;
   padding: 14px 2px; min-height: 48px; font-weight: 700;
 }
-details.pregunta > summary::-webkit-details-marker { display: none; }
-details.pregunta > summary::after { content: "+"; color: var(--brass); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
-details.pregunta[open] > summary::after { transform: rotate(45deg); }
-details.pregunta > p { margin: 0 2px 14px; }
-@media (prefers-reduced-motion: reduce) { details.pregunta > summary::after { transition: none; } }
+details.faq > summary::-webkit-details-marker { display: none; }
+details.faq > summary::after { content: "+"; color: var(--brass); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
+details.faq[open] > summary::after { transform: rotate(45deg); }
+details.faq > p { margin: 0 2px 14px; }
+@media (prefers-reduced-motion: reduce) { details.faq > summary::after { transition: none; } }
