@@ -20,6 +20,27 @@ function interruptor(nombre: string, ayuda: string, encendido: boolean, cambiar:
 
 /** Web publica (GitHub Pages): privacidad, terminos y borrar la cuenta. */
 const WEB = ((import.meta.env.VITE_WEB as string | undefined) ?? "").replace(/\/$/, "");
+/** Correo de soporte (variable ORQ_CORREO del repositorio). */
+const SOPORTE = ((import.meta.env.VITE_CORREO as string | undefined) ?? "").trim();
+
+/** Preguntas frecuentes (29 nov). Solo cosas que la app hace de verdad; los precios exactos los da el servidor
+ *  y se ven antes de confirmar, por eso aquí no se repiten. */
+const PREGUNTAS: [string, string][] = [
+  ["¿Qué son las tuercas?",
+    "La moneda del taller. Fabricar un juego, pedir cambios o hacer un vídeo cuestan tuercas; antes de confirmar siempre ves cuántas. Se consiguen con packs, con un plan mensual o viendo anuncios con premio."],
+  ["Si la fabricación falla, ¿pierdo las tuercas?",
+    "No. Si un juego no se puede terminar, las tuercas vuelven solas a tu cuenta (hasta 3 devoluciones al día)."],
+  ["¿El juego es mío?",
+    "Sí. El código, el arte y el sonido se hacen con modelos de uso comercial. Puedes descargar el proyecto de Godot cuando quieras y publicarlo con tu cuenta."],
+  ["¿Cómo lo subo a Google Play?",
+    "Abre tu juego y sigue «Camino a Google Play». Necesitas tu propia cuenta de desarrollador de Google (un pago único a Google). Si tu cuenta es personal y nueva, Google pide 12 probadores durante 14 días: la Lanzadera te ayuda a conseguirlos."],
+  ["¿Cómo gano dinero con mi juego?",
+    "Con anuncios: pon tus códigos de AdMob en Publicar → Anuncios. Si lo compartes en la galería, también te llevas parte de lo que pagan los anuncios que se ven en tu juego."],
+  ["¿Cómo cancelo mi plan?",
+    "Desde Google Play: tu foto → Pagos y suscripciones → Suscripciones. Conservas las ventajas hasta el final del periodo pagado."],
+  ["¿Cómo borro mi cuenta?",
+    "Más abajo, en Privacidad → «Borrar mi cuenta». Se borra todo lo tuyo y no se puede deshacer."],
+];
 
 export function vistaCuenta(app: App): VistaHecha {
   const correo = h("p", {}, "...");
@@ -93,9 +114,26 @@ export function vistaCuenta(app: App): VistaHecha {
           h("div", {}, h("strong", {}, x.nombre), h("span", { class: "muted small" }, x.tiene ? "Conseguida" : x.como))))));
   }).catch(() => perfil.remove());
 
+  // 3 - Ayuda: preguntas frecuentes y escribir a soporte (con la versión, para saber qué APK tiene).
+  const ayuda = h("section", { class: "sheet" },
+    h("div", { class: "sheet-head" }, h("h2", {}, "Ayuda")),
+    ...PREGUNTAS.map(([p, r]) => h("details", { class: "pregunta" }, h("summary", {}, p), h("p", { class: "muted small" }, r))));
+  if (SOPORTE) {
+    const escribir = h("button", { class: "btn btn-line", style: "width:100%;margin-top:12px" }, "Escribir a soporte");
+    escribir.addEventListener("click", () => {
+      void app.api.usuario().then((u) => {
+        const version = (import.meta.env.VITE_COMPILACION as string | undefined) || "local";
+        const cuerpo = `Cuéntanos qué ha pasado (si puedes, con una captura):\n\n\n---\nCuenta: ${u?.email ?? "sin sesión"}\nCompilación: ${version}\nMóvil: ${navigator.userAgent}`;
+        location.href = `mailto:${SOPORTE}?subject=${encodeURIComponent("Ayuda con Orquestador")}&body=${encodeURIComponent(cuerpo)}`;
+      });
+    });
+    ayuda.append(escribir);
+  }
+
   return {
     el: h("div", { class: "wrap-inner" },
       perfil,
+      ayuda,
       h("section", { class: "sheet" },
         h("div", { class: "sheet-head" }, h("h2", {}, "Sonido")),
         interruptor("Efectos de sonido", "Toques, tuercas y la fanfarria al terminar un juego", efectosEncendidos(), ponerEfectos),

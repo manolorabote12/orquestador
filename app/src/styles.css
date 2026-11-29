@@ -1340,3 +1340,16 @@ details.como summary { cursor: pointer; color: var(--brass-hi); font-weight: 700
   box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); }
 .player-cambio textarea { width: 100%; box-sizing: border-box; }
 .player-cambio .btn-row { display: flex; gap: 10px; justify-content: flex-end; }
+
+/* Ayuda: preguntas frecuentes (29 nov). */
+details.pregunta { border-top: 1px solid var(--grid-strong); }
+details.pregunta:last-of-type { border-bottom: 1px solid var(--grid-strong); }
+details.pregunta > summary {
+  list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 14px 2px; min-height: 48px; font-weight: 700;
+}
+details.pregunta > summary::-webkit-details-marker { display: none; }
+details.pregunta > summary::after { content: "+"; color: var(--brass); font-size: 1.3rem; line-height: 1; transition: transform 0.15s; }
+details.pregunta[open] > summary::after { transform: rotate(45deg); }
+details.pregunta > p { margin: 0 2px 14px; }
+@media (prefers-reduced-motion: reduce) { details.pregunta > summary::after { transition: none; } }
