@@ -1,0 +1,85 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "heroe_qwen",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 31000,
+   "recorte": true,
+   "prompt": "a young glazier apprentice girl in a hooded cloak holding a glowing glass prism lantern, full body, side view facing right, heroic pose",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no purple, no pink, single full figure, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no text"
+  },
+  {
+   "id": "heroe_zimage",
+   "motor": "zimage",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 31000,
+   "recorte": true,
+   "prompt": "a young glazier apprentice girl in a hooded cloak holding a glowing glass prism lantern, full body, side view facing right, heroic pose",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no purple, no pink, single full figure, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no text"
+  },
+  {
+   "id": "gargola_qwen",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 31001,
+   "recorte": true,
+   "prompt": "a hunched stone gargoyle demon with bat wings and glowing ember eyes, full body, side view facing left, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no purple, no pink, single full figure, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no text"
+  },
+  {
+   "id": "gargola_zimage",
+   "motor": "zimage",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 31001,
+   "recorte": true,
+   "prompt": "a hunched stone gargoyle demon with bat wings and glowing ember eyes, full body, side view facing left, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no purple, no pink, single full figure, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no text"
+  },
+  {
+   "id": "fondo_qwen",
+   "motor": "qwen",
+   "ancho": 864,
+   "alto": 1536,
+   "semilla": 31002,
+   "recorte": false,
+   "prompt": "the interior of a vast ruined gothic cathedral nave seen as a tall stained glass window, broken arches, shafts of colored light, empty floor in the lower third for characters, portrait composition",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no purple, no pink, no characters, no text"
+  },
+  {
+   "id": "fondo_zimage",
+   "motor": "zimage",
+   "ancho": 864,
+   "alto": 1536,
+   "semilla": 31002,
+   "recorte": false,
+   "prompt": "the interior of a vast ruined gothic cathedral nave seen as a tall stained glass window, broken arches, shafts of colored light, empty floor in the lower third for characters, portrait composition",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no purple, no pink, no characters, no text"
+  },
+  {
+   "id": "icono_qwen",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 31003,
+   "recorte": true,
+   "prompt": "a small amber glass lantern relic with a glowing heart, game item icon, centered",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no purple, no pink, single full figure, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no text"
+  },
+  {
+   "id": "icono_zimage",
+   "motor": "zimage",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 31003,
+   "recorte": true,
+   "prompt": "a small amber glass lantern relic with a glowing heart, game item icon, centered",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, no purple, no pink, single full figure, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no text"
+  }
+ ]
+}
