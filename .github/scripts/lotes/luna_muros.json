@@ -1,0 +1,35 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "lr_muro1",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 576,
+   "semilla": 24100,
+   "recorte": true,
+   "prompt": "a narrow defensive palisade segment made of five tall sharpened wooden logs bound with rope and two horizontal planks, rustic, seen straight from the front",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_muro2",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 640,
+   "semilla": 24101,
+   "recorte": true,
+   "prompt": "a narrow tall medieval stone wall segment with crenellations on top, rough grey stone blocks, a burning torch on an iron bracket, moss at the base, seen straight from the front",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  },
+  {
+   "id": "lr_muro3",
+   "referencia": "lr_muro2",
+   "ancho": 384,
+   "alto": 640,
+   "semilla": 24102,
+   "recorte": true,
+   "prompt": "make it a taller, thicker fortified rampart tower segment of the same grey stone, with bigger crenellations, iron-reinforced arrow slits and a red banner with a crescent moon, same style, same torch",
+   "estilo": "2D side-scroller game prop sprite, painterly dark fantasy style, side view, the whole object fully visible, completely isolated on a flat solid pure magenta background, no ground, no scenery, no frame, no text"
+  }
+ ]
+}
