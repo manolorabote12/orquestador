@@ -1,0 +1,15 @@
+{
+ "personaje": "m_tentaculo",
+ "animaciones": {
+  "attack": {
+   "frames": 10,
+   "video_frames": 33,
+   "fps": 10,
+   "bucle": false
+  }
+ },
+ "errores": {},
+ "segundos": 138.5,
+ "usd": 0.0501,
+ "segundos_gpu": 134.7
+}

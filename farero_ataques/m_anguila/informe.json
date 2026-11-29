@@ -1,0 +1,15 @@
+{
+ "personaje": "m_anguila",
+ "animaciones": {
+  "attack": {
+   "frames": 10,
+   "video_frames": 33,
+   "fps": 10,
+   "bucle": false
+  }
+ },
+ "errores": {},
+ "segundos": 41.7,
+ "usd": 0.0787,
+ "segundos_gpu": 211.5
+}

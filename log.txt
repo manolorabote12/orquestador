@@ -1,0 +1,8 @@
+[animar] attack: 33 fotogramas -> 10 en la hoja
+{"personaje": "m_tentaculo", "animaciones": {"attack": {"frames": 10, "video_frames": 33, "fps": 10, "bucle": false}}, "errores": {}, "segundos": 138.5, "usd": 0.0501, "segundos_gpu": 134.7}
+[animar] attack: 33 fotogramas -> 10 en la hoja
+{"personaje": "m_cangrejo_rojo", "animaciones": {"attack": {"frames": 10, "video_frames": 33, "fps": 10, "bucle": false}}, "errores": {}, "segundos": 41.8, "usd": 0.0644, "segundos_gpu": 173.2}
+[animar] attack: 33 fotogramas -> 10 en la hoja
+{"personaje": "m_anguila", "animaciones": {"attack": {"frames": 10, "video_frames": 33, "fps": 10, "bucle": false}}, "errores": {}, "segundos": 41.7, "usd": 0.0787, "segundos_gpu": 211.5}
+[animar] attack: 33 fotogramas -> 10 en la hoja
+{"personaje": "m_jefe_coral", "animaciones": {"attack": {"frames": 10, "video_frames": 33, "fps": 10, "bucle": false}}, "errores": {}, "segundos": 44.9, "usd": 0.0939, "segundos_gpu": 252.5}
