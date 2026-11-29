@@ -100,7 +100,7 @@ jobs:
       - name: Musica
         if: inputs.accion == 'musica'
         run: |
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null
           ep=$(python3 nube/animaciones.py endpoint)
           mkdir -p dibujos/${{ inputs.personaje }}
           set -o pipefail
@@ -110,7 +110,7 @@ jobs:
       - name: Narrar
         if: inputs.accion == 'narrar'
         run: |
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null
           ep=$(python3 nube/animaciones.py endpoint_voces)
           mkdir -p dibujos/${{ inputs.personaje }}
           set -o pipefail
