@@ -71,3 +71,16 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - v8.1: los seis capítulos narrados con voz (Qwen3-TTS) y hojas de animación en paleta (proyecto de 101 a 72 MB).
 - 29 nov: los botones bajan la letra solos cuando el texto no cabe (en inglés y portugués se cortaba, p. ej.
   «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.
+- v9 (29 nov, lo que pidió Daniel al jugar): adiós a los arqueros que flotaban (solo suben a la torre cuando
+  llegan a ella); los personajes ya no cambian de tamaño entre animaciones; los fondos se funden de verdad al
+  pasar del prado al bosque (antes se veían dos capas a medias). Monedas de verdad: salen de la bolsa una a una y
+  caen en lo que compras, rebotan con tintineo, se derraman cuando te golpean y la moneda está pintada.
+  Golpes con peso: retroceso, muros que tiemblan y sueltan cascotes, parada breve al matar y manchas.
+  Modo Supervivencia (noches sin fin, récord propio y una bendición a elegir entre tres cada amanecer, 12 en total).
+  Mapa más grande (26 000 px) con un cuarto anillo de muralla y su torre. Hallazgos como en Two Crowns: estatuas
+  del arquero, el constructor, la cosecha y el caballero, ermitaños del cuerno y del farol, fuente de los deseos y
+  establo con montura; seis por valle, en sitios distintos en cada valle (y en cada partida de supervivencia).
+  Paisajes propios por valle: pantano y cementerio en la Ciénaga, volcán en Ceniza, bosque nevado en la Nieve,
+  dunas y oasis en el Cañón, cementerio en las Ruinas, con su decorado (cactus, palmeras, pinos nevados, lápidas,
+  rocas de lava). Encargos del valle: tres objetivos propios en cada valle con premio en fragmentos.
+  Arte nuevo: 19 piezas pintadas en RunPod.

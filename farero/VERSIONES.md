@@ -41,3 +41,6 @@
   Bot: 60 noches en 61 intentos, reto, eterna y torre.
 - 29 nov: los botones bajan la letra solos cuando el texto no cabe (en inglés y portugués se cortaba, p. ej.
   «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.
+- 29 nov: botones de combate más grandes (102 px de alto, letra 25) y animaciones de ataque para la anguila
+  carmesí, el cangrejo de cráneos y el tentáculo del abismo (Wan 2.2). La del jefe de coral se descartó: se
+  transformaba en otra criatura a mitad del golpe.
