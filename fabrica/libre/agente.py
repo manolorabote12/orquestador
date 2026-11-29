@@ -110,7 +110,7 @@ Como trabajas:
    {"ok": true, "niveles": n, "detalle": "que hizo"}. Si tu juego no se puede ganar, el bot lo dira.
 5. Pruebas con probar: "compilar" a menudo; "todo" (compila, recorre todas las pantallas con fotos, mono de
    toques al azar y tu bot) antes de terminar. MIRA las fotos (salen todas las escenas): si algo se sale, se
-   solapa ([LIBRE_SOLAPE]), se lee mal, el recorte deja bordes de color o se ve pobre, lo arreglas. Cualquier
+   solapa ([LIBRE_SOLAPE]), la letra es diminuta ([LIBRE_LETRA]), se lee mal, el recorte deja bordes de color o se ve pobre, lo arreglas. Cualquier
    SCRIPT ERROR es un fallo que hay que corregir. Cuidado con los textos: genero y gramatica correctos.
 6. Terminas con terminar (resumen y huella) solo cuando "todo" sale limpio.
 
@@ -694,7 +694,7 @@ class Estudio:
 			err = self._errores(out)
 			if err:
 				self.errores_vistos.extend(f"[{paso}] {e}" for e in err[:6])
-			marcas = [l.strip() for l in out.splitlines() if l.startswith(("[LIBRE_COMPILA", "[LIBRE_RECORRIDO", "[LIBRE_MONO", "[LIBRE_BOT", "[LIBRE_FUERA", "[LIBRE_PEQUENO", "[LIBRE_PANTALLA", "[LIBRE_AVISO", "[LIBRE_SOLAPE"))]
+			marcas = [l.strip() for l in out.splitlines() if l.startswith(("[LIBRE_COMPILA", "[LIBRE_RECORRIDO", "[LIBRE_MONO", "[LIBRE_BOT", "[LIBRE_FUERA", "[LIBRE_PEQUENO", "[LIBRE_PANTALLA", "[LIBRE_AVISO", "[LIBRE_SOLAPE", "[LIBRE_LETRA"))]
 			ok = not err
 			if paso == "bot":
 				bot = next((l for l in marcas if l.startswith("[LIBRE_BOT]")), "")

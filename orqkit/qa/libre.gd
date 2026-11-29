@@ -131,6 +131,7 @@ class LibreRunner extends Node:
 				print("[LIBRE_FUERA] boton fuera de la pantalla: ", _nombre_boton(b), " ", r)
 			elif r.size.x < 60.0 or r.size.y < 60.0:
 				print("[LIBRE_PEQUENO] boton muy pequeno para un dedo: ", _nombre_boton(b), " ", r.size)
+		_revisar_letra(vp)
 		## Personajes y piezas que se pisan (15 nov, El Farero: los monstruos encima de los heroes). Se miran
 		## las imagenes visibles que no son fondo (menos del 55% de la pantalla).
 		var piezas: Array[Rect2] = []
@@ -157,6 +158,20 @@ class LibreRunner extends Node:
 				if x.get_area() > menor * 0.3 and not piezas[i].encloses(piezas[j]) and not piezas[j].encloses(piezas[i]) and avisos < 6:
 					avisos += 1
 					print("[LIBRE_SOLAPE] se pisan ", nombres[i], " y ", nombres[j], " (", int(100.0 * x.get_area() / menor), "%)")
+
+	## 29 nov (auditoria de los 5 juegos): letra diminuta tras encajar el texto (Luna: «Achievements 0/18» a 13 px).
+	## (Se probo tambien medir el contraste en la captura: daba avisos falsos con las ventanas a medio aparecer.)
+	func _revisar_letra(vp: Rect2) -> void:
+		var base: float = minf(vp.size.x, vp.size.y) / 720.0
+		var n: int = 0
+		for bb: BaseButton in _botones():
+			var b: Button = bb as Button
+			if b == null or b.text.strip_edges() == "" or n >= 8:
+				continue
+			var tam: int = b.get_theme_font_size("font_size")
+			if tam < int(17.0 * base):
+				n += 1
+				print("[LIBRE_LETRA] texto diminuto (", tam, " px): ", _nombre_boton(b))
 
 	func _recorrer() -> void:
 		await _abrir()
