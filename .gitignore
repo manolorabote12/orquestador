@@ -19,3 +19,6 @@ proyectos_*/
 *.aab
 orqkit/addons/admob/downloads/
 fabrica/datos/
+
+# Lecciones que escribe el agente al fabricar en local (los ensayos sin IA también la crean)
+fabrica/libre/lecciones.json
