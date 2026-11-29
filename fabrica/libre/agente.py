@@ -144,6 +144,9 @@ Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
 - Botones y paneles pintados con StyleBoxTexture: la textura tiene que tener tamano de interfaz (un boton de ~120 px
   de alto, un panel de ~340 px de ancho). Si los margenes de las nueve partes suman mas que el boton, Godot NO lo
   dibuja y solo se ve el texto (29 nov, Remolino Dulce: todos los botones invisibles con texturas de 1440x720).
+- Los juegos salen en espanol, ingles y portugues: un boton de ancho fijo con letra fija corta el texto en ingles
+  o portugues («Daily challen»). Baja la letra hasta que el texto quepa en el boton (mide con
+  get_string_size al cambiar de tamano) en vez de usar clip_text.
 - Si limpias restos de croma con un shader, quita solo magenta casi puro (min(r,b)-g > 0.55): uno mas agresivo
   borra tambien lo morado y lo rosa del propio dibujo (la uva salia transparente).
 - Puzles con objetivos (glaseado, bloqueos, recoger): nunca pongas un objetivo en una casilla aislada (entre huecos
