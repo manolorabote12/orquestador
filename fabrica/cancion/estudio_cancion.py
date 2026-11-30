@@ -32,7 +32,7 @@ from director import llm  # noqa: E402
 
 SR = musica_ia.SR
 TOMAS = 3
-MAX_WER = 0.55
+MAX_WER = 0.45
 
 GENEROS = ["pop", "pop rock", "rock", "balada", "reguetón", "flamenco pop", "rumba", "cumbia", "bachata", "salsa", "trap", "hip hop",
 	"r&b", "indie", "folk", "country", "electrónica", "house", "lo-fi", "jazz", "bossa nova", "cantautor", "infantil", "villancico",
@@ -161,7 +161,7 @@ def wer(referencia: str, oido: str) -> float:
 _MODELOS: dict = {}
 
 
-def transcribir(ruta: Path, idioma: str, modelo_nombre: str = "small", vad: bool = False) -> dict:
+def transcribir(ruta: Path, idioma: str, modelo_nombre: str = "medium", vad: bool = False) -> dict:
 	"""Whisper (faster-whisper, CPU): texto y palabras con tiempos. Sin filtro de voz (VAD): con música detrás se come
 	el canto. Sin arrastrar el texto anterior (evita que invente frases como «Subtítulos de...»)."""
 	from faster_whisper import WhisperModel
