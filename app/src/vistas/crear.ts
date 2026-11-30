@@ -8,7 +8,7 @@ import { mensajeError } from "../errores";
 import { fanfarria, sonar } from "../sonido";
 import { vibrar } from "../comodidad";
 
-export type FormatoMenu = "juego" | Formato | "pc" | "cancion" | "video" | "libro";
+export type FormatoMenu = "juego" | Formato | "pc" | "libro";
 
 interface InfoFormato {
   id: FormatoMenu;
@@ -26,7 +26,7 @@ export const FORMATOS: InfoFormato[] = [
   { id: "flujo", nombre: "Automatización", que: "Que la IA haga tareas por ti", precio: 25 },
   { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador", pronto: true },
   { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", precio: 30 },
-  { id: "video", nombre: "Vídeo", que: "Shorts, anuncios y cuentos", pronto: true },
+  { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 60 },
   { id: "libro", nombre: "Libro", que: "Cuentos, cómics y audiolibro", pronto: true },
 ];
 
@@ -94,7 +94,7 @@ interface Pregunta {
 
 type Definicion = { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] };
 const PREGUNTAS_EXTRA: Partial<Record<Formato, Definicion>> = {};
-const PREGUNTAS: Record<Exclude<Formato, "cancion">, Definicion> = {
+const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video">, Definicion> = {
   web: {
     titulo: "Tu web",
     idea: "¿De qué es la web?",
@@ -147,8 +147,24 @@ PREGUNTAS_EXTRA.cancion = {
   ],
 };
 
+PREGUNTAS_EXTRA.video = {
+  titulo: "Tu vídeo",
+  idea: "¿De qué va el vídeo?",
+  ejemplo: "Un vídeo para mi panadería de masa madre: por qué nuestro pan tarda dos días y que vengan a probarlo",
+  chispa: "Cuéntame la idea. Escribo el guion, pinto y animo cada escena, le pongo voz y música, y compruebo que todo se entiende.",
+  preguntas: [
+    { id: "donde", texto: "¿Dónde lo vas a publicar?", opciones: ["Reels, TikTok o Shorts (vertical)", "YouTube (horizontal)"] },
+    { id: "tipo", texto: "¿Qué tipo de vídeo?", opciones: ["Anuncio de mi negocio", "Explicar algo", "Cuento o historia", "Curiosidades", "Receta o tutorial", "Motivación"] },
+    { id: "imagen", texto: "Aspecto", opciones: ["Foto realista", "Ilustración", "Animación 3D", "Acuarela", "Cómic", "Cine"] },
+    { id: "voz", texto: "Voz", opciones: ["Mujer", "Hombre"] },
+    { id: "tono", texto: "¿Cómo tiene que sonar?", opciones: ["Cercano", "Entusiasta", "Tranquilo", "Misterioso", "Divertido", "Serio"] },
+    { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
+    { id: "detalle", texto: "Algo que tenga que salir", libre: true, opcional: true, ejemplo: "El nombre de la panadería, Lua, y la calle Mayor 12" },
+  ],
+};
+
 const PASOS: Record<string, string> = {
-  diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo",
+  diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo", voz: "Voz",
 };
 
 /** El compositor de una web, app o automatización y su seguimiento en vivo. */
@@ -261,9 +277,10 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     const lista = h("ol", { class: "crear-eventos" });
     const cab = h("div", { class: "sheet-head" }, h("h2", {}, `Creando tu ${info.nombre.toLowerCase()}`), h("span", { class: "pill running" }, "en marcha"));
     vivo.replaceChildren(cab, h("p", { class: "muted small" }, formato === "cancion" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 5 y 15 minutos."
+      : formato === "video" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 10 y 25 minutos."
       : "Puedes cerrar la app: te avisamos cuando esté. Normalmente tarda entre 10 y 40 minutos."), lista);
     queueMicrotask(() => vivo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
-    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : formato === "cancion" ? "Escribo la letra y la grabo. Te cuento cada paso." : "Manos a la obra. Te cuento cada paso.");
+    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : formato === "cancion" ? "Escribo la letra y la grabo. Te cuento cada paso." : formato === "video" ? "Escribo el guion y lo produzco escena a escena. Te cuento cada paso." : "Manos a la obra. Te cuento cada paso.");
     let vistos = 0;
     dejar = app.api.seguir(id, (t: Trabajo) => {
       for (const ev of t.progress.slice(vistos)) lista.append(filaEvento(ev));
@@ -305,6 +322,7 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
   const caja = h("div", { class: "crear-resultado" }, h("h3", {}, titulo));
   if (r?.resumen) caja.append(h("p", { class: "muted" }, r.resumen));
   if (r?.formato === "cancion") caja.append(reproductorCancion(app, r));
+  if (r?.formato === "video") caja.append(reproductorVideo(app, r));
   const botones = h("div", { class: "btn-row crear-botones" });
   if (r?.vista) {
     botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void abrirVista(app, r.vista!, titulo) },
@@ -362,6 +380,44 @@ function reproductorCancion(app: App, r: Resultado): HTMLElement {
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.portada, "La portada no está disponible.") }, "Portada 3000 px")),
     letra,
     h("p", { class: "muted small" }, "Lista para YouTube y para distribuidoras como DistroKid o Amuse (Spotify, Apple Music). Al subirla, marca que está hecha con IA."));
+  return caja;
+}
+
+function reproductorVideo(app: App, r: Resultado): HTMLElement {
+  const vertical = r.orientacion !== "horizontal";
+  const caja = h("div", { class: "video-caja" });
+  const video = h("video", { controls: true, playsinline: true, preload: "none", class: "video-reproductor" + (vertical ? " vertical" : "") }) as HTMLVideoElement;
+  if (r.miniatura) void app.api.url(r.miniatura).then((u) => { video.poster = u; }).catch(() => undefined);
+  if (r.video) void app.api.url(r.video).then((u) => { video.src = u; }).catch(() => video.replaceWith(h("p", { class: "muted small" }, "El vídeo no está disponible.")));
+  const abrirRuta = (ruta: string | undefined, msg: string) => async () => {
+    if (!ruta) return aviso(msg);
+    try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir.")); }
+  };
+  const copiar = h("button", { class: "chip", type: "button" }, "Copiar descripción") as HTMLButtonElement;
+  copiar.addEventListener("click", async () => {
+    if (!r.ficha_video) return aviso("La descripción no está disponible.");
+    try {
+      const f = await (await fetch(await app.api.url(r.ficha_video))).json() as { titulo?: string; descripcion?: string; hashtags?: string[] };
+      const texto = [f.titulo, f.descripcion, (f.hashtags ?? []).map((t) => "#" + t.replace(/^#/, "")).join(" ")].filter(Boolean).join("\n\n");
+      await navigator.clipboard.writeText(texto);
+      copiar.textContent = "Copiada";
+    } catch (e) { aviso(mensajeError(e, "No se pudo copiar.")); }
+  });
+  const guion = h("details", { class: "cancion-letra" }, h("summary", {}, "Ver el guion"));
+  guion.addEventListener("toggle", async () => {
+    if (!guion.open || guion.childElementCount > 1 || !r.guion) return;
+    try { guion.append(h("pre", {}, (await (await fetch(await app.api.url(r.guion))).text()).trim())); }
+    catch { guion.append(h("p", { class: "muted small" }, "No se pudo cargar el guion.")); }
+  });
+  caja.append(video,
+    h("div", { class: "chips" },
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video, "El vídeo no está disponible.") }, "Descargar MP4"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.miniatura, "La miniatura no está disponible.") }, "Miniatura"),
+      copiar),
+    guion,
+    h("p", { class: "muted small" }, vertical
+      ? "Listo para Reels, TikTok y Shorts. Al subirlo, marca que tiene contenido generado con IA."
+      : "Listo para YouTube. Al subirlo, marca que tiene contenido generado con IA (contenido alterado o sintético)."));
   return caja;
 }
 

@@ -891,7 +891,70 @@ def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Vídeo narrado (30 nov): guion con crítica, imágenes (Qwen-Image) animadas con Wan 2.2, voz Qwen3-TTS que el bot
+	oyente comprueba, música de fondo (ACE-Step), subtítulos, -14 LUFS y miniatura. Vertical u horizontal."""
+	from arte.runpod import cliente as hacer_cliente
+	from video import estudio_video as ev
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	detalle = trabajo.get("detail") or {}
+	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
+	donde = " ".join(entrevista.values()).lower()
+	formato = "horizontal" if "horizontal" in donde or "youtube (" in donde else ("vertical" if "vertical" in donde else None)
+	t0 = time.time()
+	gasto = llm.Gasto()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_video_"))
+	cli = voz = None
+	try:
+		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		ep_voz = os.environ.get("RUNPOD_VOZ_ENDPOINT", "")
+		if not ep_voz:
+			raise RuntimeError("Falta el endpoint de voces (RUNPOD_VOZ_ENDPOINT)")
+		voz = hacer_cliente(f"runpod://{ep_voz}")
+		for c in (cli, voz):
+			if hasattr(c, "timeout"):
+				c.timeout = 900.0
+		inf = ev.crear(idea, entrevista, tmp / "video", ev.motores_runpod(cli, voz, gasto), gasto, formato,
+			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000)
+		titulo = str(inf["titulo"])[:60]
+		destino = f"{usuario}/{job}/v1"
+		cadena.evento("subida", "inicio", "Guardando tu vídeo...")
+		archivos: dict = {"formato": "video", "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+			"video": sb.subir(f"{destino}/video.mp4", inf["video"]), "miniatura": sb.subir(f"{destino}/miniatura.jpg", inf["miniatura"]),
+			"ficha_video": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "guion": sb.subir(f"{destino}/guion.txt", inf["guion"]),
+			"subtitulos": sb.subir(f"{destino}/subtitulos.ass", inf["subtitulos"]), "orientacion": inf["formato"], "duracion": inf["duracion"]}
+		from PIL import Image
+		ico = tmp / "icono.png"
+		im = Image.open(inf["miniatura"]).convert("RGB")
+		lado = min(im.size)
+		im.crop(((im.width - lado) // 2, (im.height - lado) // 2, (im.width + lado) // 2, (im.height + lado) // 2)).resize((512, 512)).save(ico)
+		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)
+		cadena.evento("subida", "ok", "Guardado")
+		spec = {"titulo": titulo, "formato": "video", "resumen": inf.get("resumen", ""), "entrevista": entrevista, "escenas": inf.get("escenas")}
+		gpu = float(getattr(cli, "usd", 0.0)) + float(getattr(voz, "usd", 0.0))
+		coste = round(gasto.usd + gpu + (time.time() - t0) * CPU_USD_SEG, 4)
+		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		cadena.evento("fin", "ok", f"«{titulo}» está listo")
+		print(f"[trabajador] video listo {job}: {titulo} ({coste} $)", flush=True)
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		gpu = float(getattr(cli, "usd", 0.0) or 0.0) + float(getattr(voz, "usd", 0.0) or 0.0)
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=round(gasto.usd + gpu, 4), p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "video":
+		return atender_video(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "cancion":
 		return atender_cancion(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") in ("web", "app", "flujo"):

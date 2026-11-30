@@ -1,5 +1,5 @@
 """Recorre «¿Qué creamos hoy?» en la demo (npm run build:demo): elige App, rellena, crea, sigue el trabajo, abre la
-vista previa y la prueba; luego Web y Automatización. Saca capturas a la carpeta que se le pase.
+vista previa y la prueba; luego Web, Automatización, Canción y Vídeo. Saca capturas a la carpeta que se le pase.
 
 	python3 tienda/probar_crear.py <carpeta_capturas>
 """
@@ -141,12 +141,28 @@ def main() -> int:
 			pg.screenshot(path=str(sal / "9_cancion.png"))
 			if not pg.locator(".cancion-audio").get_attribute("src"):
 				fallos.append("la cancion no tiene audio")
+			## Video
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(0).click()
+			pg.wait_for_timeout(1500)
+			pg.locator("button.fmt[data-fmt=video]").click()
+			pg.locator(".crear-composer textarea").first.fill("Un vídeo para mi panadería de masa madre: por qué nuestro pan tarda dos días y que vengan a probarlo")
+			for q in ("Reels, TikTok o Shorts (vertical)", "Anuncio de mi negocio", "Foto realista", "Mujer", "Cercano", "Español"):
+				pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			pg.locator(".crear-composer .btn-brass").click()
+			pg.locator(".crear-resultado .video-reproductor").wait_for(timeout=30000)
+			pg.wait_for_timeout(800)
+			pg.locator(".crear-resultado").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "10_video.png"))
+			if not pg.locator(".video-reproductor").get_attribute("src"):
+				fallos.append("el video no tiene archivo")
+			pg.locator(".video-caja summary").click()
+			pg.locator(".video-caja pre").wait_for(timeout=5000)
 			## Mis creaciones
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
 			pg.wait_for_timeout(1200)
 			pg.screenshot(path=str(sal / "8_creaciones.png"), full_page=True)
-			if pg.locator(".creacion-card").count() < 4:
-				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 4)")
+			if pg.locator(".creacion-card").count() < 5:
+				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 5)")
 			b.close()
 	finally:
 		srv.shutdown()

@@ -62,12 +62,19 @@ export interface Resultado {
   video?: string;
   letra?: string;
   ficha_musica?: string;
+  /** Vídeo narrado: miniatura, ficha para publicar (título, descripción, etiquetas), guion y subtítulos. */
+  miniatura?: string;
+  ficha_video?: string;
+  guion?: string;
+  subtitulos?: string;
+  orientacion?: "vertical" | "horizontal";
+  duracion?: number;
   /** Web o app ya publicada: su dirección. */
   publicada?: { url: string; slug: string; app_id?: string | null; cuando?: string };
 }
 
 /** Lo que se puede crear además de juegos. */
-export type Formato = "web" | "app" | "flujo" | "cancion";
+export type Formato = "web" | "app" | "flujo" | "cancion" | "video";
 
 /** Una automatización instalada en la Nube: su estado, cómo se dispara y lo último que hizo. */
 export interface EstadoFlujo {

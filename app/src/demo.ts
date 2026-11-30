@@ -152,6 +152,17 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [1.2, { paso: "video", estado: "ok", mensaje: "Vídeo con la letra sincronizada listo para YouTube" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Guardada", titulo: "Carmen baila en la cocina" }],
   ],
+  video: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el guion escena a escena" }],
+    [2.0, { paso: "diseno", estado: "info", mensaje: "«El pan que despierta al barrio»: 5 escenas (el director le puso un 7 y lo he reescrito)" }],
+    [1.8, { paso: "voz", estado: "inicio", mensaje: "Grabando la voz del narrador" }],
+    [1.6, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende la voz (peor escena: 8% de error de palabras)" }],
+    [2.2, { paso: "arte", estado: "inicio", mensaje: "Escena 3 de 5: imagen" }],
+    [1.8, { paso: "arte", estado: "ok", mensaje: "5 de 5 escenas con movimiento" }],
+    [1.2, { paso: "musica", estado: "inicio", mensaje: "Componiendo la música de fondo" }],
+    [1.4, { paso: "video", estado: "ok", mensaje: "Vídeo de 31 s listo" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "El pan que despierta al barrio" }],
+  ],
   flujo: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Estoy pensando tu automatización: cuándo salta, qué hace y qué te llega" }],
     [1.6, { paso: "diseno", estado: "info", mensaje: "Automatización «Contestar el formulario»: 4 pasos" }],
@@ -164,6 +175,7 @@ const RESUMEN_CREACION: Record<Formato, string> = {
   web: "Web de una sola página para una panadería de masa madre: portada, horario, encargos por WhatsApp y cómo llegar.",
   app: "App de notas privadas: cada persona ve solo las suyas; el dueño tiene su panel de administración.",
   cancion: "Una rumba alegre para el cumpleaños de Carmen, con voz de mujer, palmas y guitarra.",
+  video: "Por qué el pan de masa madre tarda dos días: un vídeo vertical narrado para Reels y Shorts.",
   flujo: "Cuando alguien rellena tu formulario, la IA le contesta al momento, te llega un aviso y se apunta en tu lista de contactos.",
 };
 
@@ -602,7 +614,7 @@ export class Demo implements Backend {
   }
 
   async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
-    const precio = { web: 90, app: 180, flujo: 25, cancion: 30 }[formato];
+    const precio = { web: 90, app: 180, flujo: 25, cancion: 30, video: 60 }[formato];
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= precio;
@@ -683,7 +695,10 @@ export class Demo implements Backend {
     }
     t.status = "done";
     this.enMarcha.delete(id);
-    t.result = formato === "cancion"
+    t.result = formato === "video"
+      ? { formato, capturas: [], video: "demo/video.mp4", miniatura: "demo/miniatura_video.jpg", guion: "demo/guion.txt", ficha_video: "demo/ficha_video.json",
+        orientacion: "vertical", duracion: 31, resumen: RESUMEN_CREACION[formato] }
+      : formato === "cancion"
       ? { formato, capturas: [], audio: "demo/cancion.mp3", portada: "demo/portada_cancion.webp", letra: "demo/letra.txt", resumen: RESUMEN_CREACION[formato] }
       : formato === "flujo"
       ? { formato, capturas: [], flujo: "demo/flujo.json", resumen: RESUMEN_CREACION[formato] }
@@ -1659,6 +1674,7 @@ export class Demo implements Backend {
     if (ruta === "demo/cancion.mp3") return "musica/galeria.mp3";
     if (ruta === "demo/portada_cancion.webp") return "generos_arte/ritmo.webp";
     if (ruta === "demo/letra.txt") return "demo/letra.txt";
+    if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");
     return u;
