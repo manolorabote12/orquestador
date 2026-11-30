@@ -1423,3 +1423,30 @@ details.faq > p { margin: 0 2px 14px; }
 .crear-publicada { padding: 12px; border-radius: 10px; background: rgba(143, 227, 165, 0.08); border: 1px solid rgba(143, 227, 165, 0.35); display: grid; gap: 6px; }
 .crear-publicada a { color: var(--ok); overflow-wrap: anywhere; }
 .crear-publicada .chips { margin-top: 2px; }
+.flujo-panel { margin-top: 14px; display: grid; gap: 12px; }
+.flujo-encendido { display: flex; align-items: center; gap: 14px; border: 1.5px solid var(--grid-strong); border-radius: 12px; padding: 12px; }
+.flujo-encendido.encendida { border-color: var(--ok); background: rgba(143, 227, 165, 0.06); }
+.flujo-encendido-txt { display: grid; gap: 2px; min-width: 0; }
+.flujo-encendido-txt strong { font-size: 18px; }
+.flujo-interruptor { flex: none; position: relative; width: 60px; height: 34px; border-radius: 17px; border: 0; padding: 0;
+  background: rgba(232, 240, 250, 0.2); cursor: pointer; transition: background 0.15s; }
+.flujo-interruptor[aria-checked="true"] { background: var(--ok); }
+.flujo-bola { position: absolute; top: 4px; left: 4px; width: 26px; height: 26px; border-radius: 50%; background: #fff;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); transition: transform 0.15s; }
+.flujo-interruptor[aria-checked="true"] .flujo-bola { transform: translateX(26px); }
+.flujo-interruptor:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .flujo-interruptor, .flujo-bola { transition: none; } }
+.flujo-bloque { padding: 12px; border-radius: 12px; background: rgba(232, 240, 250, 0.04); border: 1px solid var(--grid-strong); display: grid; gap: 8px; }
+.flujo-bloque h3 { margin: 0; font-family: var(--display); font-size: 19px; letter-spacing: 0.04em; text-transform: uppercase; }
+.flujo-enlace { display: block; font-family: var(--mono); font-size: 12px; padding: 8px; border-radius: 8px; background: var(--paper-deep); overflow-wrap: anywhere; }
+.flujo-pasos-tg { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.flujo-campo { display: grid; gap: 4px; }
+.flujo-campo span { font-size: 13px; color: var(--ink-dim); text-transform: capitalize; }
+.flujo-campo textarea { min-height: 64px; }
+.flujo-prueba { display: grid; gap: 8px; }
+.flujo-envio { padding: 10px; border-radius: 10px; background: #f6f1e6; color: #2a2620; display: grid; gap: 4px; }
+.flujo-envio .tag { color: #6f675c; background: transparent; padding: 0; }
+.flujo-envio p { white-space: pre-wrap; }
+.flujo-historial { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.flujo-historial li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--ok); background: rgba(232, 240, 250, 0.03); }
+.flujo-historial li.mal { border-left-color: var(--err); }

@@ -112,6 +112,20 @@ def main() -> int:
 			pg.locator(".crear-resultado .btn-brass").click()
 			pg.locator(".flujo-pasos").wait_for(timeout=5000)
 			pg.screenshot(path=str(sal / "7_flujo.png"), full_page=True)
+			## Encenderla y conectarla: panel de control en Mis creaciones
+			pg.locator(".btn-encender").click()
+			pg.locator(".flujo-interruptor").wait_for(timeout=8000)
+			pg.locator(".flujo-campo textarea").first.fill("¿Abrís el domingo?")
+			pg.locator(".flujo-campo input").first.fill("ana@ejemplo.es")
+			pg.locator(".flujo-panel button", has_text="Probar ahora").click()
+			pg.locator(".flujo-envio").first.wait_for(timeout=8000)
+			pg.locator(".flujo-envio").first.scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "7c_flujo_prueba.png"))
+			pg.locator(".flujo-interruptor").click()
+			pg.wait_for_timeout(800)
+			if "Encendida" not in pg.locator(".flujo-encendido").inner_text():
+				fallos.append("no se enciende la automatizacion")
+			pg.screenshot(path=str(sal / "7b_flujo_panel.png"), full_page=True)
 			## Mis creaciones
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
 			pg.wait_for_timeout(1200)

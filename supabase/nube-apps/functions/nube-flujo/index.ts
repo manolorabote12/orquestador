@@ -45,8 +45,6 @@ Deno.serve(async (req) => {
   if (id && clave) {
     const { data: f } = await admin.from("nube_flujos").select("*").eq("id", id).maybeSingle();
     if (!f || !igual(String(f.clave), clave)) return json({ error: "No existe" }, 404);
-    if (!f.activo) return json({ error: "Esta automatizacion esta pausada" }, 409);
-    if (!["webhook", "formulario", "telegram"].includes(f.disparador)) return json({ error: "Esta automatizacion no se dispara asi" }, 400);
     let cuerpo: Json = {};
     const tipo = req.headers.get("content-type") ?? "";
     try {
@@ -57,11 +55,22 @@ Deno.serve(async (req) => {
       return json({ error: "Cuerpo no valido" }, 400);
     }
     if (JSON.stringify(cuerpo).length > 100_000) return json({ error: "Demasiados datos" }, 413);
-    if (f.disparador === "telegram") {
+    // Mensajes del bot de Telegram del dueño: el primero que llega fija su chat (para «mandarme un Telegram»).
+    const esTelegram = !!(cuerpo && typeof cuerpo === "object" && "update_id" in (cuerpo as Record<string, unknown>));
+    if (esTelegram) {
       const m = (cuerpo as Record<string, Record<string, Record<string, unknown>>>).message;
-      if (!m?.text) return json({ ok: true });
-      cuerpo = { texto: String(m.text).slice(0, 4000), chat: String(m.chat?.id ?? ""), nombre: String(m.from?.first_name ?? "") };
+      const tg = (f.conexiones?.telegram ?? {}) as { token?: string; chat?: string };
+      if (m?.chat?.id && tg.token && !tg.chat) {
+        await admin.from("nube_flujos").update({ conexiones: { ...(f.conexiones ?? {}), telegram: { ...tg, chat: String(m.chat.id) } } }).eq("id", f.id);
+        await fetch(`https://api.telegram.org/bot${tg.token}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ chat_id: m.chat.id, text: "Conectado: aquí te llegarán los avisos de tu automatización." }) }).catch(() => {});
+        if (f.disparador !== "telegram") return json({ ok: true });
+      }
+      if (f.disparador !== "telegram" || !m?.text) return json({ ok: true });
+      cuerpo = { texto: String(m.text).slice(0, 4000), chat: String(m.chat?.id ?? ""), nombre: String((m.from as Record<string, unknown>)?.first_name ?? "") };
     }
+    if (!f.activo) return json({ error: "Esta automatizacion esta pausada" }, 409);
+    if (!["webhook", "formulario", "telegram"].includes(f.disparador)) return json({ error: "Esta automatizacion no se dispara asi" }, 400);
     // Responde rapido a Telegram y a los formularios; el trabajo sigue en segundo plano.
     const trabajo = correrFlujo(admin, f as Flujo, cuerpo, f.disparador);
     // @ts-ignore EdgeRuntime existe en Supabase

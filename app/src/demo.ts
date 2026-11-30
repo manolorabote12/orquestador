@@ -4,7 +4,7 @@
 import type { MovimientoTuercas, PuestoReto, RetoSemana } from "./api";
 import type { PerfilCreador } from "./creador";
 import type { Opiniones } from "./api";
-import type { Formato } from "./api";
+import type { EstadoFlujo, Formato, PruebaFlujo } from "./api";
 import type { AdmobIds, EstadoCharla, EventoJuego, Gancho, InformeAb, Invitacion, Resena, FilaLiga, Ingresos, FilaMarcador, JuegoEscaparate, MisGanancias, Backend, CuentaApple, EstadoTienda, ModoYoutube, CampanaLz, CuentaPlay, Entrada, MiCampanaLz, PanelLz, PruebaLz, EstadoPlay, Evento, Marketing, Propuesta, Proyecto, Publicar, Resultado, Trabajo } from "./api";
 import guiaPlay from "./demo/guia_play.json";
 import nivelesDemo from "./demo/niveles.json";
@@ -616,6 +616,45 @@ export class Demo implements Backend {
     p.files = { ...p.files, publicada: { url: `https://manolorabote12.github.io/orquestador-web/s/${slug}/`, slug, cuando: new Date().toISOString() } };
     this.guardar();
     return { url: p.files.publicada!.url, slug, primera };
+  }
+
+  private flujosDemo = new Map<string, EstadoFlujo>();
+
+  async flujo(proyectoId: string, accion: "estado" | "activar" | "telegram", extra: Record<string, unknown> = {}) {
+    await espera(500);
+    let e = this.flujosDemo.get(proyectoId);
+    if (!e) {
+      e = { activo: false, disparador: "formulario", cron: null, ultima: null, fallos: 0, creditos: 200,
+        enlace: "https://xsyoszhexeacwiyaisof.supabase.co/functions/v1/nube-flujo?id=demo&clave=demo", telegram: { conectado: false }, ejecuciones: [] };
+      this.flujosDemo.set(proyectoId, e);
+    }
+    if (accion === "activar") e.activo = extra.activo === true;
+    if (accion === "telegram") {
+      if (!/^\d{5,15}:[A-Za-z0-9_-]{30,60}$/.test(String(extra.token ?? "").trim())) throw new ErrorApp("Ese no parece un token de BotFather.");
+      e.telegram = { conectado: true, chat: false };
+      e.bot = "MiPanaderiaBot";
+    }
+    return structuredClone(e);
+  }
+
+  async probarFlujo(proyectoId: string, disparador: Record<string, unknown>): Promise<PruebaFlujo> {
+    await espera(900);
+    const e = this.flujosDemo.get(proyectoId);
+    const mensaje = String(disparador.mensaje ?? "").trim();
+    const correo = String(disparador.correo ?? "").trim();
+    const r: PruebaFlujo = mensaje
+      ? { ok: true, usos_ia: 1, registro: [
+          { paso: "parar_1", tipo: "parar", ok: true, resultado: "sigue" },
+          { paso: "respuesta", tipo: "ia", ok: true, resultado: "¡Hola! Gracias por escribirnos. Sí, abrimos el domingo de 7:30 a 13:00. ¿Te guardamos una hogaza?" },
+          { paso: "correo_3", tipo: "correo", ok: true, resultado: "enviado", simulado: true },
+          { paso: "correo_4", tipo: "correo", ok: true, resultado: "enviado", simulado: true },
+        ], simulados: [
+          { tipo: "correo", que: { para: correo || "cliente@ejemplo.es", asunto: "Gracias por escribirnos", texto: "¡Hola! Gracias por escribirnos. Sí, abrimos el domingo de 7:30 a 13:00. ¿Te guardamos una hogaza?" } },
+          { tipo: "correo", que: { para: "tu correo", asunto: "Nuevo mensaje en la web", texto: `${correo || "cliente@ejemplo.es"} escribió: ${mensaje}` } },
+        ] }
+      : { ok: true, parado: "mensaje vacio", usos_ia: 0, registro: [{ paso: "parar_1", tipo: "parar", ok: true, resultado: "parado" }], simulados: [] };
+    if (e) e.ejecuciones.unshift({ inicio: new Date().toISOString(), ms: 840, ok: r.ok, seco: true, origen: "prueba", error: null, registro: r.registro });
+    return r;
   }
 
   private async crearOtro(id: string, formato: Formato) {

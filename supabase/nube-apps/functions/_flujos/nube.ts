@@ -16,6 +16,10 @@ export interface Flujo {
   definicion: Record<string, unknown>;
   activo: boolean;
   zona: string;
+  /** Flujos de creadores del Orquestador: sin dueño en esta nube, con su correo, sus creditos y sus conexiones. */
+  correo_dueno?: string | null;
+  proyecto?: string | null;
+  conexiones?: { telegram?: { token?: string; chat?: string } } | null;
 }
 
 function correosEn(x: Json): Set<string> {
@@ -26,10 +30,16 @@ export async function correrFlujo(admin: SupabaseClient, f: Flujo, disparador: J
   const t0 = Date.now();
   const CLAVE_IA = await ajuste(admin, "anthropic", "ANTHROPIC_API_KEY");
   const RESEND = await ajuste(admin, "resend", "RESEND_API_KEY");
-  const { data: u } = await admin.auth.admin.getUserById(f.dueno);
-  const correoDueno = (u?.user?.email ?? "").toLowerCase();
-  const { data: tg } = await admin.from("nube_conexiones").select("datos").eq("dueno", f.dueno).eq("tipo", "telegram").maybeSingle();
-  const telegram = (tg?.datos ?? {}) as { token?: string; chat?: string };
+  let correoDueno = (f.correo_dueno ?? "").toLowerCase();
+  let telegram = (f.conexiones?.telegram ?? {}) as { token?: string; chat?: string };
+  if (f.dueno) {
+    const { data: u } = await admin.auth.admin.getUserById(f.dueno);
+    correoDueno = correoDueno || (u?.user?.email ?? "").toLowerCase();
+    if (!telegram.token) {
+      const { data: tg } = await admin.from("nube_conexiones").select("datos").eq("dueno", f.dueno).eq("tipo", "telegram").maybeSingle();
+      telegram = (tg?.datos ?? {}) as { token?: string; chat?: string };
+    }
+  }
   // A quien se puede escribir: al dueno y a los correos que llegaron en el disparador (contestar un formulario).
   // Asi un flujo no sirve para mandar correo a quien no lo ha pedido.
   const permitidos = correosEn(disparador);
@@ -46,7 +56,9 @@ export async function correrFlujo(admin: SupabaseClient, f: Flujo, disparador: J
     async ia(pregunta, op) {
       if (!CLAVE_IA) throw new Error("la IA no esta configurada");
       if (!seco) {
-        const { error } = await admin.rpc("nube_gastar_flujo", { p_dueno: f.dueno, p_creditos: 1 });
+        const { error } = f.proyecto
+          ? await admin.rpc("nube_gastar_flujo_propio", { p_flujo: f.id, p_creditos: 1 })
+          : await admin.rpc("nube_gastar_flujo", { p_dueno: f.dueno, p_creditos: 1 });
         if (error) throw new Error("sin creditos de IA: recarga en el Orquestador");
       }
       let hist: { role: string; content: string }[] = [];

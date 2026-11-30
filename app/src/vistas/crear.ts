@@ -2,7 +2,7 @@
 // (bots de uso, revisor de pantallas, crítico) y las entrega; aquí se piden, se sigue el trabajo en vivo y se ven.
 
 import type { App } from "../main";
-import type { Evento, Formato, Proyecto, Resultado, Trabajo } from "../api";
+import type { EstadoFlujo, Evento, Formato, Proyecto, PruebaFlujo, Resultado, Trabajo } from "../api";
 import { ICONOS, abrir, aviso, h, svg } from "../ui";
 import { mensajeError } from "../errores";
 import { fanfarria, sonar } from "../sonido";
@@ -308,8 +308,8 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
   else if (r?.formato === "app") {
     caja.append(h("p", { class: "muted small" }, "En la vista previa todo se guarda solo en este móvil. Al publicarla, cada persona tendrá su cuenta y sus datos en la nube."));
   }
-  if (r?.formato === "flujo") {
-    caja.append(h("p", { class: "muted small" }, "Encenderla y conectar tu Telegram o tu formulario llega en la próxima versión: ya está probada y guardada."));
+  if (r?.formato === "flujo" && proyectoId) {
+    caja.append(h("button", { class: "btn btn-line btn-encender", type: "button", onclick: () => app.ir("juegos", proyectoId) }, "Encenderla y conectarla"));
   }
   if (proyectoId) caja.dataset.proyecto = proyectoId;
   return caja;
@@ -448,7 +448,156 @@ async function verFlujo(app: App, ruta: string, donde: HTMLElement): Promise<voi
 /** Ficha de una creación en Mis creaciones. */
 export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLElement {
   const r = p.files;
-  return h("section", { class: "sheet" },
-    h("div", { class: "sheet-head" }, h("h2", {}, nombreFormato(r?.formato)), h("button", { class: "chip", type: "button", onclick: volver }, "Volver")),
-    tarjetaResultado(app, p.titulo, r, p.id));
+  const hoja = h("section", { class: "sheet" },
+    h("div", { class: "sheet-head" }, h("h2", {}, nombreFormato(r?.formato)), h("button", { class: "chip", type: "button", onclick: volver }, "Volver")));
+  const tarjeta = tarjetaResultado(app, p.titulo, r, p.id);
+  tarjeta.querySelector(".btn-encender")?.remove();
+  hoja.append(tarjeta);
+  if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
+  return hoja;
+}
+
+// ------------------------------------------------------------------ automatizaciones: encender, conectar, probar, historial
+
+const ORIGEN: Record<string, string> = { hora: "A su hora", formulario: "Formulario", webhook: "Otra app", telegram: "Telegram", manual: "A mano", prueba: "Prueba" };
+
+function panelFlujo(app: App, proyectoId: string, rutaFlujo: string): HTMLElement {
+  const panel = h("section", { class: "flujo-panel", "aria-live": "polite" }, h("p", { class: "muted" }, "Preparando tu automatización…"));
+  let def: { disparador?: { tipo?: string; campos?: { nombre: string; tipo?: string }[] }; pasos?: unknown[] } = {};
+  const usaTelegram = () => def.disparador?.tipo === "telegram" || JSON.stringify(def.pasos ?? []).includes('"tipo":"telegram"');
+
+  function pintar(e: EstadoFlujo) {
+    panel.replaceChildren();
+    // 1 - Encendida o apagada.
+    const interruptor = h("button", { class: "flujo-interruptor", type: "button", role: "switch", "aria-checked": String(e.activo),
+      "aria-label": e.activo ? "Apagar la automatización" : "Encender la automatización" },
+      h("span", { class: "flujo-bola", "aria-hidden": "true" })) as HTMLButtonElement;
+    interruptor.addEventListener("click", async () => {
+      interruptor.disabled = true;
+      try { pintar(await app.api.flujo(proyectoId, "activar", { activo: !e.activo })); sonar(!e.activo ? "exito" : "toque"); }
+      catch (x) { aviso(mensajeError(x, "No se pudo cambiar.")); interruptor.disabled = false; }
+    });
+    panel.append(h("div", { class: "flujo-encendido" + (e.activo ? " encendida" : "") }, interruptor,
+      h("div", { class: "flujo-encendido-txt" }, h("strong", {}, e.activo ? "Encendida" : "Apagada"),
+        h("small", { class: "muted" }, e.activo ? "Funciona sola" + (e.disparador === "hora" && e.cron ? ` (${cronLegible(e.cron)})` : "") + "." : "No hará nada hasta que la enciendas."))));
+    if (e.fallos >= 5) panel.append(h("p", { class: "status err" }, "Se pausó sola porque falló 5 veces seguidas. Mira el historial, pruébala y vuelve a encenderla."));
+    panel.append(h("p", { class: "muted small" }, `Le quedan ${e.creditos} usos de IA.`));
+
+    // 2 - Formulario u otra app: su dirección y un formulario listo para pegar en tu web.
+    if (e.enlace && ["formulario", "webhook"].includes(e.disparador)) {
+      const campos = def.disparador?.campos?.length ? def.disparador.campos : [{ nombre: "correo", tipo: "email" }, { nombre: "mensaje", tipo: "texto" }];
+      const html = `<form action="${e.enlace}" method="post">\n` + campos.map((c) => c.tipo === "texto"
+        ? `  <label>${c.nombre}<br><textarea name="${c.nombre}" required></textarea></label>`
+        : `  <label>${c.nombre}<br><input name="${c.nombre}" type="${c.tipo === "email" ? "email" : "text"}" required></label>`).join("\n") + `\n  <button>Enviar</button>\n</form>`;
+      panel.append(h("div", { class: "flujo-bloque" },
+        h("h3", {}, e.disparador === "formulario" ? "Tu formulario" : "Dirección para otras apps"),
+        h("p", { class: "muted small" }, e.disparador === "formulario"
+          ? "Pega este formulario en tu web (o pídele a tu web del Orquestador que lo lleve). Cada envío pone en marcha la automatización."
+          : "Configura la otra app para que mande sus datos (JSON) a esta dirección."),
+        h("code", { class: "flujo-enlace" }, e.enlace),
+        h("div", { class: "chips" }, botonCopiar("Copiar dirección", e.enlace), e.disparador === "formulario" ? botonCopiar("Copiar formulario HTML", html) : "")));
+    }
+
+    // 3 - Telegram.
+    if (usaTelegram()) {
+      const bloque = h("div", { class: "flujo-bloque" }, h("h3", {}, "Telegram"));
+      if (e.telegram.conectado) {
+        bloque.append(h("p", {}, `Conectado${e.bot ? ` con @${e.bot}` : ""}.`),
+          e.telegram.chat ? h("p", { class: "muted small" }, "Los avisos te llegan a ti.")
+            : h("p", { class: "muted small" }, "Ahora abre tu bot en Telegram y escríbele cualquier cosa: así sabe que los avisos son para ti."));
+      } else {
+        const token = h("input", { type: "text", placeholder: "123456789:AA…", "aria-label": "Token de tu bot", autocomplete: "off" }) as HTMLInputElement;
+        const conectar = h("button", { class: "btn btn-line", type: "button" }, "Conectar") as HTMLButtonElement;
+        conectar.addEventListener("click", async () => {
+          conectar.disabled = true;
+          try { pintar(await app.api.flujo(proyectoId, "telegram", { token: token.value })); sonar("exito"); }
+          catch (x) { aviso(mensajeError(x, "No se pudo conectar.")); conectar.disabled = false; }
+        });
+        bloque.append(h("ol", { class: "flujo-pasos-tg" },
+          h("li", {}, "En Telegram, abre ", h("strong", {}, "@BotFather"), " y escribe /newbot."),
+          h("li", {}, "Ponle un nombre. Te dará un ", h("strong", {}, "token"), " (una línea larga con dos puntos)."),
+          h("li", {}, "Pégalo aquí y pulsa Conectar.")), token, conectar);
+      }
+      panel.append(bloque);
+    }
+
+    // 4 - Probar en seco.
+    const prueba = h("div", { class: "flujo-bloque" }, h("h3", {}, "Probar sin enviar nada"));
+    const entradas: Record<string, HTMLInputElement | HTMLTextAreaElement> = {};
+    const campos = def.disparador?.tipo === "formulario" || def.disparador?.tipo === "webhook"
+      ? (def.disparador.campos?.length ? def.disparador.campos : [{ nombre: "correo", tipo: "email" }, { nombre: "mensaje", tipo: "texto" }])
+      : def.disparador?.tipo === "telegram" ? [{ nombre: "texto", tipo: "texto" }] : [];
+    for (const c of campos) {
+      const el = (c.tipo === "texto" ? h("textarea", { rows: "2" }) : h("input", { type: c.tipo === "email" ? "email" : "text" })) as HTMLInputElement;
+      el.setAttribute("aria-label", c.nombre);
+      el.placeholder = c.nombre === "correo" ? "cliente@ejemplo.es" : c.nombre === "mensaje" || c.nombre === "texto" ? "¿Abrís el domingo?" : c.nombre;
+      entradas[c.nombre] = el;
+      prueba.append(h("label", { class: "flujo-campo" }, h("span", {}, c.nombre), el));
+    }
+    const probar = h("button", { class: "btn btn-line", type: "button" }, "Probar ahora") as HTMLButtonElement;
+    const salida = h("div", { class: "flujo-salida" });
+    probar.addEventListener("click", async () => {
+      probar.disabled = true;
+      probar.textContent = "Probando…";
+      try {
+        const disp: Record<string, string> = {};
+        for (const [k, el] of Object.entries(entradas)) disp[k] = el.value;
+        salida.replaceChildren(resultadoPrueba(await app.api.probarFlujo(proyectoId, disp)));
+        void app.api.flujo(proyectoId, "estado").then((x) => historial.replaceWith(historial = pintarHistorial(x))).catch(() => undefined);
+      } catch (x) { aviso(mensajeError(x, "No se pudo probar.")); }
+      probar.disabled = false;
+      probar.textContent = "Probar ahora";
+    });
+    prueba.append(h("p", { class: "muted small" }, "Lo hace todo de verdad salvo enviar: verás qué correo o mensaje habría salido."), probar, salida);
+    panel.append(prueba);
+
+    // 5 - Historial.
+    let historial = pintarHistorial(e);
+    panel.append(historial);
+  }
+
+  function pintarHistorial(e: EstadoFlujo): HTMLElement {
+    const lista = h("ol", { class: "flujo-historial" });
+    for (const x of e.ejecuciones.slice(0, 10)) {
+      lista.append(h("li", { class: x.ok ? "ok" : "mal" },
+        h("span", { class: "tag" }, new Date(x.inicio).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" })),
+        h("span", {}, ` ${ORIGEN[x.origen] ?? x.origen}${x.seco ? " (prueba)" : ""} · ${x.ok ? "bien" : "falló"}`),
+        x.error ? h("small", { class: "status err" }, x.error.slice(0, 160)) : ""));
+    }
+    return h("div", { class: "flujo-bloque" }, h("h3", {}, "Historial"),
+      e.ejecuciones.length ? lista : h("p", { class: "muted small" }, "Todavía no se ha puesto en marcha."));
+  }
+
+  void (async () => {
+    try {
+      const [estado, d] = await Promise.all([app.api.flujo(proyectoId, "estado"), fetch(await app.api.url(rutaFlujo)).then((x) => x.json()).catch(() => ({}))]);
+      def = d;
+      pintar(estado);
+    } catch (e) {
+      panel.replaceChildren(h("p", { class: "status err" }, mensajeError(e, "No se pudo abrir la automatización.")));
+    }
+  })();
+  return panel;
+}
+
+function botonCopiar(texto: string, valor: string): HTMLButtonElement {
+  const b = h("button", { class: "chip", type: "button" }, texto) as HTMLButtonElement;
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(valor); b.textContent = "Copiado"; setTimeout(() => { b.textContent = texto; }, 1500); }
+    catch { aviso("No se pudo copiar: mantén pulsado para seleccionarlo."); }
+  });
+  return b;
+}
+
+function resultadoPrueba(r: PruebaFlujo): HTMLElement {
+  const caja = h("div", { class: "flujo-prueba" },
+    h("p", { class: r.ok ? "status" : "status err" }, r.ok ? (r.parado ? `Se paró a propósito: ${r.parado}.` : "Ha ido bien.") : `Ha fallado: ${r.error ?? ""}`));
+  for (const s of r.simulados) {
+    const q = s.que as Record<string, string>;
+    if (s.tipo === "correo") caja.append(h("div", { class: "flujo-envio" }, h("small", { class: "tag" }, `Correo a ${q.para}`), h("strong", {}, q.asunto ?? ""), h("p", {}, q.texto ?? "")));
+    else if (s.tipo === "telegram") caja.append(h("div", { class: "flujo-envio" }, h("small", { class: "tag" }, "Telegram"), h("p", {}, q.texto ?? "")));
+    else caja.append(h("div", { class: "flujo-envio" }, h("small", { class: "tag" }, s.tipo), h("p", {}, JSON.stringify(s.que).slice(0, 300))));
+  }
+  if (r.usos_ia) caja.append(h("p", { class: "muted small" }, `Usó la IA ${r.usos_ia} ${r.usos_ia === 1 ? "vez" : "veces"} (las pruebas no gastan).`));
+  return caja;
 }

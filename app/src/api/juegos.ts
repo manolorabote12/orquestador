@@ -62,6 +62,31 @@ export interface Resultado {
 /** Lo que se puede crear además de juegos. */
 export type Formato = "web" | "app" | "flujo";
 
+/** Una automatización instalada en la Nube: su estado, cómo se dispara y lo último que hizo. */
+export interface EstadoFlujo {
+  activo: boolean;
+  disparador: string;
+  cron: string | null;
+  ultima: string | null;
+  fallos: number;
+  creditos: number;
+  /** Dirección para el formulario, otra app o el bot de Telegram. */
+  enlace: string | null;
+  telegram: { conectado: boolean; chat?: boolean };
+  bot?: string;
+  ejecuciones: { inicio: string; ms: number; ok: boolean; seco: boolean; origen: string; error: string | null; registro: { paso: string; tipo: string; ok: boolean; error?: string }[] }[];
+}
+
+/** Lo que pasó en una prueba en seco. */
+export interface PruebaFlujo {
+  ok: boolean;
+  parado?: string;
+  error?: string;
+  usos_ia: number;
+  registro: { paso: string; tipo: string; ok: boolean; resultado?: unknown; error?: string; simulado?: boolean }[];
+  simulados: { tipo: string; que: unknown }[];
+}
+
 export type Estado = "queued" | "running" | "done" | "failed";
 
 export interface Trabajo {
@@ -193,6 +218,9 @@ export interface ApiJuegos {
   encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
   /** Sube una web o app creada a su dirección pública (y da de alta la app en la Nube). */
   publicarCreacion(proyectoId: string): Promise<{ url: string; slug: string; primera: boolean }>;
+  /** Automatizaciones: estado, encender o apagar, conectar Telegram y probar en seco. */
+  flujo(proyectoId: string, accion: "estado" | "activar" | "telegram", extra?: Record<string, unknown>): Promise<EstadoFlujo>;
+  probarFlujo(proyectoId: string, disparador: Record<string, unknown>): Promise<PruebaFlujo>;
   /** Vista previa gratis: la fábrica piensa solo el diseño (un minuto). Se sigue con seguir(job_id). */
   vistaPrevia(idea: string): Promise<{ job_id: string }>;
   /** Guarda gratis el boceto de una vista previa en Mis juegos (borrador: se juega, sin APK). */
@@ -295,6 +323,30 @@ export function supaJuegos(con: Conexion): ApiJuegos {
         throw new ErrorApp(msg);
       }
       return data as { url: string; slug: string; primera: boolean };
+    },
+
+    async flujo(proyectoId: string, accion: "estado" | "activar" | "telegram", extra: Record<string, unknown> = {}) {
+      const { data, error } = await con.sb.functions.invoke("flujo-gestionar", { body: { project_id: proyectoId, accion, ...extra } });
+      if (error) {
+        let msg = "No se pudo hacer ahora mismo.";
+        if (error instanceof FunctionsHttpError) {
+          try { msg = ((await error.context.json()) as { message?: string }).message ?? msg; } catch { /* sin JSON */ }
+        }
+        throw new ErrorApp(msg);
+      }
+      return data as EstadoFlujo;
+    },
+
+    async probarFlujo(proyectoId: string, disparador: Record<string, unknown>) {
+      const { data, error } = await con.sb.functions.invoke("flujo-gestionar", { body: { project_id: proyectoId, accion: "probar", disparador } });
+      if (error) {
+        let msg = "No se pudo probar ahora mismo.";
+        if (error instanceof FunctionsHttpError) {
+          try { msg = ((await error.context.json()) as { message?: string }).message ?? msg; } catch { /* sin JSON */ }
+        }
+        throw new ErrorApp(msg);
+      }
+      return data as PruebaFlujo;
     },
 
     async borrarBoceto(proyectoId: string) {
