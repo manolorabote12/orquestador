@@ -24,6 +24,8 @@ const ok = (n, c, d = '') => { res.push((c ? 'OK    ' : 'FALLO ') + n + (c ? '' 
   for (const i of await pg.$$('input')) { if ((await i.getAttribute('type')) !== 'email') await i.fill('123456').catch(() => {}); }
   ultimoAviso = ''; await pg.click('button:has-text("Entrar")', { timeout: 3000 }).catch(() => {});
   await pg.waitForTimeout(1500);
+  // Con saldo para el juego a medida, el taller abre en ese modo: estas pruebas usan el rápido.
+  await pg.locator('button.chip', { hasText: /Rápido con plantilla|Quick/ }).first().click({ timeout: 3000 }).catch(() => {});
   // Taller: idea corta no deja fabricar.
   await pg.fill('textarea', 'gato');
   ok('taller: idea corta no deja fabricar', await pg.locator('button.btn-brass:has-text("Fabricar")').isDisabled());

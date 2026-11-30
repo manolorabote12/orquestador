@@ -140,6 +140,8 @@ async function clicarTodo(pg, nombre, volver) {
   await entrar(pg);
   // Fabricar un juego para tener ficha.
   donde = 'taller';
+  // Con saldo para el juego a medida, el taller abre en ese modo: estas pruebas usan el rápido.
+  await pg.locator('button.chip', { hasText: /Rápido con plantilla|Quick/ }).first().click({ timeout: 3000 }).catch(() => {});
   await pg.fill('textarea', 'un gato ninja rápido que salta por tejados de noche y aplasta ratas robot');
   const tf = Date.now();
   await pg.click(`button:has-text("${TXT.fabricar}")`);
