@@ -3,7 +3,7 @@
 // Orquestador) y llama al modelo. Va en el proyecto de la Nube (orquestador-apps), con verify_jwt.
 //
 // Secretos: ANTHROPIC_API_KEY. Opcional: NUBE_IA_MODELO (claude-haiku-5-5).
-import { createClient } from "jsr:@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
 const SERVICIO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
