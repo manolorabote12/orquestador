@@ -1,0 +1,2 @@
+Lora (Cyreal), SIL Open Font License 1.1 - https://openfontlicense.org
+Instancias estaticas (400, 700, italica) sacadas de la fuente variable.

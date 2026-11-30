@@ -1,0 +1,97 @@
+{
+ "titulo": "Lía y la nube que no quería llover",
+ "edad": "3-6 años",
+ "idioma": "es",
+ "dedicatoria": "Para todas las niñas y niños que miran al cielo.",
+ "sinopsis": "En el pueblo de Lía no llueve desde hace semanas. Una nube tímida tiene miedo de dejar caer su agua. ¿La ayudará Lía a ser valiente?",
+ "palabras_clave": [
+  "cuento infantil",
+  "nubes",
+  "valentía",
+  "amistad",
+  "lluvia",
+  "pueblo",
+  "3 a 6 años"
+ ],
+ "estilo_visual": "soft watercolor children's book illustration, warm pastel palette, gentle paper texture",
+ "portada": "Lia, a little girl, looks up smiling at a small shy cloud with a face, golden fields, open sky at the top",
+ "personajes": [
+  {
+   "nombre": "Lía",
+   "descripcion": "a six year old girl with curly dark brown hair in two puffs, round glasses, yellow raincoat and red boots"
+  },
+  {
+   "nombre": "Nimbo",
+   "descripcion": "a small fluffy white cloud with rosy cheeks, big shy blue eyes and a tiny smile, floating"
+  }
+ ],
+ "paginas": [
+  {
+   "texto": "En el pueblo de Lía hacía tanto calor que hasta los girasoles agachaban la cabeza.",
+   "ilustracion": "dry village with drooping sunflowers under a hot sun, wide view of the village and the dry golden fields around",
+   "personajes": []
+  },
+  {
+   "texto": "Lía miraba el cielo cada mañana con sus botas rojas puestas, por si acaso.",
+   "ilustracion": "Lia sitting on a fence looking at the sky, wide view of the village and the dry golden fields around",
+   "personajes": [
+    "Lía"
+   ]
+  },
+  {
+   "texto": "Un día vio una nube pequeñita escondida detrás de la montaña.",
+   "ilustracion": "Lia pointing at a tiny cloud hiding behind a mountain, wide view of the village and the dry golden fields around",
+   "personajes": [
+    "Lía",
+    "Nimbo"
+   ]
+  },
+  {
+   "texto": "—¿Por qué no llueves? —preguntó Lía. —Me da miedo —susurró la nube—. ¿Y si mi agua no sirve para nada?",
+   "ilustracion": "Lia talking to the shy cloud, wide view of the village and the dry golden fields around",
+   "personajes": [
+    "Nimbo",
+    "Lía"
+   ]
+  },
+  {
+   "texto": "Lía le enseñó los girasoles tristes, el río seco y a los patos sin charcos.",
+   "ilustracion": "Lia showing the cloud the dry river and sad ducks, wide view of the village and the dry golden fields around",
+   "personajes": [
+    "Lía",
+    "Nimbo"
+   ]
+  },
+  {
+   "texto": "—Tu agua es justo lo que falta —le dijo—. Prueba con una gota, solo una.",
+   "ilustracion": "Lia holding out her hand under the cloud, wide view of the village and the dry golden fields around",
+   "personajes": [
+    "Lía",
+    "Nimbo"
+   ]
+  },
+  {
+   "texto": "La nube cerró los ojos, respiró hondo y dejó caer una gota. Plic.",
+   "ilustracion": "a single raindrop falling on Lia's glasses, wide view of the village and the dry golden fields around",
+   "personajes": [
+    "Nimbo",
+    "Lía"
+   ]
+  },
+  {
+   "texto": "Plic, plic, plic. Los girasoles levantaron la cabeza y los patos aplaudieron con las alas.",
+   "ilustracion": "rain over the fields, sunflowers rising, happy ducks, wide view of the village and the dry golden fields around",
+   "personajes": [
+    "Nimbo"
+   ]
+  },
+  {
+   "texto": "Desde entonces, cuando hace calor, Lía se pone las botas rojas y saluda a su amiga del cielo.",
+   "ilustracion": "Lia jumping in puddles waving at the smiling cloud, wide view of the village and the dry golden fields around",
+   "personajes": [
+    "Lía",
+    "Nimbo"
+   ]
+  }
+ ]
+}
