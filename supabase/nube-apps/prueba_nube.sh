@@ -15,7 +15,7 @@ do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
 end $$;
 create schema auth;
-create table auth.users (id uuid primary key, email text);
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz default now());
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth to anon, authenticated, service_role;
@@ -29,9 +29,13 @@ insert into auth.users values
   ('00000000-0000-0000-0000-0000000000d1', 'dueno@x.es'),
   ('00000000-0000-0000-0000-0000000000a1', 'ana@x.es'),
   ('00000000-0000-0000-0000-0000000000b1', 'beto@x.es'),
-  ('00000000-0000-0000-0000-0000000000c1', 'carla@x.es');
+  ('00000000-0000-0000-0000-0000000000c1', 'carla@x.es'),
+  ('00000000-0000-0000-0000-0000000000e1', 'Pepa@x.es'),
+  ('00000000-0000-0000-0000-0000000000e2', 'nadie@x.es');
+update auth.users set email_confirmed_at = null where email = 'nadie@x.es';
 SQL
 q -f 001_nube.sql >/dev/null
+q -f 004_duenos.sql >/dev/null
 
 q <<'SQL'
 insert into public.nube_apps (id, dueno, nombre, slug, esquema) values
@@ -56,6 +60,8 @@ como() {
     ana) sub=00000000-0000-0000-0000-0000000000a1 ;;
     beto) sub=00000000-0000-0000-0000-0000000000b1 ;;
     carla) sub=00000000-0000-0000-0000-0000000000c1 ;;
+    pepa) sub=00000000-0000-0000-0000-0000000000e1 ;;
+    nadie) sub=00000000-0000-0000-0000-0000000000e2 ;;
   esac
   psql -U postgres -d $DB -qAt -v ON_ERROR_STOP=1 -c "begin; set local role $rol; set local request.jwt.claim.sub = '$sub'; $1; commit;" 2>&1 \
     | grep -v '^\(BEGIN\|SET\|COMMIT\)$' | sed 's/^psql:.*ERROR: */ERROR: /' | tr '\n' ' ' | sed 's/ *$//' || true
@@ -126,6 +132,17 @@ espera "el servidor cobra IA" "1" "$(q -c "select public.nube_gastar_ia('$A', nu
 espera "sin creditos, no hay IA" "ERROR:*creditos*" "$(q -c "select public.nube_gastar_ia('$A', null, 'chat', 2)" 2>&1 | sed 's/^psql:.*ERROR: */ERROR: /')"
 
 espera "nadie se devuelve creditos desde el movil" "ERROR:*" "$(como dueno "select public.nube_devolver_ia('$A', 100)")"
+
+# Dueño por correo: la fabrica crea la app sin dueño; la reclama quien entra con ese correo confirmado.
+C=55555555-5555-5555-5555-555555555555
+q -c "insert into public.nube_apps (id, dueno, nombre, slug, correo_dueno, esquema) values ('$C', null, 'Pepa', 'pepa', 'pepa@x.es', '{\"colecciones\": {\"notas\": {\"leer\": \"propios\", \"escribir\": \"propios\"}}}')" >/dev/null
+q -c "insert into public.nube_apps (id, dueno, nombre, slug, correo_dueno, esquema) values ('66666666-6666-6666-6666-666666666666', null, 'Nadie', 'nadie', 'nadie@x.es', '{}')" >/dev/null
+espera "otra persona entra antes: es usuaria, no dueña" "usuario" "$(como ana "select public.nube_unirse('$C')")"
+espera "ana no ve la lista (no es admin)" "ERROR:*" "$(como ana "select count(*) from public.nube_miembros_lista('$C')")"
+espera "pepa (correo confirmado, otra mayuscula) reclama su app" "dueno" "$(como pepa "select public.nube_unirse('$C')")"
+espera "la app ya tiene dueña" "00000000-0000-0000-0000-0000000000e1" "$(q -c "select dueno from public.nube_apps where id='$C'")"
+espera "pepa ve la lista de miembros" "2" "$(como pepa "select count(*) from public.nube_miembros_lista('$C')")"
+espera "sin confirmar el correo no se reclama" "usuario" "$(como nadie "select public.nube_unirse('66666666-6666-6666-6666-666666666666')")"
 
 echo
 if [[ $FALLOS -eq 0 ]]; then echo "TODO BIEN"; else echo "FALLOS: $FALLOS"; exit 1; fi

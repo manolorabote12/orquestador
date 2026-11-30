@@ -607,6 +607,17 @@ export class Demo implements Backend {
     return { job_id: t.id, credits: this.s.tuercas };
   }
 
+  async publicarCreacion(proyectoId: string) {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p || !p.files.formato || p.files.formato === "flujo") throw new ErrorApp("Esto no se puede publicar como web.");
+    await espera(1200);
+    const slug = p.files.publicada?.slug ?? `${p.titulo.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-demo`;
+    const primera = !p.files.publicada;
+    p.files = { ...p.files, publicada: { url: `https://manolorabote12.github.io/orquestador-web/s/${slug}/`, slug, cuando: new Date().toISOString() } };
+    this.guardar();
+    return { url: p.files.publicada!.url, slug, primera };
+  }
+
   private async crearOtro(id: string, formato: Formato) {
     if (this.enMarcha.has(id)) return;
     this.enMarcha.add(id);
@@ -624,7 +635,7 @@ export class Demo implements Backend {
     this.enMarcha.delete(id);
     t.result = formato === "flujo"
       ? { formato, capturas: [], flujo: "demo/flujo.json", resumen: RESUMEN_CREACION[formato] }
-      : { formato, capturas: [], vista: `demo/vista_${formato}.json`, sitio: undefined, resumen: RESUMEN_CREACION[formato] };
+      : { formato, capturas: [], vista: `demo/vista_${formato}.json`, sitio: `demo/sitio_${formato}.zip`, resumen: RESUMEN_CREACION[formato] };
     const ahora = new Date().toISOString();
     const titulo = t.titulo ?? "Mi creación";
     const p: ProyectoDemo = { id: "p-" + t.id, titulo, version: 1, files: t.result, updated_at: ahora,

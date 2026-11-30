@@ -1420,3 +1420,6 @@ details.faq > p { margin: 0 2px 14px; }
 .vista-escena { flex: 1; min-height: 0; display: flex; justify-content: center; padding: 12px; overflow: auto; }
 .vista-marco { width: min(390px, 100%); height: 100%; border: 0; border-radius: 18px; background: #fff; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
 .vista-pc .vista-marco { width: 100%; max-width: 1280px; border-radius: 10px; }
+.crear-publicada { padding: 12px; border-radius: 10px; background: rgba(143, 227, 165, 0.08); border: 1px solid rgba(143, 227, 165, 0.35); display: grid; gap: 6px; }
+.crear-publicada a { color: var(--ok); overflow-wrap: anywhere; }
+.crear-publicada .chips { margin-top: 2px; }

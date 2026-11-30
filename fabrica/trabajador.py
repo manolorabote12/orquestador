@@ -814,6 +814,9 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 				for f in sorted(publicada.rglob("*")):
 					if f.is_file():
 						z.write(f, f.relative_to(publicada).as_posix())
+			if formato == "app":
+				cfg_app = json.loads((carpeta / "libre" / "orq" / "config.json").read_text(encoding="utf-8"))
+				archivos["esquema"] = cfg_app.get("esquema", {})
 			archivos["sitio"] = sb.subir(f"{destino}/{re.sub(r'[^a-z0-9]+', '_', titulo.lower()).strip('_')[:30] or 'sitio'}.zip", zf)
 			for f in sorted((carpeta / "build" / "libre_fotos").glob("*_1.png"))[:6]:
 				archivos["capturas"].append(sb.subir(f"{destino}/capturas/{f.name}", f))

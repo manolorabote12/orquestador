@@ -292,6 +292,9 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
     botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void abrirVista(app, r.vista!, titulo) },
       r.formato === "app" ? "Probar la app" : "Ver la web"));
   }
+  if (proyectoId && r?.sitio && (r.formato === "web" || r.formato === "app")) {
+    botones.append(botonPublicar(app, proyectoId, r, caja));
+  }
   if (r?.sitio) {
     botones.append(h("button", { class: "btn btn-line", type: "button", onclick: async () => {
       try { await abrir(await app.api.url(r.sitio!)); } catch (e) { aviso(mensajeError(e, "No se pudo descargar.")); }
@@ -301,16 +304,51 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
     botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void verFlujo(app, r.flujo!, caja) }, "Ver cómo funciona"));
   }
   if (botones.childElementCount) caja.append(botones);
-  if (r?.formato === "web" || r?.formato === "app") {
-    caja.append(h("p", { class: "muted small" }, r.formato === "app"
-      ? "En la vista previa todo se guarda solo en este móvil. Al publicarla, cada persona tendrá su cuenta y sus datos en la nube."
-      : "La publicación con tu propia dirección llega en la próxima versión. Mientras, puedes descargarla y subirla a cualquier alojamiento."));
+  if (r?.publicada) caja.append(enlacePublicado(r.publicada.url, r.formato === "app"));
+  else if (r?.formato === "app") {
+    caja.append(h("p", { class: "muted small" }, "En la vista previa todo se guarda solo en este móvil. Al publicarla, cada persona tendrá su cuenta y sus datos en la nube."));
   }
   if (r?.formato === "flujo") {
     caja.append(h("p", { class: "muted small" }, "Encenderla y conectar tu Telegram o tu formulario llega en la próxima versión: ya está probada y guardada."));
   }
   if (proyectoId) caja.dataset.proyecto = proyectoId;
   return caja;
+}
+
+function enlacePublicado(url: string, esApp: boolean): HTMLElement {
+  const copiar = h("button", { class: "chip", type: "button" }, "Copiar enlace") as HTMLButtonElement;
+  copiar.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(url); copiar.textContent = "Copiado"; } catch { aviso(url); }
+  });
+  return h("div", { class: "crear-publicada" },
+    h("p", {}, h("strong", {}, "Publicada en "), h("a", { href: url, target: "_blank", rel: "noopener" }, url.replace(/^https:\/\//, ""))),
+    h("div", { class: "chips" }, h("button", { class: "chip", type: "button", onclick: () => void abrir(url) }, "Abrir"), copiar),
+    h("p", { class: "muted small" }, esApp
+      ? "Entra en ella con el correo de tu cuenta del Orquestador: al confirmar el correo serás la dueña o el dueño y verás su panel. Tarda un par de minutos en estar en línea la primera vez."
+      : "Tarda un par de minutos en estar en línea la primera vez. Compártela donde quieras."));
+}
+
+function botonPublicar(app: App, proyectoId: string, r: Resultado, caja: HTMLElement): HTMLButtonElement {
+  const b = h("button", { class: "btn btn-line", type: "button" }, r.publicada ? "Volver a publicar" : "Publicar") as HTMLButtonElement;
+  b.addEventListener("click", async () => {
+    b.disabled = true;
+    const antes = b.textContent;
+    b.textContent = "Publicando…";
+    try {
+      const res = await app.api.publicarCreacion(proyectoId);
+      caja.querySelector(".crear-publicada")?.remove();
+      caja.append(enlacePublicado(res.url, r.formato === "app"));
+      r.publicada = { url: res.url, slug: res.slug };
+      b.textContent = "Volver a publicar";
+      sonar("exito");
+    } catch (e) {
+      aviso(mensajeError(e, "No se pudo publicar."));
+      b.textContent = antes;
+    } finally {
+      b.disabled = false;
+    }
+  });
+  return b;
 }
 
 /** Abre una web o app creada dentro de un marco aislado (no puede tocar nada del Orquestador). */

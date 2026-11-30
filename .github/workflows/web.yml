@@ -16,8 +16,8 @@ permissions:
   pages: write
   id-token: write
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: sitios
+  cancel-in-progress: false
 jobs:
   publicar:
     runs-on: ubuntu-latest
@@ -128,6 +128,9 @@ jobs:
           test -n "$LLAVE" || { echo "Falta el secreto ORQ_WEB_DEPLOY_KEY (vuelve a lanzar conectar.py)"; exit 1; }
           mkdir -p ~/.ssh && printf '%s\n' "$LLAVE" > ~/.ssh/web && chmod 600 ~/.ssh/web
           ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          # Los sitios publicados por los usuarios (s/) viven en ese repositorio: se conservan.
+          GIT_SSH_COMMAND="ssh -i ~/.ssh/web -o IdentitiesOnly=yes" git clone -q --depth 1 "git@github.com:$REPO.git" /tmp/web_actual || true
+          if [ -d /tmp/web_actual/s ]; then rm -rf web/s && cp -r /tmp/web_actual/s web/s; fi
           cd web && touch .nojekyll && git init -q -b main && git add -A
           git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "Web $GITHUB_SHA"
           GIT_SSH_COMMAND="ssh -i ~/.ssh/web -o IdentitiesOnly=yes" git push -qf "git@github.com:$REPO.git" main

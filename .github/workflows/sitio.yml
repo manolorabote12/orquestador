@@ -1,0 +1,66 @@
+name: "Sitio"
+# Sube una web o app creada por el Estudio a la web pública: <repositorio de la web>/s/<slug>/ (GitHub Pages).
+# Lo lanza la función publicar-creacion con la carpeta lista (zip firmado de Supabase) y, si es una app, su nube.
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "Carpeta (a-z, 0-9 y guiones)"
+        required: true
+      zip:
+        description: "Enlace firmado al .zip de la web"
+        required: true
+      nube:
+        description: "Apps: JSON con url, clave y app_id de la Nube"
+        required: false
+        default: ""
+
+concurrency:
+  group: sitios
+  cancel-in-progress: false
+
+jobs:
+  subir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Comprobar y descargar
+        env:
+          SLUG: ${{ inputs.slug }}
+          ZIP: ${{ inputs.zip }}
+          NUBE: ${{ inputs.nube }}
+        run: |
+          [[ "$SLUG" =~ ^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$ ]] || { echo "::error::slug no valido"; exit 1; }
+          [[ "$ZIP" =~ ^https://[a-z0-9]+\.supabase\.co/storage/v1/object/sign/ ]] || { echo "::error::el zip no viene de nuestra nube"; exit 1; }
+          curl -sSfL --max-filesize 60000000 -o /tmp/sitio.zip "$ZIP"
+          mkdir -p /tmp/sitio && unzip -q /tmp/sitio.zip -d /tmp/sitio
+          test -f /tmp/sitio/index.html || { echo "::error::el zip no tiene index.html"; exit 1; }
+          # Nada que se pueda ejecutar en el servidor ni enlaces raros: solo archivos de web.
+          find /tmp/sitio -type l -delete
+          find /tmp/sitio -type f ! -regex '.*\.\(html\|css\|js\|json\|webmanifest\|svg\|png\|jpe?g\|webp\|gif\|ico\|txt\|woff2?\|mp3\|ogg\|mp4\|webm\)$' -print -delete
+          if [ -n "$NUBE" ]; then
+            test -f /tmp/sitio/orq/config.json || { echo "::error::es una app pero no tiene orq/config.json"; exit 1; }
+            echo "$NUBE" | jq -e '.url and .clave and .app_id' > /dev/null
+            jq --argjson n "$NUBE" '. + {url: $n.url, clave: $n.clave, app_id: $n.app_id}' /tmp/sitio/orq/config.json > /tmp/config.json
+            mv /tmp/config.json /tmp/sitio/orq/config.json
+          fi
+          du -sh /tmp/sitio
+      - name: Publicar
+        env:
+          LLAVE: ${{ secrets.ORQ_WEB_DEPLOY_KEY }}
+          REPO: ${{ vars.ORQ_WEB_REPO }}
+          SLUG: ${{ inputs.slug }}
+        run: |
+          test -n "$LLAVE" && test -n "$REPO" || { echo "::error::Falta ORQ_WEB_DEPLOY_KEY u ORQ_WEB_REPO"; exit 1; }
+          mkdir -p ~/.ssh && printf '%s\n' "$LLAVE" > ~/.ssh/web && chmod 600 ~/.ssh/web
+          ssh-keyscan github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/web -o IdentitiesOnly=yes"
+          git clone -q --depth 1 "git@github.com:$REPO.git" /tmp/web
+          cd /tmp/web
+          rm -rf "s/$SLUG" && mkdir -p s && cp -r /tmp/sitio "s/$SLUG"
+          touch .nojekyll
+          git add -A
+          git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "Sitio $SLUG" || { echo "Sin cambios"; exit 0; }
+          for i in 1 2 3; do git push -q origin HEAD:main && break; git pull -q --rebase origin main; done
+          rm -f ~/.ssh/web
+          echo "::notice::Publicado en s/$SLUG"

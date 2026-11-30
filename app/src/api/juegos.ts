@@ -55,6 +55,8 @@ export interface Resultado {
   flujo?: string;
   /** Lo que es, en una o dos frases. */
   resumen?: string;
+  /** Web o app ya publicada: su dirección. */
+  publicada?: { url: string; slug: string; app_id?: string | null; cuando?: string };
 }
 
 /** Lo que se puede crear además de juegos. */
@@ -189,6 +191,8 @@ export interface ApiJuegos {
   encargarLibre(idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
   /** Una web, una app o una automatización a medida (el estudio la crea, la prueba y la entrega). */
   encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
+  /** Sube una web o app creada a su dirección pública (y da de alta la app en la Nube). */
+  publicarCreacion(proyectoId: string): Promise<{ url: string; slug: string; primera: boolean }>;
   /** Vista previa gratis: la fábrica piensa solo el diseño (un minuto). Se sigue con seguir(job_id). */
   vistaPrevia(idea: string): Promise<{ job_id: string }>;
   /** Guarda gratis el boceto de una vista previa en Mis juegos (borrador: se juega, sin APK). */
@@ -275,6 +279,22 @@ export function supaJuegos(con: Conexion): ApiJuegos {
         throw new ErrorApp(msg);
       }
       return data as { job_id: string; credits: number };
+    },
+
+    async publicarCreacion(proyectoId: string) {
+      const { data, error } = await con.sb.functions.invoke("publicar-creacion", { body: { project_id: proyectoId } });
+      if (error) {
+        let msg = "No se pudo publicar.";
+        if (error instanceof FunctionsHttpError) {
+          try {
+            msg = ((await error.context.json()) as { message?: string }).message ?? msg;
+          } catch {
+            /* respuesta sin JSON */
+          }
+        }
+        throw new ErrorApp(msg);
+      }
+      return data as { url: string; slug: string; primera: boolean };
     },
 
     async borrarBoceto(proyectoId: string) {

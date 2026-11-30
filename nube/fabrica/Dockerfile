@@ -67,7 +67,8 @@ RUN pip3 install --no-cache-dir --break-system-packages \
 
 # 4b - Webs, apps y automatizaciones (30 nov): navegador para el revisor y los bots de uso (Playwright + Chromium) y
 #      Node 22 para el motor de flujos (el mismo .ts que corre en las Edge Functions).
-RUN pip3 install --no-cache-dir --break-system-packages playwright \
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 xz-utils && rm -rf /var/lib/apt/lists/* \
+    && pip3 install --no-cache-dir --break-system-packages playwright \
     && python3 -m playwright install --with-deps chromium \
     && wget -q https://nodejs.org/dist/v22.21.1/node-v22.21.1-linux-x64.tar.xz -O /tmp/node.tar.xz \
     && tar -xJf /tmp/node.tar.xz -C /opt && ln -s /opt/node-v22.21.1-linux-x64/bin/node /usr/local/bin/node \
