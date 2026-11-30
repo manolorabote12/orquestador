@@ -200,9 +200,13 @@ def cantar(c: dict, cliente, flujo: dict, carpeta: Path, semilla: int, transcrip
 		if mejor and mejor[2]["wer"] <= 0.25:
 			break
 	if mejor is None:
-		raise CancionError("Ninguna toma sonó bien: " + "; ".join(", ".join(t["problemas"]) for t in informe["tomas"]))
+		e = CancionError("Ninguna toma sonó bien: " + "; ".join(", ".join(t["problemas"]) for t in informe["tomas"]))
+		e.informe = informe
+		raise e
 	if mejor[2]["wer"] > MAX_WER:
-		raise CancionError(f"La voz no se entiende bien en ninguna toma (error de palabras {mejor[2]['wer']:.0%})")
+		e = CancionError(f"La voz no se entiende bien en ninguna toma (error de palabras {mejor[2]['wer']:.0%})")
+		e.informe = informe
+		raise e
 	informe["elegida"] = mejor[2]["toma"]
 	return mejor[0], mejor[1], informe
 

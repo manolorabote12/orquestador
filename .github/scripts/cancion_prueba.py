@@ -44,6 +44,7 @@ def main() -> int:
 		ok = True
 	except Exception as e:  # noqa: BLE001
 		inf["error"] = str(e)[:500]
+		inf["tomas"] = getattr(e, "informe", None)
 		ok = False
 	(out / "informe.json").write_text(json.dumps(inf, indent=1, ensure_ascii=False), encoding="utf-8")
 	print(json.dumps(inf, ensure_ascii=False)[:1500])
