@@ -1,0 +1,205 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "fmt_juego_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43000,
+   "recorte": true,
+   "prompt": "a chunky game controller with a glowing cyan play triangle and a tiny golden star",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_juego_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43001,
+   "recorte": true,
+   "prompt": "a chunky game controller with a glowing cyan play triangle and a tiny golden star",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_pc_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43007,
+   "recorte": true,
+   "prompt": "a small retro computer monitor with a glowing cyan game world on the screen and a golden keyboard",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_pc_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43008,
+   "recorte": true,
+   "prompt": "a small retro computer monitor with a glowing cyan game world on the screen and a golden keyboard",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_web_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43014,
+   "recorte": true,
+   "prompt": "a glowing cyan globe wrapped by a golden browser window frame",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_web_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43015,
+   "recorte": true,
+   "prompt": "a glowing cyan globe wrapped by a golden browser window frame",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_app_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43021,
+   "recorte": true,
+   "prompt": "a smartphone with glowing cyan app tiles on the screen and a golden frame",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_app_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43022,
+   "recorte": true,
+   "prompt": "a smartphone with glowing cyan app tiles on the screen and a golden frame",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_flujo_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43028,
+   "recorte": true,
+   "prompt": "three golden gears connected by glowing cyan lightning arrows in a loop",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_flujo_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43029,
+   "recorte": true,
+   "prompt": "three golden gears connected by glowing cyan lightning arrows in a loop",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_cancion_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43035,
+   "recorte": true,
+   "prompt": "a golden microphone with glowing cyan music notes floating around",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_cancion_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43036,
+   "recorte": true,
+   "prompt": "a golden microphone with glowing cyan music notes floating around",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_video_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43042,
+   "recorte": true,
+   "prompt": "a golden clapperboard with a glowing cyan play button",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_video_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43043,
+   "recorte": true,
+   "prompt": "a golden clapperboard with a glowing cyan play button",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_libro_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43049,
+   "recorte": true,
+   "prompt": "an open golden storybook with glowing cyan magic pages and sparkles",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_libro_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43050,
+   "recorte": true,
+   "prompt": "an open golden storybook with glowing cyan magic pages and sparkles",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "cab_crear_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 44000,
+   "recorte": false,
+   "prompt": "wide banner: a magical inventor workshop at night where a glowing golden portal creates games, websites, phone apps, music notes and books floating out of it",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "cab_crear_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 44001,
+   "recorte": false,
+   "prompt": "wide banner: a magical inventor workshop at night where a glowing golden portal creates games, websites, phone apps, music notes and books floating out of it",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "cab_creaciones_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 44007,
+   "recorte": false,
+   "prompt": "wide banner: a cozy night gallery shelf with glowing showcases of a game, a website, a phone app, a book and a music record under glass domes",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "cab_creaciones_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 44008,
+   "recorte": false,
+   "prompt": "wide banner: a cozy night gallery shelf with glowing showcases of a game, a website, a phone app, a book and a music record under glass domes",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  }
+ ]
+}
