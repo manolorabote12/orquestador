@@ -2,7 +2,7 @@
 // (bots de uso, revisor de pantallas, crítico) y las entrega; aquí se piden, se sigue el trabajo en vivo y se ven.
 
 import type { App } from "../main";
-import type { EstadoFlujo, Evento, Formato, Proyecto, PruebaFlujo, Resultado, Trabajo } from "../api";
+import type { EstadoFlujo, Evento, Formato, PromoCreacion, Proyecto, PruebaFlujo, PublicacionPlan, Resultado, Trabajo } from "../api";
 import { ICONOS, abrir, aviso, h, svg } from "../ui";
 import { mensajeError } from "../errores";
 import { fanfarria, sonar } from "../sonido";
@@ -605,7 +605,128 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   tarjeta.querySelector(".btn-encender")?.remove();
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
+  if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));
   return hoja;
+}
+
+// ------------------------------------------------------------------ piloto de marketing (30 nov)
+
+const FORMATOS_PROMO: Formato[] = ["video", "cancion", "libro", "web", "app"];
+/** Dónde se publica cada red (se abre en otra pestaña; nunca publicamos por la persona). */
+const WEB_RED: Record<string, string> = {
+  tiktok: "https://www.tiktok.com/upload", instagram: "https://www.instagram.com/", youtube_shorts: "https://studio.youtube.com/",
+  facebook: "https://www.facebook.com/", x: "https://x.com/compose/post", bluesky: "https://bsky.app/", threads: "https://www.threads.net/",
+  linkedin: "https://www.linkedin.com/feed/", pinterest: "https://www.pinterest.com/pin-creation-tool/", whatsapp_estados: "https://web.whatsapp.com/",
+  telegram: "https://web.telegram.org/",
+};
+const NOMBRE_FORMATO_PUB: Record<string, string> = { clip: "Clip", carrusel: "Carrusel", imagen: "Imagen", historia: "Historia", texto: "Solo texto" };
+
+function leerHechos(id: string): number[] {
+  try { return JSON.parse(localStorage.getItem(`promo-hechos-${id}`) ?? "[]") as number[]; } catch { return []; }
+}
+function guardarHechos(id: string, dias: number[]) {
+  try { localStorage.setItem(`promo-hechos-${id}`, JSON.stringify(dias)); } catch { /* sin almacenamiento: no pasa nada */ }
+}
+
+function panelPromo(app: App, p: Proyecto): HTMLElement {
+  const panel = h("section", { class: "promo-panel", "aria-live": "polite" });
+  const promo = (p.files as { marketing?: unknown } | null)?.marketing as PromoCreacion | undefined;
+  if (!promo || promo.tipo !== "promo") {
+    const boton = h("button", { class: "btn btn-brass", type: "button" }, "Preparar el lanzamiento · 20 tuercas") as HTMLButtonElement;
+    const estado = h("p", { class: "muted small" }, "Un plan de 14 días para redes con los textos listos para pegar, 2 clips verticales, un carrusel, una imagen y una historia. Tú publicas: nunca lo hacemos por ti.");
+    boton.addEventListener("click", async () => {
+      boton.disabled = true;
+      try {
+        const r = await app.api.marketing(p.id, "no");
+        void app.refrescarTuercas();
+        const parar = app.api.seguir(r.job_id, async (t) => {
+          const ultimo = t.progress[t.progress.length - 1];
+          if (ultimo) estado.textContent = ultimo.mensaje;
+          if (t.status === "done") {
+            parar();
+            sonar("exito");
+            try { panel.replaceWith(panelPromo(app, await app.api.proyecto(p.id))); } catch { estado.textContent = "Listo: vuelve a abrir la creación para verlo."; }
+          } else if (t.status === "failed") {
+            parar();
+            estado.textContent = t.refunded ? "No se pudo preparar; te hemos devuelto las tuercas." : "No se pudo preparar.";
+            boton.disabled = false;
+          }
+        });
+      } catch (e) {
+        aviso(mensajeError(e, "No se pudo encargar el lanzamiento."));
+        boton.disabled = false;
+      }
+    });
+    panel.append(h("h3", {}, "Promocionar"), estado, boton);
+    return panel;
+  }
+  const plan = promo.plan;
+  const hechos = new Set(leerHechos(p.id));
+  const abrirRuta = (ruta: string) => async () => {
+    try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir.")); }
+  };
+  const copiar = (texto: string, b: HTMLButtonElement, hecho = "Copiado") => async () => {
+    try { await navigator.clipboard.writeText(texto); b.textContent = hecho; } catch { aviso("No se pudo copiar: mantén pulsado el texto para copiarlo."); }
+  };
+  const recursoDe = (pub: PublicacionPlan): string | undefined =>
+    pub.recurso === "clip_1" ? promo.clips[0] : pub.recurso === "clip_2" ? promo.clips[1] : pub.recurso === "carrusel" ? promo.zip
+      : pub.recurso === "cuadrada" ? promo.cuadrada : pub.recurso === "historia" ? promo.historia : undefined;
+
+  const bio = h("button", { class: "chip", type: "button" }, "Copiar bio") as HTMLButtonElement;
+  bio.addEventListener("click", copiar(plan.bio, bio, "Bio copiada"));
+  panel.append(h("h3", {}, "Tu lanzamiento"),
+    h("p", { class: "promo-promesa" }, plan.promesa),
+    h("p", { class: "muted small" }, "Para: " + plan.publico),
+    h("div", { class: "chips" }, bio,
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(promo.zip) }, "Descargar todo"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(promo.calendario) }, "Calendario")));
+
+  // Recursos: los clips se ven aquí mismo; el carrusel en miniatura.
+  const galeria = h("div", { class: "promo-galeria" });
+  promo.clips.forEach((c, i) => {
+    const v = h("video", { class: "promo-clip", controls: true, playsinline: true, preload: "none", "aria-label": `Clip ${i + 1}` }) as HTMLVideoElement;
+    void app.api.url(c).then((u) => { v.src = u; }).catch(() => v.remove());
+    void app.api.url(promo.historia).then((u) => { v.poster = u; }).catch(() => undefined);
+    galeria.append(v);
+  });
+  promo.carrusel.slice(0, 5).forEach((c, i) => {
+    const im = h("img", { class: "promo-lamina", alt: `Lámina ${i + 1} del carrusel`, loading: "lazy" }) as HTMLImageElement;
+    void app.api.url(c).then((u) => { im.src = u; }).catch(() => im.remove());
+    galeria.append(im);
+  });
+  panel.append(galeria);
+
+  // Calendario: la siguiente sin hacer, destacada.
+  const lista = h("ol", { class: "promo-dias" });
+  const pintarDias = () => {
+    lista.replaceChildren();
+    const siguiente = plan.calendario.find((d) => !hechos.has(d.dia))?.dia;
+    for (const d of plan.calendario) {
+      const hecho = hechos.has(d.dia);
+      const bCopiar = h("button", { class: "chip", type: "button" }, "Copiar texto") as HTMLButtonElement;
+      bCopiar.addEventListener("click", copiar(d.texto_final, bCopiar));
+      const rec = recursoDe(d);
+      const marcar = h("button", { class: "chip promo-hecho", type: "button", "aria-pressed": String(hecho) }, hecho ? "Hecho" : "Marcar como hecho") as HTMLButtonElement;
+      marcar.addEventListener("click", () => {
+        if (hechos.has(d.dia)) hechos.delete(d.dia); else hechos.add(d.dia);
+        guardarHechos(p.id, [...hechos]);
+        pintarDias();
+      });
+      lista.append(h("li", { class: "promo-dia" + (hecho ? " hecho" : "") + (d.dia === siguiente ? " siguiente" : "") },
+        h("div", { class: "promo-dia-cab" },
+          h("strong", {}, d.dia === siguiente ? `Hoy toca · día ${d.dia}` : `Día ${d.dia}`),
+          h("span", { class: "muted small" }, `${d.red_nombre} · ${d.hora} · ${NOMBRE_FORMATO_PUB[d.formato] ?? d.formato}`)),
+        h("p", { class: "promo-texto" }, d.texto_final),
+        h("div", { class: "chips" }, bCopiar,
+          ...(rec ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(rec) }, d.formato === "carrusel" ? "Bajar láminas" : "Bajar recurso")] : []),
+          ...(WEB_RED[d.red] ? [h("button", { class: "chip", type: "button", onclick: () => void abrir(WEB_RED[d.red]) }, `Abrir ${d.red_nombre}`)] : []),
+          marcar)));
+    }
+  };
+  pintarDias();
+  panel.append(h("h4", {}, "Calendario de 14 días"), lista);
+  if (plan.no_hacer?.length) panel.append(h("details", { class: "promo-nohacer" }, h("summary", {}, "Qué no hacer"), h("ul", {}, ...plan.no_hacer.map((x) => h("li", {}, x)))));
+  return panel;
 }
 
 // ------------------------------------------------------------------ automatizaciones: encender, conectar, probar, historial

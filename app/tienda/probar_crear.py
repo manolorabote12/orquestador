@@ -180,6 +180,23 @@ def main() -> int:
 			pg.screenshot(path=str(sal / "8_creaciones.png"), full_page=True)
 			if pg.locator(".creacion-card").count() < 6:
 				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 6)")
+			## Piloto de marketing del cuento: plan de 14 días
+			pg.locator(".creacion-card", has_text="Lía").first.click()
+			pg.wait_for_timeout(800)
+			pg.locator(".promo-panel button", has_text="Preparar el lanzamiento").click()
+			pg.locator(".promo-dias").wait_for(timeout=30000)
+			pg.wait_for_timeout(800)
+			pg.locator(".promo-panel").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "12_promo.png"))
+			if pg.locator(".promo-dia").count() != 12:
+				fallos.append(f"el plan tiene {pg.locator('.promo-dia').count()} días (esperaba 12)")
+			if "día 1" not in pg.locator(".promo-dia.siguiente").inner_text():
+				fallos.append("no destaca el primer día como «Hoy toca»")
+			pg.locator(".promo-dia.siguiente button", has_text="Marcar como hecho").click()
+			if "día 2" not in pg.locator(".promo-dia.siguiente").inner_text():
+				fallos.append("al marcar un día como hecho no pasa al siguiente")
+			pg.locator(".promo-dia.siguiente").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "12b_promo_dia2.png"))
 			b.close()
 	finally:
 		srv.shutdown()

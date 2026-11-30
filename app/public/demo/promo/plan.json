@@ -1,0 +1,206 @@
+{
+ "publico": "Madres, padres y docentes de niños de 3 a 6 años que leen un cuento antes de dormir y buscan historias para hablar de emociones",
+ "promesa": "Un cuento corto para hablar del miedo y de ser valiente",
+ "angulos": [
+  "La hora de dormir",
+  "Hablar de emociones",
+  "Cómo se hizo"
+ ],
+ "carrusel": [
+  "Una nube tímida que no se atrevía a llover",
+  "Lía, botas rojas y mucha paciencia",
+  "Un pueblo con sed",
+  "Plic, plic, plic",
+  "Léelo esta noche con tus peques"
+ ],
+ "bio": "Cuentos ilustrados para leer en voz alta y hablar de emociones. Nuevo: Lía y la nube que no quería llover.",
+ "llamada": "Léelo gratis",
+ "calendario": [
+  {
+   "dia": 1,
+   "red": "instagram",
+   "formato": "carrusel",
+   "recurso": "carrusel",
+   "texto": "Una nube tímida que no se atrevía a llover. Una niña con botas rojas que la ayuda a ser valiente. Así empieza nuestro nuevo cuento ilustrado para leer con peques de 3 a 6 años. ¿Te lo leemos esta noche?",
+   "hashtags": [
+    "cuentoinfantil",
+    "libroilustrado",
+    "leerconniños",
+    "cuentosparadormir"
+   ],
+   "hora": "20:30",
+   "objetivo": "Presentar el cuento con el gancho",
+   "texto_final": "Una nube tímida que no se atrevía a llover. Una niña con botas rojas que la ayuda a ser valiente. Así empieza nuestro nuevo cuento ilustrado para leer con peques de 3 a 6 años. ¿Te lo leemos esta noche?\n\n#cuentoinfantil #libroilustrado #leerconniños #cuentosparadormir",
+   "red_nombre": "Instagram"
+  },
+  {
+   "dia": 2,
+   "red": "tiktok",
+   "formato": "clip",
+   "recurso": "clip_1",
+   "texto": "Cuando tu peque tiene miedo de intentar algo nuevo… este cuento ayuda. Lía y Nimbo, la nube que no quería llover.",
+   "hashtags": [
+    "booktok",
+    "cuentoinfantil",
+    "crianza"
+   ],
+   "hora": "21:00",
+   "objetivo": "Alcance: que lo vean familias nuevas",
+   "texto_final": "Cuando tu peque tiene miedo de intentar algo nuevo… este cuento ayuda. Lía y Nimbo, la nube que no quería llover.\n\n#booktok #cuentoinfantil #crianza",
+   "red_nombre": "TikTok"
+  },
+  {
+   "dia": 3,
+   "red": "facebook",
+   "formato": "imagen",
+   "recurso": "cuadrada",
+   "texto": "Hemos hecho un cuento para hablar del miedo sin asustar: Lía y la nube que no quería llover. Nueve páginas, acuarela y un final que deja hablar. ¿A qué le tenían miedo tus peques a esa edad?",
+   "hashtags": [
+    "cuentoinfantil",
+    "emociones"
+   ],
+   "hora": "20:00",
+   "objetivo": "Conversación: que comenten",
+   "texto_final": "Hemos hecho un cuento para hablar del miedo sin asustar: Lía y la nube que no quería llover. Nueve páginas, acuarela y un final que deja hablar. ¿A qué le tenían miedo tus peques a esa edad?\n\n#cuentoinfantil #emociones",
+   "red_nombre": "Facebook"
+  },
+  {
+   "dia": 4,
+   "red": "whatsapp_estados",
+   "formato": "historia",
+   "recurso": "historia",
+   "texto": "Cuento nuevo para leer esta noche 🌧️ Lía y la nube que no quería llover. Pídemelo y te lo paso.",
+   "hashtags": [],
+   "hora": "19:30",
+   "objetivo": "Llegar a la familia y amigos cercanos",
+   "texto_final": "Cuento nuevo para leer esta noche 🌧️ Lía y la nube que no quería llover. Pídemelo y te lo paso.",
+   "red_nombre": "Estados de WhatsApp"
+  },
+  {
+   "dia": 5,
+   "red": "pinterest",
+   "formato": "imagen",
+   "recurso": "cuadrada",
+   "texto": "Cuento ilustrado en acuarela para 3-6 años sobre el miedo y la valentía: Lía y la nube que no quería llover.",
+   "hashtags": [
+    "cuentosinfantiles",
+    "acuarela",
+    "lecturainfantil"
+   ],
+   "hora": "18:00",
+   "objetivo": "Búsquedas de madres y docentes",
+   "texto_final": "Cuento ilustrado en acuarela para 3-6 años sobre el miedo y la valentía: Lía y la nube que no quería llover.\n\n#cuentosinfantiles #acuarela #lecturainfantil",
+   "red_nombre": "Pinterest"
+  },
+  {
+   "dia": 6,
+   "red": "instagram",
+   "formato": "historia",
+   "recurso": "historia",
+   "texto": "¿Lo has leído ya con tus peques? Cuéntame qué parte les gustó más.",
+   "hashtags": [
+    "cuentoinfantil"
+   ],
+   "hora": "21:15",
+   "objetivo": "Que respondan y se acuerden del cuento",
+   "texto_final": "¿Lo has leído ya con tus peques? Cuéntame qué parte les gustó más.\n\n#cuentoinfantil",
+   "red_nombre": "Instagram"
+  },
+  {
+   "dia": 7,
+   "red": "tiktok",
+   "formato": "clip",
+   "recurso": "clip_2",
+   "texto": "Detrás de las páginas: así hicimos que Lía saliera igual en todo el cuento.",
+   "hashtags": [
+    "booktok",
+    "ilustracion",
+    "detrasdecamaras"
+   ],
+   "hora": "20:45",
+   "objetivo": "Curiosidad por cómo se hizo",
+   "texto_final": "Detrás de las páginas: así hicimos que Lía saliera igual en todo el cuento.\n\n#booktok #ilustracion #detrasdecamaras",
+   "red_nombre": "TikTok"
+  },
+  {
+   "dia": 8,
+   "red": "threads",
+   "formato": "texto",
+   "recurso": "ninguno",
+   "texto": "Pregunta para familias: ¿qué cuento os pedían una y otra vez a la hora de dormir? Estamos preparando el siguiente y queremos ideas.",
+   "hashtags": [
+    "crianza"
+   ],
+   "hora": "21:30",
+   "objetivo": "Escuchar al público",
+   "texto_final": "Pregunta para familias: ¿qué cuento os pedían una y otra vez a la hora de dormir? Estamos preparando el siguiente y queremos ideas.\n\n#crianza",
+   "red_nombre": "Threads"
+  },
+  {
+   "dia": 10,
+   "red": "instagram",
+   "formato": "clip",
+   "recurso": "clip_1",
+   "texto": "Plic, plic, plic. Los girasoles levantaron la cabeza 🌻 Un cuento corto para leer en cinco minutos antes de dormir.",
+   "hashtags": [
+    "cuentosparadormir",
+    "leerconniños",
+    "libroilustrado"
+   ],
+   "hora": "20:30",
+   "objetivo": "Volver a enseñarlo a quien no lo vio",
+   "texto_final": "Plic, plic, plic. Los girasoles levantaron la cabeza 🌻 Un cuento corto para leer en cinco minutos antes de dormir.\n\n#cuentosparadormir #leerconniños #libroilustrado",
+   "red_nombre": "Instagram"
+  },
+  {
+   "dia": 11,
+   "red": "facebook",
+   "formato": "carrusel",
+   "recurso": "carrusel",
+   "texto": "Para docentes de infantil: un cuento corto sobre el miedo y la valentía, ideal para la asamblea. Lía y la nube que no quería llover.",
+   "hashtags": [
+    "educacioninfantil",
+    "cuentosparaelaula"
+   ],
+   "hora": "17:30",
+   "objetivo": "Llegar a colegios",
+   "texto_final": "Para docentes de infantil: un cuento corto sobre el miedo y la valentía, ideal para la asamblea. Lía y la nube que no quería llover.\n\n#educacioninfantil #cuentosparaelaula",
+   "red_nombre": "Facebook"
+  },
+  {
+   "dia": 13,
+   "red": "pinterest",
+   "formato": "imagen",
+   "recurso": "cuadrada",
+   "texto": "Lía y la nube que no quería llover: cuento ilustrado para hablar de emociones con peques.",
+   "hashtags": [
+    "educacionemocional",
+    "cuentosinfantiles"
+   ],
+   "hora": "18:00",
+   "objetivo": "Búsquedas que duran meses",
+   "texto_final": "Lía y la nube que no quería llover: cuento ilustrado para hablar de emociones con peques.\n\n#educacionemocional #cuentosinfantiles",
+   "red_nombre": "Pinterest"
+  },
+  {
+   "dia": 14,
+   "red": "instagram",
+   "formato": "carrusel",
+   "recurso": "carrusel",
+   "texto": "Gracias a todas las familias que lo habéis leído esta semana. Si aún no lo tienes, pídelo por mensaje: te lo mandamos en PDF para leer o imprimir.",
+   "hashtags": [
+    "cuentoinfantil",
+    "libroilustrado"
+   ],
+   "hora": "20:30",
+   "objetivo": "Cerrar recordando cómo conseguirlo",
+   "texto_final": "Gracias a todas las familias que lo habéis leído esta semana. Si aún no lo tienes, pídelo por mensaje: te lo mandamos en PDF para leer o imprimir.\n\n#cuentoinfantil #libroilustrado",
+   "red_nombre": "Instagram"
+  }
+ ],
+ "no_hacer": [
+  "Prometer que «quita los miedos»: ayuda a hablar de ellos",
+  "Publicar el cuento entero gratis en redes antes de que lo pidan",
+  "Etiquetar a colegios o maestras sin conocerlas"
+ ]
+}

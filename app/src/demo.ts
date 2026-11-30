@@ -5,7 +5,7 @@ import type { MovimientoTuercas, PuestoReto, RetoSemana } from "./api";
 import type { PerfilCreador } from "./creador";
 import type { Opiniones } from "./api";
 import type { EstadoFlujo, Formato, PruebaFlujo } from "./api";
-import type { AdmobIds, EstadoCharla, EventoJuego, Gancho, InformeAb, Invitacion, Resena, FilaLiga, Ingresos, FilaMarcador, JuegoEscaparate, MisGanancias, Backend, CuentaApple, EstadoTienda, ModoYoutube, CampanaLz, CuentaPlay, Entrada, MiCampanaLz, PanelLz, PruebaLz, EstadoPlay, Evento, Marketing, Propuesta, Proyecto, Publicar, Resultado, Trabajo } from "./api";
+import type { AdmobIds, EstadoCharla, EventoJuego, Gancho, InformeAb, Invitacion, Resena, FilaLiga, Ingresos, FilaMarcador, JuegoEscaparate, MisGanancias, Backend, CuentaApple, EstadoTienda, ModoYoutube, CampanaLz, CuentaPlay, Entrada, MiCampanaLz, PromoCreacion, PanelLz, PruebaLz, EstadoPlay, Evento, Marketing, Propuesta, Proyecto, Publicar, Resultado, Trabajo } from "./api";
 import guiaPlay from "./demo/guia_play.json";
 import nivelesDemo from "./demo/niveles.json";
 import type { NivelesJuego } from "./editor";
@@ -87,6 +87,15 @@ const GUION_SUBIR: [number, Evento][] = [
   [0.4, { paso: "subida_play", estado: "inicio", mensaje: "Subiendo a Google Play..." }],
   [1.6, { paso: "subida_play", estado: "inicio", mensaje: "Poniendo textos, icono, gráfico destacado y capturas..." }],
   [1.2, { paso: "subida_play", estado: "ok", mensaje: "En Google Play" }],
+];
+
+const GUION_PROMO: [number, Evento][] = [
+  [0.5, { paso: "preparar", estado: "ok", mensaje: "Listo para preparar la promoción" }],
+  [0.4, { paso: "guion", estado: "inicio", mensaje: "Preparando el plan de lanzamiento de 14 días" }],
+  [2.2, { paso: "guion", estado: "ok", mensaje: "12 publicaciones en 6 redes: Facebook, Instagram, Pinterest, Threads, TikTok, Estados de WhatsApp" }],
+  [0.4, { paso: "montaje", estado: "inicio", mensaje: "Haciendo los clips, el carrusel y las imágenes" }],
+  [2.6, { paso: "montaje", estado: "ok", mensaje: "2 clips verticales, carrusel de 5 láminas, imagen cuadrada e historia" }],
+  [0.5, { paso: "subida", estado: "ok", mensaje: "Guardada" }],
 ];
 
 const GUION_MARKETING: [number, Evento][] = [
@@ -1606,12 +1615,33 @@ export class Demo implements Backend {
     const t = this.s.trabajos.find((x) => x.id === id);
     if (!t) return;
     t.status = "running";
-    for (const [seg, ev] of GUION_MARKETING) {
+    const fmt = this.s.proyectos.find((x) => x.id === t.project_id)?.files?.formato;
+    const esCreacion = !!fmt && ["video", "cancion", "libro", "web", "app"].includes(fmt);
+    for (const [seg, ev] of esCreacion ? GUION_PROMO : GUION_MARKETING) {
       await espera(seg * 1000);
       t.progress = [...t.progress, { ...ev, t: Date.now() / 1000 }];
       this.avisar(t);
     }
     const p = this.s.proyectos.find((x) => x.id === t.project_id)!;
+    // Creaciones (vídeo, canción, cuento, web, app): piloto de marketing con el plan de 14 días.
+    if (p.files?.formato && ["video", "cancion", "libro", "web", "app"].includes(p.files.formato)) {
+      let plan: PromoCreacion["plan"];
+      try { plan = await (await fetch("demo/promo/plan.json")).json() as PromoCreacion["plan"]; }
+      catch { t.status = "failed"; t.error = "demo"; this.enMarcha.delete(id); this.avisar(t); return; }
+      const promo: PromoCreacion = { tipo: "promo", plan, clips: ["demo/promo/clip_1.mp4", "demo/promo/clip_2.mp4"],
+        carrusel: [1, 2, 3, 4, 5].map((i) => `demo/promo/carrusel_${i}.jpg`), cuadrada: "demo/promo/cuadrada.jpg", historia: "demo/promo/historia.jpg",
+        calendario: "demo/promo/plan.json", zip: "demo/promo/plan.json" };
+      p.files = { ...p.files, marketing: promo as unknown as Marketing };
+      const v = p.versiones.find((x) => x.version === p.version);
+      if (v) v.files = p.files;
+      t.status = "done";
+      this.enMarcha.delete(id);
+      t.result = { capturas: [], marketing: promo as unknown as Marketing };
+      t.progress = [...t.progress, { paso: "fin", estado: "ok", mensaje: "Tu lanzamiento de 14 días está listo", t: Date.now() / 1000 }];
+      this.guardar();
+      this.avisar(t);
+      return;
+    }
     const mk = { ...MARKETING_DEMO, ...(this.youtubePedido !== "no" && this.s.youtube ? { youtube: { modo: this.youtubePedido,
       videos: MARKETING_DEMO.videos.map((v, i) => ({ estilo: v.estilo, id: `demo${i}`, url: "https://youtube.com/shorts/demo" })) } } : {}) };
     p.files = { ...p.files, marketing: mk };
@@ -1688,6 +1718,7 @@ export class Demo implements Backend {
     if (ruta === "demo/cancion.mp3") return "musica/galeria.mp3";
     if (ruta === "demo/portada_cancion.webp") return "generos_arte/ritmo.webp";
     if (ruta === "demo/letra.txt") return "demo/letra.txt";
+    if (/^demo\/promo\/[a-z_0-9]+\.(mp4|jpg|json)$/.test(ruta)) return ruta;
     if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");

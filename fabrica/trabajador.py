@@ -409,8 +409,89 @@ def _bajar_referencia(sb: Supabase, usuario: str, proyecto_id: str, proyecto: Pa
 	img.convert("RGBA").save(destino, "PNG")
 
 
+FORMATOS_PROMO = ("video", "cancion", "libro", "web", "app")
+
+
+def atender_promo(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Piloto de marketing de una creación (vídeo, canción, cuento, web o app): plan de 14 días y recursos para redes
+	hechos con lo que la creación ya tiene. Se guarda como el marketing de los juegos (projects.files.marketing)."""
+	from marketing import promo_creacion as pc
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	f = trabajo.get("project_files") or {}
+	fmt = str(f.get("formato"))
+	gasto = llm.Gasto()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_promo_"))
+	try:
+		cadena.evento("preparar", "inicio", "Reuniendo lo que ya tiene tu creación...")
+
+		def bajar(ruta: str | None, nombre: str) -> Path | None:
+			if not ruta:
+				return None
+			try:
+				return sb.bajar(ruta, tmp / nombre)
+			except Exception as e:  # noqa: BLE001 - un archivo que falta no para el resto
+				print(f"[trabajador] promo: no se pudo bajar {ruta}: {e}", flush=True)
+				return None
+		a: dict = {}
+		if fmt == "video":
+			a["principal"] = bajar(f.get("miniatura"), "miniatura.jpg")
+			a["video"] = bajar(f.get("video"), "video.mp4")
+		elif fmt == "cancion":
+			a["principal"] = bajar(f.get("portada"), "portada.jpg")
+			a["audio"] = bajar(f.get("audio"), "audio.mp3")
+		elif fmt == "libro":
+			ilus = [p for p in (bajar(r, f"ilus_{k:02d}.jpg") for k, r in enumerate((f.get("ilustraciones") or [])[:7])) if p]
+			a["principal"] = ilus[0] if ilus else bajar(f.get("portada"), "portada.jpg")
+			a["imagenes"] = ilus[1:] or ilus
+			a["video"] = bajar(f.get("video"), "video_cuento.mp4")
+		else:
+			caps = [p for p in (bajar(r, f"cap_{k}.png") for k, r in enumerate((f.get("capturas") or [])[:6])) if p]
+			a["principal"] = caps[0] if caps else bajar(f.get("icono"), "icono.png")
+			a["imagenes"] = caps
+		if not a.get("principal"):
+			raise RuntimeError("La creación no tiene imágenes con las que preparar la promoción")
+		a = {k: v for k, v in a.items() if v}
+		titulo = str(f.get("titulo") or "")
+		if not titulo:
+			try:
+				filas = json.loads(sb._peticion("GET", f"/rest/v1/projects?id=eq.{trabajo['project_id']}&select=title", None, "application/json") or b"[]")
+				titulo = str((filas[0] if filas else {}).get("title") or "")
+			except Exception:  # noqa: BLE001
+				titulo = ""
+		c = {"formato": fmt, "titulo": titulo or "Mi creación", "resumen": f.get("resumen", ""), "idioma": "es",
+			"url": (f.get("publicada") or {}).get("url") if isinstance(f.get("publicada"), dict) else None,
+			"detalles": {k: f.get(k) for k in ("duracion", "orientacion", "paginas") if f.get(k)}}
+		cadena.evento("preparar", "ok", "Listo para preparar la promoción")
+		r = pc.crear(c, a, tmp / "promo", gasto, avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje))
+		version = int(trabajo.get("project_version") or 1)
+		carpeta = f"{usuario}/{trabajo['project_id']}/v{version}/marketing"
+		cadena.evento("subida", "inicio", "Guardando la promoción...")
+		archivos = {"tipo": "promo", "plan": r["plan"], "version": version,
+			"clips": [sb.subir(f"{carpeta}/{p.name}", p) for p in r["clips"]],
+			"carrusel": [sb.subir(f"{carpeta}/{p.name}", p) for p in r["carrusel"]],
+			"cuadrada": sb.subir(f"{carpeta}/cuadrada.png", r["cuadrada"]), "historia": sb.subir(f"{carpeta}/historia.png", r["historia"]),
+			"calendario": sb.subir(f"{carpeta}/calendario.md", r["calendario_md"]), "zip": sb.subir(f"{carpeta}/promo.zip", r["zip"])}
+		cadena.evento("subida", "ok", "Guardada")
+		sb.rpc("complete_marketing_job", p_job=job, p_cost_usd=round(gasto.usd, 4), p_files=archivos)
+		print(f"[trabajador] promo lista {job} ({fmt}, {gasto.usd:.3f} $)", flush=True)
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=round(gasto.usd, 4), p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender_marketing(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	"""Videos para redes: baja la version actual, el estudio de marketing hace 3 clips y se suben."""
+	if str((trabajo.get("project_files") or {}).get("formato")) in FORMATOS_PROMO:
+		return atender_promo(sb, trabajo, opciones)
 	from marketing import estudio
 	job = trabajo["job_id"]
 	usuario = trabajo["user_id"]
@@ -800,7 +881,7 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		titulo = str(inf.get("titulo") or titulo)[:60]
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardándolo en la nube...")
-		archivos: dict = {"formato": formato, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400]}
+		archivos: dict = {"formato": formato, "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400]}
 		if formato == "flujo":
 			archivos["flujo"] = sb.subir(f"{destino}/flujo.json", carpeta / "flujo.json")
 		else:
@@ -866,7 +947,7 @@ def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu canción...")
 		nombre = re.sub(r"[^a-z0-9]+", "_", titulo.lower()).strip("_")[:30] or "cancion"
-		archivos: dict = {"formato": "cancion", "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+		archivos: dict = {"formato": "cancion", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
 			"audio": sb.subir(f"{destino}/{nombre}.mp3", inf["mp3"]), "wav": sb.subir(f"{destino}/{nombre}.wav", inf["wav"]),
 			"portada": sb.subir(f"{destino}/portada_3000.jpg", inf["portada"]), "video": sb.subir(f"{destino}/video_letra.mp4", inf["video"]),
 			"letra": sb.subir(f"{destino}/letra.txt", inf["letra"]), "ficha_musica": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
@@ -923,7 +1004,7 @@ def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		titulo = str(inf["titulo"])[:60]
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu vídeo...")
-		archivos: dict = {"formato": "video", "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+		archivos: dict = {"formato": "video", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
 			"video": sb.subir(f"{destino}/video.mp4", inf["video"]), "miniatura": sb.subir(f"{destino}/miniatura.jpg", inf["miniatura"]),
 			"ficha_video": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "guion": sb.subir(f"{destino}/guion.txt", inf["guion"]),
 			"subtitulos": sb.subir(f"{destino}/subtitulos.ass", inf["subtitulos"]), "orientacion": inf["formato"], "duracion": inf["duracion"]}
@@ -986,7 +1067,7 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		titulo = str(inf["titulo"])[:60]
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu libro...")
-		archivos: dict = {"formato": "libro", "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400], "paginas": inf["paginas"],
+		archivos: dict = {"formato": "libro", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400], "paginas": inf["paginas"],
 			"pdf": sb.subir(f"{destino}/cuento.pdf", inf["pdf"]), "pdf_imprenta": sb.subir(f"{destino}/cuento_imprenta.pdf", inf["pdf_imprenta"]),
 			"epub": sb.subir(f"{destino}/cuento.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
 			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"])}
@@ -995,6 +1076,15 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		if inf.get("video"):
 			archivos["video"] = sb.subir(f"{destino}/video_cuento.mp4", inf["video"])
 		from PIL import Image
+		## Ilustraciones en JPEG (para el piloto de marketing: carrusel y clips).
+		ilus = []
+		for k, f in enumerate([tmp / "libro" / "trabajo" / "portada.png"] + sorted((tmp / "libro" / "trabajo").glob("pagina_*.png"))):
+			j = tmp / f"ilus_{k:02d}.jpg"
+			im = Image.open(f).convert("RGB")
+			im.thumbnail((1080, 1080))
+			im.save(j, "JPEG", quality=88)
+			ilus.append(sb.subir(f"{destino}/ilustraciones/{k:02d}.jpg", j))
+		archivos["ilustraciones"] = ilus
 		ico = tmp / "icono.png"
 		Image.open(tmp / "libro" / "trabajo" / "portada.png").convert("RGB").resize((512, 512)).save(ico)
 		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)

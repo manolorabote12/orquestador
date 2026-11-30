@@ -23,6 +23,28 @@ export interface Marketing {
   youtube?: { modo: string; videos: { estilo: string; id: string; url: string }[]; error?: string };
 }
 
+/** Piloto de marketing de una creación (30 nov): plan de 14 días y recursos para redes. */
+export interface PublicacionPlan {
+  dia: number;
+  red: string;
+  red_nombre: string;
+  formato: "clip" | "carrusel" | "imagen" | "historia" | "texto";
+  recurso: string;
+  texto_final: string;
+  hora: string;
+  objetivo?: string;
+}
+export interface PromoCreacion {
+  tipo: "promo";
+  plan: { publico: string; promesa: string; angulos: string[]; bio: string; llamada: string; no_hacer: string[]; calendario: PublicacionPlan[] };
+  clips: string[];
+  carrusel: string[];
+  cuadrada: string;
+  historia: string;
+  calendario: string;
+  zip: string;
+}
+
 export type ModoYoutube = "no" | "oculto" | "publico";
 
 /** Un paso de la guía de publicación en Google Play (lo genera la fábrica: fabrica/play/cuestionarios.py). */
