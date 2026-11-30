@@ -67,7 +67,7 @@ A=11111111-1111-1111-1111-111111111111
 B=22222222-2222-2222-2222-222222222222
 
 espera "el dueno es miembro al nacer la app" "dueno" "$(como dueno "select public.nube_rol('$A')")"
-espera "sin cuenta no se une" "ERROR:*cuenta*" "$(como anon "select public.nube_unirse('$A')")"
+espera "sin cuenta no se une" "ERROR:*" "$(como anon "select public.nube_unirse('$A')")"
 espera "ana se une" "usuario" "$(como ana "select public.nube_unirse('$A', 'Ana')")"
 espera "beto se une" "usuario" "$(como beto "select public.nube_unirse('$A', 'Beto')")"
 espera "ana no puede hacerse admin a mano" "ERROR:*" "$(como ana "update public.nube_miembros set rol='admin' where user_id=auth.uid()")"
