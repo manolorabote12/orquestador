@@ -23,6 +23,7 @@ PRECIOS = {
 	"claude-haiku-5-5": (0.10, 0.50),        ## hasta 100K tokens de entrada (los prompts de la fabrica no llegan)
 	"claude-haiku-4-5-20251001": (1.0, 5.0),
 	"claude-sonnet-5-5": (2.0, 10.0),
+	"claude-opus-5-5": (5.0, 25.0),          ## estimado: revisar en la web de precios antes de fijar el precio del Estudio Pro
 }
 PRECIO_DESCONOCIDO = (5.0, 25.0)
 ## Modelos que rechazan tool_choice forzado (se descubren solos al primer error 400).

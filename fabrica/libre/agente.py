@@ -39,7 +39,18 @@ from libre import piezas  # noqa: E402
 from libre import lecciones  # noqa: E402
 
 MODELO = os.environ.get("ORQ_MODELO_ESTUDIO", os.environ.get("ORQ_MODELO_SUPERIOR", "claude-sonnet-5-5"))
-MAX_TURNOS = int(os.environ.get("ORQ_ESTUDIO_TURNOS", "90"))
+## Estudio Pro (juegos complejos o de PC): mas turnos y presupuesto; el constructor puede ser otro modelo.
+PRO = os.environ.get("ORQ_ESTUDIO_PRO") == "1"
+MAX_TURNOS = int(os.environ.get("ORQ_ESTUDIO_TURNOS", "260" if PRO else "90"))
+if PRO:
+	MODELO = os.environ.get("ORQ_MODELO_PRO", MODELO)
+## El critico (otro modelo, que no ha visto el trabajo) revisa las capturas antes de entregar. Barato: solo imagenes
+## y una lista; por eso puede ser el modelo grande aunque el constructor sea el mediano.
+MODELO_CRITICO = os.environ.get("ORQ_MODELO_CRITICO", "claude-opus-5-5")
+MAX_CRITICAS = int(os.environ.get("ORQ_MAX_CRITICAS", "6" if PRO else "3"))
+## Cuando la conversacion pasa de esto (tokens de entrada), lo antiguo se resume de una vez (diario + estado) y se
+## sigue: asi la cache de la API vale entre resumen y resumen (podar un poco en cada turno la rompia siempre).
+CONTEXTO_MAX = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO", "110000"))
 USD_IMAGEN = 0.006
 USD_ANIMACION = 0.03
 USD_VOZ = 0.008
@@ -199,6 +210,37 @@ Recetas de los juegos top del estudio (23 nov: Bajo la Luna Roja, La Posada, El 
 - Al terminar, rellena «tienda»: un lema con gancho y un titular corto para cada una de las primeras fotos de recorrer
   (salen en la ficha de Google Play con ese texto encima).
 
+Como se trabaja por hitos (es lo que mas calidad da):
+- Hito 1, «lo jugable»: el bucle principal con su arte, el bot y probar('todo') limpio.
+- Hito 2, «el contenido»: niveles, enemigos, objetos, progresion; tras cada tanda, el bot otra vez.
+- Hito 3, «el pulido»: jugo, sonido, musica, textos en 3 idiomas, ventanas vacias, pantallas grandes.
+Al acabar cada hito llama a hito(nombre, resumen): queda en tu diario. Cuando la conversacion se alarga, lo antiguo
+se resume (los detalles viejos se pierden; el diario, la lista de archivos y el ultimo estado de las pruebas no).
+- Mira de verdad: probar('recorrer') te da hojas con todas las pantallas; con mirar(foto, x, y, ancho, alto) amplias
+  una zona a tamano real (texto cortado, halos, bordes en dientes de sierra, botones que se tapan).
+- Antes de terminar, criticar(): un critico que NO ha visto tu trabajo revisa las capturas y te da una lista de
+  problemas con su gravedad. Arregla los graves y los medios que puedas y vuelve a probar; no se puede terminar con
+  problemas graves sin resolver. Tiene un numero limitado de usos: llamalo con el juego ya completo.
+- diagnostico(escena): si algo falla y no ves por que (el bot no termina, un combate infinito, un enemigo que no
+  muere), escribe una escena res://libre/zz_diag.tscn con un script que imprima el estado paso a paso y acabe con
+  get_tree().quit(), y ejecutala. Es lo que mas tiempo ahorra. Los zz_ se borran al terminar.
+- retocar(id, accion): limpiar_fondo (quita el halo o disco de fondo de una FIGURA recortada; no lo uses en paneles
+  o iconos cuadrados, los vuelve translucidos), recortar (a su caja) o reducir (a «lado» px con borde suave: para
+  piezas que se ven pequenas en pantalla).
+
+Lecciones del 30 nov (Roseton, roguelike en vidriera, y repaso de 6 juegos):
+- Lo que dibuja un nodo en _draw queda DEBAJO de sus hijos: un fondo TextureRect hijo tapa tu cuadricula entera.
+  Pon el fondo como hijo con show_behind_parent = true (o dibuja en un Control aparte, encima del fondo).
+- Bot de un juego de decisiones (tactico, cartas, puzle): prueba cada jugada en una COPIA del estado y mira dos
+  jugadas por delante; premia ganar YA (si no, aplaza la victoria para siempre) y acercarse al objetivo.
+- Si el bot puede esquivar sin fin o un combate no acaba, no lo tapes solo en el bot: pon una regla del juego (presion
+  que crece: el techo se cae, la marea sube) para que nadie pueda alargarlo eternamente.
+- Cada defensa necesita su respuesta: un escudo siempre de frente o una armadura que nunca baja hacen enemigos
+  imposibles de danar (el bot lo destapa: combates de 300 turnos).
+- Textos claros sobre fondos claros (nieve, cielo) necesitan contorno o una caja oscura detras.
+- Botones de ancho fijo: si la textura tiene margenes grandes, el texto no cabe y el boton se ensancha fuera de la
+  pantalla; clip_text = true y baja la letra hasta que quepa.
+
 Usa piezas para ver lo que ya existe en el kit (guardar, sonido, efectos, anuncios, textos) en vez de
 reescribirlo. Lee los archivos del kit que necesites con leer (res://kit/...), pero escribe solo en libre/."""
 
@@ -263,6 +305,26 @@ HERRAMIENTAS = [
 			"bucle": {"type": "boolean", "description": "si suena en bucle sin corte (por defecto true; victoria/derrota: false)"}}}},
 	{"name": "probar", "description": "Prueba el juego en Godot: compilar | recorrer (fotos) | mono | bot | todo.",
 		"input_schema": {"type": "object", "required": ["que"], "properties": {"que": {"enum": ["compilar", "recorrer", "mono", "bot", "todo"]}}}},
+	{"name": "mirar", "description": "Amplia una zona de una foto de la ultima vez que probaste 'recorrer' (o 'todo') a tamano real. "
+		"x, y, ancho, alto son fracciones de la foto (0-1). Para comprobar de cerca texto, bordes, halos o botones.",
+		"input_schema": {"type": "object", "required": ["foto"], "properties": {
+			"foto": {"type": "string", "description": "nombre de la foto, tal como sale en la hoja de recorrer"},
+			"x": {"type": "number"}, "y": {"type": "number"}, "ancho": {"type": "number"}, "alto": {"type": "number"}}}},
+	{"name": "criticar", "description": "Un critico independiente revisa TODAS las capturas de la ultima 'recorrer' y devuelve los "
+		"problemas visibles con su gravedad (grave/medio/leve). Usos limitados: con el juego ya completo y tras probar('todo').",
+		"input_schema": {"type": "object", "properties": {"enfoque": {"type": "string", "description": "algo concreto que quieres que mire (opcional)"}}}},
+	{"name": "diagnostico", "description": "Ejecuta una escena tuya de diagnostico (res://libre/zz_<nombre>.tscn) sin pantalla y te "
+		"devuelve lo que imprime. Para entender un fallo paso a paso.",
+		"input_schema": {"type": "object", "required": ["escena"], "properties": {"escena": {"type": "string"}}}},
+	{"name": "retocar", "description": "Retoca una imagen ya pintada (res://assets/libre/<id>.png) y te la ensena: limpiar_fondo "
+		"(quita el halo o disco de fondo de una figura recortada), recortar (a su caja) o reducir (a 'lado' px, borde suave).",
+		"input_schema": {"type": "object", "required": ["id", "accion"], "properties": {
+			"id": {"type": "string"}, "accion": {"type": "string", "enum": ["limpiar_fondo", "recortar", "reducir"]},
+			"lado": {"type": "integer", "description": "para reducir: lado mayor en px (p. ej. 256)"}}}},
+	{"name": "hito", "description": "Apunta en tu diario un hito terminado (que esta hecho, que falta, que decidiste). Lo recordaras "
+		"aunque la conversacion antigua se resuma.",
+		"input_schema": {"type": "object", "required": ["nombre", "resumen"], "properties": {
+			"nombre": {"type": "string"}, "resumen": {"type": "string"}}}},
 	{"name": "terminar", "description": "Entrega el juego (solo con 'todo' limpio).",
 		"input_schema": {"type": "object", "required": ["resumen", "huella"], "properties": {
 			"titulo": {"type": "string", "description": "Nombre del juego (corto, con gancho, sin copiar a otros)."},
@@ -279,7 +341,8 @@ HERRAMIENTAS = [
 
 ## Pasos que la app ensena mientras el estudio trabaja (mismos nombres que su lista de pasos).
 FASE = {"escribir": "programar", "anadir": "programar", "editar": "programar", "dibujar": "arte", "variar": "arte", "animar": "arte",
-	"narrar": "arte", "musica": "arte", "probar": "pruebas"}
+	"narrar": "arte", "musica": "arte", "probar": "pruebas", "mirar": "pruebas", "criticar": "pruebas", "diagnostico": "pruebas",
+	"retocar": "arte", "hito": "diseno"}
 
 
 class Estudio:
@@ -309,6 +372,11 @@ class Estudio:
 		self.errores_vistos: list[str] = []
 		## Estilo visual fijado con dibujar(estilo=...): se antepone solo a los prompts de ahi en adelante.
 		self.estilo_arte = ""
+		## Diario de hitos (sobrevive a los resumenes), criticas hechas y su ultimo resultado.
+		self.diario: list[str] = []
+		self.criticas = 0
+		self.ultima_critica: dict | None = None
+		self.resumenes = 0
 
 	# ------------------------------------------------------------------ utilidades
 
@@ -709,10 +777,13 @@ class Estudio:
 			txt = f"== {paso}: {'BIEN' if ok else 'MAL'}\n" + "\n".join(marcas[:30]) + ("\nErrores:\n- " + "\n- ".join(err) if err else "")
 			partes.append({"type": "text", "text": txt[:6000]})
 			if paso == "recorrer":
-				fotos_l = sorted((self.p / "build" / "libre_fotos").glob("*.png"))[:10]
-				for f in fotos_l:
-					partes.append({"type": "text", "text": f.name})
-					partes.append(_imagen_archivo(f, 260))
+				## Hojas de 6 pantallas a 300 px cada una (antes 10 miniaturas de 260 px: no se veia un texto cortado).
+				## El detalle, con mirar.
+				fotos_l = sorted((self.p / "build" / "libre_fotos").glob("*.png"))[:18]
+				if fotos_l:
+					partes.append({"type": "text", "text": "Fotos (amplia con mirar): " + ", ".join(f.name for f in fotos_l)})
+				for i in range(0, len(fotos_l), 6):
+					partes.append(_hoja(fotos_l[i:i + 6]))
 			if paso == "compilar" and not ok and que == "todo":
 				break
 		self.log.append("    -> " + " | ".join(p["text"].replace("\n", " ")[:600] for p in partes if p.get("type") == "text" and p["text"].startswith("==")))
@@ -747,6 +818,114 @@ class Estudio:
 					fotos.append(r)
 		self._evento("pruebas", "ok" if ok else "aviso", msg, **({"fotos": fotos} if fotos else {}))
 
+	def _foto_recorrer(self, foto: str) -> Path | None:
+		f = self.p / "build" / "libre_fotos" / Path(foto).name
+		return f if f.exists() else None
+
+	def t_mirar(self, foto: str, x: float = 0.0, y: float = 0.0, ancho: float = 1.0, alto: float = 1.0) -> list | str:
+		f = self._foto_recorrer(foto)
+		if not f:
+			return "No existe esa foto: usa un nombre de la ultima hoja de recorrer."
+		from PIL import Image
+		im = Image.open(f).convert("RGB")
+		w, h = im.size
+		x0, y0 = max(0.0, min(1.0, float(x))), max(0.0, min(1.0, float(y)))
+		x1, y1 = min(1.0, x0 + max(0.05, float(ancho))), min(1.0, y0 + max(0.05, float(alto)))
+		trozo = im.crop((int(x0 * w), int(y0 * h), int(x1 * w), int(y1 * h)))
+		return [{"type": "text", "text": f"{f.name}: zona {x0:.2f},{y0:.2f} - {x1:.2f},{y1:.2f} ({trozo.width}x{trozo.height} px reales)"},
+			_imagen(trozo, 900)]
+
+	def t_criticar(self, enfoque: str = "") -> str:
+		if not llm.clave():
+			return "El critico no esta disponible aqui (sin IA): repasa tu mismo las fotos con mirar."
+		if self.criticas >= MAX_CRITICAS:
+			return f"Ya usaste las {MAX_CRITICAS} criticas: arregla lo que quedaba con tu propio criterio y termina."
+		fotos = sorted((self.p / "build" / "libre_fotos").glob("*.png"))[:16]
+		if not fotos:
+			return "Primero probar('recorrer') o probar('todo'): el critico revisa sus fotos."
+		self.criticas += 1
+		contexto = f"Juego: {self.titulo}\nIdea: {self.idea[:500]}\n" + (f"Fijate especialmente en: {enfoque[:300]}\n" if enfoque else "")
+		try:
+			r = _criticar_llamada(fotos, contexto, self.gasto)
+		except llm.ErrorIA as e:
+			return f"El critico no respondio ({str(e)[:120]}); sigue con tu criterio."
+		self.ultima_critica = r
+		self._evento("pruebas", "info", f"El crítico le pone un {r.get('nota', '?')}: {str(r.get('resumen', ''))[:150]}")
+		lineas = [f"Nota del critico: {r.get('nota', '?')}/10. {r.get('resumen', '')}"]
+		for pr in r.get("problemas", [])[:12]:
+			lineas.append(f"- [{pr.get('gravedad', '?')}] {pr.get('pantalla', '')}: {pr.get('que', '')} -> {pr.get('arreglo', '')}")
+		lineas.append(f"(Criticas usadas: {self.criticas}/{MAX_CRITICAS}.)")
+		return "\n".join(lineas)
+
+	def t_diagnostico(self, escena: str) -> str:
+		if not re.fullmatch(r"res://libre/zz_[a-z0-9_]+\.tscn", escena or ""):
+			return "La escena tiene que ser res://libre/zz_<nombre>.tscn (minusculas, numeros y _)."
+		if not (self.p / escena.replace("res://", "")).exists():
+			return "No existe esa escena: escribela primero (y su script) con escribir."
+		out = self._godot(escena, timeout=120)
+		lineas = [l for l in out.splitlines() if l.strip() and not l.startswith(("Godot Engine", "Vulkan", "OpenGL", "WARNING: Blend file"))]
+		texto = "\n".join(lineas[-150:])
+		return (texto[-9000:] or "(no imprimio nada: usa print() y acaba con get_tree().quit())")
+
+	def t_retocar(self, id: str, accion: str, lado: int = 256) -> list | str:
+		f = self.p / "assets" / "libre" / f"{Path(id).stem}.png"
+		if not f.exists():
+			return f"No existe res://assets/libre/{Path(id).stem}.png"
+		from PIL import Image
+		im = Image.open(f).convert("RGBA")
+		antes = im.size
+		if accion == "limpiar_fondo":
+			im = _limpiar_fondo(im)
+		elif accion == "recortar":
+			caja = im.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
+			if caja:
+				im = im.crop(caja)
+		elif accion == "reducir":
+			im = _reducir(im, max(32, min(2048, int(lado))))
+		else:
+			return "accion: limpiar_fondo, recortar o reducir"
+		im.save(f)
+		self._importar()
+		return [{"type": "text", "text": f"{f.name}: {accion} hecho ({antes[0]}x{antes[1]} -> {im.width}x{im.height}). Asi queda (sobre cuadros):"},
+			_imagen(_sobre_cuadros(im), 512)]
+
+	def t_hito(self, nombre: str, resumen: str) -> str:
+		self.diario.append(f"{nombre.strip()[:80]}: {resumen.strip()[:900]}")
+		self._evento("diseno", "info", f"Hito: {nombre.strip()[:120]}")
+		return f"Apuntado en el diario ({len(self.diario)} hitos)."
+
+	def _estado_resumido(self) -> str:
+		libre = sorted(x for x in (self.p / "libre").rglob("*") if x.is_file() and x.suffix in (".gd", ".tscn", ".json", ".gdshader"))
+		archivos = ", ".join(f"{x.relative_to(self.p)} ({len(x.read_text(encoding='utf-8', errors='replace').splitlines())} l)" for x in libre)
+		arte = sorted(x.stem for x in (self.p / "assets" / "libre").glob("*.png")) if (self.p / "assets" / "libre").exists() else []
+		critica = ""
+		if self.ultima_critica:
+			critica = "\nUltima critica (" + str(self.ultima_critica.get("nota", "?")) + "/10): " + "; ".join(
+				f"[{x.get('gravedad')}] {x.get('que', '')}"[:140] for x in self.ultima_critica.get("problemas", [])[:8])
+		return ("RESUMEN DE LO HECHO (lo antiguo de la conversacion se ha resumido para ahorrar; sigue desde aqui).\n"
+			+ "Diario de hitos:\n" + ("\n".join(f"- {d}" for d in self.diario) or "- (sin hitos apuntados)")
+			+ f"\nEstilo de arte fijado: {self.estilo_arte or '(ninguno)'}"
+			+ f"\nArchivos tuyos: {archivos or '(ninguno)'}"
+			+ f"\nArte pintado ({len(arte)}): {', '.join(arte)[:2500]}"
+			+ f"\nUltimo probar('todo'): {json.dumps(self.ultimo_todo) if self.ultimo_todo else 'sin pasar'}"
+			+ critica
+			+ f"\nGastado: {self.usd()} $ de {self.tope} $. Lee los archivos que necesites antes de cambiarlos.")
+
+	def _compactar(self, mensajes: list[dict]) -> None:
+		"""Resume lo antiguo de una vez: primer mensaje (catalogo e idea) + estado + los ultimos turnos."""
+		if len(mensajes) < 14:
+			return
+		corte = len(mensajes) - 8
+		while corte < len(mensajes) and mensajes[corte]["role"] != "assistant":
+			corte += 1
+		if corte >= len(mensajes) - 1:
+			return
+		primero = [c for c in mensajes[0]["content"] if not (c.get("type") == "text" and str(c.get("text", "")).startswith("RESUMEN DE LO HECHO"))]
+		primero.append({"type": "text", "text": self._estado_resumido()})
+		mensajes[:] = [{"role": "user", "content": primero}] + mensajes[corte:]
+		self.resumenes += 1
+		self.log.append(f"(resumen {self.resumenes}: la conversacion antigua se resumio)")
+
 	def t_terminar(self, resumen: str, huella, titulo: str = "", tienda: dict | None = None) -> str:
 		if isinstance(huella, str):
 			import ast
@@ -756,6 +935,15 @@ class Estudio:
 				huella = {"descripcion": huella[:600]}
 		if not self.ultimo_todo or not all(self.ultimo_todo.get(k) for k in ("compilar", "recorrer", "mono", "bot")):
 			return "Todavia no: pasa probar('todo') limpio (compilar, recorrer, mono y bot) y luego terminas."
+		if llm.clave() and self.criticas < MAX_CRITICAS:
+			if self.ultima_critica is None:
+				return "Todavia no: pide criticar() con el juego completo y arregla lo que encuentre."
+			graves = [x for x in self.ultima_critica.get("problemas", []) if x.get("gravedad") == "grave"]
+			if graves and not self.ultima_critica.get("revisada"):
+				return ("Todavia no: la ultima critica tiene problemas graves sin revisar (" + "; ".join(str(g.get("que", ""))[:80] for g in graves[:3])
+					+ "). Arreglalos, pasa probar('todo') y vuelve a criticar().")
+		for zz in (self.p / "libre").glob("zz_*"):
+			zz.unlink(missing_ok=True)
 		self.fin = {"resumen": resumen, "huella": huella, **({"titulo": titulo.strip()[:40]} if titulo.strip() else {}),
 			**({"tienda": tienda} if isinstance(tienda, dict) else {})}
 		return "Entregado."
@@ -829,10 +1017,15 @@ class Estudio:
 				contenido_r = r if isinstance(r, list) else [{"type": "text", "text": str(r)[:12000]}]
 				resultados.append({"type": "tool_result", "tool_use_id": u["id"], "content": contenido_r})
 			mensajes.append({"role": "user", "content": resultados})
-			_podar(mensajes)
+			uso = resp.get("usage", {}) or {}
+			contexto = int(uso.get("input_tokens", 0)) + int(uso.get("cache_read_input_tokens", 0)) + int(uso.get("cache_creation_input_tokens", 0))
+			if contexto > CONTEXTO_MAX:
+				self._compactar(mensajes)
 			if self.fin:
 				break
 		informe = {"ok": bool(self.fin), "titulo": (self.fin or {}).get("titulo") or self.titulo, "idea": self.idea, "usd": self.usd(), "usd_ia": self.gasto.usd,
+			"pro": PRO, "modelo": MODELO, "criticas": self.criticas, "nota_critico": (self.ultima_critica or {}).get("nota"), "resumenes": self.resumenes,
+			"hitos": self.diario,
 			"usd_imagenes": round(self.usd_img, 3), "llamadas": len(self.gasto.llamadas), "prueba": self.ultimo_todo, **({"error": self.error} if self.error else {}), **(self.fin or {})}
 		self.salida.mkdir(parents=True, exist_ok=True)
 		(self.salida / "informe.json").write_text(json.dumps(informe, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -860,6 +1053,152 @@ def _imagen_archivo(f: Path, ancho: int) -> dict:
 	b = io.BytesIO()
 	im.save(b, "JPEG", quality=80)
 	return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}}
+
+
+def _hoja(fotos: list[Path], celda: int = 300) -> dict:
+	"""Hoja de contacto: hasta 6 pantallas en 3 columnas con su nombre encima."""
+	from PIL import Image, ImageDraw
+	ims = [Image.open(f).convert("RGB") for f in fotos]
+	alto_c = max(int(celda * im.height / im.width) for im in ims)
+	cols = 3
+	filas = (len(ims) + cols - 1) // cols
+	hoja = Image.new("RGB", (cols * celda, filas * (alto_c + 18)), (24, 24, 30))
+	d = ImageDraw.Draw(hoja)
+	for i, (im, f) in enumerate(zip(ims, fotos)):
+		x, y = (i % cols) * celda, (i // cols) * (alto_c + 18)
+		d.text((x + 4, y + 3), f.name[:44], fill=(255, 230, 120))
+		hoja.paste(im.resize((celda, int(celda * im.height / im.width)), Image.LANCZOS), (x, y + 18))
+	b = io.BytesIO()
+	hoja.save(b, "JPEG", quality=82)
+	return {"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}}
+
+
+def _sobre_cuadros(im):
+	from PIL import Image
+	fondo = Image.new("RGBA", im.size, (200, 200, 205, 255))
+	px = fondo.load()
+	for yy in range(0, im.height, 16):
+		for xx in range(0, im.width, 16):
+			if (xx // 16 + yy // 16) % 2:
+				for j in range(yy, min(yy + 16, im.height)):
+					for i in range(xx, min(xx + 16, im.width)):
+						px[i, j] = (150, 150, 158, 255)
+	fondo.alpha_composite(im)
+	return fondo
+
+
+def _reducir(im, lado: int):
+	"""Reduce con alfa premultiplicado: el borde queda suave y sin halo oscuro."""
+	import numpy as np
+	from PIL import Image
+	if max(im.size) <= lado:
+		return im
+	a = np.asarray(im, dtype=np.float32).copy()
+	al = a[..., 3:4] / 255.0
+	a[..., :3] *= al
+	k = lado / max(im.size)
+	pm = Image.fromarray(a.astype(np.uint8)).resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
+	b = np.asarray(pm, dtype=np.float32).copy()
+	al2 = np.clip(b[..., 3:4] / 255.0, 1e-4, 1.0)
+	b[..., :3] = np.clip(b[..., :3] / al2, 0, 255)
+	return Image.fromarray(b.astype(np.uint8))
+
+
+def _limpiar_fondo(im):
+	"""Quita el halo o disco de fondo de una figura recortada. Con rembg (isnet-general-use) si esta instalado: se queda
+	con lo que ambos dan por figura. Si no, borra desde lo transparente lo que se parece al color del borde."""
+	import numpy as np
+	from PIL import Image
+	a0 = np.asarray(im).copy()
+	try:
+		from rembg import new_session, remove
+		global _SESION_REMBG
+		if _SESION_REMBG is None:
+			_SESION_REMBG = new_session("isnet-general-use")
+		fuera = np.asarray(remove(im, session=_SESION_REMBG))
+		alfa = np.minimum(a0[..., 3], fuera[..., 3])
+		alfa[alfa < 24] = 0
+		a0[..., 3] = alfa
+		return Image.fromarray(a0)
+	except ImportError:
+		pass
+	from collections import deque
+	alfa = a0[..., 3]
+	rgb = a0[..., :3].astype(np.int32)
+	h, w = alfa.shape
+	trans = alfa < 30
+	borde = np.zeros_like(trans)
+	borde[1:-1, 1:-1] = trans[1:-1, 1:-1] == False  # noqa: E712
+	vecino = np.zeros_like(trans)
+	vecino[1:, :] |= trans[:-1, :]
+	vecino[:-1, :] |= trans[1:, :]
+	vecino[:, 1:] |= trans[:, :-1]
+	vecino[:, :-1] |= trans[:, 1:]
+	anillo = vecino & ~trans
+	if anillo.sum() < 20:
+		return im
+	ref = np.median(rgb[anillo], axis=0)
+	parecido = (np.sqrt(((rgb - ref) ** 2).sum(-1)) < 48) & ~trans
+	quitar = np.zeros_like(trans)
+	cola = deque(zip(*np.nonzero(anillo & parecido)))
+	for yy, xx in cola:
+		quitar[yy, xx] = True
+	while cola:
+		yy, xx = cola.popleft()
+		for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+			ny, nx = yy + dy, xx + dx
+			if 0 <= ny < h and 0 <= nx < w and parecido[ny, nx] and not quitar[ny, nx]:
+				quitar[ny, nx] = True
+				cola.append((ny, nx))
+	if quitar.sum() > 0.6 * (~trans).sum():
+		return im  # se comeria la figura: mejor no tocar
+	a0[..., 3][quitar] = 0
+	return Image.fromarray(a0)
+
+
+_SESION_REMBG = None
+
+CRITICO = """Eres el critico mas exigente de un estudio de juegos para movil. NO has hecho este juego: lo ves por primera
+vez en estas capturas (una por pantalla, con su nombre). Juzga si se podria publicar hoy en Google Play al lado de los
+mejores juegos indie.
+Busca problemas CONCRETOS y visibles: texto cortado, fuera de la pantalla o solapado; letra pequena o con poco contraste;
+botones que se tapan o demasiado pequenos; halos, discos o bordes de color alrededor de piezas recortadas; bordes en
+dientes de sierra; estilos de arte que no casan entre si; cosas hechas con rectangulos o circulos planos al lado de arte
+pintado; pantallas vacias o pobres; no se sabe que tocar; faltas de ortografia o idiomas mezclados; algo que parece roto.
+Responde SOLO con JSON, sin nada mas:
+{"nota": 0-10, "resumen": "una frase", "problemas": [{"pantalla": "<nombre de la captura>", "gravedad": "grave|medio|leve",
+"que": "lo que se ve mal", "arreglo": "como arreglarlo"}]}
+grave = un jugador pensaria que esta roto o es de baja calidad; medio = se nota; leve = detalle. Como mucho 12 problemas,
+los mas importantes primero. No inventes: si no se ve en la captura, no lo pongas."""
+
+
+def _criticar_llamada(fotos: list[Path], contexto: str, gasto: llm.Gasto) -> dict:
+	"""Una llamada al modelo critico con las capturas (540 px de ancho cada una) y el contexto del juego."""
+	contenido: list = [{"type": "text", "text": contexto}]
+	for f in fotos:
+		contenido.append({"type": "text", "text": f.name})
+		contenido.append(_imagen_archivo(f, 540))
+	cuerpo = {"model": MODELO_CRITICO, "max_tokens": 3000, "system": CRITICO, "messages": [{"role": "user", "content": contenido}]}
+	req = urllib.request.Request(llm.API_URL, data=json.dumps(cuerpo).encode("utf-8"), method="POST", headers={
+		"x-api-key": llm.clave(), "anthropic-version": "2023-06-01", "content-type": "application/json"})
+	t0 = time.time()
+	try:
+		with urllib.request.urlopen(req, timeout=300) as r:
+			resp = json.loads(r.read().decode("utf-8"))
+	except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+		raise llm.ErrorIA(str(e)[:200]) from e
+	gasto.anotar(MODELO_CRITICO, resp.get("usage", {}), time.time() - t0, "critico")
+	txt = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
+	m = re.search(r"\{.*\}", txt, re.S)
+	try:
+		datos = json.loads(m.group(0)) if m else {}
+	except ValueError:
+		datos = {}
+	if not isinstance(datos, dict):
+		datos = {}
+	datos.setdefault("problemas", [])
+	datos["problemas"] = [x for x in datos["problemas"] if isinstance(x, dict)]
+	return datos
 
 
 def _podar(mensajes: list[dict]) -> None:
