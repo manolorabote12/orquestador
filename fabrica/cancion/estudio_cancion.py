@@ -158,17 +158,24 @@ def wer(referencia: str, oido: str) -> float:
 	return d[len(h)] / len(r)
 
 
-def transcribir(ruta: Path, idioma: str) -> dict:
-	"""Whisper (faster-whisper, CPU): texto y palabras con tiempos."""
+_MODELOS: dict = {}
+
+
+def transcribir(ruta: Path, idioma: str, modelo_nombre: str = "small", vad: bool = False) -> dict:
+	"""Whisper (faster-whisper, CPU): texto y palabras con tiempos. Sin filtro de voz (VAD): con música detrás se come
+	el canto. Sin arrastrar el texto anterior (evita que invente frases como «Subtítulos de...»)."""
 	from faster_whisper import WhisperModel
-	modelo = WhisperModel("small", device="cpu", compute_type="int8")
+	modelo = _MODELOS.get(modelo_nombre)
+	if modelo is None:
+		modelo = _MODELOS[modelo_nombre] = WhisperModel(modelo_nombre, device="cpu", compute_type="int8")
 	## El audio va ya decodificado (16 kHz, mono) con ffmpeg: asi no depende de la version de PyAV.
 	r = subprocess.run([_ffmpeg(), "-hide_banner", "-loglevel", "error", "-i", str(ruta), "-f", "f32le", "-ac", "1", "-ar", "16000", "pipe:1"],
 		capture_output=True, timeout=300)
 	if r.returncode != 0 or not r.stdout:
 		raise CancionError("No se pudo preparar el audio para escucharlo")
 	muestras = np.frombuffer(r.stdout, dtype=np.float32).copy()
-	segs, _ = modelo.transcribe(muestras, language=idioma, word_timestamps=True, vad_filter=True)
+	segs, _ = modelo.transcribe(muestras, language=idioma, word_timestamps=True, vad_filter=vad, beam_size=5,
+		condition_on_previous_text=False, no_speech_threshold=0.8)
 	palabras = []
 	texto = []
 	for s in segs:

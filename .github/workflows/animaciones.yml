@@ -10,7 +10,7 @@ on:
     inputs:
       accion:
         type: choice
-        options: [animar, dibujar, musica, cancion, narrar, modelos, qwen_image, volumen, voces, limite_fabrica]
+        options: [animar, dibujar, musica, cancion, escuchar, narrar, modelos, qwen_image, volumen, voces, limite_fabrica]
         default: animar
       personaje:
         required: false
@@ -117,6 +117,15 @@ jobs:
           set -o pipefail
           ORQ_COMFY="runpod://$ep" python3 .github/scripts/cancion_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1200 dibujos/log.txt)"
+      - name: Escuchar (otra vez las tomas de la rama dibujos, sin GPU)
+        if: inputs.accion == 'escuchar'
+        run: |
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q faster-whisper
+          git fetch -q origin dibujos && mkdir -p /tmp/tomas
+          for f in $(git ls-tree -r --name-only FETCH_HEAD | grep toma_); do git show FETCH_HEAD:$f > /tmp/tomas/$(basename $f); done
+          python3 .github/scripts/escuchar_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json /tmp/tomas 2>&1 | tee /tmp/escucha.txt
+          echo "::notice::$(cut -c1-180 /tmp/escucha.txt | tr '\n' ' ' | head -c 3000)"
       ## Narracion por encargo (Qwen3-TTS): lote .github/scripts/lotes/<personaje>.json -> rama «dibujos».
       - name: Narrar
         if: inputs.accion == 'narrar'
