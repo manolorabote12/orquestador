@@ -162,7 +162,13 @@ def transcribir(ruta: Path, idioma: str) -> dict:
 	"""Whisper (faster-whisper, CPU): texto y palabras con tiempos."""
 	from faster_whisper import WhisperModel
 	modelo = WhisperModel("small", device="cpu", compute_type="int8")
-	segs, _ = modelo.transcribe(str(ruta), language=idioma, word_timestamps=True, vad_filter=True)
+	## El audio va ya decodificado (16 kHz, mono) con ffmpeg: asi no depende de la version de PyAV.
+	r = subprocess.run([_ffmpeg(), "-hide_banner", "-loglevel", "error", "-i", str(ruta), "-f", "f32le", "-ac", "1", "-ar", "16000", "pipe:1"],
+		capture_output=True, timeout=300)
+	if r.returncode != 0 or not r.stdout:
+		raise CancionError("No se pudo preparar el audio para escucharlo")
+	muestras = np.frombuffer(r.stdout, dtype=np.float32).copy()
+	segs, _ = modelo.transcribe(muestras, language=idioma, word_timestamps=True, vad_filter=True)
 	palabras = []
 	texto = []
 	for s in segs:
