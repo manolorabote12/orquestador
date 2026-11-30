@@ -180,8 +180,12 @@ function programar(): void {
 // Pistas hechas con IA (ACE-Step en RunPod: fabrica/arte_app.py musica): el tema de los menús suena
 // bajito por toda la app, la de la fábrica mientras se fabrica y la fanfarria al terminar. Si los
 // archivos no cargan, queda la melodía del sintetizador de siempre (solo mientras se fabrica).
-type Pista = "menu" | "fabrica";
-const VOLUMEN: Record<Pista, number> = { menu: 0.32, fabrica: 0.42 };
+type Pista = "menu" | "fabrica" | "galeria" | "lanzadera" | "tienda";
+const VOLUMEN: Record<Pista, number> = { menu: 0.32, fabrica: 0.42, galeria: 0.3, lanzadera: 0.32, tienda: 0.3 };
+// Algunas pestañas tienen su propio tema (30 nov); si su archivo falla, suena el de los menús.
+const ZONAS: Record<string, Pista> = { galeria: "galeria", lanzadera: "lanzadera", tuercas: "tienda" };
+let zona: Pista = "menu";
+const zonasMal = new Set<Pista>();
 const pistas: Partial<Record<Pista, HTMLAudioElement>> = {};
 let pistaSonando: Pista | null = null;
 let archivosMal = false;
@@ -195,7 +199,11 @@ function pista(p: Pista): HTMLAudioElement {
     a.loop = true;
     a.preload = "auto";
     a.volume = 0;
-    a.addEventListener("error", () => { archivosMal = true; ponerMusica(); }, { once: true });
+    a.addEventListener("error", () => {
+      if (p === "menu" || p === "fabrica") archivosMal = true;
+      else { zonasMal.add(p); if (pistaSonando === p) pistaSonando = null; }
+      ponerMusica();
+    }, { once: true });
     pistas[p] = a;
   }
   return a;
@@ -214,7 +222,7 @@ function fundir(a: HTMLAudioElement, hasta: number, ms: number, alAcabar?: () =>
 }
 
 function ponerPistas(): void {
-  const quiere: Pista | null = !musicaActiva || document.hidden || jugando || !primerToque ? null : musicaPedida ? "fabrica" : "menu";
+  const quiere: Pista | null = !musicaActiva || document.hidden || jugando || !primerToque ? null : musicaPedida ? "fabrica" : zonasMal.has(zona) ? "menu" : zona;
   if (quiere === pistaSonando) return;
   if (pistaSonando) {
     const vieja = pista(pistaSonando);
@@ -265,6 +273,12 @@ function ponerMusica(): void {
     busMusica.gain.setValueAtTime(busMusica.gain.value, c.currentTime);
     busMusica.gain.linearRampToValueAtTime(0, c.currentTime + 0.6);
   }
+}
+
+/** La pestaña que se ve: elige el tema de fondo (cambia con un fundido). */
+export function zonaMusica(vista: string): void {
+  zona = ZONAS[vista] ?? "menu";
+  ponerMusica();
 }
 
 /** La música del taller suena mientras se fabrica algo (si el usuario la tiene encendida). */

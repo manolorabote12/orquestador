@@ -171,8 +171,9 @@ export function fotoGenero(id: string, attrs: Record<string, string> = {}): HTML
 }
 
 /** Cartel de arriba de una pestaña: fondo ilustrado, título, una frase y Chispa en su pose. */
-export function cartelChispa(titulo: string, texto: string, pose: Pose): HTMLElement {
-  return h("header", { class: "cartel-chispa" },
+export function cartelChispa(titulo: string, texto: string, pose: Pose, vista = ""): HTMLElement {
+  // Cada pestaña tiene su escena pintada (public/cabeceras); debajo queda la de siempre por si falta.
+  return h("header", { class: "cartel-chispa", style: vista ? `--cab: url("cabeceras/${vista}.webp")` : "" },
     h("div", { class: "cartel-texto" }, h("h1", {}, titulo), h("p", {}, texto)),
     imagenChispa(pose, "cartel-mascota"));
 }

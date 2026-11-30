@@ -14,7 +14,7 @@ import { vistaEntrar } from "./vistas/entrar";
 import { activarVibracion, engancharAtras, recordarVista, ultimaVista, vigilarConexion } from "./comodidad";
 import { filtroInformes, mensajeError, vigilarErrores } from "./errores";
 import { iniciarIdioma } from "./idioma";
-import { activarSonido, sonar } from "./sonido";
+import { activarSonido, sonar, zonaMusica } from "./sonido";
 import { activarToques, deslizarPestanas, entrarPantalla } from "./efectos";
 
 export type Vista = "taller" | "galeria" | "juegos" | "lanzadera" | "tuercas" | "cuenta";
@@ -195,6 +195,7 @@ async function arrancar(): Promise<void> {
         b.classList.toggle("on", b.dataset.vista === vista);
         b.setAttribute("aria-current", b.dataset.vista === vista ? "page" : "false");
       }
+      zonaMusica(vista);
       const mio = ++turno;
       // "Cargando" solo si tarda (con la pantalla ya cargada no se ve nada).
       const espera = setTimeout(() => {
@@ -206,7 +207,7 @@ async function arrancar(): Promise<void> {
         const v = hacer(app, detalle);
         limpiar = v.limpiar ?? null;
         // Cartel con Chispa arriba de cada pestaña (no en el taller, que ya la tiene, ni en la ficha de un juego).
-        const cartel = !detalle && CARTELES[vista] ? cartelChispa(...CARTELES[vista]!) : null;
+        const cartel = !detalle && CARTELES[vista] ? cartelChispa(...CARTELES[vista]!, vista) : null;
         if (cartel) contenido.replaceChildren(cartel, v.el);
         else contenido.replaceChildren(v.el);
         entrarPantalla(contenido, detalle ? 0 : dir);
@@ -256,7 +257,11 @@ async function arrancar(): Promise<void> {
   };
 
   for (const [id, nombre, icono] of PESTANAS) {
-    const b = h("button", { class: "tab", "data-vista": id, onclick: () => app.ir(id) }, svg(icono), nombre);
+    // Icono pintado (public/pestanas); si no carga, el dibujo de línea de siempre.
+    const dibujo = svg(icono);
+    const pintado = h("img", { class: "tab-icono", src: `pestanas/${id}.webp`, alt: "", decoding: "async" }) as HTMLImageElement;
+    pintado.addEventListener("error", () => pintado.replaceWith(dibujo), { once: true });
+    const b = h("button", { class: "tab", "data-vista": id, onclick: () => app.ir(id) }, pintado, nombre);
     tabs.append(b);
   }
 
