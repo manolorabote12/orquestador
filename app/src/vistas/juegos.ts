@@ -3,6 +3,7 @@
 // aplicas y ves el progreso. Cada cambio es una versión y puedes volver a cualquiera.
 
 import { abrirEditor } from "./editor";
+import { fichaCreacion, nombreFormato } from "./crear";
 import { botonDenuncia } from "../denuncia";
 import type { App } from "../main";
 import { ICONOS_MONEDA, PERIODOS_VIP, PLANTILLAS_TIENDA, TIPOS_COMPRA, codigoCompra, euros as eurosCent, type CompraJuego, type PeriodoVip, type TiendaJuego, type TipoCompra, type Funcion, type CuentaPlay, type ModoYoutube, type Entrada, type Marketing, type PasoGuia, type Propuesta, type Proyecto, type Resena, type Trabajo } from "../api";
@@ -99,7 +100,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
   async function lista(): Promise<void> {
     cartel(true);
     parar();
-    raiz.replaceChildren(h("section", { class: "sheet" }, h("div", { class: "sheet-head" }, h("h2", {}, "Mis juegos")), h("p", { class: "muted" }, "Cargando...")));
+    raiz.replaceChildren(h("section", { class: "sheet" }, h("div", { class: "sheet-head" }, h("h2", {}, "Mis creaciones")), h("p", { class: "muted" }, "Cargando...")));
     let entradas: Entrada[];
     try {
       entradas = await app.api.juegos();
@@ -118,6 +119,16 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       if (e.tipo === "proyecto") {
         // 1 - Tarjeta con la captura del juego en marcha (si la hay), su tipo y sus giros.
         const giros = (e.giros ?? []).map((id) => GIROS.find((g) => g.id === id)?.nombre ?? id).slice(0, 2);
+        if (e.formato) {
+          tarjetas.append(h("button", { class: "game-card creacion-card", onclick: () => void ficha(e.id),
+            "data-buscar": `${e.titulo} ${nombreFormato(e.formato)}`.toLowerCase(), "data-genero": `creacion_${e.formato}` },
+            h("img", { class: "game-icon", alt: "", src: `formatos/${e.formato}.webp`, onerror: (ev: Event) => { (ev.target as HTMLElement).style.visibility = "hidden"; } }),
+            h("div", { class: "game-card-txt" },
+              h("h3", {}, e.titulo),
+              h("p", { class: "game-genero" }, nombreFormato(e.formato)),
+              h("div", {}, h("span", { class: "pill done" }, "lista"), " ", h("span", { class: "tag" }, hace(e.fecha))))));
+          continue;
+        }
         const portada = e.portada ? icono(e.portada, "game-cover") : icono(e.icono);
         tarjetas.append(h("button", { class: "game-card" + (e.portada ? " con-portada" : ""), onclick: () => void ficha(e.id),
           "data-buscar": `${e.titulo} ${GENERO_NOMBRE[e.genero ?? ""] ?? e.genero ?? ""}`.toLowerCase(), "data-genero": e.genero ?? "" },
@@ -154,7 +165,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     // 4 - Con dos o más juegos ya hechos: comparar capturas y retención de dos, lado a lado.
     const nProyectos = entradas.filter((e) => e.tipo === "proyecto").length;
     raiz.replaceChildren(h("section", { class: "sheet" },
-      h("div", { class: "sheet-head" }, h("h2", {}, "Mis juegos"), h("span", { class: "tag" }, String(entradas.length))),
+      h("div", { class: "sheet-head" }, h("h2", {}, "Mis creaciones"), h("span", { class: "tag" }, String(entradas.length))),
       nProyectos >= 2 ? h("button", { class: "btn btn-line btn-small", style: "margin-bottom:10px", onclick: () => void comparar() },
         svg(ICONOS.comparar), "Comparar dos juegos") : "",
       entradas.length > 4 ? buscador(tarjetas) : "", cuerpo), siguiente);
@@ -166,7 +177,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
   async function comparar(): Promise<void> {
     parar();
     cartel(false);
-    const volver = h("button", { class: "btn btn-line", onclick: () => void lista() }, svg(ICONOS.atras), "Mis juegos");
+    const volver = h("button", { class: "btn btn-line", onclick: () => void lista() }, svg(ICONOS.atras), "Mis creaciones");
     const titulo = h("div", { class: "sheet-head" }, h("h2", {}, "Comparar dos juegos"));
     raiz.replaceChildren(volver, h("section", { class: "sheet" }, titulo, h("p", { class: "muted" }, "Cargando...")));
     let entradas: Entrada[];
@@ -1864,7 +1875,12 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       return lista();
     }
     if (!vivo) return;
-    const volver = h("button", { class: "btn btn-line", onclick: () => void lista() }, svg(ICONOS.atras), "Mis juegos");
+    // Web, app o automatización: su propia ficha (ver, probar, descargar).
+    if (p.files?.formato) {
+      raiz.replaceChildren(fichaCreacion(app, p, () => void lista()));
+      return;
+    }
+    const volver = h("button", { class: "btn btn-line", onclick: () => void lista() }, svg(ICONOS.atras), "Mis creaciones");
     // Pedir un cambio desde dentro del juego: se rellena el taller y Chispa propone (con su coste).
     let pedirDesdeJuego: ((t: string) => void) | undefined;
     // Borrador (boceto guardado gratis): se juega con los dibujos provisionales y desde aquí se fabrica

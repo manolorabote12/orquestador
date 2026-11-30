@@ -1,0 +1,52 @@
+{
+ "nombre": "Contestar el formulario",
+ "descripcion": "Responde al momento a quien escribe y te avisa",
+ "disparador": {
+  "tipo": "formulario",
+  "campos": [
+   {
+    "nombre": "correo",
+    "tipo": "email"
+   },
+   {
+    "nombre": "mensaje",
+    "tipo": "texto"
+   }
+  ]
+ },
+ "pasos": [
+  {
+   "tipo": "parar",
+   "si": {
+    "valor": "{{disparador.mensaje}}",
+    "vacio": true
+   },
+   "motivo": "mensaje vacio"
+  },
+  {
+   "id": "respuesta",
+   "tipo": "ia",
+   "pregunta": "Contesta con cariño y en pocas lineas a este mensaje de un cliente de la panaderia: {{disparador.mensaje}}"
+  },
+  {
+   "tipo": "correo",
+   "para": "{{disparador.correo}}",
+   "asunto": "Gracias por escribirnos",
+   "texto": "{{respuesta}}"
+  },
+  {
+   "tipo": "correo",
+   "para": "yo",
+   "asunto": "Nuevo mensaje en la web",
+   "texto": "{{disparador.correo}} escribio: {{disparador.mensaje}}"
+  },
+  {
+   "tipo": "guardar",
+   "coleccion": "contactos",
+   "datos": {
+    "correo": "{{disparador.correo}}",
+    "mensaje": "{{disparador.mensaje}}"
+   }
+  }
+ ]
+}

@@ -763,7 +763,83 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Web, app o automatizacion a medida (30 nov): la receta del Estudio que toca la crea y la prueba; se guarda la
+	vista previa en un archivo (la app la abre en un marco aislado), la carpeta lista para subir y las capturas."""
+	import zipfile
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	detalle = trabajo.get("detail") or {}
+	formato = str(detalle.get("modo"))
+	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
+	titulo = (entrevista.get("nombre") or {"web": "Mi web", "app": "Mi app", "flujo": "Mi automatización"}[formato])[:40]
+	t0 = time.time()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo", "foto", "fotos"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix=f"orq_{formato}_"))
+	estudio = None
+	try:
+		carpeta = tmp / "obra"
+		pro = bool(detalle.get("pro"))
+		tope = float(os.environ.get(f"ORQ_TOPE_{formato.upper()}_USD") or {"web": "4", "app": "8", "flujo": "1.5"}[formato])
+		if formato == "flujo":
+			from flujos import estudio_flujo
+			estudio = estudio_flujo.EstudioFlujo(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro)
+		elif formato == "app":
+			from apps import estudio_app
+			estudio_app.preparar(carpeta, titulo)
+			estudio = estudio_app.EstudioApp(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro)
+		else:
+			from web import estudio_web
+			estudio_web.preparar(carpeta)
+			estudio = estudio_web.EstudioWeb(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro)
+		inf = estudio.ejecutar()
+		if not inf.get("ok"):
+			raise cadena.ErrorCadena("El estudio no pudo terminarlo" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
+		titulo = str(inf.get("titulo") or titulo)[:60]
+		destino = f"{usuario}/{job}/v1"
+		cadena.evento("subida", "inicio", "Guardándolo en la nube...")
+		archivos: dict = {"formato": formato, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400]}
+		if formato == "flujo":
+			archivos["flujo"] = sb.subir(f"{destino}/flujo.json", carpeta / "flujo.json")
+		else:
+			from web import vista
+			publicada = estudio_app.publicar(carpeta) if formato == "app" else estudio_web.publicar(carpeta)
+			fv = tmp / "vista.json"
+			fv.write_text(json.dumps(vista.empaquetar(publicada), ensure_ascii=False), encoding="utf-8")
+			archivos["vista"] = sb.subir(f"{destino}/vista.json", fv)
+			zf = tmp / "sitio.zip"
+			with zipfile.ZipFile(zf, "w", zipfile.ZIP_DEFLATED) as z:
+				for f in sorted(publicada.rglob("*")):
+					if f.is_file():
+						z.write(f, f.relative_to(publicada).as_posix())
+			archivos["sitio"] = sb.subir(f"{destino}/{re.sub(r'[^a-z0-9]+', '_', titulo.lower()).strip('_')[:30] or 'sitio'}.zip", zf)
+			for f in sorted((carpeta / "build" / "libre_fotos").glob("*_1.png"))[:6]:
+				archivos["capturas"].append(sb.subir(f"{destino}/capturas/{f.name}", f))
+		(tmp / "informe.json").write_text(json.dumps(inf, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
+		archivos["informe"] = sb.subir(f"{destino}/informe.json", tmp / "informe.json")
+		cadena.evento("subida", "ok", "Guardado")
+		spec = {"titulo": titulo, "formato": formato, "resumen": inf.get("resumen", ""), "huella": inf.get("huella", {}), "entrevista": entrevista}
+		coste = round(float(inf.get("usd") or 0) + (time.time() - t0) * CPU_USD_SEG, 4)
+		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		cadena.evento("fin", "ok", f"«{titulo}» está listo")
+		print(f"[trabajador] {formato} lista {job}: {titulo} ({coste} $)", flush=True)
+	except Exception as e:  # noqa: BLE001 - cualquier fallo se devuelve al usuario
+		traceback.print_exc()
+		coste = round((estudio.usd() if estudio else 0.0) + (time.time() - t0) * CPU_USD_SEG, 4)
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=coste, p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") in ("web", "app", "flujo"):
+		return atender_creacion(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "libre":
 		return atender_libre(sb, trabajo, opciones)
 	if trabajo.get("kind") in ("game_change", "game_restore", "game_mod"):

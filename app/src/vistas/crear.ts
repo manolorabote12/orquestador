@@ -1,0 +1,416 @@
+// «¿Qué creamos hoy?» (30 nov): además de juegos, webs, apps y automatizaciones. El estudio las crea, las prueba
+// (bots de uso, revisor de pantallas, crítico) y las entrega; aquí se piden, se sigue el trabajo en vivo y se ven.
+
+import type { App } from "../main";
+import type { Evento, Formato, Proyecto, Resultado, Trabajo } from "../api";
+import { ICONOS, abrir, aviso, h, svg } from "../ui";
+import { mensajeError } from "../errores";
+import { fanfarria, sonar } from "../sonido";
+import { vibrar } from "../comodidad";
+
+export type FormatoMenu = "juego" | Formato | "pc" | "cancion" | "video" | "libro";
+
+interface InfoFormato {
+  id: FormatoMenu;
+  nombre: string;
+  que: string;
+  /** Precio orientativo (el de verdad lo pone el servidor). */
+  precio?: number;
+  pronto?: boolean;
+}
+
+export const FORMATOS: InfoFormato[] = [
+  { id: "juego", nombre: "Juego", que: "Para móvil, listo para Google Play" },
+  { id: "app", nombre: "App", que: "Con cuentas, datos e IA", precio: 180 },
+  { id: "web", nombre: "Web", que: "Tu negocio o proyecto, en internet", precio: 90 },
+  { id: "flujo", nombre: "Automatización", que: "Que la IA haga tareas por ti", precio: 25 },
+  { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador", pronto: true },
+  { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", pronto: true },
+  { id: "video", nombre: "Vídeo", que: "Shorts, anuncios y cuentos", pronto: true },
+  { id: "libro", nombre: "Libro", que: "Cuentos, cómics y audiolibro", pronto: true },
+];
+
+// Dibujo de línea de respaldo si el icono pintado no carga.
+const LINEA: Record<FormatoMenu, string> = {
+  juego: ICONOS.juegos,
+  app: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10 18.5h4M9 7h2v2H9zM13 7h2v2h-2zM9 11h2v2H9zM13 11h2v2h-2z"/></svg>`,
+  web: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>`,
+  flujo: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="12" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.5 6.5 15.5 11M15.5 13l-7 4.5"/></svg>`,
+  pc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`,
+  cancion: ICONOS.musica,
+  video: ICONOS.video,
+  libro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5V20"/></svg>`,
+};
+
+function iconoFormato(id: FormatoMenu): HTMLElement {
+  const caja = h("span", { class: "fmt-icono", "aria-hidden": "true" });
+  const linea = svg(LINEA[id]);
+  const img = h("img", { src: `formatos/${id}.webp`, alt: "", decoding: "async", loading: "lazy" }) as HTMLImageElement;
+  img.addEventListener("error", () => img.replaceWith(linea));
+  caja.append(img);
+  return caja;
+}
+
+/** La fila de formatos. alElegir recibe el formato; los «pronto» solo avisan. */
+export function selectorFormatos(alElegir: (f: FormatoMenu) => void, inicial: FormatoMenu = "juego"): { el: HTMLElement; marcar(f: FormatoMenu): void } {
+  const botones: HTMLButtonElement[] = [];
+  const fila = h("div", { class: "fmt-fila", role: "group", "aria-label": "Qué quieres crear" });
+  for (const f of FORMATOS) {
+    const b = h("button", { class: "fmt" + (f.pronto ? " fmt-pronto" : ""), type: "button", "aria-pressed": String(f.id === inicial), "data-fmt": f.id },
+      iconoFormato(f.id),
+      h("span", { class: "fmt-txt" }, h("strong", {}, f.nombre), h("small", {}, f.que)),
+      f.pronto ? h("span", { class: "fmt-sello" }, "Pronto") : "") as HTMLButtonElement;
+    b.addEventListener("click", () => {
+      if (f.pronto) {
+        aviso(`${f.nombre}: lo estamos terminando de probar. Muy pronto podrás crearlo aquí.`);
+        return;
+      }
+      sonar("toque");
+      marcar(f.id);
+      alElegir(f.id);
+    });
+    botones.push(b);
+    fila.append(b);
+  }
+  function marcar(id: FormatoMenu) {
+    for (const x of botones) x.setAttribute("aria-pressed", String(x.dataset.fmt === id));
+  }
+  const el = h("section", { class: "fmt-seccion" }, h("h2", { class: "fmt-titulo" }, "¿Qué creamos hoy?"), fila);
+  return { el, marcar };
+}
+
+// ------------------------------------------------------------------ preguntas de cada formato
+
+interface Pregunta {
+  id: string;
+  texto: string;
+  ayuda?: string;
+  opciones?: string[];
+  varias?: boolean;
+  libre?: boolean;
+  opcional?: boolean;
+  ejemplo?: string;
+}
+
+const PREGUNTAS: Record<Formato, { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] }> = {
+  web: {
+    titulo: "Tu web",
+    idea: "¿De qué es la web?",
+    ejemplo: "Web para mi panadería de masa madre en el Albaicín: que vean el pan, el horario y que encarguen por WhatsApp",
+    chispa: "Cuéntame el negocio o proyecto. Hago la web entera, la pruebo en móvil y ordenador y te la dejo lista para subir.",
+    preguntas: [
+      { id: "nombre", texto: "Nombre", libre: true, ejemplo: "Panadería Lua" },
+      { id: "accion", texto: "¿Qué tiene que hacer quien entra?", opciones: ["Llamar o escribir", "Reservar", "Comprar", "Pedir presupuesto", "Descargar algo", "Conocerte"] },
+      { id: "estilo", texto: "¿Cómo te imaginas el estilo?", opciones: ["Cálido y artesano", "Elegante", "Moderno y limpio", "Divertido y colorido", "Serio y profesional"] },
+      { id: "datos", texto: "Datos reales para la web", ayuda: "Teléfono, dirección, horario, precios… Solo pongo lo que me digas: nada inventado.", libre: true, opcional: true, ejemplo: "WhatsApp 600 000 000 · Calle Real 12, Granada · L-S 6:30-14:30" },
+    ],
+  },
+  app: {
+    titulo: "Tu app",
+    idea: "¿Qué hace la app?",
+    ejemplo: "Una app para que los socios de mi club de pádel reserven pista, vean quién juega y se apunten a torneos",
+    chispa: "Dime qué tiene que resolver. La hago con cuentas, datos en la nube y su panel; unos bots la usan entera antes de dártela.",
+    preguntas: [
+      { id: "nombre", texto: "Nombre", libre: true, ejemplo: "Pádel Albuñán" },
+      { id: "para_quien", texto: "¿Para quién es?", opciones: ["Mis clientes", "Mi equipo o socios", "Cualquiera", "Solo para mí"] },
+      { id: "datos", texto: "¿Qué ve cada persona?", opciones: ["Cada uno lo suyo (privado)", "Todos comparten lo mismo", "Mezcla: algo privado y algo público"] },
+      { id: "extras", texto: "¿Qué más lleva?", varias: true, opcional: true, opciones: ["IA dentro", "Fotos y archivos", "Cobrar suscripción o pagos", "Avisos por correo"] },
+      { id: "estilo", texto: "Estilo", opciones: ["Limpio y sencillo", "Cálido y cercano", "Oscuro y moderno", "Divertido y colorido", "Profesional"] },
+    ],
+  },
+  flujo: {
+    titulo: "Tu automatización",
+    idea: "¿Qué quieres que pase solo?",
+    ejemplo: "Cuando alguien rellene el formulario de mi web, que la IA le conteste con amabilidad y a mí me llegue un aviso",
+    chispa: "Cuéntamelo como se lo contarías a un ayudante. Lo monto, lo pruebo con ejemplos y te digo qué tienes que conectar.",
+    preguntas: [
+      { id: "cuando", texto: "¿Cuándo salta?", opciones: ["A una hora fija", "Cuando alguien rellena un formulario", "Cuando me escriben por Telegram", "Cuando pasa algo en mi app", "Cuando yo pulse un botón"] },
+      { id: "llega", texto: "¿Por dónde te llega?", varias: true, opciones: ["Correo", "Telegram", "Se guarda en mi app"] },
+      { id: "detalle", texto: "Algún detalle más", libre: true, opcional: true, ejemplo: "Los lunes a las 8, en español, corto y sin emojis" },
+    ],
+  },
+};
+
+const PASOS: Record<string, string> = {
+  diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo",
+};
+
+/** El compositor de una web, app o automatización y su seguimiento en vivo. */
+export function compositorCreacion(app: App, formato: Formato, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void } {
+  const def = PREGUNTAS[formato];
+  const info = FORMATOS.find((f) => f.id === formato)!;
+  const precio = info.precio ?? 0;
+  let dejar: (() => void) | null = null;
+  const valores: Record<string, string> = {};
+
+  const idea = h("textarea", { maxlength: "1500", placeholder: `Ej.: ${def.ejemplo}`, "aria-label": def.idea }) as HTMLTextAreaElement;
+  const cuenta = h("span", { class: "tag" }, "0/1500");
+  const caja = h("div", { class: "crear-preguntas" });
+  for (const p of def.preguntas) {
+    const bloque = h("div", { class: "crear-pregunta" }, h("h3", { class: "composer-sub" }, p.texto + (p.opcional ? " (opcional)" : "")));
+    if (p.ayuda) bloque.append(h("p", { class: "muted small" }, p.ayuda));
+    if (p.opciones) {
+      const chips = h("div", { class: "chips", role: "group", "aria-label": p.texto });
+      const elegidos = new Set<string>();
+      for (const o of p.opciones) {
+        const b = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, o) as HTMLButtonElement;
+        b.addEventListener("click", () => {
+          if (p.varias) {
+            if (elegidos.has(o)) elegidos.delete(o); else elegidos.add(o);
+          } else {
+            elegidos.clear();
+            elegidos.add(o);
+          }
+          for (const x of chips.querySelectorAll("button")) x.setAttribute("aria-pressed", String(elegidos.has(x.textContent ?? "")));
+          valores[p.id] = [...elegidos].join(", ");
+          if (!valores[p.id]) delete valores[p.id];
+          actualizar();
+        });
+        chips.append(b);
+      }
+      bloque.append(chips);
+    } else {
+      const campo = h(p.id === "datos" || p.id === "detalle" ? "textarea" : "input", { type: "text", maxlength: "300", placeholder: p.ejemplo ? `Ej.: ${p.ejemplo}` : "", "aria-label": p.texto }) as HTMLInputElement;
+      if (campo.tagName === "TEXTAREA") campo.style.minHeight = "72px";
+      campo.addEventListener("input", () => {
+        const v = campo.value.trim();
+        if (v) valores[p.id] = v; else delete valores[p.id];
+        actualizar();
+      });
+      bloque.append(campo);
+    }
+    caja.append(bloque);
+  }
+  const crear = h("button", { class: "btn btn-brass", type: "button" }, `Crear ${info.nombre.toLowerCase()}`,
+    h("span", { class: "price" }, svg(ICONOS.tuerca), String(precio))) as HTMLButtonElement;
+  const nota = h("p", { class: "muted small crear-nota" });
+  const estado = h("p", { class: "status", role: "status" });
+  const form = h("section", { class: "sheet plano composer crear-composer" },
+    h("div", { class: "sheet-head" }, h("h2", {}, def.titulo), cuenta),
+    h("h3", { class: "composer-sub" }, def.idea), idea, caja,
+    h("div", { class: "btn-row composer-acciones" }, crear), estado, nota);
+  const vivo = h("section", { class: "sheet crear-vivo", hidden: true, "aria-live": "polite" });
+  const el = h("div", { class: "crear" }, form, vivo);
+
+  idea.addEventListener("input", () => actualizar());
+
+  function falta(): string | null {
+    if (idea.value.trim().length < 15) return "Cuéntalo con un poco más de detalle.";
+    const p = def.preguntas.find((x) => !x.opcional && !valores[x.id]);
+    return p ? `Falta: ${p.texto.replace(/[¿?]/g, "").toLowerCase()}.` : null;
+  }
+
+  function actualizar() {
+    cuenta.textContent = `${idea.value.length}/1500`;
+    const f = falta();
+    crear.disabled = !!f || app.tuercas < precio;
+    nota.textContent = app.tuercas >= precio
+      ? (f ?? `Cuesta ${precio} tuercas · tienes ${app.tuercas}. Se cobra al empezar; si no sale bien, te las devolvemos.`)
+      : `Cuesta ${precio} tuercas · tienes ${app.tuercas}: te faltan ${precio - app.tuercas}.`;
+  }
+
+  crear.addEventListener("click", async () => {
+    if (crear.disabled) return;
+    crear.disabled = true;
+    estado.className = "status";
+    estado.textContent = "Encargando…";
+    try {
+      const r = await app.api.encargarCreacion(formato, idea.value.trim(), { ...valores });
+      app.ponerTuercas(r.credits);
+      sonar("exito");
+      vibrar("exito");
+      seguir(r.job_id);
+    } catch (e) {
+      estado.className = "status err";
+      estado.textContent = mensajeError(e, "No se pudo encargar.");
+      actualizar();
+    }
+  });
+
+  function filaEvento(ev: Evento): HTMLElement {
+    const fila = h("li", { class: `crear-ev ev-${ev.estado}` },
+      h("span", { class: "crear-ev-paso" }, PASOS[ev.paso] ?? ev.paso), h("span", { class: "crear-ev-txt" }, ev.mensaje));
+    if (ev.foto) {
+      const img = h("img", { class: "crear-ev-foto", alt: "" }) as HTMLImageElement;
+      void app.api.url(ev.foto).then((u) => { img.src = u; }).catch(() => img.remove());
+      fila.append(img);
+    }
+    return fila;
+  }
+
+  function seguir(id: string) {
+    dejar?.();
+    form.hidden = true;
+    vivo.hidden = false;
+    const lista = h("ol", { class: "crear-eventos" });
+    const cab = h("div", { class: "sheet-head" }, h("h2", {}, `Creando tu ${info.nombre.toLowerCase()}`), h("span", { class: "pill running" }, "en marcha"));
+    vivo.replaceChildren(cab, h("p", { class: "muted small" }, "Puedes cerrar la app: te avisamos cuando esté. Normalmente tarda entre 10 y 40 minutos."), lista);
+    queueMicrotask(() => vivo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
+    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : "Manos a la obra. Te cuento cada paso.");
+    let vistos = 0;
+    dejar = app.api.seguir(id, (t: Trabajo) => {
+      for (const ev of t.progress.slice(vistos)) lista.append(filaEvento(ev));
+      vistos = t.progress.length;
+      lista.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (t.status === "done") {
+        cab.lastElementChild!.replaceWith(h("span", { class: "pill done" }, "listo"));
+        dejar?.();
+        dejar = null;
+        fanfarria();
+        opciones.decir("¡Listo! Ábrelo y dime qué te parece.");
+        const res = tarjetaResultado(app, t.titulo ?? info.nombre, t.result, t.project_id);
+        vivo.append(res);
+        res.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+        opciones.alTerminar?.();
+      } else if (t.status === "failed") {
+        cab.lastElementChild!.replaceWith(h("span", { class: "pill failed" }, "no salió"));
+        dejar?.();
+        dejar = null;
+        vivo.append(h("p", { class: "status err" }, (t.refunded ? "No ha salido bien y te hemos devuelto las tuercas. " : "No ha salido bien. ") + (t.error ?? "")),
+          h("button", { class: "btn btn-line", type: "button", onclick: () => { vivo.hidden = true; form.hidden = false; actualizar(); } }, "Probar otra vez"));
+      }
+    });
+  }
+
+  actualizar();
+  queueMicrotask(() => opciones.decir(def.chispa));
+  return { el, seguir, limpiar: () => { dejar?.(); dejar = null; } };
+}
+
+// ------------------------------------------------------------------ resultado (taller y Mis creaciones)
+
+export function nombreFormato(f?: string): string {
+  return FORMATOS.find((x) => x.id === f)?.nombre ?? "Juego";
+}
+
+/** Tarjeta de lo creado: ver la web o la app dentro de la app, bajarla, o ver cómo funciona la automatización. */
+export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, proyectoId?: string | null): HTMLElement {
+  const caja = h("div", { class: "crear-resultado" }, h("h3", {}, titulo));
+  if (r?.resumen) caja.append(h("p", { class: "muted" }, r.resumen));
+  const botones = h("div", { class: "btn-row crear-botones" });
+  if (r?.vista) {
+    botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void abrirVista(app, r.vista!, titulo) },
+      r.formato === "app" ? "Probar la app" : "Ver la web"));
+  }
+  if (r?.sitio) {
+    botones.append(h("button", { class: "btn btn-line", type: "button", onclick: async () => {
+      try { await abrir(await app.api.url(r.sitio!)); } catch (e) { aviso(mensajeError(e, "No se pudo descargar.")); }
+    } }, svg(ICONOS.descarga), "Descargar"));
+  }
+  if (r?.flujo) {
+    botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void verFlujo(app, r.flujo!, caja) }, "Ver cómo funciona"));
+  }
+  if (botones.childElementCount) caja.append(botones);
+  if (r?.formato === "web" || r?.formato === "app") {
+    caja.append(h("p", { class: "muted small" }, r.formato === "app"
+      ? "En la vista previa todo se guarda solo en este móvil. Al publicarla, cada persona tendrá su cuenta y sus datos en la nube."
+      : "La publicación con tu propia dirección llega en la próxima versión. Mientras, puedes descargarla y subirla a cualquier alojamiento."));
+  }
+  if (r?.formato === "flujo") {
+    caja.append(h("p", { class: "muted small" }, "Encenderla y conectar tu Telegram o tu formulario llega en la próxima versión: ya está probada y guardada."));
+  }
+  if (proyectoId) caja.dataset.proyecto = proyectoId;
+  return caja;
+}
+
+/** Abre una web o app creada dentro de un marco aislado (no puede tocar nada del Orquestador). */
+export async function abrirVista(app: App, ruta: string, titulo: string): Promise<void> {
+  let vista: { inicio: string; paginas: Record<string, string> };
+  try {
+    const r = await fetch(await app.api.url(ruta));
+    if (!r.ok) throw new Error(String(r.status));
+    vista = await r.json();
+  } catch (e) {
+    aviso(mensajeError(e, "No se pudo abrir la vista previa."));
+    return;
+  }
+  const marco = h("iframe", { class: "vista-marco", title: `Vista previa de ${titulo}`, sandbox: "allow-scripts allow-forms allow-modals", referrerpolicy: "no-referrer" }) as HTMLIFrameElement;
+  let actual = vista.inicio in vista.paginas ? vista.inicio : Object.keys(vista.paginas)[0];
+  const paginas = h("select", { class: "vista-paginas", "aria-label": "Página" }) as HTMLSelectElement;
+  for (const p of Object.keys(vista.paginas)) paginas.append(h("option", { value: p }, p === "orq/admin.html" ? "Panel del dueño" : p.replace(/\.html$/, "").replace(/^index$/, "Inicio")));
+  const anchoMovil = h("button", { class: "chip", type: "button", "aria-pressed": "true" }, "Móvil") as HTMLButtonElement;
+  const anchoPc = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, "Ordenador") as HTMLButtonElement;
+  const cerrar = h("button", { class: "btn btn-line vista-cerrar", type: "button", "aria-label": "Cerrar" }, "Cerrar");
+  const capa = h("div", { class: "vista-capa", role: "dialog", "aria-modal": "true", "aria-label": `Vista previa de ${titulo}` },
+    h("div", { class: "vista-barra" }, h("strong", {}, titulo), paginas, h("div", { class: "chips vista-anchos" }, anchoMovil, anchoPc), cerrar),
+    h("div", { class: "vista-escena" }, marco));
+  function poner(p: string) {
+    if (!(p in vista.paginas)) return;
+    actual = p;
+    paginas.value = p;
+    marco.srcdoc = vista.paginas[p];
+  }
+  function ancho(movil: boolean) {
+    capa.classList.toggle("vista-pc", !movil);
+    anchoMovil.setAttribute("aria-pressed", String(movil));
+    anchoPc.setAttribute("aria-pressed", String(!movil));
+  }
+  const alMensaje = (e: MessageEvent) => {
+    if (e.source !== marco.contentWindow || !e.data || typeof e.data !== "object") return;
+    if (typeof e.data.orqVista === "string") poner(e.data.orqVista);
+    else if (typeof e.data.orqFuera === "string" && /^https:\/\//.test(e.data.orqFuera)) void abrir(e.data.orqFuera);
+  };
+  function salir() {
+    window.removeEventListener("message", alMensaje);
+    document.removeEventListener("keydown", tecla);
+    capa.remove();
+  }
+  const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") salir(); };
+  window.addEventListener("message", alMensaje);
+  document.addEventListener("keydown", tecla);
+  paginas.addEventListener("change", () => poner(paginas.value));
+  anchoMovil.addEventListener("click", () => ancho(true));
+  anchoPc.addEventListener("click", () => ancho(false));
+  cerrar.addEventListener("click", salir);
+  document.body.append(capa);
+  poner(actual);
+  cerrar.focus();
+}
+
+const DISPARADOR: Record<string, string> = {
+  hora: "A su hora", formulario: "Cuando alguien rellena el formulario", webhook: "Cuando otra app le manda datos",
+  telegram: "Cuando te escriben por Telegram", datos: "Cuando pasa algo en tu app", manual: "Cuando pulsas el botón",
+};
+const PASO_FLUJO: Record<string, string> = {
+  ia: "La IA piensa", leer_web: "Lee una web", http: "Habla con otro servicio", correo: "Manda un correo", telegram: "Manda un Telegram",
+  guardar: "Lo guarda en tu app", buscar: "Busca en tu app", si: "Comprueba algo", para_cada: "Repite por cada uno", fijar: "Apunta un dato", parar: "Para si hace falta",
+};
+
+function cronLegible(cron: string): string {
+  const [m, hh, , , dia] = cron.split(/\s+/);
+  const dias: Record<string, string> = { "1-5": "de lunes a viernes", "*": "todos los días", "0": "los domingos", "1": "los lunes", "2": "los martes",
+    "3": "los miércoles", "4": "los jueves", "5": "los viernes", "6": "los sábados", "0,6": "los fines de semana" };
+  const hora = /^\d+$/.test(hh) && /^\d+$/.test(m) ? `a las ${hh}:${m.padStart(2, "0")}` : "";
+  return [dias[dia] ?? "", hora].filter(Boolean).join(" ") || cron;
+}
+
+async function verFlujo(app: App, ruta: string, donde: HTMLElement): Promise<void> {
+  donde.querySelector(".flujo-pasos")?.remove();
+  let f: { nombre?: string; descripcion?: string; disparador?: { tipo?: string; cron?: string }; pasos?: { tipo: string; asunto?: string; texto?: string; pregunta?: string; pasos?: unknown[]; entonces?: unknown[] }[] };
+  try {
+    const r = await fetch(await app.api.url(ruta));
+    f = await r.json();
+  } catch (e) {
+    aviso(mensajeError(e, "No se pudo abrir la automatización."));
+    return;
+  }
+  const d = f.disparador ?? {};
+  const lista = h("ol", { class: "flujo-pasos" },
+    h("li", { class: "flujo-disparador" }, h("strong", {}, DISPARADOR[d.tipo ?? ""] ?? "Cuando toca"), d.cron ? h("span", { class: "muted small" }, ` · ${cronLegible(d.cron)}`) : ""));
+  for (const p of f.pasos ?? []) {
+    // {{disparador.mensaje}} -> ‹mensaje›: que se lea como una frase, no como código.
+    const legible = (s: string) => s.replace(/\{\{\s*([\w.]+)\s*\}\}/g, (_m, r: string) => `‹${r.split(".").pop()}›`);
+    const pr = p.pregunta ? legible(String(p.pregunta)) : "";
+    const extra = p.asunto ? `«${legible(p.asunto)}»` : pr ? `«${pr.slice(0, 90)}${pr.length > 90 ? "…" : ""}»` : "";
+    lista.append(h("li", {}, h("strong", {}, PASO_FLUJO[p.tipo] ?? p.tipo), extra ? h("span", { class: "muted small" }, ` ${extra}`) : ""));
+  }
+  donde.append(lista);
+}
+
+/** Ficha de una creación en Mis creaciones. */
+export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLElement {
+  const r = p.files;
+  return h("section", { class: "sheet" },
+    h("div", { class: "sheet-head" }, h("h2", {}, nombreFormato(r?.formato)), h("button", { class: "chip", type: "button", onclick: volver }, "Volver")),
+    tarjetaResultado(app, p.titulo, r, p.id));
+}

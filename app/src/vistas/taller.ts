@@ -15,6 +15,8 @@ import { abrirSeccion } from "./juegos";
 import { fanfarria, musica, sonar } from "../sonido";
 import { chispas } from "../efectos";
 import { IDEAS_LISTAS, crearEntrevista } from "../entrevista";
+import { compositorCreacion, selectorFormatos, type FormatoMenu } from "./crear";
+import type { Formato } from "../api";
 
 /** Juego a medida (estudio, sin plantilla): precio orientativo; el de verdad lo pone el servidor (pricing.game_libre). */
 const PRECIO_LIBRE = 150;
@@ -1026,7 +1028,24 @@ export function vistaTaller(app: App): VistaHecha {
     idea.focus();
     idea.scrollIntoView({ behavior: "smooth", block: "center" });
   });
-  raiz.append(destacados, form, banco, resultado, reto, comunidad);
+  // ¿Qué creamos hoy? (30 nov): juego (todo lo de arriba) o web, app y automatización con su propio compositor.
+  let creacion: ReturnType<typeof compositorCreacion> | null = null;
+  const zonaJuego = [destacados, form, reto, comunidad];
+  function elegirFormato(f: FormatoMenu) {
+    creacion?.limpiar();
+    creacion?.el.remove();
+    creacion = null;
+    const esJuego = f === "juego";
+    for (const el of [...zonaJuego, ...raiz.querySelectorAll<HTMLElement>(".solo-sin-fabricar")]) el.hidden = !esJuego;
+    if (esJuego) {
+      chispa.decir("¡A por el juego! Cuéntame quién es el héroe y qué hace.", "happy");
+      return;
+    }
+    creacion = compositorCreacion(app, f as Formato, { decir: (t) => chispa.decir(t, "happy") });
+    selector.el.after(creacion.el);
+  }
+  const selector = selectorFormatos(elegirFormato);
+  raiz.append(selector.el, destacados, form, banco, resultado, reto, comunidad);
   actualizar();
   // 2 - Primera vez (sin juegos): un juego de la comunidad para jugar ya, antes de la idea.
   void app.api.juegos().then(async (js) => {
@@ -1039,12 +1058,17 @@ export function vistaTaller(app: App): VistaHecha {
   // Si hay un juego a medias (la app se cerró mientras se fabricaba), lo retomamos.
   void app.api.trabajos().then((lista) => {
     const enCurso = lista.find((t) => t.kind === "game" && (t.status === "queued" || t.status === "running"));
-    if (enCurso) seguir(enCurso.id);
+    if (enCurso && ["web", "app", "flujo"].includes(enCurso.modo ?? "")) {
+      selector.marcar(enCurso.modo as FormatoMenu);
+      elegirFormato(enCurso.modo as FormatoMenu);
+      creacion?.seguir(enCurso.id);
+    } else if (enCurso) seguir(enCurso.id);
   }).catch(() => undefined);
 
   return {
     el: raiz,
     limpiar() {
+      creacion?.limpiar();
       dejarDeSeguir?.();
       dejarPrevia?.();
       pararReloj();

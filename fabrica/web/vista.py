@@ -90,6 +90,8 @@ def empaquetar(raiz: Path) -> dict:
 			g = _local(raiz, f.parent, m.group(1))
 			if not g:
 				return m.group(0)
+			if g.name == "supabase.js" and g.parent.name == "orq":
+				return ""  # la vista previa va en modo local: no hace falta el cliente de la nube
 			js = g.read_text(encoding="utf-8", errors="replace").replace("</script", "<\\/script")
 			if g.name == "orq.js" and config.exists():
 				## En el marco no hay fetch de config.json: se lo damos ya leido.

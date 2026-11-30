@@ -65,10 +65,19 @@ RUN pip3 install --no-cache-dir --break-system-packages \
     && wget -q https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx -O /opt/voces/es_ES-davefx-medium.onnx \
     && wget -q https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json -O /opt/voces/es_ES-davefx-medium.onnx.json
 
+# 4b - Webs, apps y automatizaciones (30 nov): navegador para el revisor y los bots de uso (Playwright + Chromium) y
+#      Node 22 para el motor de flujos (el mismo .ts que corre en las Edge Functions).
+RUN pip3 install --no-cache-dir --break-system-packages playwright \
+    && python3 -m playwright install --with-deps chromium \
+    && wget -q https://nodejs.org/dist/v22.21.1/node-v22.21.1-linux-x64.tar.xz -O /tmp/node.tar.xz \
+    && tar -xJf /tmp/node.tar.xz -C /opt && ln -s /opt/node-v22.21.1-linux-x64/bin/node /usr/local/bin/node \
+    && rm /tmp/node.tar.xz && node --version
+
 # 5 - El codigo. El kit se importa una vez aqui para que cada juego arranque en segundos.
 WORKDIR /app
 COPY orqkit /app/orqkit
 COPY fabrica /app/fabrica
+COPY supabase/nube-apps/functions/_flujos /app/supabase/nube-apps/functions/_flujos
 # La prueba de humo usa el handler real de las voces (con un modelo falso detras).
 COPY nube/voces/handler.py /app/nube/voces/handler.py
 # El plugin de AdMob baja aqui sus binarios de Android (los usan los .aab de tienda).

@@ -1,0 +1,124 @@
+"""Recorre «¿Qué creamos hoy?» en la demo (npm run build:demo): elige App, rellena, crea, sigue el trabajo, abre la
+vista previa y la prueba; luego Web y Automatización. Saca capturas a la carpeta que se le pase.
+
+	python3 tienda/probar_crear.py <carpeta_capturas>
+"""
+
+import functools
+import http.server
+import sys
+import threading
+from pathlib import Path
+
+APP = Path(__file__).resolve().parents[1]
+
+
+class _Callado(http.server.SimpleHTTPRequestHandler):
+	def log_message(self, *a):
+		pass
+
+
+def main() -> int:
+	from playwright.sync_api import sync_playwright
+	sal = Path(sys.argv[1] if len(sys.argv) > 1 else "/tmp/capturas_crear")
+	sal.mkdir(parents=True, exist_ok=True)
+	srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(_Callado, directory=str(APP / "dist-demo")))
+	threading.Thread(target=srv.serve_forever, daemon=True).start()
+	fallos: list[str] = []
+	errores: list[str] = []
+	try:
+		with sync_playwright() as p:
+			b = p.chromium.launch()
+			pg = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="es-ES")
+			pg.on("pageerror", lambda e: errores.append(str(e)))
+			pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html")
+			pg.wait_for_timeout(1000)
+			pg.fill("input[type=email]", "demo@demo.com")
+			pg.get_by_role("button", name="Enviarme el código").click()
+			pg.wait_for_timeout(900)
+			pg.fill("input.code-input", "123456")
+			pg.keyboard.press("Enter")
+			pg.wait_for_timeout(1500)
+			otro = pg.locator("button.btn-brass")
+			if pg.locator(".fmt-fila").count() == 0 and otro.count():
+				otro.first.click()
+				pg.wait_for_timeout(800)
+			pg.locator(".fmt-seccion").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "1_formatos.png"))
+			## App
+			pg.locator("button.fmt[data-fmt=app]").click()
+			pg.wait_for_timeout(300)
+			pg.locator(".crear-composer textarea").first.fill("Una app para que los socios de mi club de pádel reserven pista y se apunten a torneos")
+			for q in ("Mi equipo o socios", "Mezcla: algo privado y algo público", "Limpio y sencillo"):
+				pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			pg.locator(".crear-composer input").first.fill("Pádel Albuñán")
+			pg.screenshot(path=str(sal / "2_app_compositor.png"), full_page=True)
+			if pg.locator(".crear-composer .btn-brass").is_disabled():
+				fallos.append("el boton de crear sigue desactivado con todo relleno: " + pg.locator(".crear-nota").inner_text())
+			else:
+				pg.locator(".crear-composer .btn-brass").click()
+				pg.locator(".crear-resultado").wait_for(timeout=30000)
+				pg.wait_for_timeout(600)
+				pg.screenshot(path=str(sal / "3_app_lista.png"), full_page=True)
+				pg.locator(".crear-resultado .btn-brass").click()
+				marco = pg.frame_locator(".vista-marco")
+				marco.locator("#correo").fill("ana@prueba.es")
+				marco.locator("#clave").fill("secreto1")
+				marco.locator("#registrarse").click()
+				marco.locator("#texto").fill("Reservar pista el jueves a las 19:00")
+				marco.locator("#guardar").click()
+				marco.locator("text=Reservar pista el jueves").wait_for(timeout=5000)
+				pg.screenshot(path=str(sal / "4_app_vista.png"))
+				pg.locator(".vista-cerrar").click()
+			## Web (la demo empieza con 200 tuercas: se recarga para seguir probando)
+			pg.evaluate("() => { const k = 'orquestador-demo-v2'; const s = JSON.parse(localStorage.getItem(k)); s.tuercas = 500; localStorage.setItem(k, JSON.stringify(s)); }")
+			pg.goto(pg.url)
+			pg.wait_for_timeout(1500)
+			pg.locator("button.fmt[data-fmt=web]").click()
+			pg.locator(".crear-composer textarea").first.fill("Web para mi panadería de masa madre: que vean el pan, el horario y que encarguen")
+			pg.locator(".crear-composer input").first.fill("Panadería Lua")
+			for q in ("Llamar o escribir", "Cálido y artesano"):
+				pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			pg.locator(".crear-composer .btn-brass").click()
+			pg.locator(".crear-resultado").wait_for(timeout=30000)
+			pg.locator(".crear-resultado .btn-brass").click()
+			pg.frame_locator(".vista-marco").locator("h1").wait_for(timeout=5000)
+			pg.wait_for_timeout(500)
+			pg.screenshot(path=str(sal / "5_web_vista.png"))
+			pg.locator(".vista-anchos button", has_text="Ordenador").click()
+			pg.set_viewport_size({"width": 1280, "height": 800})
+			pg.wait_for_timeout(400)
+			pg.screenshot(path=str(sal / "6_web_vista_pc.png"))
+			pg.set_viewport_size({"width": 390, "height": 844})
+			pg.locator(".vista-cerrar").click()
+			## Automatizacion
+			pg.goto(pg.url)
+			pg.wait_for_timeout(1500)
+			pg.locator("button.fmt[data-fmt=flujo]").click()
+			pg.locator(".crear-composer textarea").first.fill("Cuando alguien rellene el formulario de mi web, que la IA le conteste y a mí me llegue un aviso")
+			for q in ("Cuando alguien rellena un formulario", "Correo"):
+				pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			pg.locator(".crear-composer .btn-brass").click()
+			pg.locator(".crear-resultado").wait_for(timeout=30000)
+			pg.locator(".crear-resultado .btn-brass").click()
+			pg.locator(".flujo-pasos").wait_for(timeout=5000)
+			pg.screenshot(path=str(sal / "7_flujo.png"), full_page=True)
+			## Mis creaciones
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
+			pg.wait_for_timeout(1200)
+			pg.screenshot(path=str(sal / "8_creaciones.png"), full_page=True)
+			if pg.locator(".creacion-card").count() < 3:
+				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 3)")
+			b.close()
+	finally:
+		srv.shutdown()
+	for e in errores:
+		print("ERROR JS", e)
+	for f in fallos:
+		print("FALLO", f)
+	print("TODO BIEN" if not fallos and not errores else "HAY FALLOS")
+	return 0 if not fallos and not errores else 1
+
+
+if __name__ == "__main__":
+	sys.exit(main())

@@ -76,6 +76,8 @@ Calidad minima: nada se sale de lado; letra de 16 px o mas; contraste suficiente
 (se guarda, se ve en la lista, mensaje si falla); nada de datos inventados del cliente ni resenas falsas; los textos
 de la app en el idioma de la idea; accesible (labels, alt, foco visible). Sin alert() ni confirm() para lo normal
 (usa mensajes dentro de la pagina; confirm solo para borrar).
+Si escondes cosas con el atributo hidden, pon en el CSS [hidden]{display:none!important} (un display:grid o flex
+en la clase lo anula y se ve todo a la vez).
 
 Por hitos: 1) datos y pantallas con lo principal funcionando, 2) diseno e imagenes, 3) bots y pulido. Al acabar cada
 uno, hito(nombre, resumen). Escribe solo en res://libre/ (.html, .css, .js, .svg, .json, .txt, .webmanifest)."""

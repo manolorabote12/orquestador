@@ -4,6 +4,7 @@
 import type { MovimientoTuercas, PuestoReto, RetoSemana } from "./api";
 import type { PerfilCreador } from "./creador";
 import type { Opiniones } from "./api";
+import type { Formato } from "./api";
 import type { AdmobIds, EstadoCharla, EventoJuego, Gancho, InformeAb, Invitacion, Resena, FilaLiga, Ingresos, FilaMarcador, JuegoEscaparate, MisGanancias, Backend, CuentaApple, EstadoTienda, ModoYoutube, CampanaLz, CuentaPlay, Entrada, MiCampanaLz, PanelLz, PruebaLz, EstadoPlay, Evento, Marketing, Propuesta, Proyecto, Publicar, Resultado, Trabajo } from "./api";
 import guiaPlay from "./demo/guia_play.json";
 import nivelesDemo from "./demo/niveles.json";
@@ -119,6 +120,41 @@ const GUION_LIBRE: [number, Evento][] = [
   [1.0, { paso: "trailer", estado: "ok", mensaje: "Tráiler listo" }],
   [0.8, { paso: "subida", estado: "ok", mensaje: "Juego guardado", titulo: "Bajo la Luna Roja" }],
 ];
+
+// Creaciones que no son juegos (30 nov): lo que cuenta el estudio mientras hace una web, una app o una automatizacion.
+const GUION_CREACION: Record<Formato, [number, Evento][]> = {
+  web: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Estoy pensando tu web: para quién es, qué páginas lleva y su estilo" }],
+    [2.0, { paso: "diseno", estado: "info", mensaje: "Una sola página larga: portada con el pan recién hecho, horario, encargos y cómo llegar" }],
+    [1.6, { paso: "arte", estado: "ok", mensaje: "He pintado «hogazas sobre madera»", foto: "demo/bitacora/2.webp" }],
+    [1.8, { paso: "programar", estado: "info", mensaje: "Escribo la portada y el bloque de encargos por WhatsApp" }],
+    [1.8, { paso: "pruebas", estado: "aviso", mensaje: "Hay que arreglar algo: en el móvil el menú se sale por la derecha" }],
+    [1.6, { paso: "pruebas", estado: "ok", mensaje: "La web se ve bien en el móvil y en el ordenador" }],
+    [1.4, { paso: "pruebas", estado: "info", mensaje: "El crítico le pone un 8: buena portada; agrandar el botón de encargar" }],
+    [0.8, { paso: "subida", estado: "ok", mensaje: "Web guardada", titulo: "Panadería Lua" }],
+  ],
+  app: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Estoy pensando tu app: para quién es, sus pantallas, sus datos y su estilo" }],
+    [1.8, { paso: "diseno", estado: "info", mensaje: "Datos de la app: Notas (privadas de cada persona)" }],
+    [1.8, { paso: "programar", estado: "info", mensaje: "Monto el acceso, la lista de notas y el panel para el dueño" }],
+    [1.6, { paso: "arte", estado: "ok", mensaje: "He pintado «cuaderno de papel»", foto: "demo/bitacora/3.webp" }],
+    [2.0, { paso: "pruebas", estado: "aviso", mensaje: "Los bots han encontrado algo: Beto veía la nota de Ana en la lista" }],
+    [2.0, { paso: "pruebas", estado: "ok", mensaje: "Los bots la han usado de principio a fin y todo funciona" }],
+    [0.8, { paso: "subida", estado: "ok", mensaje: "App guardada", titulo: "Notas Lua" }],
+  ],
+  flujo: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Estoy pensando tu automatización: cuándo salta, qué hace y qué te llega" }],
+    [1.6, { paso: "diseno", estado: "info", mensaje: "Automatización «Contestar el formulario»: 4 pasos" }],
+    [1.8, { paso: "pruebas", estado: "ok", mensaje: "La prueba en seco ha ido bien" }],
+    [1.4, { paso: "pruebas", estado: "ok", mensaje: "La prueba en seco ha ido bien (mensaje vacío: se para sin molestar)" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Automatización guardada", titulo: "Contestar el formulario" }],
+  ],
+};
+const RESUMEN_CREACION: Record<Formato, string> = {
+  web: "Web de una sola página para una panadería de masa madre: portada, horario, encargos por WhatsApp y cómo llegar.",
+  app: "App de notas privadas: cada persona ve solo las suyas; el dueño tiene su panel de administración.",
+  flujo: "Cuando alguien rellena tu formulario, la IA le contesta al momento, te llega un aviso y se apunta en tu lista de contactos.",
+};
 
 const GUION: [number, Evento][] = [
   [0.4, { paso: "diseno", estado: "inicio", mensaje: "Pensando tu juego..." }],
@@ -554,6 +590,52 @@ export class Demo implements Backend {
     return { job_id: t.id, credits: this.s.tuercas };
   }
 
+  async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
+    const precio = { web: 90, app: 180, flujo: 25 }[formato];
+    if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
+    if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
+    this.s.tuercas -= precio;
+    this.mov(-precio, `creacion_${formato}`, idea.slice(0, 60));
+    const t: Trabajo = {
+      id: "demo-" + Date.now(), kind: "game", project_id: null, status: "queued", created_at: new Date().toISOString(), idea: idea.trim(),
+      progress: [], result: null, error: null, refunded: false, titulo: null, modo: formato,
+    };
+    if (entrevista && Object.keys(entrevista).length) this.entrevistas.set(t.id, entrevista);
+    this.s.trabajos.unshift(t);
+    this.guardar();
+    void this.crearOtro(t.id, formato);
+    return { job_id: t.id, credits: this.s.tuercas };
+  }
+
+  private async crearOtro(id: string, formato: Formato) {
+    if (this.enMarcha.has(id)) return;
+    this.enMarcha.add(id);
+    await espera(700);
+    const t = this.s.trabajos.find((x) => x.id === id);
+    if (!t) return;
+    t.status = "running";
+    for (const [seg, ev] of GUION_CREACION[formato]) {
+      await espera(seg * 1000);
+      t.progress = [...t.progress, { ...ev, t: Date.now() / 1000 }];
+      if (ev.titulo) t.titulo = ev.titulo;
+      this.avisar(t);
+    }
+    t.status = "done";
+    this.enMarcha.delete(id);
+    t.result = formato === "flujo"
+      ? { formato, capturas: [], flujo: "demo/flujo.json", resumen: RESUMEN_CREACION[formato] }
+      : { formato, capturas: [], vista: `demo/vista_${formato}.json`, sitio: undefined, resumen: RESUMEN_CREACION[formato] };
+    const ahora = new Date().toISOString();
+    const titulo = t.titulo ?? "Mi creación";
+    const p: ProyectoDemo = { id: "p-" + t.id, titulo, version: 1, files: t.result, updated_at: ahora,
+      versiones: [{ version: 1, prompt: t.idea, created_at: ahora, files: t.result, titulo }], entrevista: this.entrevistas.get(t.id) };
+    this.entrevistas.delete(t.id);
+    this.s.proyectos.unshift(p);
+    t.project_id = p.id;
+    this.guardar();
+    this.avisar(t);
+  }
+
   private async fabricar(id: string, guion: [number, Evento][] = GUION) {
     if (this.enMarcha.has(id)) return;
     this.enMarcha.add(id);
@@ -602,7 +684,8 @@ export class Demo implements Backend {
       .map((t) => ({ tipo: "encargo", trabajo: structuredClone(t) }));
     const proyectos: Entrada[] = this.s.proyectos.map((p) => ({
       tipo: "proyecto", id: p.id, titulo: p.titulo, version: p.version, icono: p.files.icono, fecha: p.updated_at,
-      genero: "plataformas", giros: p.giros ?? [], portada: p.files.capturas?.[2] ?? p.files.capturas?.[0],
+      genero: p.files.formato ? undefined : "plataformas", giros: p.giros ?? [], portada: p.files.capturas?.[2] ?? p.files.capturas?.[0],
+      formato: p.files.formato,
       ocupado: this.s.trabajos.some((t) => t.project_id === p.id && (t.status === "queued" || t.status === "running")),
     }));
     return [...encargos, ...proyectos];
@@ -1508,6 +1591,8 @@ export class Demo implements Backend {
   }
 
   async url(ruta: string) {
+    // Vistas previas y flujos de ejemplo de las creaciones (public/demo/).
+    if (/^demo\/(vista_(web|app)|flujo)\.json$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");
     return u;

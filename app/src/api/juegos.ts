@@ -45,7 +45,20 @@ export interface Resultado {
   informe?: string;
   /** Niveles de la versión (mapas, nombres y género) para el editor manual. */
   niveles?: string;
+  /** Creaciones que no son juegos (30 nov): qué es. Sin él, es un juego. */
+  formato?: Formato;
+  /** Web o app: vista previa en un archivo (vista.json) para verla dentro de la app. */
+  vista?: string;
+  /** Web o app: la carpeta lista para subir a cualquier alojamiento (.zip). */
+  sitio?: string;
+  /** Automatización: el flujo (JSON) probado en seco. */
+  flujo?: string;
+  /** Lo que es, en una o dos frases. */
+  resumen?: string;
 }
+
+/** Lo que se puede crear además de juegos. */
+export type Formato = "web" | "app" | "flujo";
 
 export type Estado = "queued" | "running" | "done" | "failed";
 
@@ -63,6 +76,8 @@ export interface Trabajo {
   titulo: string | null;
   /** Tuercas que costó (las que se devuelven si falla). */
   coste?: number;
+  /** Cómo se encargó: libre (juego a medida), web, app, flujo... */
+  modo?: string;
 }
 
 export interface Version {
@@ -123,7 +138,9 @@ export interface Propuesta {
 export type Entrada =
   | { tipo: "proyecto"; id: string; titulo: string; version: number; icono?: string; fecha: string; ocupado: boolean;
       /** Para la tarjeta: tipo de juego, giros y una captura vertical (la del juego en marcha). */
-      genero?: string; giros?: string[]; portada?: string }
+      genero?: string; giros?: string[]; portada?: string;
+      /** Web, app o automatización (sin él, un juego). */
+      formato?: Formato }
   | { tipo: "encargo"; trabajo: Trabajo };
 
 const COLUMNAS = "id,kind,project_id,status,created_at,detail,progress,result,error,refunded,cost,projects(title)";
@@ -134,7 +151,7 @@ interface FilaTrabajo {
   project_id: string | null;
   status: Estado;
   created_at: string;
-  detail: { idea?: string; instruccion?: string; version?: number } | null;
+  detail: { idea?: string; instruccion?: string; version?: number; modo?: string } | null;
   progress: Evento[] | null;
   result: Resultado | null;
   error: string | null;
@@ -160,6 +177,7 @@ function aTrabajo(f: FilaTrabajo): Trabajo {
     refunded: f.refunded,
     titulo: p?.title ?? ultimoTitulo,
     coste: typeof f.cost === "number" ? f.cost : undefined,
+    modo: typeof d.modo === "string" ? d.modo : undefined,
   };
 }
 
@@ -169,6 +187,8 @@ export interface ApiJuegos {
   encargar(idea: string, previaId?: string): Promise<{ job_id: string; credits: number }>;
   /** Juego a medida (sin plantilla): el estudio lo crea desde la idea y la entrevista, contando cada paso. */
   encargarLibre(idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
+  /** Una web, una app o una automatización a medida (el estudio la crea, la prueba y la entrega). */
+  encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
   /** Vista previa gratis: la fábrica piensa solo el diseño (un minuto). Se sigue con seguir(job_id). */
   vistaPrevia(idea: string): Promise<{ job_id: string }>;
   /** Guarda gratis el boceto de una vista previa en Mis juegos (borrador: se juega, sin APK). */
@@ -229,6 +249,22 @@ export function supaJuegos(con: Conexion): ApiJuegos {
       const { data, error } = await con.sb.functions.invoke("create-game", { body: { idea, modo: "libre", entrevista } });
       if (error) {
         let msg = "No se pudo encargar el juego.";
+        if (error instanceof FunctionsHttpError) {
+          try {
+            msg = ((await error.context.json()) as { message?: string }).message ?? msg;
+          } catch {
+            /* respuesta sin JSON */
+          }
+        }
+        throw new ErrorApp(msg);
+      }
+      return data as { job_id: string; credits: number };
+    },
+
+    async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
+      const { data, error } = await con.sb.functions.invoke("create-game", { body: { idea, modo: formato, entrevista } });
+      if (error) {
+        let msg = "No se pudo encargar.";
         if (error instanceof FunctionsHttpError) {
           try {
             msg = ((await error.context.json()) as { message?: string }).message ?? msg;
@@ -326,7 +362,8 @@ export function supaJuegos(con: Conexion): ApiJuegos {
         .map((t) => ({ tipo: "encargo", trabajo: t }));
       const proyectos: Entrada[] = ((ps ?? []) as { id: string; title: string; version: number; files: Resultado | null; updated_at: string; genero: string | null; giros: string[] | null }[])
         .map((p) => ({ tipo: "proyecto", id: p.id, titulo: p.title, version: p.version, icono: p.files?.icono, fecha: p.updated_at, ocupado: ocupados.has(p.id),
-          genero: p.genero ?? undefined, giros: Array.isArray(p.giros) ? p.giros : [], portada: p.files?.capturas?.[2] ?? p.files?.capturas?.[0] }));
+          genero: p.genero ?? undefined, giros: Array.isArray(p.giros) ? p.giros : [], portada: p.files?.capturas?.[2] ?? p.files?.capturas?.[0],
+          formato: p.files?.formato }));
       return [...encargos, ...proyectos];
     },
 
