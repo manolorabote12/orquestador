@@ -216,11 +216,19 @@ def _registrar_fuentes() -> None:
 
 
 def _color_dominante(img) -> tuple[float, float, float]:
-	"""Color de fondo para las bandas: el medio de la imagen, oscurecido para que el texto claro se lea."""
-	im = img.convert("RGB").resize((32, 32))
-	px = list(im.getdata())
-	r, g, b = (sum(p[i] for p in px) / len(px) for i in range(3))
-	return (r * 0.35 / 255, g * 0.35 / 255, b * 0.35 / 255)
+	"""Color de las bandas: el tono más vivo y abundante de la ilustración, oscurecido para que el texto claro se lea."""
+	import colorsys
+	im = img.convert("RGB").resize((96, 96)).quantize(8)
+	pal = im.getpalette() or []
+	mejor, punt = (0.3, 0.25, 0.2), -1.0
+	for cuenta, k in im.getcolors() or []:
+		r, g, b = (pal[3 * k + n] / 255 for n in range(3))
+		_, sat, val = colorsys.rgb_to_hsv(r, g, b)
+		p = cuenta * (0.15 + sat) * (0.3 + min(val, 0.8))
+		if p > punt:
+			mejor, punt = (r, g, b), p
+	h, sat, _ = colorsys.rgb_to_hsv(*mejor)
+	return colorsys.hsv_to_rgb(h, min(0.75, max(sat, 0.45)), 0.36)
 
 
 def _parrafo(texto: str, fuente: str, tam: float, ancho: float, cv) -> list[str]:
@@ -265,11 +273,18 @@ def maquetar_pdf(c: dict, carpeta_img: Path, destino: Path, imprimir: bool) -> i
 		paginas += 1
 
 	from PIL import Image
-	portada = Image.open(carpeta_img / "portada.png")
+
+	def jpeg(ruta: Path):
+		"""JPEG de alta calidad: reportlab lo incrusta tal cual (un PNG sin comprimir dispara el PDF a ~50 MB)."""
+		b = io.BytesIO()
+		Image.open(ruta).convert("RGB").save(b, "JPEG", quality=93 if imprimir else 85, subsampling=0 if imprimir else 2, optimize=True)
+		b.seek(0)
+		return ImageReader(b)
+	portada = jpeg(carpeta_img / "portada.png")
 	## 1 - Portadilla
 	fondo()
 	lado = 4.6 * PULGADA
-	cv.drawImage(ImageReader(portada), (W - lado) / 2, H - s - 1.0 * PULGADA - lado, lado, lado)
+	cv.drawImage(portada, (W - lado) / 2, H - s - 1.0 * PULGADA - lado, lado, lado)
 	y = H - s - 1.0 * PULGADA - lado - 0.8 * PULGADA
 	tam = 34
 	lineas = _parrafo(c["titulo"], "Lora-Bold", tam, W - 2 * s - 2 * margen, cv)
@@ -301,9 +316,8 @@ def maquetar_pdf(c: dict, carpeta_img: Path, destino: Path, imprimir: bool) -> i
 	## Páginas del cuento
 	for i, p in enumerate(c["paginas"]):
 		fondo()
-		img = Image.open(carpeta_img / f"pagina_{i:02d}.png")
 		lado_img = W  # a sangre: ocupa todo el ancho (con el sangrado)
-		cv.drawImage(ImageReader(img), 0, H - lado_img, lado_img, lado_img)
+		cv.drawImage(jpeg(carpeta_img / f"pagina_{i:02d}.png"), 0, H - lado_img, lado_img, lado_img)
 		alto_txt = H - lado_img - s - 0.45 * PULGADA
 		ancho_txt = W - 2 * s - 2 * margen
 		tam, interlin = 17.0, 1.42
@@ -401,7 +415,9 @@ def epub(c: dict, carpeta_img: Path, portada: Path, destino: Path) -> Path:
 	for i, p in enumerate(c["paginas"]):
 		nombre = f"p{i:02d}.jpg"
 		b = io.BytesIO()
-		Image.open(carpeta_img / f"pagina_{i:02d}.png").convert("RGB").resize((1200, 1200), Image.LANCZOS).save(b, "JPEG", quality=86)
+		im = Image.open(carpeta_img / f"pagina_{i:02d}.png").convert("RGB")
+		im.thumbnail((1200, 1200), Image.LANCZOS)
+		im.save(b, "JPEG", quality=86)
 		imagenes.append((nombre, b.getvalue()))
 		docs.append((f"p{i:02d}.xhtml", pagina(f'<img src="{nombre}" alt=""/><p>{esc(str(p["texto"]))}</p>', f"{i + 1}")))
 	nav = pagina('<nav epub:type="toc" xmlns:epub="http://www.idpf.org/2007/ops"><ol>'
