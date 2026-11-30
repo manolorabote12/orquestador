@@ -27,6 +27,17 @@
 	const LEER = ["todos", "usuarios", "propios", "admin"];
 	const ESCRIBIR = ["propios", "compartido", "admin", "publico"];
 
+	// crypto.randomUUID solo existe en contextos seguros (https): en una vista previa puede faltar.
+	function uid() {
+		if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+		const b = new Uint8Array(16);
+		(window.crypto || { getRandomValues: (x) => x.map(() => Math.floor(Math.random() * 256)) }).getRandomValues(b);
+		b[6] = (b[6] & 15) | 64;
+		b[8] = (b[8] & 63) | 128;
+		const h = [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+		return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+	}
+
 	function error(msg) {
 		return new Error(msg);
 	}
@@ -116,7 +127,7 @@
 			if (String(clave || "").length < 6) throw error("La contraseña tiene que tener al menos 6 caracteres.");
 			const bd = this._bd();
 			if (bd.usuarios.some((u) => u.correo === correo)) throw error("Ya hay una cuenta con ese correo: entra con ella.");
-			const u = { id: crypto.randomUUID(), correo, clave: String(clave), nombre: nombre || correo.split("@")[0],
+			const u = { id: uid(), correo, clave: String(clave), nombre: nombre || correo.split("@")[0],
 				rol: bd.usuarios.length === 0 ? "dueno" : "usuario", alta: new Date().toISOString() };
 			bd.usuarios.push(u);
 			bd.sesion = u.id;
@@ -188,7 +199,7 @@
 			const yo = this._yo(bd);
 			if (!this._puedeCrear(c, yo)) throw error(yo ? "No tienes permiso para hacer eso." : "Entra con tu cuenta para hacer eso.");
 			const ahora = new Date().toISOString();
-			const f = { id: crypto.randomUUID(), coleccion: col, autor: yo ? yo.id : null, datos: limpiar(datos), creado: ahora, editado: ahora };
+			const f = { id: uid(), coleccion: col, autor: yo ? yo.id : null, datos: limpiar(datos), creado: ahora, editado: ahora };
 			bd.datos.push(f);
 			this._guardar(bd);
 			this._avisar({ col, tipo: "crear", id: f.id }, true);
@@ -397,7 +408,7 @@
 			if (!this.yo) throw error("Entra con tu cuenta para subir archivos.");
 			if (file.size > 10 * 1024 * 1024) throw error("El archivo es demasiado grande (máximo 10 MB).");
 			const ext = (String(file.name || "").match(/\.[a-z0-9]{1,8}$/i) || [""])[0].toLowerCase();
-			const ruta = `${this.app}/${this.yo.id}/${crypto.randomUUID()}${ext}`;
+			const ruta = `${this.app}/${this.yo.id}/${uid()}${ext}`;
 			const { error: e } = await this.sb.storage.from("nube").upload(ruta, file, { contentType: file.type || undefined });
 			if (e) throw traducir(e);
 			return this.sb.storage.from("nube").getPublicUrl(ruta).data.publicUrl;

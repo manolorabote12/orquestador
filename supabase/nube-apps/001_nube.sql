@@ -126,6 +126,7 @@ revoke update on public.nube_apps from anon, authenticated;
 grant update (nombre, registro_abierto) on public.nube_apps to authenticated;
 revoke select on public.nube_apps from anon, authenticated;
 grant select (id, nombre, slug, esquema, registro_abierto) on public.nube_apps to anon, authenticated;
+revoke insert, delete on public.nube_apps from anon, authenticated;
 
 drop policy if exists nube_miembros_leer on public.nube_miembros;
 create policy nube_miembros_leer on public.nube_miembros for select
@@ -150,7 +151,7 @@ create policy nube_datos_borrar on public.nube_datos for delete using (public.nu
 
 -- No se cambia de app, de coleccion ni de autor al editar; la fecha de edicion la pone el servidor.
 create or replace function public.nube_datos_fijos()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin
   if new.app_id <> old.app_id or new.coleccion <> old.coleccion or new.autor is distinct from old.autor
      or new.creado <> old.creado then
@@ -258,6 +259,9 @@ revoke execute on function public.nube_gastar_ia(uuid, uuid, text, integer) from
 revoke execute on function public.nube_devolver_ia(uuid, integer) from public, anon, authenticated;
 revoke execute on function public.nube_app_nueva() from public, anon, authenticated;
 revoke execute on function public.nube_datos_limite() from public, anon, authenticated;
+revoke execute on function public.nube_unirse(uuid, text) from public, anon;
+revoke execute on function public.nube_cambiar_rol(uuid, uuid, text) from public, anon;
+revoke execute on function public.nube_miembros_lista(uuid) from public, anon;
 grant execute on function public.nube_unirse(uuid, text) to authenticated;
 grant execute on function public.nube_cambiar_rol(uuid, uuid, text) to authenticated;
 grant execute on function public.nube_miembros_lista(uuid) to authenticated;

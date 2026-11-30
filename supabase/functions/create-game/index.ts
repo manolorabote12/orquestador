@@ -45,7 +45,8 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply(400, { error: "bad_json" }); }
   const idea = typeof body.idea === "string" ? body.idea.trim() : "";
-  if (idea.length < 15 || idea.length > 600) return reply(400, { error: "bad_idea", message: ERRORS.bad_idea.message });
+  const tope = ["web", "app", "flujo"].includes(String(body.modo)) ? 1500 : 600;
+  if (idea.length < 15 || idea.length > tope) return reply(400, { error: "bad_idea", message: ERRORS.bad_idea.message });
   // Plantilla de exito: «[plantilla:id] idea». Solo ids conocidos (la fabrica la lee y la fija).
   const marca = /^\[plantilla:([a-z0-9_]{2,40})\]/.exec(idea);
   if (marca && !PLANTILLAS.includes(marca[1])) return reply(400, { error: "bad_idea", message: "Esa plantilla no existe." });
@@ -65,6 +66,29 @@ Deno.serve(async (req) => {
       const v = (body.entrevista as Record<string, unknown>)[k];
       if (typeof v === "string" && v.trim()) entrevista[k] = v.trim().slice(0, 300);
     }
+  }
+  // Creaciones que no son juegos: web, app o automatizacion (misma cola que el juego a medida).
+  const formato = ["web", "app", "flujo"].includes(String(body.modo)) ? String(body.modo) : "";
+  if (formato) {
+    const resp: Record<string, string> = {};
+    if (body.entrevista && typeof body.entrevista === "object") {
+      for (const [k, v] of Object.entries(body.entrevista as Record<string, unknown>).slice(0, 12)) {
+        if (/^[a-z_]{2,30}$/.test(k) && typeof v === "string" && v.trim()) resp[k] = v.trim().slice(0, 300);
+      }
+    }
+    const larga = typeof body.idea === "string" ? body.idea.trim() : "";
+    if (larga.length < 15 || larga.length > 1500) return reply(400, { error: "bad_idea", message: ERRORS.bad_idea.message });
+    const { data: d, error: e } = await adminClient().rpc("queue_creacion", { p_user: user.id, p_formato: formato, p_idea: larga, p_entrevista: resp });
+    if (e) {
+      if (e.message.includes("kind_disabled")) return reply(409, { error: "kind_disabled", message: "Esto llega muy pronto: lo estamos terminando de probar." });
+      const code = Object.keys(ERRORS).find((k) => e.message.includes(k));
+      if (code) return reply(ERRORS[code].status, { error: code, message: ERRORS[code].message });
+      console.error("queue_creacion", e.message);
+      return reply(500, { error: "queue_failed", message: "No se pudo encargar." });
+    }
+    const fila = Array.isArray(d) ? d[0] : d;
+    await despertarFabrica(formato);
+    return reply(200, { job_id: fila.job_id, credits: fila.credits_left, cost: fila.cost });
   }
   const { data, error } = previa
     ? await adminClient().rpc("queue_preview", { p_user: user.id, p_idea: idea })
