@@ -194,6 +194,21 @@ FONDOS = {
 	"fondo_app": (720, 1280, "dark atmospheric background of a futuristic game creation workshop at night, deep navy and indigo "
 		"tones, faint glowing blueprint lines and holographic game sketches floating in the distance, soft bokeh lights, "
 		"warm golden accents, very low contrast, calm, mostly dark with empty space, no characters, no text, no logo"),
+	## Cartel propio de cada pestaña (30 nov): el mismo mundo de taller nocturno azul y oro, un rincón distinto.
+	"cab_taller": (1024, 576, "wide cinematic banner of a cozy magical inventor workbench at night, glowing golden blueprint of a "
+		"tiny game world rising as a hologram, tools, gears and brass lamps, deep navy blue and warm gold palette, darker on the left "
+		"side, no characters, no text, no logo"),
+	"cab_galeria": (1024, 576, "wide cinematic banner of a magical night arcade hall, rows of glowing game screens and floating "
+		"miniature game worlds, neon cyan and gold lights, deep navy blue palette, darker on the left side, no characters, no text, no logo"),
+	"cab_juegos": (1024, 576, "wide cinematic banner of a game studio shelf at night full of glowing game cartridges and tiny "
+		"dioramas of game worlds in glass domes, brass details, deep navy blue and gold palette, darker on the left side, no characters, "
+		"no text, no logo"),
+	"cab_lanzadera": (1024, 576, "wide cinematic banner of a steampunk rocket launch pad at night, a brass rocket on the platform "
+		"with steam and golden sparks, starry deep navy sky, darker on the left side, no characters, no text, no logo"),
+	"cab_tuercas": (1024, 576, "wide cinematic banner of a treasure vault at night with piles of shiny golden hexagonal nuts and "
+		"gems glowing, brass vault door, deep navy blue and gold palette, darker on the left side, no characters, no text, no logo"),
+	"cab_cuenta": (1024, 576, "wide cinematic banner of a hall of fame at night with golden trophies and medals on brass shelves, "
+		"spotlights, deep navy blue and gold palette, darker on the left side, no characters, no text, no logo"),
 	"fondo_cabecera": (1024, 576, "wide dark banner of a magical game factory with conveyor belts carrying tiny glowing game worlds, "
 		"deep navy blue and gold palette, cinematic, soft glow, darker at the edges, no characters, no text, no logo"),
 }
@@ -206,6 +221,10 @@ MUSICA_APP = {
 	"fabrica": (48, 118, "D major", "energetic orchestral building montage, driving percussion, pizzicato strings, bold brass, "
 		"playful workshop sounds, sense of progress and anticipation, seamless loop, instrumental, no vocals, high quality mix"),
 	"victoria": (9, 120, "D major", "short triumphant orchestral fanfare, brass and timpani, celebration, victory, instrumental, no vocals"),
+	"galeria": (60, 104, "F major", "playful upbeat arcade lounge music, warm synth bells, light funk bass, soft drums, cheerful and cozy, "
+		"seamless loop, instrumental, no vocals, high quality mix"),
+	"lanzadera": (60, 100, "A major", "uplifting cinematic launch countdown theme, rising strings, warm brass, steady drums, hope and "
+		"excitement, seamless loop, instrumental, no vocals, high quality mix"),
 }
 
 
@@ -218,6 +237,13 @@ OBJETOS = {
 	"plan_pro": "a golden crown on top of a glowing golden wrench, premium royal badge, sparkles",
 	"regalo": "a cute gift box with a golden ribbon and golden hexagonal nuts popping out",
 	"anuncio": "a small golden film clapperboard with a golden hexagonal nut coin, reward",
+	## Iconos de la barra de pestañas (30 nov).
+	"tab_taller": "a golden wrench crossed with a glowing cyan magic pencil, chunky simple shape",
+	"tab_jugar": "a chunky golden game controller with a glowing cyan play triangle button, simple shape",
+	"tab_juegos": "a chunky golden game cartridge with a glowing cyan star label, simple shape",
+	"tab_lanzadera": "a chunky cute golden rocket with a cyan glowing window and small flame, simple shape",
+	"tab_tuercas": "a single chunky shiny golden hexagonal nut coin, simple shape",
+	"tab_cuenta": "a chunky golden trophy cup with a small cyan gem, simple shape",
 }
 OBJ_FIN = (", single object floating in the air, isolated, centered, premium polished 3D game icon render, soft studio lighting, "
 	"rim light, plain solid flat pure magenta background (#FF00FF) everywhere, no floor, no ground, no table, no cast shadow, "
@@ -330,7 +356,10 @@ def main(argv: list[str]) -> int:
 				fallos.append(f"{oid}: {str(e)[:120]}")
 	elif que == "fondos":
 		destino = RAIZ / "app" / "public" / "fondos"
+		solo = argv[1].split(",") if len(argv) > 1 and argv[1] else list(FONDOS)
 		for k, (fid, (w, h, sujeto)) in enumerate(FONDOS.items()):
+			if fid not in solo:
+				continue
 			try:
 				gw, gh = (576, 1024) if h > w else (1024, 576)
 				for v in range(2):
@@ -345,7 +374,10 @@ def main(argv: list[str]) -> int:
 		wf = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "musica_acestep.json").read_text(encoding="utf-8"))
 		destino = RAIZ / "app" / "public" / "musica"
 		destino.mkdir(parents=True, exist_ok=True)
+		solo_m = argv[1].split(",") if len(argv) > 1 and argv[1] else list(MUSICA_APP)
 		for k, (mid, (seg, bpm, clave, tags)) in enumerate(MUSICA_APP.items()):
+			if mid not in solo_m:
+				continue
 			for v in range(2):
 				try:
 					enc = {"etiquetas": tags + f", {bpm} BPM", "segundos": seg, "bpm": bpm, "tonalidad": clave, "semilla": 9100 + k * 31 + v * 977}
