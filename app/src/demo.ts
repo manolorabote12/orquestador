@@ -163,6 +163,16 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [1.4, { paso: "video", estado: "ok", mensaje: "Vídeo de 31 s listo" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "El pan que despierta al barrio" }],
   ],
+  libro: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el cuento página a página" }],
+    [2.0, { paso: "diseno", estado: "info", mensaje: "«Lía y la nube que no quería llover»: 9 páginas, 2 personajes (el editor le pone un 8)" }],
+    [1.6, { paso: "arte", estado: "inicio", mensaje: "Dibujando a Lía" }],
+    [1.4, { paso: "arte", estado: "inicio", mensaje: "Dibujando a Nimbo" }],
+    [2.2, { paso: "arte", estado: "ok", mensaje: "10 ilustraciones, con los personajes iguales en todas" }],
+    [1.4, { paso: "libro", estado: "ok", mensaje: "Libro de 13 páginas (para imprenta: 24, con sangrado)" }],
+    [1.6, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende la narración (peor página: 6% de error de palabras)" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "Lía y la nube que no quería llover" }],
+  ],
   flujo: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Estoy pensando tu automatización: cuándo salta, qué hace y qué te llega" }],
     [1.6, { paso: "diseno", estado: "info", mensaje: "Automatización «Contestar el formulario»: 4 pasos" }],
@@ -176,6 +186,7 @@ const RESUMEN_CREACION: Record<Formato, string> = {
   app: "App de notas privadas: cada persona ve solo las suyas; el dueño tiene su panel de administración.",
   cancion: "Una rumba alegre para el cumpleaños de Carmen, con voz de mujer, palmas y guitarra.",
   video: "Por qué el pan de masa madre tarda dos días: un vídeo vertical narrado para Reels y Shorts.",
+  libro: "En el pueblo de Lía no llueve desde hace semanas. Una nube tímida tiene miedo de dejar caer su agua. ¿La ayudará Lía a ser valiente?",
   flujo: "Cuando alguien rellena tu formulario, la IA le contesta al momento, te llega un aviso y se apunta en tu lista de contactos.",
 };
 
@@ -614,7 +625,7 @@ export class Demo implements Backend {
   }
 
   async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
-    const precio = { web: 90, app: 180, flujo: 25, cancion: 30, video: 60 }[formato];
+    const precio = { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50 }[formato];
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= precio;
@@ -695,7 +706,10 @@ export class Demo implements Backend {
     }
     t.status = "done";
     this.enMarcha.delete(id);
-    t.result = formato === "video"
+    t.result = formato === "libro"
+      ? { formato, capturas: [], pdf: "demo/cuento.pdf", pdf_imprenta: "demo/cuento.pdf", epub: "demo/cuento.epub", portada: "demo/portada_cuento.jpg",
+        audio: "demo/audiolibro.mp3", paginas: 13, resumen: RESUMEN_CREACION[formato] }
+      : formato === "video"
       ? { formato, capturas: [], video: "demo/video.mp4", miniatura: "demo/miniatura_video.jpg", guion: "demo/guion.txt", ficha_video: "demo/ficha_video.json",
         orientacion: "vertical", duracion: 31, resumen: RESUMEN_CREACION[formato] }
       : formato === "cancion"
@@ -1674,7 +1688,7 @@ export class Demo implements Backend {
     if (ruta === "demo/cancion.mp3") return "musica/galeria.mp3";
     if (ruta === "demo/portada_cancion.webp") return "generos_arte/ritmo.webp";
     if (ruta === "demo/letra.txt") return "demo/letra.txt";
-    if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json)$/.test(ruta)) return ruta;
+    if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");
     return u;

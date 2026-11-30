@@ -952,7 +952,74 @@ def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Cuento ilustrado (30 nov): historia con editor, fichas de personaje, ilustraciones coherentes (Qwen-Image-Edit),
+	PDF, PDF de imprenta (KDP), EPUB, portada de tienda y, si se pide, audiolibro y vídeo-cuento narrados."""
+	from arte.runpod import cliente as hacer_cliente
+	from libro import estudio_libro as el
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	detalle = trabajo.get("detail") or {}
+	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
+	con_voz = "sin narración" not in " ".join(entrevista.values()).lower()
+	autor = str(entrevista.get("autor", "")).strip()[:60]
+	t0 = time.time()
+	gasto = llm.Gasto()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_libro_"))
+	cli = voz = None
+	try:
+		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		ep_voz = os.environ.get("RUNPOD_VOZ_ENDPOINT", "")
+		if con_voz and ep_voz:
+			voz = hacer_cliente(f"runpod://{ep_voz}")
+		for c in (cli, voz):
+			if c is not None and hasattr(c, "timeout"):
+				c.timeout = 900.0
+		motores = el.motores_runpod(cli, voz, gasto)
+		if voz is None:
+			motores.pop("hablar", None)
+		inf = el.crear(idea, entrevista, tmp / "libro", motores, gasto, avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje),
+			semilla=abs(hash(job)) % 90000, con_voz=voz is not None, autor=autor)
+		titulo = str(inf["titulo"])[:60]
+		destino = f"{usuario}/{job}/v1"
+		cadena.evento("subida", "inicio", "Guardando tu libro...")
+		archivos: dict = {"formato": "libro", "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400], "paginas": inf["paginas"],
+			"pdf": sb.subir(f"{destino}/cuento.pdf", inf["pdf"]), "pdf_imprenta": sb.subir(f"{destino}/cuento_imprenta.pdf", inf["pdf_imprenta"]),
+			"epub": sb.subir(f"{destino}/cuento.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
+			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"])}
+		if inf.get("audio"):
+			archivos["audio"] = sb.subir(f"{destino}/audiolibro.mp3", inf["audio"])
+		if inf.get("video"):
+			archivos["video"] = sb.subir(f"{destino}/video_cuento.mp4", inf["video"])
+		from PIL import Image
+		ico = tmp / "icono.png"
+		Image.open(tmp / "libro" / "trabajo" / "portada.png").convert("RGB").resize((512, 512)).save(ico)
+		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)
+		cadena.evento("subida", "ok", "Guardado")
+		spec = {"titulo": titulo, "formato": "libro", "resumen": inf.get("resumen", ""), "entrevista": entrevista, "ilustraciones": inf.get("ilustraciones")}
+		gpu = float(getattr(cli, "usd", 0.0)) + float(getattr(voz, "usd", 0.0) if voz else 0.0)
+		coste = round(gasto.usd + gpu + (time.time() - t0) * CPU_USD_SEG, 4)
+		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		cadena.evento("fin", "ok", f"«{titulo}» está listo")
+		print(f"[trabajador] libro listo {job}: {titulo} ({coste} $)", flush=True)
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		gpu = float(getattr(cli, "usd", 0.0) or 0.0) + float(getattr(voz, "usd", 0.0) or 0.0)
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=round(gasto.usd + gpu, 4), p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "libro":
+		return atender_libro(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "video":
 		return atender_video(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "cancion":

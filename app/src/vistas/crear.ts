@@ -8,7 +8,7 @@ import { mensajeError } from "../errores";
 import { fanfarria, sonar } from "../sonido";
 import { vibrar } from "../comodidad";
 
-export type FormatoMenu = "juego" | Formato | "pc" | "libro";
+export type FormatoMenu = "juego" | Formato | "pc";
 
 interface InfoFormato {
   id: FormatoMenu;
@@ -27,7 +27,7 @@ export const FORMATOS: InfoFormato[] = [
   { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador", pronto: true },
   { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", precio: 30 },
   { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 60 },
-  { id: "libro", nombre: "Libro", que: "Cuentos, cómics y audiolibro", pronto: true },
+  { id: "libro", nombre: "Cuento", que: "Ilustrado, para imprimir y escuchar", precio: 50 },
 ];
 
 // Dibujo de línea de respaldo si el icono pintado no carga.
@@ -94,7 +94,7 @@ interface Pregunta {
 
 type Definicion = { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] };
 const PREGUNTAS_EXTRA: Partial<Record<Formato, Definicion>> = {};
-const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video">, Definicion> = {
+const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro">, Definicion> = {
   web: {
     titulo: "Tu web",
     idea: "¿De qué es la web?",
@@ -163,8 +163,24 @@ PREGUNTAS_EXTRA.video = {
   ],
 };
 
+PREGUNTAS_EXTRA.libro = {
+  titulo: "Tu cuento",
+  idea: "¿De qué va el cuento?",
+  ejemplo: "Una nube tímida que no se atreve a llover y una niña con botas rojas que la ayuda a ser valiente",
+  chispa: "Cuéntame la idea. Escribo el cuento, dibujo a los personajes y los mantengo iguales en cada página, lo maqueto para leer e imprimir y, si quieres, lo narro.",
+  preguntas: [
+    { id: "edad", texto: "¿Para qué edad?", opciones: ["0-3 años", "3-6 años", "6-9 años", "9-12 años"] },
+    { id: "tema", texto: "¿Qué tiene que dejar?", opciones: ["Valentía", "Amistad", "Emociones", "Hora de dormir", "Naturaleza", "Solo diversión"] },
+    { id: "imagen", texto: "Ilustraciones", opciones: ["Acuarela", "Lápices de colores", "Animación 3D", "Recortes de papel", "Cómic", "Libro clásico"] },
+    { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
+    { id: "voz", texto: "¿Lo narro?", opciones: ["Con narración (audiolibro y vídeo)", "Sin narración"] },
+    { id: "protagonista", texto: "¿Sale alguien de verdad?", libre: true, opcional: true, ejemplo: "Mi hija Lía, 6 años, pelo rizado y gafas redondas" },
+    { id: "autor", texto: "Nombre del autor en la portada", libre: true, opcional: true, ejemplo: "Daniel" },
+  ],
+};
+
 const PASOS: Record<string, string> = {
-  diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo", voz: "Voz",
+  diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo", voz: "Voz", libro: "Maquetación",
 };
 
 /** El compositor de una web, app o automatización y su seguimiento en vivo. */
@@ -278,9 +294,10 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     const cab = h("div", { class: "sheet-head" }, h("h2", {}, `Creando tu ${info.nombre.toLowerCase()}`), h("span", { class: "pill running" }, "en marcha"));
     vivo.replaceChildren(cab, h("p", { class: "muted small" }, formato === "cancion" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 5 y 15 minutos."
       : formato === "video" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 10 y 25 minutos."
+      : formato === "libro" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 10 y 20 minutos."
       : "Puedes cerrar la app: te avisamos cuando esté. Normalmente tarda entre 10 y 40 minutos."), lista);
     queueMicrotask(() => vivo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
-    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : formato === "cancion" ? "Escribo la letra y la grabo. Te cuento cada paso." : formato === "video" ? "Escribo el guion y lo produzco escena a escena. Te cuento cada paso." : "Manos a la obra. Te cuento cada paso.");
+    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : formato === "cancion" ? "Escribo la letra y la grabo. Te cuento cada paso." : formato === "video" ? "Escribo el guion y lo produzco escena a escena. Te cuento cada paso." : formato === "libro" ? "Escribo el cuento y lo ilustro página a página. Te cuento cada paso." : "Manos a la obra. Te cuento cada paso.");
     let vistos = 0;
     dejar = app.api.seguir(id, (t: Trabajo) => {
       for (const ev of t.progress.slice(vistos)) lista.append(filaEvento(ev));
@@ -323,6 +340,7 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
   if (r?.resumen) caja.append(h("p", { class: "muted" }, r.resumen));
   if (r?.formato === "cancion") caja.append(reproductorCancion(app, r));
   if (r?.formato === "video") caja.append(reproductorVideo(app, r));
+  if (r?.formato === "libro") caja.append(tarjetaLibro(app, r));
   const botones = h("div", { class: "btn-row crear-botones" });
   if (r?.vista) {
     botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void abrirVista(app, r.vista!, titulo) },
@@ -380,6 +398,33 @@ function reproductorCancion(app: App, r: Resultado): HTMLElement {
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.portada, "La portada no está disponible.") }, "Portada 3000 px")),
     letra,
     h("p", { class: "muted small" }, "Lista para YouTube y para distribuidoras como DistroKid o Amuse (Spotify, Apple Music). Al subirla, marca que está hecha con IA."));
+  return caja;
+}
+
+function tarjetaLibro(app: App, r: Resultado): HTMLElement {
+  const caja = h("div", { class: "libro-caja" });
+  const tapa = h("img", { class: "libro-tapa", alt: "Portada del cuento" }) as HTMLImageElement;
+  if (r.portada) void app.api.url(r.portada).then((u) => { tapa.src = u; }).catch(() => tapa.remove());
+  const boton = (texto: string, ruta: string | undefined, clase = "chip") => {
+    const b = h("button", { class: clase, type: "button" }, texto) as HTMLButtonElement;
+    b.addEventListener("click", async () => {
+      if (!ruta) return aviso("No está disponible.");
+      try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir.")); }
+    });
+    return b;
+  };
+  const leer = boton("Leer el cuento", r.pdf, "btn btn-brass");
+  caja.append(tapa, leer);
+  if (r.audio) {
+    const audio = h("audio", { controls: true, preload: "none", class: "cancion-audio" }) as HTMLAudioElement;
+    void app.api.url(r.audio).then((u) => { audio.src = u; }).catch(() => audio.remove());
+    caja.append(h("p", { class: "small" }, "Audiolibro"), audio);
+  }
+  caja.append(h("div", { class: "chips" },
+    boton("PDF para imprenta", r.pdf_imprenta), boton("EPUB (Kindle y tiendas)", r.epub),
+    ...(r.video ? [boton("Vídeo-cuento", r.video)] : []), boton("Portada", r.portada)));
+  caja.append(h("p", { class: "muted small" },
+    `${r.paginas ? r.paginas + " páginas. " : ""}El PDF de imprenta va a 8,5 × 11 pulgadas con sangrado, como lo pide Amazon KDP. Al publicarlo, declara que el texto y las ilustraciones están hechos con IA.`));
   return caja;
 }
 

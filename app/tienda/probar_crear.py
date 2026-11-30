@@ -157,12 +157,29 @@ def main() -> int:
 				fallos.append("el video no tiene archivo")
 			pg.locator(".video-caja summary").click()
 			pg.locator(".video-caja pre").wait_for(timeout=5000)
+			## Cuento (recarga tuercas: la demo no da para todo)
+			pg.evaluate("() => { const k = 'orquestador-demo-v2'; const s = JSON.parse(localStorage.getItem(k)); s.tuercas = 500; localStorage.setItem(k, JSON.stringify(s)); }")
+			pg.goto(pg.url)
+			pg.wait_for_timeout(1500)
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(0).click()
+			pg.wait_for_timeout(1200)
+			pg.locator("button.fmt[data-fmt=libro]").click()
+			pg.locator(".crear-composer textarea").first.fill("Una nube tímida que no se atreve a llover y una niña con botas rojas que la ayuda a ser valiente")
+			for q in ("3-6 años", "Valentía", "Acuarela", "Español", "Con narración (audiolibro y vídeo)"):
+				pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			pg.locator(".crear-composer .btn-brass").click()
+			pg.locator(".crear-resultado .libro-caja").wait_for(timeout=30000)
+			pg.wait_for_timeout(800)
+			pg.locator(".crear-resultado").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "11_cuento.png"))
+			if not pg.locator(".libro-tapa").get_attribute("src"):
+				fallos.append("el cuento no enseña la portada")
 			## Mis creaciones
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
 			pg.wait_for_timeout(1200)
 			pg.screenshot(path=str(sal / "8_creaciones.png"), full_page=True)
-			if pg.locator(".creacion-card").count() < 5:
-				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 5)")
+			if pg.locator(".creacion-card").count() < 6:
+				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 6)")
 			b.close()
 	finally:
 		srv.shutdown()

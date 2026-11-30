@@ -3,7 +3,7 @@
 	1 - Historia: la IA escribe título, personajes (con su aspecto fijo), páginas (texto + ilustración) y sinopsis.
 	    Un editor de literatura infantil que no la ha escrito la valora; si no llega al 8, se reescribe.
 	2 - Ficha de cada personaje (Qwen-Image): su dibujo de referencia sobre fondo blanco.
-	3 - Ilustraciones: las páginas con personajes se pintan A PARTIR de su ficha (Qwen-Image-Edit) para que sean
+	3 - Ilustraciones: las páginas con personajes se pintan A PARTIR de su ficha (FLUX.2 klein) para que sean
 	    siempre los mismos. Un revisor con ojos compara cada ilustración con la ficha; si no cuadra, se repite.
 	4 - Maquetación: PDF para leer, PDF para imprimir (con sangrado y mínimo 24 páginas, como pide KDP), EPUB y portada.
 	5 - Opcional: narración (Qwen3-TTS, comprobada por el bot oyente) -> audiolibro MP3 y vídeo-cuento para YouTube.
@@ -535,7 +535,10 @@ def motores_runpod(cli_img, cli_voz, gasto: llm.Gasto) -> dict:
 	from PIL import Image
 	from video import estudio_video as ev
 	base = ev.motores_runpod(cli_img, cli_voz, gasto)
-	editar_qwen = json.loads((RAIZ / "plantillas" / "runpod" / "editar_qwen.json").read_text(encoding="utf-8"))
+	## FLUX.2 klein (instalado de serie) mantiene bien al personaje; Qwen-Image-Edit es opcional en el volumen (ORQ_EDITAR_CUENTO=qwen).
+	import os
+	motor_edit = os.environ.get("ORQ_EDITAR_CUENTO", "klein").strip().lower()
+	flujo_edit = json.loads((RAIZ / "plantillas" / "runpod" / ("editar_qwen.json" if motor_edit == "qwen" else "editar_klein.json")).read_text(encoding="utf-8"))
 	subidas: set[str] = set()
 
 	def editar(ref, nombre_ref, prompt, semilla):
@@ -544,7 +547,10 @@ def motores_runpod(cli_img, cli_voz, gasto: llm.Gasto) -> dict:
 			ref.convert("RGB").save(b, "PNG")
 			cli_img.subir_imagen(nombre_ref, b.getvalue())
 			subidas.add(nombre_ref)
-		datos = cli_img.generar(editar_qwen, {"PROMPT": prompt, "SEED": semilla, "REF1": nombre_ref})[0]
+		valores = {"PROMPT": prompt, "SEED": semilla, "REF1": nombre_ref}
+		if motor_edit != "qwen":
+			valores["Escala 1 MP"] = {"megapixels": 1.7, "upscale_method": "lanczos"}
+		datos = cli_img.generar(flujo_edit, valores)[0]
 		return Image.open(io.BytesIO(datos))
 
 	return {"dibujar": base["dibujar"], "editar": editar, "hablar": base["hablar"], "musicar": base["musicar"],

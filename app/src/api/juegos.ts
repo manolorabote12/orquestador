@@ -68,13 +68,20 @@ export interface Resultado {
   guion?: string;
   subtitulos?: string;
   orientacion?: "vertical" | "horizontal";
+  /** Cuento ilustrado: PDF para leer, PDF de imprenta (KDP), EPUB, ficha para tiendas y texto. */
+  pdf?: string;
+  pdf_imprenta?: string;
+  epub?: string;
+  ficha_libro?: string;
+  texto?: string;
+  paginas?: number;
   duracion?: number;
   /** Web o app ya publicada: su dirección. */
   publicada?: { url: string; slug: string; app_id?: string | null; cuando?: string };
 }
 
 /** Lo que se puede crear además de juegos. */
-export type Formato = "web" | "app" | "flujo" | "cancion" | "video";
+export type Formato = "web" | "app" | "flujo" | "cancion" | "video" | "libro";
 
 /** Una automatización instalada en la Nube: su estado, cómo se dispara y lo último que hizo. */
 export interface EstadoFlujo {
