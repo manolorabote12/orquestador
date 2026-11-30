@@ -10,7 +10,7 @@ on:
     inputs:
       accion:
         type: choice
-        options: [animar, dibujar, musica, narrar, modelos, qwen_image, volumen, voces, limite_fabrica]
+        options: [animar, dibujar, musica, cancion, narrar, modelos, qwen_image, volumen, voces, limite_fabrica]
         default: animar
       personaje:
         required: false
@@ -106,6 +106,17 @@ jobs:
           set -o pipefail
           ORQ_COMFY="runpod://$ep" python3 .github/scripts/musica.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1200 dibujos/log.txt)"
+      ## Prueba real de una cancion con voz (letra fija del lote, Whisper de verdad) -> rama «dibujos».
+      - name: Cancion
+        if: inputs.accion == 'cancion'
+        run: |
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          pip install -q faster-whisper
+          ep=$(python3 nube/animaciones.py endpoint)
+          mkdir -p dibujos/${{ inputs.personaje }}
+          set -o pipefail
+          ORQ_COMFY="runpod://$ep" python3 .github/scripts/cancion_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
+          echo "::notice::$(tail -c 1200 dibujos/log.txt)"
       ## Narracion por encargo (Qwen3-TTS): lote .github/scripts/lotes/<personaje>.json -> rama «dibujos».
       - name: Narrar
         if: inputs.accion == 'narrar'
@@ -117,7 +128,7 @@ jobs:
           ORQ_VOCES="runpod://$ep" python3 .github/scripts/narrar.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1200 dibujos/log.txt)"
       - name: Subir a la rama dibujos
-        if: always() && (inputs.accion == 'dibujar' || inputs.accion == 'musica' || inputs.accion == 'narrar')
+        if: always() && (inputs.accion == 'dibujar' || inputs.accion == 'musica' || inputs.accion == 'cancion' || inputs.accion == 'narrar')
         run: |
           [ -d dibujos ] || exit 0
           cd dibujos
