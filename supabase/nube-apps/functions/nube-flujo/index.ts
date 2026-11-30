@@ -28,6 +28,19 @@ Deno.serve(async (req) => {
   const id = u.searchParams.get("id");
   const clave = u.searchParams.get("clave");
 
+  // Del reloj (a su hora): cabecera x-reloj con la clave interna.
+  const reloj = req.headers.get("x-reloj");
+  if (id && reloj) {
+    const { data: aj } = await admin.from("nube_ajustes").select("v").eq("k", "reloj").maybeSingle();
+    if (!aj?.v || !igual(String(aj.v), reloj)) return json({ error: "no" }, 401);
+    const { data: f } = await admin.from("nube_flujos").select("*").eq("id", id).eq("activo", true).maybeSingle();
+    if (!f || f.disparador !== "hora") return json({ error: "No existe" }, 404);
+    const trabajo = correrFlujo(admin, f as Flujo, { hora: new Date().toISOString() }, "hora");
+    // @ts-ignore EdgeRuntime existe en Supabase
+    if (typeof EdgeRuntime !== "undefined") { EdgeRuntime.waitUntil(trabajo); return json({ ok: true }); }
+    return json(await trabajo);
+  }
+
   // Por clave: webhook, formulario o Telegram.
   if (id && clave) {
     const { data: f } = await admin.from("nube_flujos").select("*").eq("id", id).maybeSingle();

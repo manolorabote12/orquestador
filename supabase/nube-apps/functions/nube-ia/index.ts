@@ -4,10 +4,10 @@
 //
 // Secretos: ANTHROPIC_API_KEY. Opcional: NUBE_IA_MODELO (claude-haiku-5-5).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { ajuste } from "../_flujos/ajustes.ts";
 
 const URL_SB = Deno.env.get("SUPABASE_URL")!;
 const SERVICIO = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const CLAVE_IA = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const MODELO = Deno.env.get("NUBE_IA_MODELO") ?? "claude-haiku-5-5";
 const COSTE: Record<string, number> = { texto: 1, json: 1, leer: 3 };
 // Por persona y app: como mucho 60 usos de IA por hora (que un bot no vacie los creditos del dueno).
@@ -30,8 +30,6 @@ const SISTEMA_BASE =
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   if (req.method !== "POST") return responder({ error: "Solo POST" }, 405);
-  if (!CLAVE_IA) return responder({ error: "La IA no está configurada todavía." }, 503);
-
   let b: Record<string, unknown>;
   try {
     b = await req.json();
@@ -46,6 +44,8 @@ Deno.serve(async (req) => {
   // Quien llama (con su sesion) y si es miembro de la app.
   const jwt = (req.headers.get("authorization") ?? "").replace(/^Bearer /, "");
   const admin = createClient(URL_SB, SERVICIO, { auth: { persistSession: false } });
+  const CLAVE_IA = await ajuste(admin, "anthropic", "ANTHROPIC_API_KEY");
+  if (!CLAVE_IA) return responder({ error: "La IA no está configurada todavía." }, 503);
   const { data: quien } = await admin.auth.getUser(jwt);
   const user = quien?.user;
   if (!user) return responder({ error: "Entra con tu cuenta para usar la IA." }, 401);

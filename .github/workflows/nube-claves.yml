@@ -1,0 +1,24 @@
+name: "Claves de la Nube"
+# Pasa a la Nube de las apps (orquestador-apps) las claves que ya guarda GitHub (Anthropic y, si la hay, Resend), sin que
+# nadie las vea: las recibe la funcion nube-ajuste (protegida con NUBE_RELOJ) y las guarda en nube_ajustes.
+# Lanzalo de nuevo si cambias la clave de Anthropic.
+on:
+  workflow_dispatch:
+
+jobs:
+  claves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Enviar
+        env:
+          RELOJ: ${{ secrets.NUBE_RELOJ }}
+          ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY }}
+          RESEND: ${{ secrets.RESEND_API_KEY }}
+        run: |
+          test -n "$RELOJ" || { echo "::error::Falta el secreto NUBE_RELOJ"; exit 1; }
+          cuerpo=$(jq -n --arg a "$ANTHROPIC" --arg r "$RESEND" '{anthropic: $a, resend: $r}')
+          r=$(curl -sS -X POST https://xsyoszhexeacwiyaisof.supabase.co/functions/v1/nube-ajuste \
+            -H "content-type: application/json" -H "x-reloj: $RELOJ" --data "$cuerpo")
+          echo "Respuesta: $r"
+          echo "$r" | grep -q anthropic || { echo "::error::No se guardo la clave de Anthropic"; exit 1; }

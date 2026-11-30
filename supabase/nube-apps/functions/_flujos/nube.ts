@@ -2,10 +2,9 @@
 // datos de la app del dueno. Y correrFlujo, que cobra, ejecuta, guarda el registro y apaga el flujo si falla mucho.
 import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { comprobarUrl, ejecutar, type Json, type Servicios, textoDeHtml } from "./motor.ts";
+import { ajuste } from "./ajustes.ts";
 
-const CLAVE_IA = Deno.env.get("ANTHROPIC_API_KEY") ?? "";
 const MODELO = Deno.env.get("NUBE_IA_MODELO") ?? "claude-haiku-5-5";
-const RESEND = Deno.env.get("RESEND_API_KEY") ?? "";
 const CORREO_DE = Deno.env.get("NUBE_CORREO_DE") ?? "Orquestador <avisos@orquestador.app>";
 const CORREOS_DIA = 100;
 
@@ -25,6 +24,8 @@ function correosEn(x: Json): Set<string> {
 
 export async function correrFlujo(admin: SupabaseClient, f: Flujo, disparador: Json, origen: string, seco = false) {
   const t0 = Date.now();
+  const CLAVE_IA = await ajuste(admin, "anthropic", "ANTHROPIC_API_KEY");
+  const RESEND = await ajuste(admin, "resend", "RESEND_API_KEY");
   const { data: u } = await admin.auth.admin.getUserById(f.dueno);
   const correoDueno = (u?.user?.email ?? "").toLowerCase();
   const { data: tg } = await admin.from("nube_conexiones").select("datos").eq("dueno", f.dueno).eq("tipo", "telegram").maybeSingle();
