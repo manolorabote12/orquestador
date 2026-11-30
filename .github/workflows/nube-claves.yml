@@ -14,14 +14,25 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
       - name: Enviar
         env:
           ANTHROPIC: ${{ secrets.ANTHROPIC_API_KEY }}
           RESEND: ${{ secrets.RESEND_API_KEY }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          REF: ${{ secrets.SUPABASE_PROJECT_REF }}
         run: |
+          # Clave interna nueva entre el Orquestador y la Nube (publicar apps): nadie la ve.
+          FABRICA=$(openssl rand -hex 24)
+          echo "::add-mask::$FABRICA"
           oidc=$(curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=orquestador-nube" | jq -r .value)
-          cuerpo=$(jq -n --arg a "$ANTHROPIC" --arg r "$RESEND" '{anthropic: $a, resend: $r}')
+          cuerpo=$(jq -n --arg a "$ANTHROPIC" --arg r "$RESEND" --arg f "$FABRICA" '{anthropic: $a, resend: $r, fabrica: $f}')
           r=$(curl -sS -X POST https://xsyoszhexeacwiyaisof.supabase.co/functions/v1/nube-ajuste \
             -H "content-type: application/json" -H "authorization: Bearer $oidc" --data "$cuerpo")
           echo "Respuesta: $r"
           echo "$r" | grep -q anthropic || { echo "::error::No se guardo la clave de Anthropic (¿está el secreto ANTHROPIC_API_KEY?)"; exit 1; }
+          echo "$r" | grep -q fabrica || { echo "::error::No se guardo la clave interna"; exit 1; }
+          supabase secrets set --project-ref "$REF" --yes NUBE_FABRICA_CLAVE="$FABRICA" > /dev/null
+          echo "Clave interna puesta en los dos proyectos"

@@ -5,7 +5,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { createRemoteJWKSet, jwtVerify } from "npm:jose@5.9.6";
 
 const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const PERMITIDAS = ["anthropic", "resend"];
+const PERMITIDAS = ["anthropic", "resend", "fabrica"];
 const JWKS = createRemoteJWKSet(new URL("https://token.actions.githubusercontent.com/.well-known/jwks"));
 const REPO = "manolorabote12/orquestador";
 const FLUJO = `${REPO}/.github/workflows/nube-claves.yml@refs/heads/main`;
