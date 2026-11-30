@@ -668,9 +668,11 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 
 		def subir(local: Path, nombre: str) -> str | None:
 			return sb.subir(f"{usuario}/{job}/{nombre}", local)
-		tope = float(os.environ.get("ORQ_TOPE_LIBRE_USD") or "6")
+		## Estudio Pro (juegos complejos o de PC): mas presupuesto, turnos y criticas; lo pide el encargo.
+		pro = bool(detalle.get("pro"))
+		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "6"))
 		estudio = agente.Estudio(proyecto, idea, titulo, tope, huellas, tmp / "estudio", entrevista=entrevista, subir=subir,
-			boceto=bool(opciones.web), horizontal=horizontal)
+			boceto=bool(opciones.web), horizontal=horizontal, pro=pro)
 		inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminar el juego" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))

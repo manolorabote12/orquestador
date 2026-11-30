@@ -51,6 +51,11 @@ MAX_CRITICAS = int(os.environ.get("ORQ_MAX_CRITICAS", "6" if PRO else "3"))
 ## Cuando la conversacion pasa de esto (tokens de entrada), lo antiguo se resume de una vez (diario + estado) y se
 ## sigue: asi la cache de la API vale entre resumen y resumen (podar un poco en cada turno la rompia siempre).
 CONTEXTO_MAX = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO", "110000"))
+## Experto de guardia: cuando el constructor se atasca (el bot falla dos veces seguidas, el mismo error vuelve, el
+## critico sigue viendo problemas graves tras arreglarlos) unos turnos los lleva el modelo grande y luego vuelve el
+## mediano. Calidad del grande donde hace falta, precio del mediano en lo demas.
+MODELO_EXPERTO = os.environ.get("ORQ_MODELO_EXPERTO", "claude-opus-5-5")
+TURNOS_EXPERTO = int(os.environ.get("ORQ_TURNOS_EXPERTO", "8"))
 USD_IMAGEN = 0.006
 USD_ANIMACION = 0.03
 USD_VOZ = 0.008
@@ -232,7 +237,8 @@ Lecciones del 30 nov (Roseton, roguelike en vidriera, y repaso de 6 juegos):
 - Lo que dibuja un nodo en _draw queda DEBAJO de sus hijos: un fondo TextureRect hijo tapa tu cuadricula entera.
   Pon el fondo como hijo con show_behind_parent = true (o dibuja en un Control aparte, encima del fondo).
 - Bot de un juego de decisiones (tactico, cartas, puzle): prueba cada jugada en una COPIA del estado y mira dos
-  jugadas por delante; premia ganar YA (si no, aplaza la victoria para siempre) y acercarse al objetivo.
+  jugadas por delante; premia ganar YA (si no, aplaza la victoria para siempre) y acercarse al objetivo. Ya esta hecho
+  en el kit: Busqueda.mejor(estado, copiar, jugadas, aplicar, valor, fin) (piezas(tema='kit/busqueda')).
 - Si el bot puede esquivar sin fin o un combate no acaba, no lo tapes solo en el bot: pon una regla del juego (presion
   que crece: el techo se cae, la marea sube) para que nadie pueda alargarlo eternamente.
 - Cada defensa necesita su respuesta: un escudo siempre de frente o una armadura que nunca baja hacen enemigos
@@ -347,13 +353,23 @@ FASE = {"escribir": "programar", "anadir": "programar", "editar": "programar", "
 
 class Estudio:
 	def __init__(self, proyecto: Path, idea: str, titulo: str, tope_usd: float, huellas: list[dict], salida: Path,
-			entrevista: dict | None = None, subir=None, boceto: bool = False, horizontal: bool = False):
+			entrevista: dict | None = None, subir=None, boceto: bool = False, horizontal: bool = False, pro: bool | None = None):
 		"""subir(local, nombre) -> ruta en la nube (o None): fotos de la bitacora y bocetos para la app.
 		boceto: exporta un paquete web jugable cada vez que el juego pasa las pruebas (la app lo abre al momento)."""
 		self.entrevista = entrevista or {}
 		self.subir = subir
 		self.boceto = boceto
 		self.horizontal = horizontal
+		## Estudio Pro por encargo (o por la variable ORQ_ESTUDIO_PRO): mas turnos, mas criticas, mas experto.
+		self.pro = PRO if pro is None else bool(pro)
+		self.modelo = os.environ.get("ORQ_MODELO_PRO", MODELO) if self.pro else MODELO
+		self.max_turnos = int(os.environ.get("ORQ_ESTUDIO_TURNOS", "260" if self.pro else "90"))
+		self.max_criticas = int(os.environ.get("ORQ_MAX_CRITICAS", "6" if self.pro else "3"))
+		self.max_experto = 6 if self.pro else 3
+		self.turnos_experto = 0
+		self.llamadas_experto = 0
+		self.fallos_bot = 0
+		self.errores_repetidos: dict[str, int] = {}
 		self.n_foto = 0
 		self.bocetos = 0
 		self.p = proyecto
@@ -773,6 +789,11 @@ class Estudio:
 			if paso == "compilar" and not any(m.startswith("[LIBRE_COMPILA]") for m in marcas):
 				ok = False
 			resumen[paso] = ok
+			if paso == "bot":
+				self.fallos_bot = 0 if ok else self.fallos_bot + 1
+			for e in err[:3]:
+				clave_e = re.sub(r"\d+", "#", e)[:120]
+				self.errores_repetidos[clave_e] = self.errores_repetidos.get(clave_e, 0) + 1
 			self._contar_prueba(paso, ok, marcas, err)
 			txt = f"== {paso}: {'BIEN' if ok else 'MAL'}\n" + "\n".join(marcas[:30]) + ("\nErrores:\n- " + "\n- ".join(err) if err else "")
 			partes.append({"type": "text", "text": txt[:6000]})
@@ -793,7 +814,24 @@ class Estudio:
 		if resumen.get("compilar") and resumen.get("recorrer") and (self.bocetos == 0 or (que == "todo" and all(resumen.values()))):
 			self._sacar_boceto()
 		partes.insert(0, {"type": "text", "text": f"Gastado: {self.usd()} $ de {self.tope} $."})
+		if self.fallos_bot >= 2:
+			partes.append({"type": "text", "text": self._llamar_experto("el bot ha fallado dos veces seguidas")})
+			self.fallos_bot = 0
+		elif any(n >= 3 for n in self.errores_repetidos.values()):
+			partes.append({"type": "text", "text": self._llamar_experto("el mismo error ha vuelto tres veces")})
+			self.errores_repetidos.clear()
 		return partes
+
+	def _llamar_experto(self, motivo: str) -> str:
+		"""Unos turnos con el modelo grande para desatascar; luego vuelve el de siempre."""
+		if self.llamadas_experto >= self.max_experto or MODELO_EXPERTO == self.modelo:
+			return ("Atasco: " + motivo + ". Para y piensalo de raiz: usa diagnostico para ver el estado paso a paso antes de cambiar mas codigo.")
+		self.llamadas_experto += 1
+		self.turnos_experto = TURNOS_EXPERTO
+		self.log.append(f"(experto {self.llamadas_experto}: {motivo})")
+		self._evento("diseno", "info", "Me he atascado: entra el experto unos minutos a desatascarlo")
+		return (f"Atasco ({motivo}): los proximos {TURNOS_EXPERTO} turnos los lleva un modelo mas capaz. Empieza por entender la causa "
+			"(diagnostico, leer el codigo implicado), arreglala de raiz y vuelve a probar.")
 
 	def _contar_prueba(self, paso: str, ok: bool, marcas: list[str], err: list[str]) -> None:
 		nombres = {"compilar": "Compilar", "recorrer": "Recorrer todas las pantallas", "mono": "Mil toques al azar", "bot": "El bot juega"}
@@ -838,8 +876,8 @@ class Estudio:
 	def t_criticar(self, enfoque: str = "") -> str:
 		if not llm.clave():
 			return "El critico no esta disponible aqui (sin IA): repasa tu mismo las fotos con mirar."
-		if self.criticas >= MAX_CRITICAS:
-			return f"Ya usaste las {MAX_CRITICAS} criticas: arregla lo que quedaba con tu propio criterio y termina."
+		if self.criticas >= self.max_criticas:
+			return f"Ya usaste las {self.max_criticas} criticas: arregla lo que quedaba con tu propio criterio y termina."
 		fotos = sorted((self.p / "build" / "libre_fotos").glob("*.png"))[:16]
 		if not fotos:
 			return "Primero probar('recorrer') o probar('todo'): el critico revisa sus fotos."
@@ -854,7 +892,10 @@ class Estudio:
 		lineas = [f"Nota del critico: {r.get('nota', '?')}/10. {r.get('resumen', '')}"]
 		for pr in r.get("problemas", [])[:12]:
 			lineas.append(f"- [{pr.get('gravedad', '?')}] {pr.get('pantalla', '')}: {pr.get('que', '')} -> {pr.get('arreglo', '')}")
-		lineas.append(f"(Criticas usadas: {self.criticas}/{MAX_CRITICAS}.)")
+		lineas.append(f"(Criticas usadas: {self.criticas}/{self.max_criticas}.)")
+		graves = [x for x in r.get("problemas", []) if x.get("gravedad") == "grave"]
+		if graves and self.criticas >= 2:
+			lineas.append(self._llamar_experto("el critico sigue viendo problemas graves despues de arreglar"))
 		return "\n".join(lineas)
 
 	def t_diagnostico(self, escena: str) -> str:
@@ -935,7 +976,7 @@ class Estudio:
 				huella = {"descripcion": huella[:600]}
 		if not self.ultimo_todo or not all(self.ultimo_todo.get(k) for k in ("compilar", "recorrer", "mono", "bot")):
 			return "Todavia no: pasa probar('todo') limpio (compilar, recorrer, mono y bot) y luego terminas."
-		if llm.clave() and self.criticas < MAX_CRITICAS:
+		if llm.clave() and self.criticas < self.max_criticas:
 			if self.ultima_critica is None:
 				return "Todavia no: pide criticar() con el juego completo y arregla lo que encuentre."
 			graves = [x for x in self.ultima_critica.get("problemas", []) if x.get("gravedad") == "grave"]
@@ -975,12 +1016,18 @@ class Estudio:
 				+ ("Pantalla HORIZONTAL 1280x720 (el proyecto ya esta configurado asi).\n\n" if self.horizontal else "")
 				+ f"Presupuesto: {self.tope} $ (IA + imagenes). Empieza."}]}]
 		self._evento("diseno", "inicio", "Estoy pensando tu juego: el bucle, las pantallas y su estética")
-		for turno in range(MAX_TURNOS):
+		for turno in range(self.max_turnos):
 			if self.usd() > self.tope:
 				self.log.append("tope de gasto")
 				break
 			try:
-				resp = _llamar(mensajes, self.gasto)
+				if self.turnos_experto > 0:
+					self.turnos_experto -= 1
+					resp = _llamar(mensajes, self.gasto, MODELO_EXPERTO)
+				elif self.modelo != MODELO:
+					resp = _llamar(mensajes, self.gasto, self.modelo)
+				else:
+					resp = _llamar(mensajes, self.gasto)
 			except llm.ErrorIA as e:
 				## Sin saldo, sin red...: se para, pero el informe y el diario se guardan igual.
 				self.log.append(f"[{turno}] PARADO: {str(e)[:300]}")
@@ -1024,7 +1071,7 @@ class Estudio:
 			if self.fin:
 				break
 		informe = {"ok": bool(self.fin), "titulo": (self.fin or {}).get("titulo") or self.titulo, "idea": self.idea, "usd": self.usd(), "usd_ia": self.gasto.usd,
-			"pro": PRO, "modelo": MODELO, "criticas": self.criticas, "nota_critico": (self.ultima_critica or {}).get("nota"), "resumenes": self.resumenes,
+			"pro": self.pro, "modelo": self.modelo, "experto": self.llamadas_experto, "criticas": self.criticas, "nota_critico": (self.ultima_critica or {}).get("nota"), "resumenes": self.resumenes,
 			"hitos": self.diario,
 			"usd_imagenes": round(self.usd_img, 3), "llamadas": len(self.gasto.llamadas), "prueba": self.ultimo_todo, **({"error": self.error} if self.error else {}), **(self.fin or {})}
 		self.salida.mkdir(parents=True, exist_ok=True)
@@ -1226,7 +1273,8 @@ def _podar(mensajes: list[dict]) -> None:
 			vistos += 1
 
 
-def _llamar(mensajes: list[dict], gasto: llm.Gasto) -> dict:
+def _llamar(mensajes: list[dict], gasto: llm.Gasto, modelo: str | None = None) -> dict:
+	modelo = modelo or MODELO
 	if not llm.clave():
 		raise llm.ErrorIA("Falta ANTHROPIC_API_KEY")
 	## Cache que avanza: el ultimo bloque marcado; la conversacion entera se lee de cache en la siguiente
@@ -1241,7 +1289,7 @@ def _llamar(mensajes: list[dict], gasto: llm.Gasto) -> dict:
 		ult["content"] = [{"type": "text", "text": ult["content"]}]
 	if ult["content"]:
 		ult["content"][-1]["cache_control"] = {"type": "ephemeral"}
-	cuerpo = {"model": MODELO, "max_tokens": 16000,
+	cuerpo = {"model": modelo, "max_tokens": 16000,
 		"system": [{"type": "text", "text": SISTEMA, "cache_control": {"type": "ephemeral"}}],
 		"tools": HERRAMIENTAS, "messages": mensajes}
 	for intento in range(5):
@@ -1262,7 +1310,7 @@ def _llamar(mensajes: list[dict], gasto: llm.Gasto) -> dict:
 				time.sleep(5.0 * (intento + 1))
 				continue
 			raise llm.ErrorIA(str(e)) from e
-		gasto.anotar(MODELO, resp.get("usage", {}), time.time() - t0, "estudio")
+		gasto.anotar(modelo, resp.get("usage", {}), time.time() - t0, "estudio" if modelo == MODELO else "estudio:" + modelo)
 		return resp
 	raise llm.ErrorIA("sin respuesta")
 

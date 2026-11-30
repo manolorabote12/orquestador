@@ -53,6 +53,12 @@ RUN useradd --system --create-home --home-dir /home/orqsb --shell /usr/sbin/nolo
     && chmod 700 /root
 
 # 4 - Python: la fabrica, el SDK de RunPod y la voz local de respaldo (Piper, licencia MIT).
+# rembg (MIT) + su modelo isnet-general-use, precargado: el Agente Estudio lo usa en retocar(limpiar_fondo) para quitar
+# los halos de las figuras recortadas (sin el, retocar cae a un metodo por color, peor).
+ENV U2NET_HOME=/opt/u2net
+RUN pip3 install --no-cache-dir --break-system-packages "rembg[cpu]" \
+    && python3 -c "from rembg import new_session; new_session('isnet-general-use')" \
+    && ls /opt/u2net
 RUN pip3 install --no-cache-dir --break-system-packages \
       pillow numpy jsonschema cryptography runpod piper-tts \
     && mkdir -p /opt/voces \
