@@ -1,0 +1,42 @@
+{
+ "titulo": "El pan que despierta al barrio",
+ "resumen": "Cómo se hace el pan de masa madre en una panadería de barrio.",
+ "descripcion": "Un amanecer en la panadería Lua. Masa madre, horno de leña y paciencia.",
+ "hashtags": [
+  "panaderia",
+  "masamadre",
+  "pan"
+ ],
+ "formato": "vertical",
+ "idioma": "es",
+ "voz": "warm female voice, 30s, friendly, clear diction",
+ "estilo_visual": "cinematic photo, 35mm, warm morning light",
+ "musica": "acoustic guitar, soft, warm, morning, 90 BPM",
+ "escenas": [
+  {
+   "texto": "¿Sabes por qué este pan tarda dos días en hacerse?",
+   "imagen": "close up of a rustic sourdough loaf on a wooden table, flour dust, morning light",
+   "movimiento": "slow push in, flour dust floating"
+  },
+  {
+   "texto": "Todo empieza con una masa madre que lleva viva más de veinte años, alimentada cada mañana.",
+   "imagen": "baker hands feeding a sourdough starter in a glass jar, bakery kitchen",
+   "movimiento": "hands stir gently, slow pan"
+  },
+  {
+   "texto": "Luego la masa descansa toda la noche, y el horno de leña hace el resto.",
+   "imagen": "a wood fired brick oven with glowing embers, a baker sliding round sourdough loaves inside with a long wooden peel, warm orange light",
+   "movimiento": "the peel slides in slowly, flames flicker"
+  },
+  {
+   "texto": "La corteza cruje como un aplauso, y por dentro la miga queda tierna y llena de agujeritos.",
+   "imagen": "a baker breaking a freshly baked sourdough loaf in half, steam rising, open crumb, close up, bakery counter",
+   "movimiento": "hands pull the bread apart slowly, steam rises"
+  },
+  {
+   "texto": "Ven a probarlo recién hecho. Te esperamos en la panadería Lua.",
+   "imagen": "small neighborhood bakery storefront at dawn with warm light inside, people waiting",
+   "movimiento": "slow pan right, people move slightly"
+  }
+ ]
+}
