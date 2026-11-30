@@ -328,10 +328,12 @@ def _ass(lineas: list[dict], titulo: str) -> str:
 	cab = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\n\n[V4+ Styles]\n"
 		"Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, "
 		"ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
-		"Style: Letra,DejaVu Sans,72,&H00FFFFFF,&H00A0A0A0,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,4,2,2,80,80,120,1\n"
-		"Style: Titulo,DejaVu Sans,54,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,3,1,8,80,80,60,1\n\n"
+		## La portada a la izquierda (120..880) y la letra a la derecha, centrada en alto; el título arriba a la derecha.
+		"Style: Letra,DejaVu Sans,64,&H00FFFFFF,&H00A0A0A0,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,4,2,4,980,80,0,1\n"
+		"Style: Titulo,DejaVu Sans,44,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,3,1,7,980,80,170,1\n\n"
 		"[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
-	ev = [f"Dialogue: 0,{t(0)},{t(6)},Titulo,,0,0,0,,{titulo}"]
+	fin_total = max([l["fin"] for l in lineas] + [6.0]) + 30
+	ev = [f"Dialogue: 0,{t(0)},{t(fin_total)},Titulo,,0,0,0,,{titulo}"]
 	for i, l in enumerate(lineas):
 		fin = max(l["fin"] + 0.6, l["ini"] + 1.5)
 		if i + 1 < len(lineas):
