@@ -1,0 +1,55 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "h_sor",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 33004,
+   "recorte": true,
+   "prompt": "a calm young nun knight, full body standing figure, white wimple and lead-grey habit with amber glass trim, holding a big kite shield made of amber glass and a short sword",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, absolutely no window frame, no arch, no border, no panel behind the figure, the figure is a cut-out silhouette standing alone, no text"
+  },
+  {
+   "id": "h_sor_ataque",
+   "referencia": "h_sor",
+   "ancho": 640,
+   "alto": 896,
+   "semilla": 33005,
+   "recorte": true,
+   "prompt": "make her thrust the sword forward behind her raised amber shield, same character, same colors, same cut-out silhouette with nothing behind her",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, absolutely no window frame, no arch, no border, no panel behind the figure, the figure is a cut-out silhouette standing alone, no text"
+  },
+  {
+   "id": "x_abad",
+   "motor": "qwen",
+   "ancho": 704,
+   "alto": 896,
+   "semilla": 33026,
+   "recorte": true,
+   "prompt": "a giant drowned abbot monster, full body standing figure, swollen blue-green robes dripping water, crown of coral and seaweed, glowing sea-green eyes, holding a crozier",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, absolutely no window frame, no arch, no border, no panel behind the figure, the figure is a cut-out silhouette standing alone, no text"
+  },
+  {
+   "id": "e_invocador",
+   "motor": "qwen",
+   "ancho": 640,
+   "alto": 768,
+   "semilla": 33018,
+   "recorte": true,
+   "prompt": "a hooded cultist summoner made of melting wax, full body standing figure, raising two lit candles, menacing",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, single full figure, front three-quarter view, centered, fully visible, isolated on a flat solid pure magenta background, absolutely no window frame, no arch, no border, no panel behind the figure, the figure is a cut-out silhouette standing alone, no text"
+  },
+  {
+   "id": "n_jefe",
+   "motor": "qwen",
+   "ancho": 384,
+   "alto": 384,
+   "semilla": 33068,
+   "recorte": true,
+   "prompt": "a square stained glass panel showing a black bishop mitre crown above a blood red rose window, ominous boss icon",
+   "estilo": "stained glass window art, bold black lead came outlines between every glass pane, jewel-tone translucent glass in ruby red, cobalt blue, amber gold, emerald green and pale aqua, glowing backlit light shining through, gothic cathedral craftsmanship, a single small object as a game item icon, centered, fully visible, isolated on a flat solid pure magenta background, no frame, no window, no text"
+  }
+ ]
+}
