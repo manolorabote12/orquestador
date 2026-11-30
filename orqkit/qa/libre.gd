@@ -98,7 +98,30 @@ class LibreRunner extends Node:
 			if b.get_viewport() != get_viewport():
 				continue
 			out.append(b)
+		## Si hay una ventana encima (un velo que tapa toda la pantalla y para los toques), una persona solo
+		## puede tocar lo que hay dentro de esa ventana: lo de debajo no cuenta.
+		var velo: Control = _velo()
+		if velo != null:
+			var caja: Node = velo.get_parent()
+			out = out.filter(func(b2: BaseButton) -> bool: return caja.is_ancestor_of(b2))
 		return out
+
+	func _velo() -> Control:
+		var vp: Vector2 = get_viewport().get_visible_rect().size
+		var ultimo: Control = null
+		for n: Node in get_tree().root.find_children("*", "Control", true, false):
+			var c: Control = n as Control
+			if c == null or c is BaseButton or c.mouse_filter != Control.MOUSE_FILTER_STOP or not c.is_visible_in_tree() or c.is_queued_for_deletion():
+				continue
+			if c == get_tree().current_scene or c.get_parent() == get_tree().root:
+				continue
+			var r: Rect2 = c.get_global_rect()
+			if r.size.x >= vp.x * 0.95 and r.size.y >= vp.y * 0.95 and c.get_parent() is Control:
+				var p: Control = c.get_parent() as Control
+				## El velo de una ventana: su padre también ocupa toda la pantalla y para los toques.
+				if p.mouse_filter == Control.MOUSE_FILTER_STOP and p != get_tree().current_scene:
+					ultimo = c
+		return ultimo
 
 	func _firma() -> String:
 		var cs: Node = get_tree().current_scene
