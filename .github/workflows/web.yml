@@ -51,6 +51,19 @@ jobs:
           for k in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "ORQ_CORREO", "ORQ_RESPONSABLE", "ORQ_PLAY_URL"):
               s = s.replace(f'"__{k}__"', json.dumps(os.environ.get(k, "") or f"__{k}__"))
           open(p, "w", encoding="utf-8").write(s)
+          ## El correo y el responsable también escritos en el HTML de las páginas legales: así los ve
+          ## quien no ejecuta JavaScript (el revisor de Google, buscadores, lectores de pantalla).
+          import glob, html, re
+          correo = os.environ.get("ORQ_CORREO", "")
+          resp = os.environ.get("ORQ_RESPONSABLE", "")
+          for h in glob.glob("web/*.html"):
+              t = open(h, encoding="utf-8").read()
+              if correo:
+                  t = re.sub(r'<a data-correo href="#">[^<]*</a>',
+                      f'<a data-correo href="mailto:{html.escape(correo)}">{html.escape(correo)}</a>', t)
+              if resp:
+                  t = re.sub(r'<span data-responsable>[^<]*</span>', f'<span data-responsable>{html.escape(resp)}</span>', t)
+              open(h, "w", encoding="utf-8").write(t)
           PY
       - uses: actions/setup-python@v5
         with:

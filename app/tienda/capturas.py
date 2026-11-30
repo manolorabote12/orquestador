@@ -72,9 +72,13 @@ async def main() -> int:
 		if await pg.locator("textarea").count() == 0 and await otro.count():
 			await otro.first.click()
 			await pg.wait_for_timeout(800)
+		# Con saldo, el taller abre en «a medida»: las capturas enseñan el modo rápido.
+		rapido = pg.locator("button.chip", has_text="Rápido con plantilla")
+		if await rapido.count():
+			await rapido.first.click()
 		await pg.locator("textarea[aria-label='Tu idea']").fill("un gato ninja rápido que salta por tejados de noche y aplasta ratas robot")
 		await foto()
-		await pg.get_by_role("button", name="Fabricar juego").click()
+		await pg.locator("button.btn-brass", has_text="Fabricar").first.click()
 		await pg.wait_for_timeout(1200)
 		for t in ["Confirmar", "Sí", "Fabricar por"]:
 			l = pg.get_by_role("button", name=t)
@@ -95,12 +99,19 @@ async def main() -> int:
 		await pg.locator(".msg.yo").last.evaluate("e => e.scrollIntoView({block: 'start'})")
 		await pg.evaluate("window.scrollBy(0, -90)")
 		await foto()
+		# Publicar va en su propia pestaña de la ficha del juego.
+		await pg.get_by_role("tab", name="Publicar").click()
+		await pg.wait_for_timeout(600)
 		await pg.fill("input[aria-label='Nombre de estudio']", "Daniel Studio")
 		await pg.get_by_text("Guardar y seguir").click()
 		await pg.wait_for_timeout(1200)
 		await pg.get_by_text("Preparar para Google Play").click()
 		await pg.wait_for_timeout(9000)
-		await pg.locator("section.sheet").filter(has_text="Publicar en Google Play").scroll_into_view_if_needed()
+		await pg.get_by_role("tab", name="Publicar").click()
+		await pg.wait_for_timeout(800)
+		await pg.evaluate("""() => { const s = [...document.querySelectorAll('section.sheet')].find(e => e.offsetParent && e.textContent.includes('Publicar en Google Play'));
+			if (s) { s.scrollIntoView({block: 'start'}); window.scrollBy(0, -150); } }""")
+		await pg.wait_for_timeout(500)
 		await foto()
 		await pg.locator("button.tab[data-vista=lanzadera]").click()
 		await pg.wait_for_timeout(1200)
