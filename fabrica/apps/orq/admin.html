@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Administrar</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--fondo:#f4f5f7;--hoja:#fff;--tinta:#1d2330;--suave:#5d6677;--linea:#dde1e8;--acento:#2f5bd3;--peligro:#b3261e;--radio:10px}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fondo);color:var(--tinta)}
+header{position:sticky;top:0;z-index:2;background:var(--hoja);border-bottom:1px solid var(--linea);padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+header a{color:var(--acento)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;background:var(--hoja);border-bottom:1px solid var(--linea)}
+nav button{flex:none}
+main{max-width:1100px;margin:0 auto;padding:16px}
+button,.boton{font:inherit;min-height:44px;padding:8px 16px;border-radius:var(--radio);border:1px solid var(--linea);background:var(--hoja);color:var(--tinta);cursor:pointer}
+button[aria-pressed=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+button.principal{background:var(--acento);border-color:var(--acento);color:#fff}
+button.peligro{color:var(--peligro);border-color:#e7c3c0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acento);outline-offset:2px}
+.barra{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.barra input{flex:1;min-width:180px}
+input,select,textarea{font:inherit;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--linea);border-radius:var(--radio);background:#fff;color:var(--tinta)}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:14px}
+.lista{display:grid;gap:10px}
+.fila{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--radio);padding:12px 14px}
+.fila dl{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:2px 12px;margin:0 0 8px;word-break:break-word}
+.fila dt{color:var(--suave)}
+.fila dd{margin:0}
+.fila .meta{color:var(--suave);font-size:14px;margin-bottom:8px}
+.fila .acciones{display:flex;gap:8px;flex-wrap:wrap}
+.fila img{max-width:120px;border-radius:6px}
+.vacio,.aviso{color:var(--suave);padding:24px;text-align:center;background:var(--hoja);border:1px dashed var(--linea);border-radius:var(--radio)}
+.error{color:var(--peligro)}
+dialog{border:none;border-radius:14px;padding:0;width:min(560px,94vw)}
+dialog form{padding:18px;display:grid;gap:12px}
+dialog label{display:grid;gap:4px;color:var(--suave);font-size:15px}
+dialog .pie{display:flex;gap:8px;justify-content:flex-end}
+table{width:100%;border-collapse:collapse;background:var(--hoja);border-radius:var(--radio);overflow:hidden}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--linea);vertical-align:middle}
+th{color:var(--suave);font-weight:600;font-size:14px}
+@media (max-width:640px){table,thead,tbody,tr,td,th{display:block}thead{display:none}tr{border-bottom:1px solid var(--linea);padding:8px 0}td{border:none;padding:4px 10px}}
+@media (prefers-color-scheme:dark){:root{--fondo:#12151b;--hoja:#1b1f27;--tinta:#e9ecf2;--suave:#a3abba;--linea:#2c3240;--acento:#7d9bff;--peligro:#ff8a80}
+input,select,textarea{background:#12151b}button[aria-pressed=true]{background:var(--tinta);color:#12151b}}
+</style>
+</head>
+<body>
+<header><h1 id="titulo">Administrar</h1><a href="../index.html">Volver a la app</a></header>
+<nav id="pestanas" aria-label="Secciones"></nav>
+<main id="zona"><p class="aviso">Cargando…</p></main>
+<dialog id="dialogo"><form method="dialog" id="formulario"></form></dialog>
+<script src="supabase.js"></script>
+<script src="orq.js"></script>
+<script>
+(async () => {
+	const zona = document.getElementById("zona");
+	const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+	let orq;
+	try { orq = await Orq.iniciar(); } catch (e) { zona.innerHTML = `<p class="aviso error">${esc(e.message)}</p>`; return; }
+	const cfg = orq.config;
+	const cols = (cfg.esquema && cfg.esquema.colecciones) || {};
+	document.getElementById("titulo").textContent = `Administrar · ${cfg.nombre || "mi app"}`;
+	document.title = `Administrar · ${cfg.nombre || "mi app"}`;
+	if (!orq.esAdmin()) {
+		zona.innerHTML = `<p class="aviso">Esta página es solo para quien administra la app. <a href="../index.html">Entra en la app</a> con una cuenta de administrador y vuelve.</p>`;
+		return;
+	}
+	const pestanas = document.getElementById("pestanas");
+	const secciones = [...Object.keys(cols).map((c) => ({ id: c, txt: cols[c].titulo || c })), { id: "__miembros", txt: "Personas" }];
+	let actual = secciones[0].id;
+	function pintarPestanas() {
+		pestanas.innerHTML = secciones.map((s) => `<button type="button" data-id="${esc(s.id)}" aria-pressed="${s.id === actual}">${esc(s.txt)}</button>`).join("");
+	}
+	pestanas.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { actual = b.dataset.id; pintar(); } });
+
+	function valor(v) {
+		if (typeof v === "string" && /^https?:\/\/.+\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(v)) return `<img src="${esc(v)}" alt="">`;
+		if (typeof v === "boolean") return v ? "Sí" : "No";
+		if (v && typeof v === "object") return `<code>${esc(JSON.stringify(v))}</code>`;
+		return esc(v);
+	}
+	function fecha(s) { try { return new Date(s).toLocaleString("es-ES", { dateStyle: "medium", timeStyle: "short" }); } catch (e) { return ""; } }
+
+	async function pintar() {
+		pintarPestanas();
+		if (actual === "__miembros") return pintarMiembros();
+		const c = orq.coleccion(actual);
+		zona.innerHTML = `<div class="barra"><input type="search" id="buscar" placeholder="Buscar…" aria-label="Buscar"><button class="principal" id="nuevo" type="button">Añadir</button></div><div class="lista" id="lista"><p class="aviso">Cargando…</p></div>`;
+		const pintarLista = async () => {
+			const q = document.getElementById("buscar").value.trim().toLowerCase();
+			let filas;
+			try { filas = await c.lista({ limite: 500 }); } catch (e) { document.getElementById("lista").innerHTML = `<p class="aviso error">${esc(e.message)}</p>`; return; }
+			if (q) filas = filas.filter((f) => JSON.stringify(f).toLowerCase().includes(q));
+			document.getElementById("lista").innerHTML = filas.length ? filas.map((f) => {
+				const campos = Object.entries(f).filter(([k]) => k !== "id" && !k.startsWith("_"));
+				return `<article class="fila"><div class="meta">${esc(fecha(f._creado))}</div><dl>${campos.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${valor(v)}</dd>`).join("")}</dl>
+					<div class="acciones"><button type="button" data-editar="${esc(f.id)}">Editar</button><button type="button" class="peligro" data-borrar="${esc(f.id)}">Borrar</button></div></article>`;
+			}).join("") : `<p class="vacio">Todavía no hay nada aquí.</p>`;
+		};
+		document.getElementById("buscar").addEventListener("input", pintarLista);
+		document.getElementById("nuevo").addEventListener("click", () => editar(c, null, pintarLista));
+		document.getElementById("lista").addEventListener("click", async (e) => {
+			const ed = e.target.closest("[data-editar]"), bo = e.target.closest("[data-borrar]");
+			if (ed) editar(c, await c.obtener(ed.dataset.editar), pintarLista);
+			if (bo && confirm("¿Borrar este elemento? No se puede deshacer.")) {
+				try { await c.borrar(bo.dataset.borrar); await pintarLista(); } catch (x) { alert(x.message); }
+			}
+		});
+		await pintarLista();
+	}
+
+	function editar(c, fila, despues) {
+		const dlg = document.getElementById("dialogo"), form = document.getElementById("formulario");
+		const campos = (cols[c.nombre] && cols[c.nombre].campos) || {};
+		const datos = fila ? Object.fromEntries(Object.entries(fila).filter(([k]) => k !== "id" && !k.startsWith("_"))) : {};
+		for (const k of Object.keys(campos)) if (!(k in datos)) datos[k] = "";
+		form.innerHTML = `<h2>${fila ? "Editar" : "Añadir"}</h2>
+			<label>Datos (JSON)<textarea id="json">${esc(JSON.stringify(datos, null, 2))}</textarea></label><p class="error" id="err"></p>
+			<div class="pie"><button value="cancelar" type="submit">Cancelar</button><button class="principal" id="guardar" type="button">Guardar</button></div>`;
+		form.querySelector("#guardar").onclick = async () => {
+			try {
+				const v = JSON.parse(form.querySelector("#json").value);
+				if (fila) await c.editar(fila.id, v); else await c.crear(v);
+				dlg.close();
+				await despues();
+			} catch (x) { form.querySelector("#err").textContent = x instanceof SyntaxError ? "Revisa el formato: no es JSON válido." : x.message; }
+		};
+		dlg.showModal();
+	}
+
+	async function pintarMiembros() {
+		zona.innerHTML = `<p class="aviso">Cargando…</p>`;
+		let ms;
+		try { ms = await orq.admin.miembros(); } catch (e) { zona.innerHTML = `<p class="aviso error">${esc(e.message)}</p>`; return; }
+		const soyDueno = orq.usuario.rol === "dueno";
+		zona.innerHTML = `<table><thead><tr><th>Persona</th><th>Correo</th><th>Alta</th><th>Plan</th><th>Rol</th></tr></thead><tbody>${ms.map((m) => `<tr>
+			<td>${esc(m.nombre || "—")}</td><td>${esc(m.correo)}</td><td>${esc(fecha(m.alta))}</td><td>${esc(m.plan || "gratis")}</td>
+			<td>${m.rol === "dueno" ? "Dueño" : `<select data-rol="${esc(m.user_id)}" aria-label="Rol de ${esc(m.correo)}">
+				<option value="usuario" ${m.rol === "usuario" ? "selected" : ""}>Usuario</option>
+				${soyDueno || m.rol === "admin" ? `<option value="admin" ${m.rol === "admin" ? "selected" : ""}>Administrador</option>` : ""}
+				<option value="fuera">Quitar de la app</option></select>`}</td></tr>`).join("")}</tbody></table>`;
+		zona.querySelectorAll("[data-rol]").forEach((s) => s.addEventListener("change", async () => {
+			if (s.value === "fuera" && !confirm("¿Quitar a esta persona de la app?")) { pintarMiembros(); return; }
+			try { await orq.admin.cambiarRol(s.dataset.rol, s.value); } catch (x) { alert(x.message); }
+			pintarMiembros();
+		}));
+	}
+	pintar();
+})();
+</script>
+</body>
+</html>
