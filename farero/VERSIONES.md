@@ -44,3 +44,4 @@
 - 29 nov: botones de combate más grandes (102 px de alto, letra 25) y animaciones de ataque para la anguila
   carmesí, el cangrejo de cráneos y el tentáculo del abismo (Wan 2.2). La del jefe de coral se descartó: se
   transformaba en otra criatura a mitad del golpe.
+- 30 nov (pulido final): el arte pintado se ve suavizado al reducirlo (filtro lineal con mipmaps; antes se veían dientes de sierra en los bordes).

@@ -88,3 +88,4 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   dibujados por código); halos de luz suaves en vez de discos planos; de noche cada sombra cercana deja ver su
   silueta con un brillo tenue; la reina un 15 % más grande. Bot: 6/6 valles y 4/4 retos.
 - 29 nov (auditoría): portada con botones más grandes y legibles (antes la letra quedaba diminuta).
+- 30 nov (pulido final): el arte pintado se ve suavizado al reducirlo (filtro lineal con mipmaps; antes se veían dientes de sierra en los bordes). Los avisos del centro llevan fondo oscuro y contorno: se leen igual sobre la nieve.

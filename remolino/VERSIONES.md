@@ -15,3 +15,4 @@ y los nuevos entran por el lado contrario, así que cada jugada decide hacia dó
   (casi siempre ganable al principio, ~3 de cada 4 al final).
   Pruebas: compila, 350+ toques al azar sin errores, bot 11-13 de 13 niveles de prueba.
 - 29 nov (auditoría): botones secundarios arreglados: se veían como una tira fina con texto casi invisible; ahora caramelo rojo con texto blanco contorneado.
+- 30 nov (pulido final): el arte pintado se ve suavizado al reducirlo (filtro lineal con mipmaps; antes se veían dientes de sierra en los bordes). Caramelos reducidos con borde suave, casillas de nata con relieve, y los botones de abajo ya no se salen de la pantalla (ajuste automático de la letra).

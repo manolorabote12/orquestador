@@ -33,3 +33,4 @@ Goblins al Abismo sin Fondo). Vuelven con oro y fama... o no vuelven y entran en
   en la taberna y da +5 % de oro en toda la posada para siempre (se conserva al vender la posada). Progreso en la
   lista de mazmorras.
 - 29 nov (auditoría): lista de aventureros vacía con retrato y qué hacer (antes un pergamino en blanco); más margen en las ventanas.
+- 30 nov (pulido final): el arte pintado se ve suavizado al reducirlo (filtro lineal con mipmaps; antes se veían dientes de sierra en los bordes).

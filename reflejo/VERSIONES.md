@@ -45,3 +45,4 @@ saltar; tocar el otro lado = cruzar al reflejo. Lo que bloquea un mundo no siemp
   «Daily challen» en Luna). Pruebas automáticas pasadas: compilar, recorrer en en/pt, toques al azar y bot.
 - 29 nov: la corredora un 25 % más grande (la caja de choque no cambia) y fuera el halo rosa del panel pintado.
 - 29 nov (auditoría): los títulos de las ventanas ya no se montan sobre el marco (la textura del panel tenía margen transparente).
+- 30 nov (pulido final): el arte pintado se ve suavizado al reducirlo (filtro lineal con mipmaps; antes se veían dientes de sierra en los bordes). Botón principal con letra blanca contorneada (el morado sobre naranja apenas se leía) y pistas de toque más visibles.

@@ -24,3 +24,4 @@ catedral tiembla y caen vidrios.
   Español, inglés y portugués.
   Equilibrio medido con un bot (mira dos jugadas por delante): sin progreso llega a la nave 1-3; con el
   rosetón completo gana 5 de cada 12 partidas.
+- 30 nov (pulido final): el arte pintado se ve suavizado al reducirlo (filtro lineal con mipmaps; antes se veían dientes de sierra en los bordes). Lema de la portada con contorno.
