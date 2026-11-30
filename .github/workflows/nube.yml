@@ -2,11 +2,10 @@ name: "Nube de las apps"
 # Despliega las funciones de la Nube del Orquestador (proyecto aparte, orquestador-apps) y sus secretos.
 # El esquema (supabase/nube-apps/*.sql) se aplica a mano o desde Claude: no se mezcla con las migraciones de la app.
 
+# OJO (30 nov): el token SUPABASE_ACCESS_TOKEN actual no tiene permiso sobre orquestador-apps (403). Hasta poner uno
+# que si, las funciones se despliegan desde Claude (Supabase MCP). Por eso solo se lanza a mano.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ["supabase/nube-apps/functions/**"]
 
 jobs:
   funciones:
