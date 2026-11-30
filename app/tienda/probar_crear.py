@@ -126,12 +126,27 @@ def main() -> int:
 			if "Encendida" not in pg.locator(".flujo-encendido").inner_text():
 				fallos.append("no se enciende la automatizacion")
 			pg.screenshot(path=str(sal / "7b_flujo_panel.png"), full_page=True)
+			## Cancion (vuelve al Taller: la app recuerda la ultima pestaña)
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(0).click()
+			pg.wait_for_timeout(1500)
+			pg.locator("button.fmt[data-fmt=cancion]").click()
+			pg.locator(".crear-composer textarea").first.fill("Una canción alegre para el cumpleaños de mi madre, Carmen, que baila en la cocina")
+			for q in ("Rumba", "Mujer", "Alegre", "Español"):
+				pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			pg.locator(".crear-composer .btn-brass").click()
+			pg.locator(".crear-resultado .cancion-audio").wait_for(timeout=30000)
+			pg.locator(".cancion-letra summary").click()
+			pg.locator(".cancion-letra pre").wait_for(timeout=5000)
+			pg.locator(".crear-resultado").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "9_cancion.png"))
+			if not pg.locator(".cancion-audio").get_attribute("src"):
+				fallos.append("la cancion no tiene audio")
 			## Mis creaciones
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
 			pg.wait_for_timeout(1200)
 			pg.screenshot(path=str(sal / "8_creaciones.png"), full_page=True)
-			if pg.locator(".creacion-card").count() < 3:
-				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 3)")
+			if pg.locator(".creacion-card").count() < 4:
+				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 4)")
 			b.close()
 	finally:
 		srv.shutdown()

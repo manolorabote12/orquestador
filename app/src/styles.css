@@ -1450,3 +1450,8 @@ details.faq > p { margin: 0 2px 14px; }
 .flujo-historial { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .flujo-historial li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; border-left: 3px solid var(--ok); background: rgba(232, 240, 250, 0.03); }
 .flujo-historial li.mal { border-left-color: var(--err); }
+.cancion { display: grid; gap: 10px; justify-items: stretch; }
+.cancion-tapa { width: min(320px, 100%); aspect-ratio: 1; object-fit: cover; border-radius: 12px; justify-self: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
+.cancion-audio { width: 100%; }
+.cancion-letra summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--brass-hi); }
+.cancion-letra pre { white-space: pre-wrap; font-family: var(--body); line-height: 1.6; margin: 0; padding: 12px; border-radius: 10px; background: rgba(232, 240, 250, 0.04); }

@@ -73,6 +73,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 xz-u
     && wget -q https://nodejs.org/dist/v22.21.1/node-v22.21.1-linux-x64.tar.xz -O /tmp/node.tar.xz \
     && tar -xJf /tmp/node.tar.xz -C /opt && ln -s /opt/node-v22.21.1-linux-x64/bin/node /usr/local/bin/node \
     && rm /tmp/node.tar.xz && node --version
+# 4c - Canciones: el «bot oyente» (Whisper small, CPU) que comprueba que la letra se entiende y sincroniza el vídeo.
+RUN pip3 install --no-cache-dir --break-system-packages faster-whisper \
+    && python3 -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8')"
 
 # 5 - El codigo. El kit se importa una vez aqui para que cada juego arranque en segundos.
 WORKDIR /app

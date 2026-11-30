@@ -55,12 +55,19 @@ export interface Resultado {
   flujo?: string;
   /** Lo que es, en una o dos frases. */
   resumen?: string;
+  /** Canción: MP3 masterizado, WAV, portada 3000x3000, vídeo con la letra, letra y ficha para la distribuidora. */
+  audio?: string;
+  wav?: string;
+  portada?: string;
+  video?: string;
+  letra?: string;
+  ficha_musica?: string;
   /** Web o app ya publicada: su dirección. */
   publicada?: { url: string; slug: string; app_id?: string | null; cuando?: string };
 }
 
 /** Lo que se puede crear además de juegos. */
-export type Formato = "web" | "app" | "flujo";
+export type Formato = "web" | "app" | "flujo" | "cancion";
 
 /** Una automatización instalada en la Nube: su estado, cómo se dispara y lo último que hizo. */
 export interface EstadoFlujo {

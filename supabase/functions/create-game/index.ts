@@ -45,7 +45,7 @@ Deno.serve(async (req) => {
   let body: Record<string, unknown>;
   try { body = await req.json(); } catch { return reply(400, { error: "bad_json" }); }
   const idea = typeof body.idea === "string" ? body.idea.trim() : "";
-  const tope = ["web", "app", "flujo"].includes(String(body.modo)) ? 1500 : 600;
+  const tope = ["web", "app", "flujo", "cancion"].includes(String(body.modo)) ? 1500 : 600;
   if (idea.length < 15 || idea.length > tope) return reply(400, { error: "bad_idea", message: ERRORS.bad_idea.message });
   // Plantilla de exito: «[plantilla:id] idea». Solo ids conocidos (la fabrica la lee y la fija).
   const marca = /^\[plantilla:([a-z0-9_]{2,40})\]/.exec(idea);
@@ -68,7 +68,7 @@ Deno.serve(async (req) => {
     }
   }
   // Creaciones que no son juegos: web, app o automatizacion (misma cola que el juego a medida).
-  const formato = ["web", "app", "flujo"].includes(String(body.modo)) ? String(body.modo) : "";
+  const formato = ["web", "app", "flujo", "cancion"].includes(String(body.modo)) ? String(body.modo) : "";
   if (formato) {
     const resp: Record<string, string> = {};
     if (body.entrevista && typeof body.entrevista === "object") {

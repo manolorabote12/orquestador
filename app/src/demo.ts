@@ -142,6 +142,16 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [2.0, { paso: "pruebas", estado: "ok", mensaje: "Los bots la han usado de principio a fin y todo funciona" }],
     [0.8, { paso: "subida", estado: "ok", mensaje: "App guardada", titulo: "Notas Lua" }],
   ],
+  cancion: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo la letra y elijo el estilo" }],
+    [2.0, { paso: "diseno", estado: "info", mensaje: "«Carmen baila en la cocina»: letra lista (el productor le puso un 7 y la he pulido)" }],
+    [2.4, { paso: "musica", estado: "inicio", mensaje: "Grabando la voz y la música (varias tomas)" }],
+    [2.2, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende la letra en la toma 2 (error de palabras 14%)" }],
+    [1.0, { paso: "musica", estado: "ok", mensaje: "Máster listo a -14 LUFS (el volumen de Spotify y YouTube)" }],
+    [1.4, { paso: "arte", estado: "ok", mensaje: "Portada lista" }],
+    [1.2, { paso: "video", estado: "ok", mensaje: "Vídeo con la letra sincronizada listo para YouTube" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardada", titulo: "Carmen baila en la cocina" }],
+  ],
   flujo: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Estoy pensando tu automatización: cuándo salta, qué hace y qué te llega" }],
     [1.6, { paso: "diseno", estado: "info", mensaje: "Automatización «Contestar el formulario»: 4 pasos" }],
@@ -153,6 +163,7 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
 const RESUMEN_CREACION: Record<Formato, string> = {
   web: "Web de una sola página para una panadería de masa madre: portada, horario, encargos por WhatsApp y cómo llegar.",
   app: "App de notas privadas: cada persona ve solo las suyas; el dueño tiene su panel de administración.",
+  cancion: "Una rumba alegre para el cumpleaños de Carmen, con voz de mujer, palmas y guitarra.",
   flujo: "Cuando alguien rellena tu formulario, la IA le contesta al momento, te llega un aviso y se apunta en tu lista de contactos.",
 };
 
@@ -591,7 +602,7 @@ export class Demo implements Backend {
   }
 
   async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
-    const precio = { web: 90, app: 180, flujo: 25 }[formato];
+    const precio = { web: 90, app: 180, flujo: 25, cancion: 30 }[formato];
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= precio;
@@ -672,7 +683,9 @@ export class Demo implements Backend {
     }
     t.status = "done";
     this.enMarcha.delete(id);
-    t.result = formato === "flujo"
+    t.result = formato === "cancion"
+      ? { formato, capturas: [], audio: "demo/cancion.mp3", portada: "demo/portada_cancion.webp", letra: "demo/letra.txt", resumen: RESUMEN_CREACION[formato] }
+      : formato === "flujo"
       ? { formato, capturas: [], flujo: "demo/flujo.json", resumen: RESUMEN_CREACION[formato] }
       : { formato, capturas: [], vista: `demo/vista_${formato}.json`, sitio: `demo/sitio_${formato}.zip`, resumen: RESUMEN_CREACION[formato] };
     const ahora = new Date().toISOString();
@@ -1643,6 +1656,9 @@ export class Demo implements Backend {
   async url(ruta: string) {
     // Vistas previas y flujos de ejemplo de las creaciones (public/demo/).
     if (/^demo\/(vista_(web|app)|flujo)\.json$/.test(ruta)) return ruta;
+    if (ruta === "demo/cancion.mp3") return "musica/galeria.mp3";
+    if (ruta === "demo/portada_cancion.webp") return "generos_arte/ritmo.webp";
+    if (ruta === "demo/letra.txt") return "demo/letra.txt";
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");
     return u;

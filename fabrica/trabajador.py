@@ -840,7 +840,60 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Canción con voz (30 nov): letra y estilo con IA, voz y música en ACE-Step (RunPod), el bot oyente (Whisper) elige
+	la toma que mejor se entiende, máster a -14 LUFS, portada 3000x3000 y vídeo con la letra sincronizada."""
+	from arte.runpod import cliente as hacer_cliente
+	from cancion import estudio_cancion as ec
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	detalle = trabajo.get("detail") or {}
+	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
+	t0 = time.time()
+	gasto = llm.Gasto()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_cancion_"))
+	try:
+		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		if hasattr(cli, "timeout"):
+			cli.timeout = 900.0
+		flujo = json.loads((Path(__file__).resolve().parent / "plantillas" / "runpod" / "musica_acestep.json").read_text(encoding="utf-8"))
+		inf = ec.crear(idea, entrevista, tmp / "cancion", cli, flujo, lambda p: ec.dibujar_runpod(cli, p), gasto,
+			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000)
+		titulo = str(inf["titulo"])[:60]
+		destino = f"{usuario}/{job}/v1"
+		cadena.evento("subida", "inicio", "Guardando tu canción...")
+		nombre = re.sub(r"[^a-z0-9]+", "_", titulo.lower()).strip("_")[:30] or "cancion"
+		archivos: dict = {"formato": "cancion", "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+			"audio": sb.subir(f"{destino}/{nombre}.mp3", inf["mp3"]), "wav": sb.subir(f"{destino}/{nombre}.wav", inf["wav"]),
+			"portada": sb.subir(f"{destino}/portada_3000.jpg", inf["portada"]), "video": sb.subir(f"{destino}/video_letra.mp4", inf["video"]),
+			"letra": sb.subir(f"{destino}/letra.txt", inf["letra"]), "ficha_musica": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
+		from PIL import Image
+		ico = tmp / "icono.png"
+		Image.open(inf["portada"]).convert("RGB").resize((512, 512)).save(ico)
+		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)
+		cadena.evento("subida", "ok", "Guardada")
+		spec = {"titulo": titulo, "formato": "cancion", "resumen": inf.get("resumen", ""), "entrevista": entrevista, "tomas": inf.get("tomas")}
+		coste = round(gasto.usd + (time.time() - t0) * CPU_USD_SEG + 0.05 * len((inf.get("tomas") or {}).get("tomas", [])), 4)
+		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		cadena.evento("fin", "ok", f"«{titulo}» está lista")
+		print(f"[trabajador] cancion lista {job}: {titulo} ({coste} $)", flush=True)
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=round(gasto.usd, 4), p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "cancion":
+		return atender_cancion(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") in ("web", "app", "flujo"):
 		return atender_creacion(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "libre":

@@ -25,7 +25,7 @@ export const FORMATOS: InfoFormato[] = [
   { id: "web", nombre: "Web", que: "Tu negocio o proyecto, en internet", precio: 90 },
   { id: "flujo", nombre: "Automatización", que: "Que la IA haga tareas por ti", precio: 25 },
   { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador", pronto: true },
-  { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", pronto: true },
+  { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", precio: 30 },
   { id: "video", nombre: "Vídeo", que: "Shorts, anuncios y cuentos", pronto: true },
   { id: "libro", nombre: "Libro", que: "Cuentos, cómics y audiolibro", pronto: true },
 ];
@@ -92,7 +92,9 @@ interface Pregunta {
   ejemplo?: string;
 }
 
-const PREGUNTAS: Record<Formato, { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] }> = {
+type Definicion = { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] };
+const PREGUNTAS_EXTRA: Partial<Record<Formato, Definicion>> = {};
+const PREGUNTAS: Record<Exclude<Formato, "cancion">, Definicion> = {
   web: {
     titulo: "Tu web",
     idea: "¿De qué es la web?",
@@ -131,13 +133,27 @@ const PREGUNTAS: Record<Formato, { titulo: string; idea: string; ejemplo: string
   },
 };
 
+PREGUNTAS_EXTRA.cancion = {
+  titulo: "Tu canción",
+  idea: "¿De qué va la canción?",
+  ejemplo: "Una canción alegre para el cumpleaños de mi madre, que se llama Carmen y le encanta bailar en la cocina",
+  chispa: "Cuéntame la historia. Escribo la letra, la grabo con voz, compruebo que se entiende y te la doy con portada y vídeo.",
+  preguntas: [
+    { id: "genero", texto: "Estilo", opciones: ["Pop", "Rock", "Balada", "Reguetón", "Flamenco pop", "Rumba", "Cumbia", "Trap", "Indie", "Electrónica", "Infantil", "Cantautor"] },
+    { id: "voz", texto: "Voz", opciones: ["Mujer", "Hombre", "Dúo", "Coro"] },
+    { id: "animo", texto: "¿Cómo tiene que sonar?", opciones: ["Alegre", "Emocionante", "Tranquila", "Romántica", "Con fuerza", "Divertida"] },
+    { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
+    { id: "detalle", texto: "Nombres o frases que tienen que salir", libre: true, opcional: true, ejemplo: "Carmen, la cocina, los domingos" },
+  ],
+};
+
 const PASOS: Record<string, string> = {
-  diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo",
+  diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo",
 };
 
 /** El compositor de una web, app o automatización y su seguimiento en vivo. */
 export function compositorCreacion(app: App, formato: Formato, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void } {
-  const def = PREGUNTAS[formato];
+  const def = (PREGUNTAS as Record<string, Definicion>)[formato] ?? PREGUNTAS_EXTRA[formato]!;
   const info = FORMATOS.find((f) => f.id === formato)!;
   const precio = info.precio ?? 0;
   let dejar: (() => void) | null = null;
@@ -244,9 +260,10 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     vivo.hidden = false;
     const lista = h("ol", { class: "crear-eventos" });
     const cab = h("div", { class: "sheet-head" }, h("h2", {}, `Creando tu ${info.nombre.toLowerCase()}`), h("span", { class: "pill running" }, "en marcha"));
-    vivo.replaceChildren(cab, h("p", { class: "muted small" }, "Puedes cerrar la app: te avisamos cuando esté. Normalmente tarda entre 10 y 40 minutos."), lista);
+    vivo.replaceChildren(cab, h("p", { class: "muted small" }, formato === "cancion" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 5 y 15 minutos."
+      : "Puedes cerrar la app: te avisamos cuando esté. Normalmente tarda entre 10 y 40 minutos."), lista);
     queueMicrotask(() => vivo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
-    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : "Manos a la obra. Te cuento cada paso.");
+    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : formato === "cancion" ? "Escribo la letra y la grabo. Te cuento cada paso." : "Manos a la obra. Te cuento cada paso.");
     let vistos = 0;
     dejar = app.api.seguir(id, (t: Trabajo) => {
       for (const ev of t.progress.slice(vistos)) lista.append(filaEvento(ev));
@@ -287,6 +304,7 @@ export function nombreFormato(f?: string): string {
 export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, proyectoId?: string | null): HTMLElement {
   const caja = h("div", { class: "crear-resultado" }, h("h3", {}, titulo));
   if (r?.resumen) caja.append(h("p", { class: "muted" }, r.resumen));
+  if (r?.formato === "cancion") caja.append(reproductorCancion(app, r));
   const botones = h("div", { class: "btn-row crear-botones" });
   if (r?.vista) {
     botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void abrirVista(app, r.vista!, titulo) },
@@ -312,6 +330,38 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
     caja.append(h("button", { class: "btn btn-line btn-encender", type: "button", onclick: () => app.ir("juegos", proyectoId) }, "Encenderla y conectarla"));
   }
   if (proyectoId) caja.dataset.proyecto = proyectoId;
+  return caja;
+}
+
+function reproductorCancion(app: App, r: Resultado): HTMLElement {
+  const caja = h("div", { class: "cancion" });
+  const tapa = h("img", { class: "cancion-tapa", alt: "Portada", decoding: "async" }) as HTMLImageElement;
+  const audio = h("audio", { controls: true, preload: "none", class: "cancion-audio" }) as HTMLAudioElement;
+  if (r.portada) void app.api.url(r.portada).then((u) => { tapa.src = u; }).catch(() => tapa.remove());
+  else if (r.icono) void app.api.url(r.icono).then((u) => { tapa.src = u; }).catch(() => tapa.remove());
+  if (r.audio) void app.api.url(r.audio).then((u) => { audio.src = u; }).catch(() => audio.remove());
+  const abrirRuta = (ruta: string | undefined, msg: string) => async () => {
+    if (!ruta) return aviso(msg);
+    try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir.")); }
+  };
+  const letra = h("details", { class: "cancion-letra" }, h("summary", {}, "Ver la letra"));
+  letra.addEventListener("toggle", async () => {
+    if (!letra.open || letra.childElementCount > 1 || !r.letra) return;
+    try {
+      const txt = await (await fetch(await app.api.url(r.letra))).text();
+      // Las marcas de sección ([verse], [chorus]) son para el motor de música: aquí solo separan estrofas.
+      letra.append(h("pre", {}, txt.replace(/^\[[^\]]*\]\s*$/gm, "").replace(/\n{3,}/g, "\n\n").trim()));
+    }
+    catch { letra.append(h("p", { class: "muted small" }, "No se pudo cargar la letra.")); }
+  });
+  caja.append(tapa, audio,
+    h("div", { class: "chips" },
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video, "El vídeo no está disponible.") }, "Vídeo con la letra"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.audio, "El MP3 no está disponible.") }, "MP3"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.wav, "El WAV no está disponible.") }, "WAV (calidad máxima)"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.portada, "La portada no está disponible.") }, "Portada 3000 px")),
+    letra,
+    h("p", { class: "muted small" }, "Lista para YouTube y para distribuidoras como DistroKid o Amuse (Spotify, Apple Music). Al subirla, marca que está hecha con IA."));
   return caja;
 }
 
