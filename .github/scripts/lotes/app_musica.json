@@ -1,0 +1,50 @@
+{
+ "familia": "warm epic orchestral adventure with brass, strings, bells and light percussion, hopeful and magical, like the menu music of a premium mobile game",
+ "pistas": [
+  {
+   "id": "galeria",
+   "papel": "menu",
+   "tempo": 104,
+   "tonalidad": "F major",
+   "segundos": 70,
+   "ambiente": "a cozy magical arcade at night where players try new games, playful and cheerful",
+   "instrumentos": [
+    "pizzicato strings",
+    "glockenspiel",
+    "warm brass",
+    "light drums",
+    "harp"
+   ]
+  },
+  {
+   "id": "lanzadera",
+   "papel": "menu",
+   "tempo": 100,
+   "tonalidad": "A major",
+   "segundos": 70,
+   "ambiente": "a rocket getting ready to launch, rising anticipation and hope",
+   "instrumentos": [
+    "rising strings",
+    "french horns",
+    "timpani",
+    "choir pads",
+    "bells"
+   ]
+  },
+  {
+   "id": "tienda",
+   "papel": "menu",
+   "tempo": 96,
+   "tonalidad": "D major",
+   "segundos": 60,
+   "ambiente": "a treasure vault full of golden coins, warm and rewarding",
+   "instrumentos": [
+    "celesta",
+    "harp",
+    "warm brass",
+    "soft strings",
+    "light percussion"
+   ]
+  }
+ ]
+}

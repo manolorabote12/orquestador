@@ -1,0 +1,125 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "cab_taller",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 41000,
+   "recorte": false,
+   "prompt": "wide banner: a cozy magical inventor workbench at night, a glowing golden blueprint hologram of a tiny game world rising from it, brass tools, gears and lamps",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "cab_galeria",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 41007,
+   "recorte": false,
+   "prompt": "wide banner: a magical night arcade hall, rows of glowing game screens and floating miniature game worlds, neon cyan and gold lights",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "cab_juegos",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 41014,
+   "recorte": false,
+   "prompt": "wide banner: a game studio shelf at night full of glowing game cartridges and tiny dioramas of game worlds under glass domes",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "cab_lanzadera",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 41021,
+   "recorte": false,
+   "prompt": "wide banner: a steampunk brass rocket on a launch pad at night with steam and golden sparks under a starry sky",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "cab_tuercas",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 41028,
+   "recorte": false,
+   "prompt": "wide banner: a treasure vault at night with piles of shiny golden hexagonal nuts and glowing gems, a round brass vault door",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "cab_cuenta",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 41035,
+   "recorte": false,
+   "prompt": "wide banner: a hall of fame at night with golden trophies and medals on brass shelves under spotlights",
+   "estilo": "polished premium mobile game key art, cinematic lighting, deep navy blue night palette with warm brass gold accents and soft cyan glows, painterly 3D render, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "tab_taller",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 42000,
+   "recorte": true,
+   "prompt": "a golden wrench crossed with a glowing cyan magic pencil",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "tab_jugar",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 42007,
+   "recorte": true,
+   "prompt": "a game controller with a glowing cyan play triangle on it",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "tab_juegos",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 42014,
+   "recorte": true,
+   "prompt": "a game cartridge with a glowing cyan star label",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "tab_lanzadera",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 42021,
+   "recorte": true,
+   "prompt": "a cute rocket with a round cyan window and a small flame",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "tab_tuercas",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 42028,
+   "recorte": true,
+   "prompt": "one hexagonal nut coin seen from the front",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "tab_cuenta",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 42035,
+   "recorte": true,
+   "prompt": "a trophy cup with a small cyan gem",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  }
+ ]
+}
