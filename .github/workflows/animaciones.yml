@@ -10,7 +10,7 @@ on:
     inputs:
       accion:
         type: choice
-        options: [animar, dibujar, musica, cancion, video, libro, escuchar, narrar, modelos, qwen_image, volumen, voces, limite_fabrica]
+        options: [animar, dibujar, musica, cancion, video, libro, comic, escuchar, narrar, modelos, qwen_image, volumen, voces, limite_fabrica]
         default: animar
       personaje:
         required: false
@@ -141,6 +141,16 @@ jobs:
           set -o pipefail
           ORQ_COMFY="runpod://$ep" ORQ_VOCES="runpod://$epv" python3 .github/scripts/libro_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1500 dibujos/log.txt)"
+      ## Prueba real de un cómic (guion fijo del lote) -> rama «dibujos».
+      - name: Comic
+        if: inputs.accion == 'comic'
+        run: |
+          pip install -q reportlab
+          ep=$(python3 nube/animaciones.py endpoint)
+          mkdir -p dibujos/${{ inputs.personaje }}
+          set -o pipefail
+          ORQ_COMFY="runpod://$ep" python3 .github/scripts/comic_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
+          echo "::notice::$(tail -c 1500 dibujos/log.txt)"
       - name: Escuchar (otra vez las tomas de la rama dibujos, sin GPU)
         if: inputs.accion == 'escuchar'
         run: |
@@ -161,7 +171,7 @@ jobs:
           ORQ_VOCES="runpod://$ep" python3 .github/scripts/narrar.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1200 dibujos/log.txt)"
       - name: Subir a la rama dibujos
-        if: always() && (inputs.accion == 'dibujar' || inputs.accion == 'musica' || inputs.accion == 'cancion' || inputs.accion == 'video' || inputs.accion == 'libro' || inputs.accion == 'narrar')
+        if: always() && (inputs.accion == 'dibujar' || inputs.accion == 'musica' || inputs.accion == 'cancion' || inputs.accion == 'video' || inputs.accion == 'libro' || inputs.accion == 'comic' || inputs.accion == 'narrar')
         run: |
           [ -d dibujos ] || exit 0
           cd dibujos

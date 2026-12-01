@@ -1,0 +1,235 @@
+{
+ "titulo": "Lía y el Ladrón de Nubes",
+ "idioma": "es",
+ "publico": "niños de 7 a 12 años",
+ "sinopsis": "Alguien se está llevando las nubes del pueblo. Lía y Nimbo investigan.",
+ "palabras_clave": [
+  "cómic infantil",
+  "misterio",
+  "nubes",
+  "amistad",
+  "aventura",
+  "detectives",
+  "humor"
+ ],
+ "estilo_visual": "clean line european comic art, flat bright colors, bold ink outlines",
+ "portada": "Lia with a magnifying glass and Nimbo the cloud peeking over her shoulder, village rooftops",
+ "personajes": [
+  {
+   "nombre": "Lía",
+   "descripcion": "a ten year old girl with curly dark brown hair in two puffs, round glasses, yellow raincoat and red boots"
+  },
+  {
+   "nombre": "Nimbo",
+   "descripcion": "a small fluffy white cloud with rosy cheeks, big shy blue eyes and a tiny smile, floating in the air"
+  }
+ ],
+ "paginas": [
+  {
+   "vinetas": [
+    {
+     "ilustracion": "wide shot of a sunny village with no clouds in the sky, people fanning themselves, warm afternoon light, detailed background",
+     "personajes": [],
+     "dialogos": [],
+     "cartela": "En Villasol hace tres semanas que no hay ni una nube.",
+     "onomatopeya": ""
+    },
+    {
+     "ilustracion": "Lia looks up at the empty sky with a frown, hands on hips, warm afternoon light, detailed background",
+     "personajes": [
+      "Lía"
+     ],
+     "dialogos": [
+      {
+       "quien": "Lía",
+       "texto": "Aquí pasa algo raro. ¡Las nubes no se van solas!",
+       "tipo": "dialogo"
+      }
+     ],
+     "cartela": "",
+     "onomatopeya": ""
+    },
+    {
+     "ilustracion": "Nimbo the cloud trembling behind a chimney, warm afternoon light, detailed background",
+     "personajes": [
+      "Nimbo"
+     ],
+     "dialogos": [
+      {
+       "quien": "Nimbo",
+       "texto": "Psst... ¿Me buscabas?",
+       "tipo": "dialogo"
+      }
+     ],
+     "cartela": "",
+     "onomatopeya": ""
+    }
+   ]
+  },
+  {
+   "vinetas": [
+    {
+     "ilustracion": "Lia on the left surprised, Nimbo on the right waving shyly, warm afternoon light, detailed background",
+     "personajes": [
+      "Lía",
+      "Nimbo"
+     ],
+     "dialogos": [
+      {
+       "quien": "Lía",
+       "texto": "¡Una nube! ¿Dónde están las demás?",
+       "tipo": "grito"
+      },
+      {
+       "quien": "Nimbo",
+       "texto": "Se las llevó un globo gigante...",
+       "tipo": "dialogo"
+      }
+     ],
+     "cartela": "",
+     "onomatopeya": ""
+    },
+    {
+     "ilustracion": "close-up of Lia thinking, finger on her chin, warm afternoon light, detailed background",
+     "personajes": [
+      "Lía"
+     ],
+     "dialogos": [
+      {
+       "quien": "Lía",
+       "texto": "Un globo gigante... ¡el de la feria!",
+       "tipo": "pensamiento"
+      }
+     ],
+     "cartela": "",
+     "onomatopeya": ""
+    },
+    {
+     "ilustracion": "Lia running down a street with Nimbo floating above her, warm afternoon light, detailed background",
+     "personajes": [
+      "Lía",
+      "Nimbo"
+     ],
+     "dialogos": [],
+     "cartela": "",
+     "onomatopeya": "¡ZAS!"
+    },
+    {
+     "ilustracion": "a huge striped hot air balloon full of trapped clouds behind a fairground, warm afternoon light, detailed background",
+     "personajes": [],
+     "dialogos": [],
+     "cartela": "Mientras tanto, en la feria...",
+     "onomatopeya": ""
+    }
+   ]
+  },
+  {
+   "vinetas": [
+    {
+     "ilustracion": "Lia on the left pointing at the balloon, Nimbo on the right hiding his eyes, warm afternoon light, detailed background",
+     "personajes": [
+      "Lía",
+      "Nimbo"
+     ],
+     "dialogos": [
+      {
+       "quien": "Lía",
+       "texto": "¡Ahí están!",
+       "tipo": "grito"
+      }
+     ],
+     "cartela": "",
+     "onomatopeya": ""
+    },
+    {
+     "ilustracion": "Lia untying the balloon ropes with determination, warm afternoon light, detailed background",
+     "personajes": [
+      "Lía"
+     ],
+     "dialogos": [],
+     "cartela": "",
+     "onomatopeya": "¡CLIC!"
+    },
+    {
+     "ilustracion": "dozens of happy clouds escaping into the sky, warm afternoon light, detailed background",
+     "personajes": [
+      "Nimbo"
+     ],
+     "dialogos": [
+      {
+       "quien": "Nimbo",
+       "texto": "¡Somos libres!",
+       "tipo": "grito"
+      }
+     ],
+     "cartela": "",
+     "onomatopeya": ""
+    },
+    {
+     "ilustracion": "rain falling on the village, people dancing with umbrellas, warm afternoon light, detailed background",
+     "personajes": [],
+     "dialogos": [],
+     "cartela": "",
+     "onomatopeya": "¡PLIC, PLOC!"
+    },
+    {
+     "ilustracion": "Lia and Nimbo on a rooftop watching the rain, smiling, warm afternoon light, detailed background",
+     "personajes": [
+      "Lía",
+      "Nimbo"
+     ],
+     "dialogos": [
+      {
+       "quien": "Nimbo",
+       "texto": "Gracias, Lía.",
+       "tipo": "dialogo"
+      },
+      {
+       "quien": "Lía",
+       "texto": "Para eso están las amigas.",
+       "tipo": "dialogo"
+      }
+     ],
+     "cartela": "",
+     "onomatopeya": ""
+    }
+   ]
+  },
+  {
+   "vinetas": [
+    {
+     "ilustracion": "a fairground worker scratching his head looking at the empty balloon, warm afternoon light, detailed background",
+     "personajes": [],
+     "dialogos": [],
+     "cartela": "Al día siguiente...",
+     "onomatopeya": ""
+    },
+    {
+     "ilustracion": "Lia on the left holding an ice cream, Nimbo on the right making a tiny rain shower on a flower, warm afternoon light, detailed background",
+     "personajes": [
+      "Lía",
+      "Nimbo"
+     ],
+     "dialogos": [],
+     "cartela": "",
+     "onomatopeya": ""
+    },
+    {
+     "ilustracion": "Nimbo winking at the reader, warm afternoon light, detailed background",
+     "personajes": [
+      "Nimbo"
+     ],
+     "dialogos": [
+      {
+       "quien": "Nimbo",
+       "texto": "¿El próximo caso? ¡Quién sabe!",
+       "tipo": "dialogo"
+      }
+     ],
+     "cartela": "",
+     "onomatopeya": ""
+    }
+   ]
+  }
+ ]
+}
