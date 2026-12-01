@@ -39,11 +39,12 @@ def acceso(refresh: str) -> str:
 		raise ErrorYoutube(f"Google: HTTP {e.code} {cuerpo}") from e
 
 
-def subir(token: str, video: Path, titulo: str, descripcion: str, etiquetas: list[str], privacidad: str) -> str:
-	"""Devuelve el id del video en YouTube."""
+def subir(token: str, video: Path, titulo: str, descripcion: str, etiquetas: list[str], privacidad: str, categoria: str = "20",
+		idioma: str = "es") -> str:
+	"""Devuelve el id del video en YouTube. Categorías: 20 juegos, 10 música, 24 ocio, 1 cine y animación."""
 	meta = {
 		"snippet": {"title": titulo[:100], "description": descripcion[:4900], "tags": [t.lstrip("#")[:30] for t in etiquetas][:15],
-			"categoryId": "20", "defaultLanguage": "es"},
+			"categoryId": categoria, "defaultLanguage": idioma[:5] or "es"},
 		"status": {"privacyStatus": PRIVACIDAD.get(privacidad, "unlisted"), "selfDeclaredMadeForKids": False,
 			"containsSyntheticMedia": True},
 	}

@@ -130,6 +130,8 @@ export interface ApiPublicar {
   marketing(proyectoId: string, youtube?: ModoYoutube): Promise<{ job_id: string; credits: number }>;
   /** Encarga la versión de PC del juego (Windows, Linux y navegador; la exporta la fábrica). */
   versionPc(proyectoId: string): Promise<{ job_id: string; credits: number }>;
+  /** Sube a YouTube el vídeo de una creación (vídeo, canción con letra o vídeo-cuento). Gratis. */
+  subirYoutube(proyectoId: string, privacidad: "oculto" | "publico"): Promise<{ job_id: string }>;
   /** Tuercas que cuesta la versión de PC (las cobra el servidor). */
   precioPc(): Promise<number>;
   /** Canal de YouTube conectado (para subir los vídeos de marketing). */
@@ -206,6 +208,10 @@ export function supaPublicar(con: Conexion): ApiPublicar {
 
     versionPc(proyectoId: string) {
       return con.invocar<{ job_id: string; credits: number }>("version-pc", { project_id: proyectoId }, "No se pudo encargar la versión de PC.");
+    },
+
+    subirYoutube(proyectoId: string, privacidad: "oculto" | "publico") {
+      return con.invocar<{ job_id: string }>("subir-youtube", { project_id: proyectoId, privacidad }, "No se pudo preparar la subida a YouTube.");
     },
 
     async precioPc() {

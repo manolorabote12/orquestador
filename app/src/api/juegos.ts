@@ -73,17 +73,25 @@ export interface Resultado {
   /** Cuento ilustrado: PDF para leer, PDF de imprenta (KDP), EPUB, ficha para tiendas y texto. */
   pdf?: string;
   pdf_imprenta?: string;
+  /** Cuento: cubierta completa para la tapa blanda de KDP (contraportada + lomo + portada). */
+  cubierta_imprenta?: string;
   epub?: string;
   ficha_libro?: string;
   texto?: string;
   paginas?: number;
+  /** Cómic: archivo para lectores de cómic (.cbz), páginas pequeñas para leer en la app y número de viñetas. */
+  cbz?: string;
+  /** Subida a YouTube de una creación con vídeo (1 dic). */
+  youtube?: { id: string; url: string; privacidad: "oculto" | "publico"; titulo?: string };
+  paginas_img?: string[];
+  vinetas?: number;
   duracion?: number;
   /** Web o app ya publicada: su dirección. */
   publicada?: { url: string; slug: string; app_id?: string | null; cuando?: string };
 }
 
 /** Lo que se puede crear además de juegos. */
-export type Formato = "web" | "app" | "flujo" | "cancion" | "video" | "libro";
+export type Formato = "web" | "app" | "flujo" | "cancion" | "video" | "libro" | "comic";
 
 /** Una automatización instalada en la Nube: su estado, cómo se dispara y lo último que hizo. */
 export interface EstadoFlujo {

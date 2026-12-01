@@ -119,13 +119,18 @@ def main() -> int:
 			check("EPUB: 9 ilustraciones y portada", sum(1 for n in nombres if re.match(r"OEBPS/p\d\d\.jpg$", n)) == 9 and "OEBPS/portada.jpg" in nombres)
 			check("EPUB: texto escapado", "&lt;" not in z.read("OEBPS/p03.xhtml").decode() and "—¿Por qué" in z.read("OEBPS/p03.xhtml").decode())
 		check("portada de tienda 1600x2560", Image.open(inf["portada"]).size == (1600, 2560))
+		cub = PdfReader(str(inf["cubierta_imprenta"]))
+		ancho_esperado = (2 * 0.125 + 2 * 8.5 + len(imp.pages) * el.LOMO_POR_PAGINA_IN) * 72
+		cw, ch = float(cub.pages[0].mediabox.width), float(cub.pages[0].mediabox.height)
+		check("cubierta KDP: contraportada + lomo + portada con sangrado", len(cub.pages) == 1 and abs(cw - ancho_esperado) < 0.5 and abs(ch - 11.25 * 72) < 0.5,
+			f"{cw}x{ch} (esperado {ancho_esperado:.1f})")
 		check("audiolibro MP3", inf["audio"] and Path(inf["audio"]).stat().st_size > 10000)
 		r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", str(inf["video"])], capture_output=True, text=True)
 		check("vídeo-cuento 1920x1080", r.stdout.strip().startswith("1920,1080"), r.stdout)
 		ficha = json.loads(Path(inf["ficha"]).read_text(encoding="utf-8"))
 		check("ficha con autor, palabras clave y aviso de IA", ficha["autor"] == "Daniel" and len(ficha["palabras_clave"]) == 7 and ficha["hecho_con_ia"])
 		import shutil
-		for k in ("pdf", "pdf_imprenta", "portada", "epub"):
+		for k in ("pdf", "pdf_imprenta", "portada", "epub", "cubierta_imprenta"):
 			shutil.copy(inf[k], f"/tmp/claude-0/prueba_{Path(inf[k]).name}")
 	print("TODO BIEN" if not fallos else f"HAY FALLOS: {fallos}")
 	return 0 if not fallos else 1

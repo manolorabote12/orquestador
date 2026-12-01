@@ -28,6 +28,7 @@ export const FORMATOS: InfoFormato[] = [
   { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", precio: 30 },
   { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 60 },
   { id: "libro", nombre: "Cuento", que: "Ilustrado, para imprimir y escuchar", precio: 50 },
+  { id: "comic", nombre: "Cómic", que: "Viñetas, bocadillos y onomatopeyas", precio: 60 },
 ];
 
 // Dibujo de línea de respaldo si el icono pintado no carga.
@@ -39,6 +40,7 @@ const LINEA: Record<FormatoMenu, string> = {
   pc: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>`,
   cancion: ICONOS.musica,
   video: ICONOS.video,
+  comic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 11h18M12 11v10"/><path d="M7 6.2h6a1.6 1.6 0 0 1 0 3.2H9.5L8 10.6V9.4H7a1.6 1.6 0 0 1 0-3.2z"/></svg>`,
   libro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5V20"/></svg>`,
 };
 
@@ -94,7 +96,7 @@ interface Pregunta {
 
 type Definicion = { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] };
 const PREGUNTAS_EXTRA: Partial<Record<Formato, Definicion>> = {};
-const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro">, Definicion> = {
+const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic">, Definicion> = {
   web: {
     titulo: "Tu web",
     idea: "¿De qué es la web?",
@@ -175,6 +177,22 @@ PREGUNTAS_EXTRA.libro = {
     { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
     { id: "voz", texto: "¿Lo narro?", opciones: ["Con narración (audiolibro y vídeo)", "Sin narración"] },
     { id: "protagonista", texto: "¿Sale alguien de verdad?", libre: true, opcional: true, ejemplo: "Mi hija Lía, 6 años, pelo rizado y gafas redondas" },
+    { id: "autor", texto: "Nombre del autor en la portada", libre: true, opcional: true, ejemplo: "Daniel" },
+  ],
+};
+
+PREGUNTAS_EXTRA.comic = {
+  titulo: "Tu cómic",
+  idea: "¿De qué va el cómic?",
+  ejemplo: "Una niña detective y su nube parlante descubren quién se está llevando las nubes del pueblo",
+  chispa: "Cuéntame la historia. Escribo el guion viñeta a viñeta, dibujo a los personajes y los mantengo iguales, y rotulo los bocadillos a mano (la IA de imagen escribe mal).",
+  preguntas: [
+    { id: "publico", texto: "¿Para quién?", opciones: ["Niños (7-12)", "Jóvenes", "Todos los públicos", "Adultos"] },
+    { id: "genero", texto: "Género", opciones: ["Aventura", "Humor", "Misterio", "Ciencia ficción", "Fantasía", "Superhéroes"] },
+    { id: "imagen", texto: "Dibujo", opciones: ["Línea clara europea", "Manga", "Cómic americano", "Infantil", "Acuarela", "Blanco y negro"] },
+    { id: "largo", texto: "Largo", opciones: ["Corto (4 páginas)", "Normal (6 páginas)", "Largo (8 páginas)"] },
+    { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
+    { id: "protagonista", texto: "¿Sale alguien de verdad?", libre: true, opcional: true, ejemplo: "Mi hijo Leo, 9 años, pelo rubio y gafas" },
     { id: "autor", texto: "Nombre del autor en la portada", libre: true, opcional: true, ejemplo: "Daniel" },
   ],
 };
@@ -295,9 +313,10 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     vivo.replaceChildren(cab, h("p", { class: "muted small" }, formato === "cancion" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 5 y 15 minutos."
       : formato === "video" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 10 y 25 minutos."
       : formato === "libro" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 10 y 20 minutos."
+      : formato === "comic" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 15 y 30 minutos."
       : "Puedes cerrar la app: te avisamos cuando esté. Normalmente tarda entre 10 y 40 minutos."), lista);
     queueMicrotask(() => vivo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
-    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : formato === "cancion" ? "Escribo la letra y la grabo. Te cuento cada paso." : formato === "video" ? "Escribo el guion y lo produzco escena a escena. Te cuento cada paso." : formato === "libro" ? "Escribo el cuento y lo ilustro página a página. Te cuento cada paso." : "Manos a la obra. Te cuento cada paso.");
+    opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : formato === "cancion" ? "Escribo la letra y la grabo. Te cuento cada paso." : formato === "video" ? "Escribo el guion y lo produzco escena a escena. Te cuento cada paso." : formato === "libro" ? "Escribo el cuento y lo ilustro página a página. Te cuento cada paso." : formato === "comic" ? "Escribo el guion y dibujo viñeta a viñeta. Te cuento cada paso." : "Manos a la obra. Te cuento cada paso.");
     let vistos = 0;
     dejar = app.api.seguir(id, (t: Trabajo) => {
       for (const ev of t.progress.slice(vistos)) lista.append(filaEvento(ev));
@@ -340,7 +359,7 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
   if (r?.resumen) caja.append(h("p", { class: "muted" }, r.resumen));
   if (r?.formato === "cancion") caja.append(reproductorCancion(app, r));
   if (r?.formato === "video") caja.append(reproductorVideo(app, r));
-  if (r?.formato === "libro") caja.append(tarjetaLibro(app, r));
+  if (r?.formato === "libro" || r?.formato === "comic") caja.append(tarjetaLibro(app, r));
   const botones = h("div", { class: "btn-row crear-botones" });
   if (r?.vista) {
     botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void abrirVista(app, r.vista!, titulo) },
@@ -413,19 +432,60 @@ function tarjetaLibro(app: App, r: Resultado): HTMLElement {
     });
     return b;
   };
-  const leer = boton("Leer el cuento", r.pdf, "btn btn-brass");
+  const esComic = r.formato === "comic";
+  const leer = boton(esComic ? "Leer el cómic" : "Leer el cuento", r.pdf, "btn btn-brass");
   caja.append(tapa, leer);
   if (r.audio) {
     const audio = h("audio", { controls: true, preload: "none", class: "cancion-audio" }) as HTMLAudioElement;
     void app.api.url(r.audio).then((u) => { audio.src = u; }).catch(() => audio.remove());
     caja.append(h("p", { class: "small" }, "Audiolibro"), audio);
   }
+  // Cómic: las páginas se ven aquí mismo, deslizando.
+  if (esComic && r.paginas_img?.length) {
+    const tira = h("div", { class: "comic-tira", role: "region", "aria-label": "Páginas del cómic" });
+    r.paginas_img.forEach((ruta, i) => {
+      const im = h("img", { class: "comic-pagina", alt: `Página ${i + 1}`, loading: "lazy" }) as HTMLImageElement;
+      void app.api.url(ruta).then((u) => { im.src = u; }).catch(() => im.remove());
+      tira.append(im);
+    });
+    caja.append(tira);
+  }
   caja.append(h("div", { class: "chips" },
-    boton("PDF para imprenta", r.pdf_imprenta), boton("EPUB (Kindle y tiendas)", r.epub),
+    ...(r.pdf_imprenta ? [boton("PDF para imprenta", r.pdf_imprenta)] : []), ...(r.cubierta_imprenta ? [boton("Cubierta para imprenta", r.cubierta_imprenta)] : []),
+    boton("EPUB (Kindle y tiendas)", r.epub),
+    ...(r.cbz ? [boton("CBZ (lectores de cómic)", r.cbz)] : []),
     ...(r.video ? [boton("Vídeo-cuento", r.video)] : []), boton("Portada", r.portada)));
   caja.append(h("p", { class: "muted small" },
-    `${r.paginas ? r.paginas + " páginas. " : ""}El PDF de imprenta va a 8,5 × 11 pulgadas con sangrado, como lo pide Amazon KDP. Al publicarlo, declara que el texto y las ilustraciones están hechos con IA.`));
+    esComic
+      ? `${r.paginas ? r.paginas + " páginas" : ""}${r.vinetas ? `, ${r.vinetas} viñetas` : ""}. El CBZ lo abren los lectores de cómic (Panels, YACReader, CDisplayEx) y el EPUB, Kindle y Apple Books. Al publicarlo, declara que el guion y los dibujos están hechos con IA.`
+      : `${r.paginas ? r.paginas + " páginas. " : ""}El PDF de imprenta va a 8,5 × 11 pulgadas con sangrado, como lo pide Amazon KDP. Al publicarlo, declara que el texto y las ilustraciones están hechos con IA.`));
+  caja.append(guiaKdp(app, r));
   return caja;
+}
+
+/** Publicar en Amazon KDP (1 dic): KDP no tiene API, así que es una guía con todo listo para copiar y subir. */
+function guiaKdp(app: App, r: Resultado): HTMLElement {
+  const esComic = r.formato === "comic";
+  const copiar = h("button", { class: "chip", type: "button" }, "Copiar descripción y palabras clave") as HTMLButtonElement;
+  copiar.addEventListener("click", async () => {
+    if (!r.ficha_libro) return aviso("La ficha no está disponible.");
+    try {
+      const f = await (await fetch(await app.api.url(r.ficha_libro))).json() as { titulo?: string; sinopsis?: string; palabras_clave?: string[] };
+      await navigator.clipboard.writeText([`Título: ${f.titulo ?? ""}`, `Descripción: ${f.sinopsis ?? ""}`,
+        `Palabras clave: ${(f.palabras_clave ?? []).join(", ")}`].join("\n\n"));
+      copiar.textContent = "Copiado";
+    } catch (e) { aviso(mensajeError(e, "No se pudo copiar.")); }
+  });
+  const pasos = [
+    "Entra en kdp.amazon.com con tu cuenta de Amazon y rellena una vez tus datos de cobro e impuestos.",
+    `Pulsa «Crear» → «eBook Kindle». Pega el título, la descripción y las 7 palabras clave (botón de abajo) y elige la categoría ${esComic ? "«Cómics y novelas gráficas»" : "«Infantil»"}.`,
+    "En «Contenido generado por IA» marca que sí: texto e imágenes. Amazon lo pide y no te penaliza por decirlo.",
+    "Manuscrito: sube el EPUB. Portada: sube la imagen de portada. Mira la vista previa antes de seguir.",
+    "Precio: entre 2,99 y 9,99 € te da el 70 % de cada venta. Publica: tarda hasta 72 horas en salir.",
+    ...(r.pdf_imprenta ? ["Tapa blanda: «Crear» → «Tapa blanda». Medida 8,5 × 11\", interior a color estándar, papel blanco, «con sangrado», acabado brillo. Sube el PDF para imprenta y la cubierta para imprenta. Pide una copia de prueba antes de publicar."] : []),
+  ];
+  return h("details", { class: "paso kdp-guia" }, h("summary", {}, h("span", {}, "Publicarlo en Amazon (KDP)")),
+    h("ol", { class: "small" }, ...pasos.map((t) => h("li", {}, t))), copiar);
 }
 
 function reproductorVideo(app: App, r: Resultado): HTMLElement {
@@ -605,13 +665,80 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   tarjeta.querySelector(".btn-encender")?.remove();
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
+  if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro")) hoja.append(panelYoutube(app, p));
   if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));
   return hoja;
 }
 
+// ------------------------------------------------------------------ YouTube (1 dic)
+
+function panelYoutube(app: App, p: Proyecto): HTMLElement {
+  const panel = h("section", { class: "promo-panel yt-panel", "aria-live": "polite" });
+  const yt = (p.files as { youtube?: Resultado["youtube"] } | null)?.youtube;
+  const estado = h("p", { class: "muted small" });
+  const queEs = p.files?.formato === "cancion" ? "el vídeo con la letra" : p.files?.formato === "libro" ? "el vídeo-cuento narrado" : "el vídeo";
+  panel.append(h("h3", {}, "YouTube"));
+  if (yt) {
+    panel.append(h("p", { class: "small" }, `En tu canal (${yt.privacidad === "publico" ? "público" : "oculto: solo quien tenga el enlace"}).`),
+      h("div", { class: "chips" }, h("button", { class: "chip", type: "button", onclick: () => void abrir(yt.url) }, "Ver en YouTube"),
+        h("button", { class: "chip", type: "button", onclick: async (ev: Event) => {
+          try { await navigator.clipboard.writeText(yt.url); (ev.currentTarget as HTMLElement).textContent = "Enlace copiado"; } catch { aviso(yt.url); }
+        } }, "Copiar enlace")));
+    return panel;
+  }
+  panel.append(h("p", { class: "muted small" }, `Sube ${queEs} a tu canal, gratis. Se marca como contenido hecho con IA, como pide YouTube.`), estado);
+  const subir = (privacidad: "oculto" | "publico") => async (ev: Event) => {
+    const b = ev.currentTarget as HTMLButtonElement;
+    panel.querySelectorAll("button").forEach((x) => { (x as HTMLButtonElement).disabled = true; });
+    estado.textContent = "En la cola de la fábrica...";
+    try {
+      const r = await app.api.subirYoutube(p.id, privacidad);
+      const parar = app.api.seguir(r.job_id, async (t) => {
+        const ultimo = t.progress[t.progress.length - 1];
+        if (ultimo) estado.textContent = ultimo.mensaje;
+        if (t.status === "done") {
+          parar();
+          sonar("exito");
+          try { panel.replaceWith(panelYoutube(app, await app.api.proyecto(p.id))); } catch { estado.textContent = "Subido: vuelve a abrir la creación para ver el enlace."; }
+        } else if (t.status === "failed") {
+          parar();
+          estado.textContent = t.error ? `No se pudo subir: ${t.error}` : "No se pudo subir.";
+          panel.querySelectorAll("button").forEach((x) => { (x as HTMLButtonElement).disabled = false; });
+        }
+      });
+    } catch (e) {
+      estado.textContent = "";
+      aviso(mensajeError(e, "No se pudo preparar la subida."));
+      panel.querySelectorAll("button").forEach((x) => { (x as HTMLButtonElement).disabled = false; });
+      b.focus();
+    }
+  };
+  void app.api.youtubeEstado().then((e) => {
+    if (e.conectado) {
+      panel.append(h("p", { class: "small" }, `Canal: ${e.canal ?? "conectado"}`),
+        h("div", { class: "chips" },
+          h("button", { class: "btn btn-brass", type: "button", onclick: subir("publico") }, "Subir público"),
+          h("button", { class: "btn", type: "button", onclick: subir("oculto") }, "Subir oculto")));
+    } else {
+      const conectar = h("button", { class: "btn", type: "button" }, "Conectar mi canal de YouTube") as HTMLButtonElement;
+      conectar.addEventListener("click", async () => {
+        try {
+          const url = await app.api.youtubeConectar();
+          if (!url) { panel.replaceWith(panelYoutube(app, p)); return; }
+          await abrir(url);
+          estado.textContent = "Cuando des el permiso en Google, vuelve y abre otra vez la creación.";
+        }
+        catch (x) { aviso(mensajeError(x, "No se pudo abrir Google.")); }
+      });
+      panel.append(conectar);
+    }
+  }).catch(() => estado.textContent = "No se pudo comprobar tu canal de YouTube.");
+  return panel;
+}
+
 // ------------------------------------------------------------------ piloto de marketing (30 nov)
 
-const FORMATOS_PROMO: Formato[] = ["video", "cancion", "libro", "web", "app"];
+const FORMATOS_PROMO: Formato[] = ["video", "cancion", "libro", "comic", "web", "app"];
 /** Dónde se publica cada red (se abre en otra pestaña; nunca publicamos por la persona). */
 const WEB_RED: Record<string, string> = {
   tiktok: "https://www.tiktok.com/upload", instagram: "https://www.instagram.com/", youtube_shorts: "https://studio.youtube.com/",

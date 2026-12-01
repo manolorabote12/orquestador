@@ -8,7 +8,8 @@ begin
   select * into r from public.queue_game(u, 'un gato ninja que salta por tejados de noche');
   select * into r from public.claim_game_job('w1');
   p := public.complete_game_job(r.job_id, 0.1, 10, 'Bigotes', '{"titulo":"Bigotes"}'::jsonb, '{"proyecto":"x.zip","web":"x.pck"}'::jsonb);
-  -- Apagado de serie: no se puede encargar.
+  -- Apagado: no se puede encargar.
+  update public.pricing set enabled = false where kind = 'game_pc';
   begin perform public.queue_pc(u, p); raise exception 'debia fallar';
   exception when others then assert sqlerrm like '%kind_disabled%', sqlerrm; end;
   update public.pricing set enabled = true where kind = 'game_pc';

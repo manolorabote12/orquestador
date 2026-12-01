@@ -1481,3 +1481,7 @@ details.faq > p { margin: 0 2px 14px; }
 .promo-texto { white-space: pre-wrap; margin: 0; line-height: 1.5; font-size: 0.95rem; }
 .promo-hecho[aria-pressed="true"] { background: var(--brass-hi); color: #1a1205; }
 .promo-nohacer summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--brass-hi); }
+
+/* Cómic (1 dic): páginas deslizables */
+.comic-tira { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; }
+.comic-pagina { flex: 0 0 auto; width: min(78%, 320px); aspect-ratio: 6.625 / 10.25; object-fit: cover; border-radius: 4px; background: #fff; scroll-snap-align: center; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45); }

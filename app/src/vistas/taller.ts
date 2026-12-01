@@ -1061,7 +1061,7 @@ export function vistaTaller(app: App): VistaHecha {
   // Si hay un juego a medias (la app se cerró mientras se fabricaba), lo retomamos.
   void app.api.trabajos().then((lista) => {
     const enCurso = lista.find((t) => t.kind === "game" && (t.status === "queued" || t.status === "running"));
-    if (enCurso && ["web", "app", "flujo", "cancion", "video", "libro"].includes(enCurso.modo ?? "")) {
+    if (enCurso && ["web", "app", "flujo", "cancion", "video", "libro", "comic"].includes(enCurso.modo ?? "")) {
       selector.marcar(enCurso.modo as FormatoMenu);
       elegirFormato(enCurso.modo as FormatoMenu);
       creacion?.seguir(enCurso.id);

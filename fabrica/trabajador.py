@@ -410,7 +410,7 @@ def _bajar_referencia(sb: Supabase, usuario: str, proyecto_id: str, proyecto: Pa
 	img.convert("RGBA").save(destino, "PNG")
 
 
-FORMATOS_PROMO = ("video", "cancion", "libro", "web", "app")
+FORMATOS_PROMO = ("video", "cancion", "libro", "comic", "web", "app")
 
 
 def atender_promo(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
@@ -443,6 +443,10 @@ def atender_promo(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		elif fmt == "cancion":
 			a["principal"] = bajar(f.get("portada"), "portada.jpg")
 			a["audio"] = bajar(f.get("audio"), "audio.mp3")
+		elif fmt == "comic":
+			pags = [p for p in (bajar(r, f"pag_{k:02d}.jpg") for k, r in enumerate((f.get("paginas_img") or [])[:6])) if p]
+			a["principal"] = bajar(f.get("portada"), "portada.jpg") or (pags[0] if pags else None)
+			a["imagenes"] = pags or ([a["principal"]] if a.get("principal") else [])
 		elif fmt == "libro":
 			ilus = [p for p in (bajar(r, f"ilus_{k:02d}.jpg") for k, r in enumerate((f.get("ilustraciones") or [])[:7])) if p]
 			a["principal"] = ilus[0] if ilus else bajar(f.get("portada"), "portada.jpg")
@@ -1070,6 +1074,7 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		cadena.evento("subida", "inicio", "Guardando tu libro...")
 		archivos: dict = {"formato": "libro", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400], "paginas": inf["paginas"],
 			"pdf": sb.subir(f"{destino}/cuento.pdf", inf["pdf"]), "pdf_imprenta": sb.subir(f"{destino}/cuento_imprenta.pdf", inf["pdf_imprenta"]),
+			"cubierta_imprenta": sb.subir(f"{destino}/cubierta_imprenta.pdf", inf["cubierta_imprenta"]),
 			"epub": sb.subir(f"{destino}/cuento.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
 			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"])}
 		if inf.get("audio"):
@@ -1175,7 +1180,138 @@ def atender_pc(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> Non
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Cómic (1 dic): guion con editor, viñetas desde la ficha del personaje (FLUX.2 klein), rotulado propio, PDF, CBZ,
+	EPUB de diseño fijo, portada y, con 20 páginas o más, PDF de imprenta."""
+	from arte.runpod import cliente as hacer_cliente
+	from comic import estudio_comic as ec
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	detalle = trabajo.get("detail") or {}
+	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
+	autor = str(entrevista.get("autor", "")).strip()[:60]
+	t0 = time.time()
+	gasto = llm.Gasto()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_comic_"))
+	cli = None
+	try:
+		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		if hasattr(cli, "timeout"):
+			cli.timeout = 900.0
+		inf = ec.crear(idea, entrevista, tmp / "comic", ec.motores_runpod(cli, gasto), gasto,
+			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000, autor=autor)
+		titulo = str(inf["titulo"])[:60]
+		destino = f"{usuario}/{job}/v1"
+		cadena.evento("subida", "inicio", "Guardando tu cómic...")
+		archivos: dict = {"formato": "comic", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+			"paginas": inf["paginas"], "vinetas": inf["vinetas"],
+			"pdf": sb.subir(f"{destino}/comic.pdf", inf["pdf"]), "cbz": sb.subir(f"{destino}/comic.cbz", inf["cbz"]),
+			"epub": sb.subir(f"{destino}/comic.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
+			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
+		if inf.get("pdf_imprenta"):
+			archivos["pdf_imprenta"] = sb.subir(f"{destino}/comic_imprenta.pdf", inf["pdf_imprenta"])
+		## Páginas pequeñas (para leer en la app y para el piloto de marketing).
+		from PIL import Image
+		pags = []
+		for k, f in enumerate(inf["paginas_img"]):
+			j = tmp / f"pag_{k:02d}.jpg"
+			im = Image.open(f).convert("RGB")
+			im.thumbnail((1080, 1670))
+			im.save(j, "JPEG", quality=86)
+			pags.append(sb.subir(f"{destino}/paginas/{k + 1:02d}.jpg", j))
+		archivos["paginas_img"] = pags
+		ico = tmp / "icono.png"
+		im = Image.open(inf["portada"]).convert("RGB")
+		im.crop((0, 0, im.width, im.width)).resize((512, 512)).save(ico)
+		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)
+		cadena.evento("subida", "ok", "Guardado")
+		spec = {"titulo": titulo, "formato": "comic", "resumen": inf.get("resumen", ""), "entrevista": entrevista, "imagenes": inf.get("imagenes")}
+		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
+		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		cadena.evento("fin", "ok", f"«{titulo}» está listo")
+		print(f"[trabajador] comic listo {job}: {titulo} ({coste} $)", flush=True)
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__),
+				p_cost_usd=round(gasto.usd + float(getattr(cli, "usd", 0.0) or 0.0), 4), p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
+def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Sube a YouTube el vídeo de una creación (vídeo narrado, canción con letra o vídeo-cuento), con su título,
+	descripción y etiquetas de la ficha y «contenido sintético» declarado."""
+	from marketing import youtube
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	d = trabajo.get("detail") or {}
+	f = trabajo.get("project_files") or {}
+	fmt = str(f.get("formato"))
+	privacidad = "publico" if d.get("privacidad") == "publico" else "oculto"
+
+	def avisar(ev: dict) -> None:
+		sb.rpc("job_progress", p_job=job, p_event={k: v for k, v in ev.items() if k in ("paso", "estado", "mensaje", "t")})
+
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_yt_"))
+	try:
+		refresh = sb.rpc("youtube_token", p_user=usuario)
+		if not refresh:
+			raise youtube.ErrorYoutube("Tu canal de YouTube no está conectado")
+		cadena.evento("youtube", "inicio", "Preparando la subida...")
+		video = sb.bajar(f["video"], tmp / "video.mp4")
+		ficha: dict = {}
+		clave_ficha = {"video": "ficha_video", "cancion": "ficha_musica", "libro": "ficha_libro"}.get(fmt)
+		if clave_ficha and f.get(clave_ficha):
+			try:
+				ficha = json.loads(sb.bajar(f[clave_ficha], tmp / "ficha.json").read_text(encoding="utf-8"))
+			except (RuntimeError, ValueError, OSError):
+				ficha = {}
+		titulo = str(ficha.get("titulo") or f.get("titulo") or d.get("titulo") or "Mi creación")
+		if fmt == "cancion":
+			titulo = f"{titulo} (vídeo con letra)"
+		elif fmt == "libro":
+			titulo = f"{titulo} - cuento narrado"
+		texto = str(ficha.get("descripcion") or ficha.get("sinopsis") or f.get("resumen") or "")
+		etiquetas = next(([str(t) for t in x][:12] for x in (ficha.get("hashtags"), ficha.get("palabras_clave")) if isinstance(x, list) and x), [])
+		vertical = f.get("orientacion") == "vertical"
+		if vertical and float(f.get("duracion") or 999) <= 180:
+			titulo = f"{titulo} #Shorts"
+		descripcion = (texto + "\n\n" + ("Hecho con IA con Orquestador: imágenes, voz y música generadas con inteligencia artificial."
+			if fmt != "libro" else "Cuento ilustrado y narrado con IA con Orquestador.")).strip()
+		if fmt == "cancion" and ficha.get("letra"):
+			letra = re.sub(r"^\s*\[[^\]]*\]\s*$", "", str(ficha["letra"]), flags=re.M)
+			descripcion += "\n\nLetra:\n" + re.sub(r"\n{3,}", "\n\n", letra).strip()
+		categoria = {"cancion": "10", "libro": "1", "video": "24"}.get(fmt, "24")
+		cadena.evento("youtube", "inicio", "Subiendo a tu canal de YouTube...")
+		vid = youtube.subir(youtube.acceso(str(refresh)), video, titulo, descripcion, etiquetas, privacidad, categoria,
+			str(ficha.get("idioma") or "es"))
+		url = f"https://youtube.com/shorts/{vid}" if "#Shorts" in titulo else f"https://youtu.be/{vid}"
+		cadena.evento("youtube", "ok", "En tu canal: " + ("público" if privacidad == "publico" else "oculto (solo con el enlace)"))
+		sb.rpc("complete_youtube_job", p_job=job, p_cost_usd=0, p_files={"id": vid, "url": url, "privacidad": privacidad, "titulo": titulo[:100]})
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=0, p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	if trabajo.get("kind") == "creacion_youtube":
+		return atender_youtube(sb, trabajo, opciones)
+	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "comic":
+		return atender_comic(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game_pc":
 		return atender_pc(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "libro":

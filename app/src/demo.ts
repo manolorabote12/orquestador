@@ -181,6 +181,17 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [1.4, { paso: "video", estado: "ok", mensaje: "Vídeo de 31 s listo" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "El pan que despierta al barrio" }],
   ],
+  comic: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el guion viñeta a viñeta" }],
+    [2.0, { paso: "diseno", estado: "info", mensaje: "«Lía y el Ladrón de Nubes»: 4 páginas, 15 viñetas (el editor le pone un 8)" }],
+    [1.4, { paso: "arte", estado: "inicio", mensaje: "Dibujando a Lía" }],
+    [1.2, { paso: "arte", estado: "inicio", mensaje: "Dibujando a Nimbo" }],
+    [1.8, { paso: "arte", estado: "inicio", mensaje: "Viñeta 8 de 15" }],
+    [1.8, { paso: "arte", estado: "ok", mensaje: "18 imágenes, con los personajes iguales en todas" }],
+    [1.2, { paso: "libro", estado: "inicio", mensaje: "Rotulando: bocadillos, cartelas y onomatopeyas" }],
+    [1.0, { paso: "libro", estado: "ok", mensaje: "Cómic de 4 páginas" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "Lía y el Ladrón de Nubes" }],
+  ],
   libro: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el cuento página a página" }],
     [2.0, { paso: "diseno", estado: "info", mensaje: "«Lía y la nube que no quería llover»: 9 páginas, 2 personajes (el editor le pone un 8)" }],
@@ -204,6 +215,7 @@ const RESUMEN_CREACION: Record<Formato, string> = {
   app: "App de notas privadas: cada persona ve solo las suyas; el dueño tiene su panel de administración.",
   cancion: "Una rumba alegre para el cumpleaños de Carmen, con voz de mujer, palmas y guitarra.",
   video: "Por qué el pan de masa madre tarda dos días: un vídeo vertical narrado para Reels y Shorts.",
+  comic: "Alguien se está llevando las nubes del pueblo. Lía y Nimbo, su nube parlante, investigan.",
   libro: "En el pueblo de Lía no llueve desde hace semanas. Una nube tímida tiene miedo de dejar caer su agua. ¿La ayudará Lía a ser valiente?",
   flujo: "Cuando alguien rellena tu formulario, la IA le contesta al momento, te llega un aviso y se apunta en tu lista de contactos.",
 };
@@ -643,7 +655,7 @@ export class Demo implements Backend {
   }
 
   async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
-    const precio = { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50 }[formato];
+    const precio = { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50, comic: 60 }[formato];
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= precio;
@@ -724,8 +736,11 @@ export class Demo implements Backend {
     }
     t.status = "done";
     this.enMarcha.delete(id);
-    t.result = formato === "libro"
-      ? { formato, capturas: [], pdf: "demo/cuento.pdf", pdf_imprenta: "demo/cuento.pdf", epub: "demo/cuento.epub", portada: "demo/portada_cuento.jpg",
+    t.result = formato === "comic"
+      ? { formato, capturas: [], pdf: "demo/comic/comic.pdf", epub: "demo/comic/comic.epub", cbz: "demo/comic/comic.pdf", portada: "demo/comic/portada.jpg",
+        paginas_img: [1, 2, 3, 4].map((i) => `demo/comic/pagina_${i}.jpg`), paginas: 4, vinetas: 15, resumen: RESUMEN_CREACION[formato] }
+      : formato === "libro"
+      ? { formato, capturas: [], pdf: "demo/cuento.pdf", pdf_imprenta: "demo/cuento.pdf", cubierta_imprenta: "demo/cuento.pdf", ficha_libro: "demo/ficha_libro.json", epub: "demo/cuento.epub", portada: "demo/portada_cuento.jpg",
         audio: "demo/audiolibro.mp3", paginas: 13, resumen: RESUMEN_CREACION[formato] }
       : formato === "video"
       ? { formato, capturas: [], video: "demo/video.mp4", miniatura: "demo/miniatura_video.jpg", guion: "demo/guion.txt", ficha_video: "demo/ficha_video.json",
@@ -1589,6 +1604,31 @@ export class Demo implements Backend {
     return { job_id: t.id };
   }
 
+  async subirYoutube(proyectoId: string, privacidad: "oculto" | "publico") {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p) throw new ErrorApp("Esa creación no existe.");
+    if (!this.s.youtube) throw new ErrorApp("Antes conecta tu canal de YouTube.");
+    const t = this.nuevoCambio("creacion_youtube", proyectoId, "Subir a YouTube");
+    void (async () => {
+      await espera(400);
+      t.status = "running";
+      for (const [seg, msg] of [[0.6, "Preparando la subida..."], [1.4, "Subiendo a tu canal de YouTube..."],
+        [0.8, "En tu canal: " + (privacidad === "publico" ? "público" : "oculto (solo con el enlace)")]] as const) {
+        await espera(seg * 1000);
+        t.progress = [...t.progress, { paso: "youtube", estado: "ok", mensaje: msg, t: Date.now() / 1000 }];
+        this.avisar(t);
+      }
+      p.files = { ...p.files!, youtube: { id: "demo", url: "https://youtube.com/@orquestador", privacidad } };
+      const v = p.versiones.find((x) => x.version === p.version);
+      if (v) v.files = p.files;
+      t.status = "done";
+      t.result = { capturas: [] };
+      this.guardar();
+      this.avisar(t);
+    })();
+    return { job_id: t.id };
+  }
+
   async youtubeEstado() {
     return this.s.youtube ? { conectado: true, canal: this.s.youtube } : { conectado: false };
   }
@@ -1657,7 +1697,7 @@ export class Demo implements Backend {
     if (!t) return;
     t.status = "running";
     const fmt = this.s.proyectos.find((x) => x.id === t.project_id)?.files?.formato;
-    const esCreacion = !!fmt && ["video", "cancion", "libro", "web", "app"].includes(fmt);
+    const esCreacion = !!fmt && ["video", "cancion", "libro", "comic", "web", "app"].includes(fmt);
     for (const [seg, ev] of esCreacion ? GUION_PROMO : GUION_MARKETING) {
       await espera(seg * 1000);
       t.progress = [...t.progress, { ...ev, t: Date.now() / 1000 }];
@@ -1665,7 +1705,7 @@ export class Demo implements Backend {
     }
     const p = this.s.proyectos.find((x) => x.id === t.project_id)!;
     // Creaciones (vídeo, canción, cuento, web, app): piloto de marketing con el plan de 14 días.
-    if (p.files?.formato && ["video", "cancion", "libro", "web", "app"].includes(p.files.formato)) {
+    if (p.files?.formato && ["video", "cancion", "libro", "comic", "web", "app"].includes(p.files.formato)) {
       let plan: PromoCreacion["plan"];
       try { plan = await (await fetch("demo/promo/plan.json")).json() as PromoCreacion["plan"]; }
       catch { t.status = "failed"; t.error = "demo"; this.enMarcha.delete(id); this.avisar(t); return; }
@@ -1761,7 +1801,8 @@ export class Demo implements Backend {
     if (ruta === "demo/letra.txt") return "demo/letra.txt";
     if (/^demo\/promo\/[a-z_0-9]+\.(mp4|jpg|json)$/.test(ruta)) return ruta;
     if (/^demo\/pc\/juego-(windows|linux|web)\.zip$/.test(ruta)) return ruta;
-    if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
+    if (/^demo\/comic\/[a-z_0-9]+\.(jpg|pdf|epub)$/.test(ruta)) return ruta;
+    if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|ficha_libro\.json|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");
     return u;

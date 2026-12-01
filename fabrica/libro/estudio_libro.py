@@ -395,6 +395,82 @@ def portada_libro(c: dict, carpeta_img: Path, destino: Path, ancho: int = 1600, 
 	return destino
 
 
+LOMO_POR_PAGINA_IN = 0.002252  # KDP, interior a color estándar en papel blanco
+
+
+def portada_imprenta(c: dict, carpeta_img: Path, paginas: int, destino: Path) -> dict:
+	"""Cubierta completa para la tapa blanda de KDP (contraportada + lomo + portada, con 0,125" de sangrado):
+	el lomo sale del número de páginas; la contraportada lleva la sinopsis y deja libre el hueco del código de barras
+	(abajo a la derecha, 2 x 1,2"), que pone Amazon. El texto en el lomo solo cabe desde 79 páginas."""
+	from PIL import Image, ImageDraw, ImageFont
+	ppp = 300
+	lomo_in = paginas * LOMO_POR_PAGINA_IN
+	ancho_in = SANGRADO_IN + ANCHO_IN + lomo_in + ANCHO_IN + SANGRADO_IN
+	alto_in = ALTO_IN + 2 * SANGRADO_IN
+	W, H = round(ancho_in * ppp), round(alto_in * ppp)
+	cara = round((ANCHO_IN + SANGRADO_IN) * ppp)
+	lomo = W - 2 * cara
+	frente = carpeta_img / "_portada_frente.jpg"
+	portada_libro(c, carpeta_img, frente, ancho=cara, alto=H)
+	tapa = Image.open(frente).convert("RGB")
+	color = tuple(int(v * 255) for v in _color_dominante(Image.open(carpeta_img / "portada.png")))
+	lienzo = Image.new("RGB", (W, H), color)
+	lienzo.paste(tapa, (W - cara, 0))
+	d = ImageDraw.Draw(lienzo)
+	## Lomo un poco más oscuro.
+	d.rectangle((cara, 0, cara + lomo, H), fill=tuple(int(v * 0.8) for v in color))
+	if paginas >= 79:
+		f = ImageFont.truetype(str(FUENTES / "Lora-Bold.ttf"), max(24, int(lomo * 0.5)))
+		capa = Image.new("RGBA", (H, lomo), (0, 0, 0, 0))
+		dc = ImageDraw.Draw(capa)
+		dc.text(((H - dc.textlength(c["titulo"], font=f)) / 2, (lomo - f.size) / 2), c["titulo"], font=f, fill=(255, 250, 240, 255))
+		capa = capa.rotate(-90, expand=True)
+		lienzo.paste(capa, (cara, 0), capa)
+	## Contraportada: sinopsis centrada en la zona segura (a 0,375" del borde de corte).
+	seg = round((SANGRADO_IN + 0.375) * ppp)
+	fs = ImageFont.truetype(str(FUENTES / "Lora-Italic.ttf"), 64)
+	ancho_txt = cara - 2 * seg
+	lineas, cur = [], ""
+	for w in str(c.get("sinopsis", "")).split():
+		pr = (cur + " " + w).strip()
+		if d.textlength(pr, font=fs) <= ancho_txt or not cur:
+			cur = pr
+		else:
+			lineas.append(cur)
+			cur = w
+	lineas += [cur] if cur else []
+	y = seg + round(1.0 * ppp)
+	for ln in lineas:
+		d.text((seg + (ancho_txt - d.textlength(ln, font=fs)) / 2, y), ln, font=fs, fill=(255, 250, 240))
+		y += int(64 * 1.5)
+	## Una ilustración del final del cuento, enmarcada, bajo la sinopsis.
+	ultimas = sorted(carpeta_img.glob("pagina_*.png"))
+	if ultimas:
+		lado = round(3.8 * ppp)
+		vineta = Image.open(ultimas[-1]).convert("RGB").resize((lado, lado), Image.LANCZOS)
+		x = seg + (ancho_txt - lado) // 2
+		y = max(y + round(0.35 * ppp), round(H * 0.38))
+		d.rectangle((x - 14, y - 14, x + lado + 14, y + lado + 14), fill=(255, 250, 240))
+		lienzo.paste(vineta, (x, y))
+	fp = ImageFont.truetype(str(FUENTES / "Lora-Regular.ttf"), 34)
+	pie = "Texto e ilustraciones creados con IA con Orquestador."
+	d.text((seg, H - seg - 40), pie, font=fp, fill=(255, 250, 240))
+	## Hueco del código de barras (blanco, lo rellena Amazon).
+	bx1, by1 = cara - seg, H - seg
+	d.rectangle((bx1 - round(2.0 * ppp), by1 - round(1.2 * ppp), bx1, by1), fill=(255, 255, 255))
+	jpg = destino.with_suffix(".jpg")
+	lienzo.save(jpg, "JPEG", quality=94, dpi=(ppp, ppp))
+	from reportlab.pdfgen import canvas
+	cv = canvas.Canvas(str(destino), pagesize=(ancho_in * PULGADA, alto_in * PULGADA))
+	cv.setTitle(f"{c['titulo']} - cubierta")
+	cv.drawImage(str(jpg), 0, 0, ancho_in * PULGADA, alto_in * PULGADA)
+	cv.showPage()
+	cv.save()
+	jpg.unlink(missing_ok=True)
+	frente.unlink(missing_ok=True)
+	return {"pdf": destino, "lomo_in": round(lomo_in, 4), "ancho_in": round(ancho_in, 4), "alto_in": round(alto_in, 4)}
+
+
 def epub(c: dict, carpeta_img: Path, portada: Path, destino: Path) -> Path:
 	"""EPUB 3 sencillo (texto que se adapta + ilustraciones), válido para Kindle, Apple Books y Google Play Libros."""
 	from PIL import Image
@@ -525,6 +601,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	pdf_imp = carpeta / "cuento_imprenta.pdf"
 	n_imp = maquetar_pdf(c, trabajo, pdf_imp, imprimir=True)
 	tapa = portada_libro(c, trabajo, carpeta / "portada.jpg")
+	cubierta = portada_imprenta(c, trabajo, n_imp, carpeta / "cubierta_imprenta.pdf")
 	libro_epub = epub(c, trabajo, tapa, carpeta / "cuento.epub")
 	avisar("libro", "ok", f"Libro de {n_pdf} páginas (para imprenta: {n_imp}, con sangrado)")
 	extra: dict = {}
@@ -535,12 +612,13 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 			avisar("voz", "info", f"Va sin narración ({str(e)[:100]})")
 	ficha = {"titulo": c["titulo"], "autor": c.get("autor", ""), "edad": c.get("edad", ""), "idioma": c.get("idioma", "es"),
 		"sinopsis": c.get("sinopsis", ""), "palabras_clave": c.get("palabras_clave", [])[:7], "paginas": n_pdf, "paginas_imprenta": n_imp,
-		"formato_imprenta": "8,5 x 11 pulgadas, tapa blanda, color, con sangrado", "hecho_con_ia": True,
+		"formato_imprenta": "8,5 x 11 pulgadas, tapa blanda, color, con sangrado", "lomo_pulgadas": cubierta["lomo_in"],
+		"cubierta_pulgadas": f"{cubierta['ancho_in']} x {cubierta['alto_in']}", "hecho_con_ia": True,
 		"nota_ia": "Texto e ilustraciones generados con IA con el Orquestador. En Amazon KDP hay que declararlo al publicar."}
 	(carpeta / "ficha.json").write_text(json.dumps(ficha, indent=1, ensure_ascii=False), encoding="utf-8")
 	(carpeta / "texto.txt").write_text(c["titulo"] + "\n\n" + "\n\n".join(str(p["texto"]) for p in c["paginas"]) + "\n", encoding="utf-8")
 	avisar("libro", "ok", "Cuento listo")
-	return {"ok": True, "titulo": c["titulo"], "resumen": c.get("sinopsis", ""), "pdf": pdf, "pdf_imprenta": pdf_imp, "epub": libro_epub,
+	return {"ok": True, "titulo": c["titulo"], "resumen": c.get("sinopsis", ""), "pdf": pdf, "pdf_imprenta": pdf_imp, "cubierta_imprenta": cubierta["pdf"], "epub": libro_epub,
 		"portada": tapa, "ficha": carpeta / "ficha.json", "texto": carpeta / "texto.txt", "paginas": n_pdf, "ilustraciones": informe,
 		"video": extra.get("video"), "audio": extra.get("audio"), "usd": gasto.usd, "critica": c.get("critica")}
 
