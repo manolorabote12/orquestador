@@ -1,0 +1,35 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "fmt_comic_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43100,
+   "recorte": true,
+   "prompt": "an open comic book with bold colorful panels and a big empty white speech balloon popping out of the pages, a small golden star burst",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_comic_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43101,
+   "recorte": true,
+   "prompt": "an open comic book with bold colorful panels and a big empty white speech balloon popping out of the pages, a small golden star burst",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_comic_2",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 43102,
+   "recorte": true,
+   "prompt": "an open comic book with bold colorful panels and a big empty white speech balloon popping out of the pages, a small golden star burst",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  }
+ ]
+}
