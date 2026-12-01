@@ -37,6 +37,8 @@ export interface Resultado {
   clip?: string;
   /** Estudio de marketing: 3 clips con guion, subtítulos y voz en off hechos por IA. */
   marketing?: Marketing;
+  /** Versión de PC (1 dic): .zip para Windows, Linux y navegador, y su tamaño en MB. */
+  pc?: { windows: string; linux: string; web: string; mb?: Record<string, number>; version?: number };
   /** Publicación en Google Play: .aab, guía, política de privacidad. */
   publicar?: Publicar;
   icono?: string;

@@ -14,6 +14,7 @@ import { veredictoAb } from "../ab";
 import { GENERO_NOMBRE, GIROS, MONETIZACION, PERFIL_GENERO } from "../plantillas-datos";
 import { planRedes } from "../redes";
 import { pasosLanzamiento, siguientePaso, type AccionPaso } from "../lanzamiento";
+import { sonar } from "../sonido";
 import { seccionGanancias } from "./ganancias";
 import { botonReto } from "./reto";
 import qrcode from "qrcode-generator";
@@ -1337,13 +1338,51 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     return sec;
   }
 
-  /** En el ordenador: paquete HTML5 para subir a itch.io (o a cualquier web). */
+  /** En el ordenador (1 dic): versión de PC para Windows y Linux que exporta la fábrica, y el paquete del navegador. */
   function seccionItch(p: Proyecto): HTMLElement {
-    const boton = h("button", { class: "btn", type: "button" }, "Descargar para itch.io") as HTMLButtonElement;
+    const sec = h("section", { class: "sheet seccion-pc" });
     const estado = h("p", { class: "small", "aria-live": "polite" });
-    boton.disabled = !p.files?.web;
-    boton.addEventListener("click", () => {
-      boton.disabled = true;
+    const pc = p.files?.pc;
+    const alDia = !!pc && (pc.version ?? p.version) === p.version;
+    const bajar = (ruta: string, texto: string, mb?: number) => {
+      const b = h("button", { class: "chip", type: "button" }, mb ? `${texto} · ${mb} MB` : texto) as HTMLButtonElement;
+      b.addEventListener("click", async () => {
+        try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir la descarga.")); }
+      });
+      return b;
+    };
+    const encargar = h("button", { class: pc ? "btn" : "btn btn-brass", type: "button" }, pc ? "Rehacer con la versión actual" : "Preparar Windows y Linux") as HTMLButtonElement;
+    void app.api.precioPc().then((n) => { encargar.textContent += ` · ${n} tuercas`; }).catch(() => undefined);
+    encargar.addEventListener("click", async () => {
+      encargar.disabled = true;
+      estado.textContent = "En la cola de la fábrica...";
+      try {
+        const r = await app.api.versionPc(p.id);
+        void app.refrescarTuercas();
+        const parar = app.api.seguir(r.job_id, async (t) => {
+          const ultimo = t.progress[t.progress.length - 1];
+          if (ultimo) estado.textContent = ultimo.mensaje;
+          if (t.status === "done") {
+            parar();
+            sonar("exito");
+            try { sec.replaceWith(seccionItch(await app.api.proyecto(p.id))); } catch { estado.textContent = "Lista: vuelve a abrir el juego para descargarla."; }
+          } else if (t.status === "failed") {
+            parar();
+            estado.textContent = t.refunded ? "No se pudo exportar; te hemos devuelto las tuercas." : "No se pudo exportar.";
+            encargar.disabled = false;
+          }
+        });
+      } catch (e) {
+        estado.textContent = "";
+        aviso(mensajeError(e, "No se pudo encargar la versión de PC."));
+        encargar.disabled = false;
+      }
+    });
+    // Paquete rápido para el navegador (sin fábrica, unos segundos).
+    const html5 = h("button", { class: "chip", type: "button" }, "Solo navegador (rápido)") as HTMLButtonElement;
+    html5.disabled = !p.files?.web;
+    html5.addEventListener("click", () => {
+      html5.disabled = true;
       estado.textContent = "Preparando el paquete (unos segundos)...";
       void app.api.paqueteItch(p.id).then((r) => {
         estado.textContent = `Listo: ${r.nombre} (${r.mb} MB).`;
@@ -1352,17 +1391,24 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
         a.click();
         a.remove();
       }).catch((e) => { estado.textContent = ""; aviso(mensajeError(e, "No se pudo preparar el paquete.")); })
-        .finally(() => { boton.disabled = !p.files?.web; });
+        .finally(() => { html5.disabled = !p.files?.web; });
     });
     const pasos = ["Crea una cuenta gratis en itch.io y pulsa «Upload new project».",
-      "En «Kind of project» elige HTML y sube el .zip.",
-      "Marca «This file will be played in the browser» y elige el tamaño 405 × 720 (o «Mobile friendly»).",
-      "Pon el precio que quieras (itch.io deja cobrar o pedir donativos) y publica."];
-    return h("section", { class: "sheet" },
-      h("div", { class: "sheet-head" }, h("h2", {}, "En el ordenador (itch.io)"), h("span", { class: "tag" }, "PC")),
-      h("p", { class: "muted small" }, "Tu juego para jugar en el navegador del ordenador: un .zip listo para subir a itch.io, la tienda de juegos indie, o a tu propia web."),
-      !p.files?.web ? h("p", { class: "status err" }, "Este juego aún no tiene versión para el navegador: haz cualquier cambio en el taller.") : "",
-      h("ol", { class: "small" }, ...pasos.map((t) => h("li", {}, t))), boton, estado);
+      "Sube los tres .zip y marca en cada uno su sistema: Windows, Linux y, el del navegador, «This file will be played in the browser».",
+      "Elige el precio (itch.io deja cobrar, poner «paga lo que quieras» o regalarlo) y publica.",
+      "¿Steam? Pide acceso en partner.steamgames.com (100 $ por juego, Valve te lo devuelve al vender 1.000 $) y sube el .zip de Windows."];
+    sec.append(
+      h("div", { class: "sheet-head" }, h("h2", {}, "En el ordenador"), h("span", { class: "tag" }, "PC")),
+      h("p", { class: "muted small" }, "Tu juego para Windows y Linux (con ratón, en ventana) y para jugar en el navegador. Listo para itch.io, Steam o para pasárselo a quien quieras."));
+    if (pc) {
+      sec.append(h("div", { class: "chips" }, bajar(pc.windows, "Windows", pc.mb?.windows), bajar(pc.linux, "Linux", pc.mb?.linux), bajar(pc.web, "Navegador", pc.mb?.web)));
+      if (!alDia) sec.append(h("p", { class: "status" }, "Es de una versión anterior del juego: rehazla para llevarte los últimos cambios."));
+    }
+    if (!pc || !alDia) sec.append(encargar);
+    sec.append(h("details", { class: "paso" }, h("summary", {}, h("span", {}, "Cómo subirlo a itch.io o Steam")), h("ol", { class: "small" }, ...pasos.map((t) => h("li", {}, t)))),
+      h("div", { class: "chips" }, html5), estado);
+    if (!p.files?.web) sec.append(h("p", { class: "muted small" }, "El paquete rápido del navegador sale cuando hagas cualquier cambio en el taller."));
+    return sec;
   }
 
   /** Juego regalo: para una persona, con un mensaje secreto dentro y un enlace privado. */

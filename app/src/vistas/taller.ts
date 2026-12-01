@@ -1035,10 +1035,13 @@ export function vistaTaller(app: App): VistaHecha {
     creacion?.limpiar();
     creacion?.el.remove();
     creacion = null;
-    const esJuego = f === "juego";
+    // Juego de PC (1 dic): se fabrica igual (el ratón hace de dedo) y en su ficha, «En el ordenador», salen Windows y Linux.
+    const esJuego = f === "juego" || f === "pc";
     for (const el of [...zonaJuego, ...raiz.querySelectorAll<HTMLElement>(".solo-sin-fabricar")]) el.hidden = !esJuego;
     if (esJuego) {
-      chispa.decir("¡A por el juego! Cuéntame quién es el héroe y qué hace.", "happy");
+      chispa.decir(f === "pc"
+        ? "¡Juego para el ordenador! Lo hago y, cuando esté, en su ficha → Compartir → «En el ordenador» sacas Windows, Linux y navegador."
+        : "¡A por el juego! Cuéntame quién es el héroe y qué hace.", "happy");
       return;
     }
     creacion = compositorCreacion(app, f as Formato, { decir: (t) => chispa.decir(t, "happy") });
@@ -1058,7 +1061,7 @@ export function vistaTaller(app: App): VistaHecha {
   // Si hay un juego a medias (la app se cerró mientras se fabricaba), lo retomamos.
   void app.api.trabajos().then((lista) => {
     const enCurso = lista.find((t) => t.kind === "game" && (t.status === "queued" || t.status === "running"));
-    if (enCurso && ["web", "app", "flujo"].includes(enCurso.modo ?? "")) {
+    if (enCurso && ["web", "app", "flujo", "cancion", "video", "libro"].includes(enCurso.modo ?? "")) {
       selector.marcar(enCurso.modo as FormatoMenu);
       elegirFormato(enCurso.modo as FormatoMenu);
       creacion?.seguir(enCurso.id);

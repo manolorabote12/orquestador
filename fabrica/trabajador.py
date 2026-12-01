@@ -25,6 +25,7 @@ import sys
 import tempfile
 import time
 import traceback
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -1107,7 +1108,76 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def atender_pc(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Versión de PC de un juego (1 dic): preajustes de escritorio (pc/preparar_pc.py) y exportación con Godot a
+	Windows, Linux y navegador; tres .zip listos para itch.io o para pasar a quien sea."""
+	from pc import preparar_pc
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	t0 = time.time()
+
+	def avisar(ev: dict) -> None:
+		sb.rpc("job_progress", p_job=job, p_event={k: v for k, v in ev.items() if k in ("paso", "estado", "mensaje", "t")})
+
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_pc_"))
+	try:
+		proyecto = _abrir_proyecto(sb, trabajo, tmp)
+		try:
+			diseno = json.loads((proyecto / "fabrica" / "diseno.json").read_text(encoding="utf-8"))
+		except (OSError, ValueError):
+			diseno = {}
+		titulo = str(diseno.get("titulo") or "Juego")[:60]
+		nombre = re.sub(r"[^a-z0-9]+", "-", unicodedata.normalize("NFD", titulo.lower()).encode("ascii", "ignore").decode()).strip("-") or "juego"
+		cadena.evento("pc", "inicio", "Preparando la versión de ordenador (ventana, ratón y texturas de escritorio)...")
+		hechos = preparar_pc.preparar(proyecto, titulo)
+		cadena.godot(proyecto, "--import", timeout=900)
+		salida = tmp / "pc"
+		destinos = {"windows": ("Windows Desktop", f"{nombre}.exe", "Windows"), "linux": ("Linux", f"{nombre}.x86_64", "Linux"),
+			"web": ("Web", "index.html", "el navegador")}
+		zips: dict[str, Path] = {}
+		for clave, (preset, archivo, legible) in destinos.items():
+			cadena.evento("pc", "inicio", f"Exportando para {legible}...")
+			carpeta = salida / clave
+			carpeta.mkdir(parents=True, exist_ok=True)
+			r = cadena.godot(proyecto, "--export-release", preset, str(carpeta / archivo), timeout=900)
+			if not (carpeta / archivo).exists() or (carpeta / archivo).stat().st_size < 1000:
+				raise RuntimeError(f"No salió la versión de {legible}: {(r.stderr or r.stdout or '')[-300:]}")
+			if clave == "linux":
+				(carpeta / archivo).chmod(0o755)
+			z = tmp / f"{nombre}-{clave}.zip"
+			with zipfile.ZipFile(z, "w", zipfile.ZIP_DEFLATED) as zf:
+				for f in sorted(carpeta.rglob("*")):
+					if f.is_file():
+						info = zipfile.ZipInfo.from_file(f, f.relative_to(carpeta).as_posix())
+						info.compress_type = zipfile.ZIP_DEFLATED
+						zf.writestr(info, f.read_bytes())
+			zips[clave] = z
+			cadena.evento("pc", "ok", f"{legible}: {z.stat().st_size / 1e6:.0f} MB")
+		version = int(trabajo.get("project_version") or 1)
+		carpeta_sb = f"{usuario}/{trabajo['project_id']}/v{version}/pc"
+		cadena.evento("subida", "inicio", "Guardando las versiones de PC...")
+		archivos = {k: sb.subir(f"{carpeta_sb}/{z.name}", z) for k, z in zips.items()}
+		archivos["mb"] = {k: round(z.stat().st_size / 1e6, 1) for k, z in zips.items()}
+		archivos["version"] = version
+		archivos["preparado"] = hechos
+		cadena.evento("subida", "ok", "Guardadas")
+		sb.rpc("complete_pc_job", p_job=job, p_cost_usd=round((time.time() - t0) * CPU_USD_SEG, 4), p_files=archivos)
+		print(f"[trabajador] pc listo {job}: {archivos['mb']}", flush=True)
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=round((time.time() - t0) * CPU_USD_SEG, 4), p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	if trabajo.get("kind") == "game_pc":
+		return atender_pc(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "libro":
 		return atender_libro(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "video":

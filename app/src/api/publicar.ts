@@ -128,6 +128,10 @@ export interface ApiPublicar {
   precioMarketing(): Promise<number>;
   /** Encarga los 3 vídeos para redes de la versión actual del juego. */
   marketing(proyectoId: string, youtube?: ModoYoutube): Promise<{ job_id: string; credits: number }>;
+  /** Encarga la versión de PC del juego (Windows, Linux y navegador; la exporta la fábrica). */
+  versionPc(proyectoId: string): Promise<{ job_id: string; credits: number }>;
+  /** Tuercas que cuesta la versión de PC (las cobra el servidor). */
+  precioPc(): Promise<number>;
   /** Canal de YouTube conectado (para subir los vídeos de marketing). */
   youtubeEstado(): Promise<{ conectado: boolean; canal?: string }>;
   /** URL de Google para dar permiso (se abre en el navegador). */
@@ -198,6 +202,15 @@ export function supaPublicar(con: Conexion): ApiPublicar {
 
     marketing(proyectoId: string, youtube: ModoYoutube = "no") {
       return con.invocar<{ job_id: string; credits: number }>("create-marketing", { project_id: proyectoId, youtube }, "No se pudieron encargar los vídeos.");
+    },
+
+    versionPc(proyectoId: string) {
+      return con.invocar<{ job_id: string; credits: number }>("version-pc", { project_id: proyectoId }, "No se pudo encargar la versión de PC.");
+    },
+
+    async precioPc() {
+      const { data } = await con.sb.from("pricing").select("credits").eq("kind", "game_pc").maybeSingle();
+      return (data?.credits as number | undefined) ?? 10;
     },
 
     async youtubeEstado() {

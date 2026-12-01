@@ -89,6 +89,15 @@ const GUION_SUBIR: [number, Evento][] = [
   [1.2, { paso: "subida_play", estado: "ok", mensaje: "En Google Play" }],
 ];
 
+const GUION_PC: [number, Evento][] = [
+  [0.4, { paso: "preparar", estado: "inicio", mensaje: "Abriendo tu juego..." }],
+  [0.8, { paso: "pc", estado: "inicio", mensaje: "Preparando la versión de ordenador (ventana, ratón y texturas de escritorio)..." }],
+  [1.0, { paso: "pc", estado: "ok", mensaje: "Windows: 38 MB" }],
+  [0.9, { paso: "pc", estado: "ok", mensaje: "Linux: 36 MB" }],
+  [0.7, { paso: "pc", estado: "ok", mensaje: "el navegador: 12 MB" }],
+  [0.4, { paso: "subida", estado: "ok", mensaje: "Guardadas" }],
+];
+
 const GUION_PROMO: [number, Evento][] = [
   [0.5, { paso: "preparar", estado: "ok", mensaje: "Listo para preparar la promoción" }],
   [0.4, { paso: "guion", estado: "inicio", mensaje: "Preparando el plan de lanzamiento de 14 días" }],
@@ -1608,6 +1617,38 @@ export class Demo implements Backend {
     return { job_id: t.id, credits: this.s.tuercas };
   }
 
+  async precioPc() {
+    return 10;
+  }
+
+  async versionPc(proyectoId: string) {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p) throw new ErrorApp("Ese juego no existe.");
+    if (this.s.tuercas < 10) throw new ErrorApp("No tienes tuercas suficientes.");
+    this.s.tuercas -= 10;
+    this.mov(-10, "game_pc");
+    const t = this.nuevoCambio("game_pc", proyectoId, "Versión de PC");
+    void (async () => {
+      await espera(500);
+      t.status = "running";
+      for (const [seg, ev] of GUION_PC) {
+        await espera(seg * 1000);
+        t.progress = [...t.progress, { ...ev, t: Date.now() / 1000 }];
+        this.avisar(t);
+      }
+      const pc = { windows: "demo/pc/juego-windows.zip", linux: "demo/pc/juego-linux.zip", web: "demo/pc/juego-web.zip",
+        mb: { windows: 38, linux: 36, web: 12 }, version: p.version };
+      p.files = { ...p.files!, pc };
+      const v = p.versiones.find((x) => x.version === p.version);
+      if (v) v.files = p.files;
+      t.status = "done";
+      t.result = { capturas: [] };
+      this.guardar();
+      this.avisar(t);
+    })();
+    return { job_id: t.id, credits: this.s.tuercas };
+  }
+
   private async hacerMarketing(id: string) {
     if (this.enMarcha.has(id)) return;
     this.enMarcha.add(id);
@@ -1719,6 +1760,7 @@ export class Demo implements Backend {
     if (ruta === "demo/portada_cancion.webp") return "generos_arte/ritmo.webp";
     if (ruta === "demo/letra.txt") return "demo/letra.txt";
     if (/^demo\/promo\/[a-z_0-9]+\.(mp4|jpg|json)$/.test(ruta)) return ruta;
+    if (/^demo\/pc\/juego-(windows|linux|web)\.zip$/.test(ruta)) return ruta;
     if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");

@@ -24,7 +24,7 @@ export const FORMATOS: InfoFormato[] = [
   { id: "app", nombre: "App", que: "Con cuentas, datos e IA", precio: 180 },
   { id: "web", nombre: "Web", que: "Tu negocio o proyecto, en internet", precio: 90 },
   { id: "flujo", nombre: "Automatización", que: "Que la IA haga tareas por ti", precio: 25 },
-  { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador", pronto: true },
+  { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador" },
   { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", precio: 30 },
   { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 60 },
   { id: "libro", nombre: "Cuento", que: "Ilustrado, para imprimir y escuchar", precio: 50 },
