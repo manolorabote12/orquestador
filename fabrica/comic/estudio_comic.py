@@ -235,15 +235,34 @@ def prompt_ficha(c: dict, p: dict) -> str:
 def prompt_vineta(c: dict, v: dict) -> str:
 	quienes = [p for p in (_personaje(c, n) for n in v.get("personajes") or []) if p]
 	txt = f"Comic book panel: {v['ilustracion']}. "
-	if quienes:
+	if len(quienes) >= 2:
+		## Dos personajes: la referencia es la hoja con los dos (izquierda y derecha), cada uno con SU ropa.
+		a_, b_ = quienes[0], quienes[1]
+		txt += (f"The reference image shows two different characters: {a_['nombre']} on the left and {b_['nombre']} on the right. "
+			f"Keep each one exactly as in the reference (face, colors, body and clothes) and do not mix their features: "
+			f"{a_['nombre']} is {a_['descripcion']}. {b_['nombre']} is {b_['descripcion']}. "
+			f"In this panel {a_['nombre']} is on the left side and {b_['nombre']} is on the right side. ")
+		if len(quienes) > 2:
+			txt += " ".join(f"{p['nombre']} is {p['descripcion']}." for p in quienes[2:]) + " "
+	elif quienes:
 		txt += (f"The character in the reference image is {quienes[0]['nombre']}: keep exactly the same face, colors, hair and clothes. "
-			+ " ".join(f"{p['nombre']} is {p['descripcion']}." for p in quienes) + " ")
-		if len(quienes) >= 2:
-			txt += f"{quienes[0]['nombre']} is on the left side, {quienes[1]['nombre']} is on the right side. "
+			f"{quienes[0]['nombre']} is {quienes[0]['descripcion']}. ")
 	if v.get("dialogos") or v.get("cartela"):
 		txt += "Leave the top quarter of the image calm and uncluttered (sky, wall or background) for speech balloons. "
 	return txt + (f"{c['estilo_visual']}. Family friendly: everyone fully clothed. Full bleed scene that fills the whole frame. "
 		"No text, no letters, no speech bubbles, no panel borders, no captions, no white margins.")
+
+
+def hoja_pareja(izq, der):
+	"""Las dos fichas juntas (izquierda y derecha) sobre blanco: así klein ve a los dos y no le pone a uno la ropa del otro."""
+	from PIL import Image
+	lado = 1024
+	hoja = Image.new("RGB", (lado * 2, lado), (255, 255, 255))
+	for k, im in enumerate((izq, der)):
+		x = im.convert("RGB").copy()
+		x.thumbnail((lado, lado), Image.LANCZOS)
+		hoja.paste(x, (k * lado + (lado - x.width) // 2, (lado - x.height) // 2))
+	return hoja
 
 
 def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) -> list[dict]:
@@ -256,6 +275,7 @@ def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) ->
 		img = motores["dibujar"](prompt_ficha(c, p), 1328, 1328, semilla + 7 * k)
 		img.convert("RGB").save(carpeta / f"personaje_{k}.png")
 		fichas[p["nombre"].strip().lower()] = img
+	pares: dict = {}
 	encargos = [("portada", {"ilustracion": c["portada"] + ". Comic book cover composition, empty sky at the top for the title",
 		"personajes": [c["personajes"][0]["nombre"]]}, (1664, 2496))]
 	for i, pag in enumerate(c["paginas"]):
@@ -268,8 +288,15 @@ def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) ->
 			avisar("arte", "inicio", "Portada")
 		elif n == 1 or n % 4 == 0 or n == total:
 			avisar("arte", "inicio", f"Viñeta {n} de {total}")
-		quienes = v.get("personajes") or []
-		ref = fichas.get(str(quienes[0]).strip().lower()) if quienes else None
+		quienes = [str(q).strip().lower() for q in v.get("personajes") or [] if str(q).strip().lower() in fichas]
+		ref = None
+		if len(quienes) >= 2:
+			clave_par = f"{quienes[0]}+{quienes[1]}"
+			if clave_par not in pares:
+				pares[clave_par] = hoja_pareja(fichas[quienes[0]], fichas[quienes[1]])
+			ref = pares[clave_par]
+		elif quienes:
+			ref = fichas[quienes[0]]
 		prompt = prompt_vineta(c, v) if nombre != "portada" else prompt_vineta(c, {**v, "dialogos": []}) + " Vertical comic cover."
 		img, rev = None, {}
 		for intento in range(2):
@@ -277,8 +304,8 @@ def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) ->
 			if ref is not None:
 				## La ficha tal cual como referencia y el lienzo con la forma de la viñeta (si se rellena la ficha
 				## con blanco para darle forma, klein copia el relleno y salen bandas blancas).
-				num = next((k for k, p in enumerate(c["personajes"]) if p["nombre"].strip().lower() == str(quienes[0]).strip().lower()), 0)
-				img = motores["editar"](ref, f"comic_{semilla}_p{num}.png", prompt, s, w, h)
+				nums = [str(next((k for k, p in enumerate(c["personajes"]) if p["nombre"].strip().lower() == q), 0)) for q in quienes[:2]]
+				img = motores["editar"](ref, f"comic_{semilla}_p{'_'.join(nums)}.png", prompt, s, w, h)
 			else:
 				img = motores["dibujar"](prompt, w, h, s)
 			rev = revisar(img, v["ilustracion"], ref) if revisar else {"nota": 10}

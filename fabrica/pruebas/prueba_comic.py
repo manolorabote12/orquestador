@@ -131,7 +131,9 @@ def main() -> int:
 		## Fichas (2) + viñetas sin personaje; con personaje (y la portada) salen de la ficha.
 		check("fichas y viñetas sin personaje con el dibujante", len(hechos["dibujar"]) == 2 + (n_vin - con_pj), str(len(hechos["dibujar"])))
 		check("viñetas con personaje (y la portada) desde la ficha", len(hechos["editar"]) == con_pj + 1 + 1, str(len(hechos["editar"])))
-		check("dos personajes: izquierda y derecha en el prompt", any("Lía is on the left side, Nimbo is on the right side" in p for _, p, _ in hechos["editar"]))
+		check("dos personajes: izquierda y derecha en el prompt", any("Lía is on the left side and Nimbo is on the right side" in p for _, p, _ in hechos["editar"]))
+		check("dos personajes: la referencia es la hoja con los dos", any(n.endswith("_p0_1.png") and "two different characters" in p for n, p, _ in hechos["editar"])
+, str({n for n, _, _ in hechos["editar"]}))
 		check("pide aire arriba para los bocadillos", any("top quarter" in p for _, p, _ in hechos["editar"]))
 		check("nunca pide texto en la imagen y todo para todos los públicos", all("No text" in p and "fully clothed" in p for _, p, _ in hechos["editar"]))
 		formas = [s[0] / s[1] for _, p, s in hechos["editar"] if "Comic book cover" not in p]

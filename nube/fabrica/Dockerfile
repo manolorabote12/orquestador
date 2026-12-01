@@ -77,6 +77,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 xz-u
 RUN pip3 install --no-cache-dir --break-system-packages faster-whisper reportlab \
     && python3 -c "from faster_whisper import WhisperModel; WhisperModel('medium', device='cpu', compute_type='int8')"
 
+# 4d - Apps a Android (1 dic): @bubblewrap/core (TWA de Google) con versión fija; Gradle baja lo suyo en la primera app.
+ENV BUBBLEWRAP=/opt/bubblewrap/node_modules/@bubblewrap/core
+RUN mkdir -p /opt/bubblewrap && cd /opt/bubblewrap && /opt/node-v22.21.1-linux-x64/bin/npm init -y > /dev/null \
+    && PATH=/opt/node-v22.21.1-linux-x64/bin:$PATH npm install --no-audit --no-fund -s @bubblewrap/core@1.28.0 \
+    && node -e "require('/opt/bubblewrap/node_modules/@bubblewrap/core'); console.log('bubblewrap ok')"
+
 # 5 - El codigo. El kit se importa una vez aqui para que cada juego arranque en segundos.
 WORKDIR /app
 COPY orqkit /app/orqkit

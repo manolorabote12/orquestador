@@ -1,0 +1,63 @@
+name: "Enlazar apps de Android (assetlinks)"
+# Android solo abre una app web a pantalla completa (sin barra del navegador) si el dominio publica
+# /.well-known/assetlinks.json con el paquete y la huella de la llave. Las webs viven en <usuario>.github.io/<repo>/,
+# así que el archivo tiene que ir en la raíz: el repositorio <usuario>.github.io (variable ORQ_RAIZ_REPO, con una llave
+# de despliegue en el secreto ORQ_RAIZ_DEPLOY_KEY). Este flujo añade o actualiza la entrada de una app sin tocar las demás.
+# Lo lanza la función app-android.
+
+on:
+  workflow_dispatch:
+    inputs:
+      paquete:
+        description: "Paquete de Android (com.estudio.app)"
+        required: true
+      huellas:
+        description: "Huellas SHA-256 separadas por comas"
+        required: true
+
+concurrency:
+  group: assetlinks
+  cancel-in-progress: false
+
+jobs:
+  enlazar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Comprobar
+        env:
+          PAQUETE: ${{ inputs.paquete }}
+          HUELLAS: ${{ inputs.huellas }}
+          RAIZ: ${{ vars.ORQ_RAIZ_REPO }}
+        run: |
+          [[ -n "$RAIZ" ]] || { echo "::error::Falta la variable ORQ_RAIZ_REPO (el repositorio <usuario>.github.io)"; exit 1; }
+          [[ "$PAQUETE" =~ ^[a-z][a-z0-9]*(\.[a-z][a-z0-9]*)+$ ]] || { echo "::error::paquete no valido"; exit 1; }
+          [[ "$HUELLAS" =~ ^([0-9A-F]{2}(:[0-9A-F]{2}){31})(,[0-9A-F]{2}(:[0-9A-F]{2}){31})*$ ]] || { echo "::error::huellas no validas"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.ORQ_RAIZ_REPO }}
+          ssh-key: ${{ secrets.ORQ_RAIZ_DEPLOY_KEY }}
+          path: raiz
+      - name: Añadir o actualizar
+        env:
+          PAQUETE: ${{ inputs.paquete }}
+          HUELLAS: ${{ inputs.huellas }}
+        run: |
+          cd raiz
+          mkdir -p .well-known && touch .nojekyll
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          f = Path(".well-known/assetlinks.json")
+          datos = json.loads(f.read_text()) if f.exists() else []
+          paquete, huellas = os.environ["PAQUETE"], os.environ["HUELLAS"].split(",")
+          datos = [d for d in datos if d.get("target", {}).get("package_name") != paquete]
+          datos.append({"relation": ["delegate_permission/common.handle_all_urls"],
+                        "target": {"namespace": "android_app", "package_name": paquete, "sha256_cert_fingerprints": huellas}})
+          f.write_text(json.dumps(datos, indent=1) + "\n")
+          print(f"{len(datos)} apps enlazadas")
+          PY
+          git add -A
+          git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "assetlinks: $PAQUETE" || exit 0
+          git push -q
+          echo "::notice::Enlazada $PAQUETE"

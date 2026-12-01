@@ -132,6 +132,12 @@ export interface ApiPublicar {
   versionPc(proyectoId: string): Promise<{ job_id: string; credits: number }>;
   /** Sube a YouTube el vídeo de una creación (vídeo, canción con letra o vídeo-cuento). Gratis. */
   subirYoutube(proyectoId: string, privacidad: "oculto" | "publico"): Promise<{ job_id: string }>;
+  /** App para Google Play (TWA): encarga el .aab a la fábrica. */
+  appAndroid(proyectoId: string): Promise<{ job_id: string; credits: number }>;
+  /** Guarda la huella SHA-256 de la llave de firma de Play (Play Console → Integridad de la app). */
+  huellaPlayAndroid(proyectoId: string, huella: string): Promise<void>;
+  /** Publica assetlinks.json para que Android abra la app sin barra del navegador. */
+  enlazarAndroid(proyectoId: string): Promise<void>;
   /** Tuercas que cuesta la versión de PC (las cobra el servidor). */
   precioPc(): Promise<number>;
   /** Canal de YouTube conectado (para subir los vídeos de marketing). */
@@ -212,6 +218,19 @@ export function supaPublicar(con: Conexion): ApiPublicar {
 
     subirYoutube(proyectoId: string, privacidad: "oculto" | "publico") {
       return con.invocar<{ job_id: string }>("subir-youtube", { project_id: proyectoId, privacidad }, "No se pudo preparar la subida a YouTube.");
+    },
+
+    appAndroid(proyectoId: string) {
+      return con.invocar<{ job_id: string; credits: number }>("app-android", { project_id: proyectoId }, "No se pudo encargar la app para Android.");
+    },
+
+    async huellaPlayAndroid(proyectoId: string, huella: string) {
+      const { error } = await con.sb.rpc("android_huella_play", { p_project: proyectoId, p_huella: huella });
+      if (error) throw new ErrorApp(error.message.includes("bad_fingerprint") ? "Esa huella no parece una SHA-256 (32 pares como AB:CD:...)." : "No se pudo guardar la huella.");
+    },
+
+    async enlazarAndroid(proyectoId: string) {
+      await con.invocar<{ ok: boolean }>("app-android", { project_id: proyectoId, accion: "enlazar" }, "No se pudo enlazar la app.");
     },
 
     async precioPc() {

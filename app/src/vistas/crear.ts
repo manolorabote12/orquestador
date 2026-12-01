@@ -666,8 +666,81 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
   if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro")) hoja.append(panelYoutube(app, p));
+  if (r?.formato === "app") hoja.append(panelAndroid(app, p));
   if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));
   return hoja;
+}
+
+// ------------------------------------------------------------------ Google Play para apps (1 dic)
+
+function panelAndroid(app: App, p: Proyecto): HTMLElement {
+  const panel = h("section", { class: "promo-panel android-panel", "aria-live": "polite" }, h("h3", {}, "Google Play"));
+  const files = p.files as (Resultado & { publicada?: { url?: string } }) | null;
+  const a = files?.android;
+  const estado = h("p", { class: "muted small" });
+  if (!files?.publicada?.url) {
+    panel.append(h("p", { class: "muted small" }, "Primero publica la app en internet (botón «Publicar» de arriba). Después la convertimos en app de Android para Google Play."));
+    return panel;
+  }
+  const encargar = h("button", { class: a ? "btn" : "btn btn-brass", type: "button" }, a ? "Preparar una versión nueva" : "Preparar para Google Play · 20 tuercas") as HTMLButtonElement;
+  encargar.addEventListener("click", async () => {
+    encargar.disabled = true;
+    estado.textContent = "En la cola de la fábrica...";
+    try {
+      const r = await app.api.appAndroid(p.id);
+      void app.refrescarTuercas();
+      const parar = app.api.seguir(r.job_id, async (t) => {
+        const ultimo = t.progress[t.progress.length - 1];
+        if (ultimo) estado.textContent = ultimo.mensaje;
+        if (t.status === "done") {
+          parar();
+          sonar("exito");
+          try { panel.replaceWith(panelAndroid(app, await app.api.proyecto(p.id))); } catch { estado.textContent = "Lista: vuelve a abrir la app."; }
+        } else if (t.status === "failed") {
+          parar();
+          estado.textContent = t.refunded ? "No se pudo preparar; te hemos devuelto las tuercas." : "No se pudo preparar.";
+          encargar.disabled = false;
+        }
+      });
+    } catch (e) {
+      estado.textContent = "";
+      aviso(mensajeError(e, "No se pudo encargar la app para Android."));
+      encargar.disabled = false;
+    }
+  });
+  if (!a) {
+    panel.append(h("p", { class: "muted small" }, "La convertimos en app de Android (se abre a pantalla completa, sin barra del navegador) firmada con tu llave de subida, la misma de tus juegos."),
+      encargar, estado);
+    return panel;
+  }
+  const bajar = (ruta: string, texto: string) => h("button", { class: "chip", type: "button", onclick: async () => {
+    try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir la descarga.")); }
+  } }, texto);
+  const huella = h("input", { type: "text", class: "ancho", placeholder: "AB:CD:12:... (SHA-256 de Play)", "aria-label": "Huella SHA-256 de la llave de firma de Play",
+    value: a.huella_play ?? "", autocomplete: "off", spellcheck: "false" }) as HTMLInputElement;
+  const enlazar = h("button", { class: "btn", type: "button" }, a.huella_play ? "Volver a enlazar" : "Guardar y enlazar") as HTMLButtonElement;
+  enlazar.addEventListener("click", async () => {
+    enlazar.disabled = true;
+    try {
+      if (huella.value.trim() && huella.value.trim() !== a.huella_play) await app.api.huellaPlayAndroid(p.id, huella.value.trim());
+      await app.api.enlazarAndroid(p.id);
+      estado.textContent = "Enlazada: en unos minutos tu app se abrirá sin la barra del navegador.";
+      sonar("exito");
+    } catch (e) { aviso(mensajeError(e, "No se pudo enlazar.")); }
+    enlazar.disabled = false;
+  });
+  const pasos = [
+    "En Play Console pulsa «Crear aplicación» (aplicación, gratis).",
+    "Pruebas → Prueba interna → Crear versión: sube el .aab. Google te pedirá activar la firma de apps de Google Play: acéptala.",
+    "Configuración → Integridad de la app → Firma de apps: copia la huella «SHA-256» del certificado de la llave de firma y pégala aquí abajo.",
+    "Pulsa «Guardar y enlazar». Sin esto, la app se abre con la barra del navegador arriba.",
+    "Rellena la ficha (textos, capturas, icono 512 px), el cuestionario de contenido y la política de privacidad, y envíala a revisión.",
+  ];
+  panel.append(h("p", { class: "small" }, `${a.paquete} · versión ${a.version_code}`),
+    h("div", { class: "chips" }, bajar(a.aab, "Descargar .aab (para Play)"), bajar(a.apk, "Descargar .apk (probar en tu móvil)")),
+    h("details", { class: "paso" }, h("summary", {}, h("span", {}, "Subirla a Google Play")), h("ol", { class: "small" }, ...pasos.map((t) => h("li", {}, t)))),
+    h("label", { class: "small" }, "Huella SHA-256 de la llave de firma de Play"), huella, enlazar, encargar, estado);
+  return panel;
 }
 
 // ------------------------------------------------------------------ YouTube (1 dic)

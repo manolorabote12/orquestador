@@ -81,6 +81,8 @@ export interface Resultado {
   paginas?: number;
   /** Cómic: archivo para lectores de cómic (.cbz), páginas pequeñas para leer en la app y número de viñetas. */
   cbz?: string;
+  /** App para Google Play (TWA, 1 dic). */
+  android?: { aab: string; apk: string; paquete: string; version_code: number; huella: string; huella_play?: string; host?: string };
   /** Subida a YouTube de una creación con vídeo (1 dic). */
   youtube?: { id: string; url: string; privacidad: "oculto" | "publico"; titulo?: string };
   paginas_img?: string[];

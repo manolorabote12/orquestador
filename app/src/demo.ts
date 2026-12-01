@@ -1604,6 +1604,50 @@ export class Demo implements Backend {
     return { job_id: t.id };
   }
 
+  async appAndroid(proyectoId: string) {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p) throw new ErrorApp("Esa app no existe.");
+    if (!(p.files as { publicada?: unknown } | null)?.publicada) throw new ErrorApp("Primero publica la app en internet (botón «Publicar»).");
+    if (this.s.tuercas < 20) throw new ErrorApp("No tienes tuercas suficientes.");
+    this.s.tuercas -= 20;
+    this.mov(-20, "creacion_android");
+    const t = this.nuevoCambio("creacion_android", proyectoId, "App para Google Play");
+    const previa = p.files?.android;
+    void (async () => {
+      await espera(400);
+      t.status = "running";
+      for (const [seg, msg] of [[0.5, "Leyendo el manifiesto de tu app..."], [0.7, "Creando el proyecto Android (TWA)..."],
+        [1.6, "Compilando para Android (unos minutos)..."], [0.6, "Firmando con tu llave de subida..."], [0.4, "App Android lista (1.8 MB)"]] as const) {
+        await espera(seg * 1000);
+        t.progress = [...t.progress, { paso: "android", estado: "ok", mensaje: msg, t: Date.now() / 1000 }];
+        this.avisar(t);
+      }
+      const version = (previa?.version_code ?? 0) + 1;
+      p.files = { ...p.files!, android: { aab: "demo/android/app.aab", apk: "demo/android/app.apk", paquete: previa?.paquete ?? "com.demostudio.notaslua",
+        version_code: version, huella: "54:14:07:48:FA:32:48:DC:91:D8:F6:D5:BA:A5:FD:41:17:E0:92:6F:11:9D:1C:B1:20:75:75:B6:03:37:9D:76", huella_play: previa?.huella_play } };
+      t.status = "done";
+      t.result = { capturas: [] };
+      this.guardar();
+      this.avisar(t);
+    })();
+    return { job_id: t.id, credits: this.s.tuercas };
+  }
+
+  async huellaPlayAndroid(proyectoId: string, huella: string) {
+    const h = huella.toUpperCase().replace(/\s/g, "");
+    if (!/^([0-9A-F]{2}:){31}[0-9A-F]{2}$/.test(h)) throw new ErrorApp("Esa huella no parece una SHA-256 (32 pares como AB:CD:...).");
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p?.files?.android) throw new ErrorApp("Primero prepara la app para Android.");
+    p.files.android.huella_play = h;
+    this.guardar();
+  }
+
+  async enlazarAndroid(proyectoId: string) {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p?.files?.android) throw new ErrorApp("Primero prepara la app para Android.");
+    await espera(500);
+  }
+
   async subirYoutube(proyectoId: string, privacidad: "oculto" | "publico") {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
     if (!p) throw new ErrorApp("Esa creación no existe.");
@@ -1801,6 +1845,7 @@ export class Demo implements Backend {
     if (ruta === "demo/letra.txt") return "demo/letra.txt";
     if (/^demo\/promo\/[a-z_0-9]+\.(mp4|jpg|json)$/.test(ruta)) return ruta;
     if (/^demo\/pc\/juego-(windows|linux|web)\.zip$/.test(ruta)) return ruta;
+    if (/^demo\/android\/app\.(aab|apk)$/.test(ruta)) return ruta;
     if (/^demo\/comic\/[a-z_0-9]+\.(jpg|pdf|epub)$/.test(ruta)) return ruta;
     if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|ficha_libro\.json|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];

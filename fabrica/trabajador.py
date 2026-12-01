@@ -1307,7 +1307,51 @@ def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def atender_android(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""App para Google Play (1 dic): la app publicada en la web, empaquetada como TWA (apps/twa.py) y firmada con la
+	llave de subida del usuario (la de sus juegos). Deja el .aab, un .apk para probar y la huella para assetlinks."""
+	from apps import twa
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	d = trabajo.get("detail") or {}
+	t0 = time.time()
+
+	def avisar(ev: dict) -> None:
+		sb.rpc("job_progress", p_job=job, p_event={k: v for k, v in ev.items() if k in ("paso", "estado", "mensaje", "t")})
+
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_android_"))
+	try:
+		llave = _llave_usuario(sb, usuario, str(d["estudio"]), tmp)
+		url = str(d["url"])
+		slug = url.rstrip("/").rsplit("/", 1)[-1]
+		paquete = str(d.get("paquete") or twa.paquete_para(str(d["estudio"]), slug))
+		version_code = max(1, int(d.get("version_code") or 1))
+		r = twa.crear(url, tmp / "twa", paquete, str(d.get("nombre") or "Mi app")[:50], Path(llave["ruta"]), llave["alias"], llave["clave"],
+			version_code=version_code, version_nombre=f"1.{version_code - 1}",
+			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje))
+		carpeta = f"{usuario}/{trabajo['project_id']}/android/v{version_code}"
+		cadena.evento("subida", "inicio", "Guardando tu app de Android...")
+		archivos = {"aab": sb.subir(f"{carpeta}/{Path(r['aab']).name}", Path(r["aab"])), "apk": sb.subir(f"{carpeta}/{Path(r['apk']).name}", Path(r["apk"])),
+			"paquete": paquete, "version_code": version_code, "huella": r["huella"], "host": r["host"], "url": url,
+			"huella_play": ((trabajo.get("project_files") or {}).get("android") or {}).get("huella_play")}
+		cadena.evento("subida", "ok", "Guardada")
+		sb.rpc("complete_android_job", p_job=job, p_cost_usd=round((time.time() - t0) * CPU_USD_SEG, 4), p_files=archivos)
+		print(f"[trabajador] android listo {job}: {paquete} v{version_code}", flush=True)
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=round((time.time() - t0) * CPU_USD_SEG, 4), p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	if trabajo.get("kind") == "creacion_android":
+		return atender_android(sb, trabajo, opciones)
 	if trabajo.get("kind") == "creacion_youtube":
 		return atender_youtube(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "comic":

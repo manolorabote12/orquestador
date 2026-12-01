@@ -210,6 +210,28 @@ def main() -> int:
 			pg.screenshot(path=str(sal / "13_youtube.png"))
 			if "público" not in pg.locator(".yt-panel").inner_text():
 				fallos.append("YouTube no dice que se subió público")
+			## Google Play para la app del club de pádel: publicar, preparar el .aab y enlazar con la huella de Play
+			pg.locator(".sheet-head button", has_text="Volver").first.click()
+			pg.wait_for_timeout(800)
+			pg.locator(".creacion-card", has_text="Notas Lua").first.click()
+			pg.wait_for_timeout(800)
+			if "Primero publica la app" not in pg.locator(".android-panel").inner_text():
+				fallos.append("Google Play no pide publicar antes la app")
+			pg.locator(".crear-resultado button", has_text="Publicar").click()
+			pg.locator(".crear-publicada").wait_for(timeout=8000)
+			pg.locator(".sheet-head button", has_text="Volver").first.click()
+			pg.wait_for_timeout(800)
+			pg.locator(".creacion-card", has_text="Notas Lua").first.click()
+			pg.wait_for_timeout(800)
+			pg.locator(".android-panel button", has_text="Preparar para Google Play").click()
+			pg.locator(".android-panel button", has_text="Descargar .aab").wait_for(timeout=15000)
+			pg.locator(".android-panel input").fill("ab:cd:" + ":".join(["12"] * 30))
+			pg.locator(".android-panel button", has_text="Guardar y enlazar").click()
+			pg.wait_for_timeout(1200)
+			pg.locator(".android-panel").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "14_android.png"))
+			if "Enlazada" not in pg.locator(".android-panel").inner_text():
+				fallos.append("no se enlaza la app de Android con la huella de Play")
 			b.close()
 	finally:
 		srv.shutdown()

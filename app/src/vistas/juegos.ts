@@ -6,7 +6,7 @@ import { abrirEditor } from "./editor";
 import { fichaCreacion, nombreFormato } from "./crear";
 import { botonDenuncia } from "../denuncia";
 import type { App } from "../main";
-import { ICONOS_MONEDA, PERIODOS_VIP, PLANTILLAS_TIENDA, TIPOS_COMPRA, codigoCompra, euros as eurosCent, type CompraJuego, type PeriodoVip, type TiendaJuego, type TipoCompra, type Funcion, type CuentaPlay, type ModoYoutube, type Entrada, type Marketing, type PasoGuia, type Propuesta, type Proyecto, type Resena, type Trabajo } from "../api";
+import { ICONOS_MONEDA, PERIODOS_VIP, PLANTILLAS_TIENDA, TIPOS_COMPRA, codigoCompra, euros as eurosCent, type CompraJuego, type PeriodoVip, type TiendaJuego, type TipoCompra, type Funcion, type CuentaPlay, type Formato, type ModoYoutube, type Entrada, type Marketing, type PasoGuia, type Propuesta, type Proyecto, type Resena, type Trabajo } from "../api";
 import { compartir, compartirEnlace, enlaceConTarjeta } from "../compartir";
 import { diagnosticar, MIN_INTENTOS } from "../aprendizaje";
 import { aconsejar, type Accion } from "../asesor";
@@ -243,13 +243,16 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     void recargar();
   }
 
+  const PLURAL_FORMATO: Record<string, string> = { web: "Webs", app: "Apps", flujo: "Automatizaciones", cancion: "Canciones",
+    video: "Vídeos", libro: "Cuentos", comic: "Cómics" };
+
   /** 3 - Con muchos juegos: buscar por nombre o idea y filtrar por tipo de juego. */
   function buscador(tarjetas: HTMLElement): HTMLElement {
-    const q = h("input", { type: "search", placeholder: "Buscar en mis juegos", "aria-label": "Buscar en mis juegos", class: "buscar" });
+    const q = h("input", { type: "search", placeholder: "Buscar en mis creaciones", "aria-label": "Buscar en mis creaciones", class: "buscar" });
     const generos = [...new Set([...tarjetas.querySelectorAll<HTMLElement>("[data-genero]")].map((c) => c.dataset.genero ?? "").filter(Boolean))];
     let genero = "";
     const chips = h("div", { class: "chips desliza", role: "list", "aria-label": "Filtrar por tipo" });
-    const vacio = h("p", { class: "muted small", hidden: true }, "Ningún juego coincide.");
+    const vacio = h("p", { class: "muted small", hidden: true }, "Nada coincide.");
     const aplicar = () => {
       const t = q.value.trim().toLowerCase();
       let vistos = 0;
@@ -263,7 +266,9 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     };
     const chip = (g: string, nombre: string) => h("button", { class: "chip" + (g === genero ? " on" : ""), type: "button", "data-g": g,
       onclick: () => { genero = g; aplicar(); } }, nombre);
-    if (generos.length > 1) chips.append(chip("", "Todos"), ...generos.map((g) => chip(g, GENERO_NOMBRE[g] ?? g)));
+    // Las creaciones (vídeo, canción, cuento...) se filtran por formato, con su nombre en plural.
+    const nombreFiltro = (g: string) => g.startsWith("creacion_") ? (PLURAL_FORMATO[g.slice(9)] ?? nombreFormato(g.slice(9) as Formato)) : (GENERO_NOMBRE[g] ?? g);
+    if (generos.length > 1) chips.append(chip("", "Todos"), ...generos.map((g) => chip(g, nombreFiltro(g))));
     q.addEventListener("input", aplicar);
     return h("div", { class: "buscador" }, q, generos.length > 1 ? chips : "", vacio);
   }
