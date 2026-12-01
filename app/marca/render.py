@@ -40,7 +40,7 @@ TRABAJOS = {
 	"play/icono-512.png": (512, 512, lambda: pagina(512, 512, logo(690), rejilla=32)),
 	"play/grafico-destacado.png": (1024, 500, lambda: pagina(1024, 500,
 		"<div style='margin-left:-60px;margin-right:-40px'>" + logo(520) + "</div><div style='color:#e8f0fa'><div style='font-size:118px;letter-spacing:2px;line-height:.95'>ORQUESTADOR</div>"
-		"<div style='font:700 30px system-ui,sans-serif;color:#f6cf7a;margin-top:16px'>Describe un juego. Juégalo en minutos.</div></div>",
+		"<div style='font:700 30px system-ui,sans-serif;color:#f6cf7a;margin-top:16px'>Juegos, apps, música y cómics con IA</div></div>",
 		rejilla=40)),
 }
 
