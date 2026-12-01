@@ -277,7 +277,8 @@ def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) ->
 			if ref is not None:
 				## La ficha tal cual como referencia y el lienzo con la forma de la viñeta (si se rellena la ficha
 				## con blanco para darle forma, klein copia el relleno y salen bandas blancas).
-				img = motores["editar"](ref, f"comic_{semilla}_{str(quienes[0]).strip().lower()}.png", prompt, s, w, h)
+				num = next((k for k, p in enumerate(c["personajes"]) if p["nombre"].strip().lower() == str(quienes[0]).strip().lower()), 0)
+				img = motores["editar"](ref, f"comic_{semilla}_p{num}.png", prompt, s, w, h)
 			else:
 				img = motores["dibujar"](prompt, w, h, s)
 			rev = revisar(img, v["ilustracion"], ref) if revisar else {"nota": 10}

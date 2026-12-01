@@ -135,6 +135,8 @@ def main() -> int:
 		check("pide aire arriba para los bocadillos", any("top quarter" in p for _, p, _ in hechos["editar"]))
 		check("nunca pide texto en la imagen y todo para todos los públicos", all("No text" in p and "fully clothed" in p for _, p, _ in hechos["editar"]))
 		formas = [s[0] / s[1] for _, p, s in hechos["editar"] if "Comic book cover" not in p]
+		check("nombres de referencia sin acentos ni símbolos (RunPod los rechaza)", all(re.fullmatch(r"[a-z0-9_]+\.png", n) for n, _, _ in hechos["editar"]),
+			str({n for n, _, _ in hechos["editar"]}))
 		check("se pide cada viñeta con su forma (no siempre cuadrada)", len({round(f, 1) for f in formas}) >= 2, str(sorted({round(f, 2) for f in formas})))
 		check("repite la viñeta que suspende el revisor", sum(1 for _, p, _ in hechos["editar"] if "frown" in p) == 2)
 		pags = inf["paginas_img"]
