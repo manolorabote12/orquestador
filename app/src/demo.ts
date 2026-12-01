@@ -162,13 +162,13 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
   ],
   cancion: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo la letra y elijo el estilo" }],
-    [2.0, { paso: "diseno", estado: "info", mensaje: "«Carmen baila en la cocina»: letra lista (el productor le puso un 7 y la he pulido)" }],
+    [2.0, { paso: "diseno", estado: "info", mensaje: "«Masa Madre»: letra lista (el productor le puso un 7 y la he pulido)" }],
     [2.4, { paso: "musica", estado: "inicio", mensaje: "Grabando la voz y la música (varias tomas)" }],
-    [2.2, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende la letra en la toma 2 (error de palabras 14%)" }],
+    [2.2, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende la letra a la primera (error de palabras 12%)" }],
     [1.0, { paso: "musica", estado: "ok", mensaje: "Máster listo a -14 LUFS (el volumen de Spotify y YouTube)" }],
     [1.4, { paso: "arte", estado: "ok", mensaje: "Portada lista" }],
     [1.2, { paso: "video", estado: "ok", mensaje: "Vídeo con la letra sincronizada listo para YouTube" }],
-    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardada", titulo: "Carmen baila en la cocina" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardada", titulo: "Masa Madre" }],
   ],
   video: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el guion escena a escena" }],
@@ -213,7 +213,7 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
 const RESUMEN_CREACION: Record<Formato, string> = {
   web: "Web de una sola página para una panadería de masa madre: portada, horario, encargos por WhatsApp y cómo llegar.",
   app: "App de notas privadas: cada persona ve solo las suyas; el dueño tiene su panel de administración.",
-  cancion: "Una rumba alegre para el cumpleaños de Carmen, con voz de mujer, palmas y guitarra.",
+  cancion: "Una rumba flamenca sobre el pan de la abuela, con voz de mujer, palmas, cajón y guitarra.",
   video: "Por qué el pan de masa madre tarda dos días: un vídeo vertical narrado para Reels y Shorts.",
   comic: "Alguien se está llevando las nubes del pueblo. Lía y Nimbo, su nube parlante, investigan.",
   libro: "En el pueblo de Lía no llueve desde hace semanas. Una nube tímida tiene miedo de dejar caer su agua. ¿La ayudará Lía a ser valiente?",
@@ -746,7 +746,7 @@ export class Demo implements Backend {
       ? { formato, capturas: [], video: "demo/video.mp4", miniatura: "demo/miniatura_video.jpg", guion: "demo/guion.txt", ficha_video: "demo/ficha_video.json",
         orientacion: "vertical", duracion: 31, resumen: RESUMEN_CREACION[formato] }
       : formato === "cancion"
-      ? { formato, capturas: [], audio: "demo/cancion.mp3", portada: "demo/portada_cancion.webp", letra: "demo/letra.txt", resumen: RESUMEN_CREACION[formato] }
+      ? { formato, capturas: [], audio: "demo/cancion.mp3", portada: "demo/portada_cancion.jpg", letra: "demo/letra.txt", resumen: RESUMEN_CREACION[formato] }
       : formato === "flujo"
       ? { formato, capturas: [], flujo: "demo/flujo.json", resumen: RESUMEN_CREACION[formato] }
       : { formato, capturas: [], vista: `demo/vista_${formato}.json`, sitio: `demo/sitio_${formato}.zip`, resumen: RESUMEN_CREACION[formato] };
@@ -1840,8 +1840,7 @@ export class Demo implements Backend {
   async url(ruta: string) {
     // Vistas previas y flujos de ejemplo de las creaciones (public/demo/).
     if (/^demo\/(vista_(web|app)|flujo)\.json$/.test(ruta)) return ruta;
-    if (ruta === "demo/cancion.mp3") return "musica/galeria.mp3";
-    if (ruta === "demo/portada_cancion.webp") return "generos_arte/ritmo.webp";
+    if (ruta === "demo/cancion.mp3" || ruta === "demo/portada_cancion.jpg") return ruta;
     if (ruta === "demo/letra.txt") return "demo/letra.txt";
     if (/^demo\/promo\/[a-z_0-9]+\.(mp4|jpg|json)$/.test(ruta)) return ruta;
     if (/^demo\/pc\/juego-(windows|linux|web)\.zip$/.test(ruta)) return ruta;

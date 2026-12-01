@@ -7,7 +7,8 @@ Todo lo que hace falta para subir la propia app (no los juegos de los usuarios: 
 |---|---|
 | Icono adaptativo + splash (claro/oscuro) | `app/assets/` (se regeneran con `npm run marca`; CI los aplica con `@capacitor/assets`) |
 | Icono 512 y gráfico destacado 1024x500 | `app/assets/play/` |
-| 7 capturas 1080x1920 con titular | `app/tienda/capturas/` (`python3 tienda/capturas.py` tras `npm run build:demo`) |
+| 8 capturas 1080x1920 con titular (todos los formatos), en español y en inglés | `app/tienda/capturas/` y `capturas/en/` (`python3 tienda/capturas.py es|en` tras `npm run build:demo`) |
+| Vídeo promocional con todos los formatos (~31 s, vertical) | `app/tienda/video/formatos_{es,en}.mp4` (`python3 tienda/video_formatos.py es|en`) |
 | Textos de la ficha es-ES / en-US | `app/tienda/ficha.json` (validados: título ≤30, corta ≤80, larga ≤4000) |
 | Web pública: portada, privacidad, términos, borrar cuenta | `web/` → GitHub Pages (`.github/workflows/web.yml`) |
 | Borrar cuenta dentro de la app | Cuenta → Borrar mi cuenta (función `delete-account`) |
@@ -36,7 +37,7 @@ Activa GitHub Pages: Settings → Pages → Source: **GitHub Actions**, y lanza 
 > ser `ORQ_WEB/privacidad.html?j=<id>` y se ve como página.
 
 ## 2. Play Console → Crear app
-- Nombre: **Orquestador: creador de juegos** · Idioma: español (España) · App · Gratis.
+- Nombre: **Orquestador: juegos, apps e IA** · Idioma: español (España) · App · Gratis.
 - Paquete: `com.orquestador.app`.
 
 ## 3. Ficha de Play Store

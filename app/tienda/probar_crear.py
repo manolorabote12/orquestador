@@ -130,7 +130,7 @@ def main() -> int:
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(0).click()
 			pg.wait_for_timeout(1500)
 			pg.locator("button.fmt[data-fmt=cancion]").click()
-			pg.locator(".crear-composer textarea").first.fill("Una canción alegre para el cumpleaños de mi madre, Carmen, que baila en la cocina")
+			pg.locator(".crear-composer textarea").first.fill("Una rumba flamenca sobre el pan de mi abuela, que amasa cantando cada mañana")
 			for q in ("Rumba", "Mujer", "Alegre", "Español"):
 				pg.locator(".crear-composer button.chip", has_text=q).first.click()
 			pg.locator(".crear-composer .btn-brass").click()
