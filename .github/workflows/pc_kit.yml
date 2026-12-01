@@ -1,0 +1,58 @@
+name: "PC: prueba con el kit"
+# Prueba de la versión de PC tal y como la hace la fábrica (atender_pc): toma el kit (un juego de plataformas
+# completo), lo prepara para escritorio y lo exporta a Windows, Linux y navegador con Godot. Deja los .zip
+# como artefacto y comprueba que el de Linux arranca y pinta en una pantalla virtual.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  pc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            orqkit
+            fabrica/pc
+      - name: Godot y plantillas
+        run: |
+          V=4.6.3
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_linux.x86_64.zip -O /tmp/g.zip
+          unzip -q /tmp/g.zip -d /tmp/g && sudo mv /tmp/g/Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_export_templates.tpz -O /tmp/t.zip
+          mkdir -p ~/.local/share/godot/export_templates/${V}.stable && unzip -q /tmp/t.zip -d /tmp/t
+          for f in windows_release_x86_64.exe windows_debug_x86_64.exe linux_release.x86_64 linux_debug.x86_64 web_nothreads_release.zip web_nothreads_debug.zip version.txt; do
+            mv "/tmp/t/templates/$f" ~/.local/share/godot/export_templates/${V}.stable/ 2>/dev/null || echo "falta $f"
+          done
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq xvfb mesa-utils libgl1-mesa-dri > /dev/null
+      - name: Igual que la fábrica
+        run: |
+          cp -r orqkit juego
+          timeout 600 godot --headless --path juego --import > /dev/null 2>&1 || true
+          python3 fabrica/pc/preparar_pc.py juego "Salto de Prueba"
+          timeout 900 godot --headless --path juego --import > /dev/null 2>&1 || true
+          mkdir -p pc/windows pc/linux pc/web salida
+          timeout 900 godot --headless --path juego --export-release "Windows Desktop" "$PWD/pc/windows/salto.exe" 2>&1 | tail -5
+          timeout 900 godot --headless --path juego --export-release "Linux" "$PWD/pc/linux/salto.x86_64" 2>&1 | tail -5
+          timeout 900 godot --headless --path juego --export-release "Web" "$PWD/pc/web/index.html" 2>&1 | tail -5
+          ls -la pc/*
+          test -s pc/windows/salto.exe && test -s pc/linux/salto.x86_64 && test -s pc/web/index.html
+          (cd pc/windows && zip -q -r ../../salida/salto-windows.zip .)
+          (cd pc/linux && chmod +x salto.x86_64 && zip -q -r ../../salida/salto-linux.zip .)
+          (cd pc/web && zip -q -r ../../salida/salto-web.zip .)
+          ls -la salida
+          echo "::notice::Tamaños: $(cd salida && du -h *.zip | tr '\n' ' ')"
+      - name: ¿Arranca? (Linux, 8 segundos en pantalla virtual)
+        run: |
+          cd pc/linux
+          timeout 8 xvfb-run -a -s "-screen 0 1280x1024x24" ./salto.x86_64 --rendering-driver opengl3 > ../../arranque.txt 2>&1 || true
+          tail -20 ../../arranque.txt
+          if grep -qiE "SCRIPT ERROR|Parse Error|Failed to load|Can't open" ../../arranque.txt; then echo "::error::El juego arranca con errores"; exit 1; fi
+          echo "::notice::Arranca sin errores de script"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pc-kit
+          path: salida/*.zip
+          retention-days: 3
