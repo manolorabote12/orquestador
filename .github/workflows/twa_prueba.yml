@@ -1,0 +1,57 @@
+name: "Android (TWA): prueba"
+# Prueba de fabrica/apps/twa.py: convierte una app web publicada (con manifiesto) en app Android para Google Play
+# (.aab y .apk firmados con una llave de prueba) y comprueba el resultado. Por defecto, la web de Orquestador.
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "Dirección de la app publicada (https, con manifiesto)"
+        required: false
+        default: "https://manolorabote12.github.io/orquestador-web/"
+
+jobs:
+  twa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: fabrica/apps
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Bubblewrap
+        run: |
+          mkdir -p /tmp/bw && cd /tmp/bw && npm init -y > /dev/null && npm install -s @bubblewrap/core@1.28.0 > /dev/null
+          echo "BUBBLEWRAP=/tmp/bw/node_modules/@bubblewrap/core" >> $GITHUB_ENV
+      - name: Esperar a que la web tenga manifiesto
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          for i in $(seq 1 30); do curl -sf "${URL}manifest.webmanifest" > /dev/null && exit 0; sleep 20; done
+          echo "::warning::No encuentro ${URL}manifest.webmanifest: sigo igualmente (lo busca en el index.html)"
+      - name: Llave de prueba
+        run: keytool -genkeypair -keystore /tmp/prueba.jks -alias subida -storepass prueba123 -keypass prueba123 -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Prueba, O=Orquestador, C=ES" > /dev/null 2>&1
+      - name: App Android
+        env:
+          URL: ${{ inputs.url }}
+        run: |
+          cd fabrica
+          python3 -m apps.twa "$URL" /tmp/twa --paquete com.orquestador.prueba --nombre "Orquestador prueba" --llave /tmp/prueba.jks --alias subida --clave prueba123 | tee /tmp/twa.log
+          ls -la /tmp/twa
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/apksigner verify --print-certs /tmp/twa/com.orquestador.prueba.apk | head -3
+          jarsigner -verify /tmp/twa/com.orquestador.prueba.aab | tail -1
+          $BT/aapt2 dump badging /tmp/twa/com.orquestador.prueba.apk | head -2
+          echo "::notice::$(du -h /tmp/twa/*.aab /tmp/twa/*.apk | tr '\n' ' ')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: twa-prueba
+          path: |
+            /tmp/twa/*.aab
+            /tmp/twa/*.apk
+            /tmp/twa.log
+          retention-days: 3
