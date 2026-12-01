@@ -83,6 +83,10 @@ def main() -> int:
 	check("rejilla de 5: dentro de la página y sin solaparse", all(0 < x0 < x1 <= ec.tam_pagina(False)[0] and 0 < y0 < y1 for x0, y0, x1, y1 in hs)
 		and not any(a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1] for k, a in enumerate(hs) for b in hs[k + 1:]))
 	w, h = ec.lienzo_ia(1800, 900)
+	import json as _j
+	wf = ec.con_lienzo(_j.loads((RAIZ / "plantillas" / "runpod" / "editar_klein.json").read_text(encoding="utf-8")), 1840, 928)
+	lienzos = [n["inputs"] for n in wf.values() if n.get("_meta", {}).get("title") in ("Lienzo", "Pasos")]
+	check("klein: lienzo y pasos con el tamaño de la viñeta", len(lienzos) == 2 and all(x["width"] == 1840 and x["height"] == 928 for x in lienzos), str(lienzos))
 	check("lienzo para la IA con la forma de la viñeta", w % 16 == 0 and h % 16 == 0 and abs(w / h - 2) < 0.05 and 1.5e6 < w * h < 1.9e6, f"{w}x{h}")
 
 	llamadas = {"router": 0}
@@ -104,9 +108,9 @@ def main() -> int:
 		ImageDraw.Draw(im).ellipse((ancho * .3, alto * .4, ancho * .7, alto * .95), fill=(240, 200, 90))
 		return im
 
-	def editar(ref, nombre, prompt, semilla):
-		hechos["editar"].append((nombre, prompt, ref.size))
-		im = ref.convert("RGB").copy()
+	def editar(ref, nombre, prompt, semilla, ancho=None, alto=None):
+		hechos["editar"].append((nombre, prompt, (ancho, alto)))
+		im = ref.convert("RGB").resize((ancho, alto))
 		ImageDraw.Draw(im).rectangle((0, 0, im.width, im.height // 4), fill=(120, 190, 240))
 		return im
 
@@ -129,9 +133,9 @@ def main() -> int:
 		check("viñetas con personaje (y la portada) desde la ficha", len(hechos["editar"]) == con_pj + 1 + 1, str(len(hechos["editar"])))
 		check("dos personajes: izquierda y derecha en el prompt", any("Lía is on the left side, Nimbo is on the right side" in p for _, p, _ in hechos["editar"]))
 		check("pide aire arriba para los bocadillos", any("top quarter" in p for _, p, _ in hechos["editar"]))
-		check("nunca pide texto en la imagen", all("No text" in p for _, p, _ in hechos["editar"]))
+		check("nunca pide texto en la imagen y todo para todos los públicos", all("No text" in p and "fully clothed" in p for _, p, _ in hechos["editar"]))
 		formas = [s[0] / s[1] for _, p, s in hechos["editar"] if "Comic book cover" not in p]
-		check("la referencia lleva la forma de la viñeta (no siempre cuadrada)", len({round(f, 1) for f in formas}) >= 2, str(sorted({round(f, 2) for f in formas})))
+		check("se pide cada viñeta con su forma (no siempre cuadrada)", len({round(f, 1) for f in formas}) >= 2, str(sorted({round(f, 2) for f in formas})))
 		check("repite la viñeta que suspende el revisor", sum(1 for _, p, _ in hechos["editar"] if "frown" in p) == 2)
 		pags = inf["paginas_img"]
 		check("4 páginas a 300 ppp (1988 x 3075)", len(pags) == 4 and all(Image.open(p).size == (1988, 3075) for p in pags), str([Image.open(p).size for p in pags]))

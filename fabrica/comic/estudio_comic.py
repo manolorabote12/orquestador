@@ -242,17 +242,8 @@ def prompt_vineta(c: dict, v: dict) -> str:
 			txt += f"{quienes[0]['nombre']} is on the left side, {quienes[1]['nombre']} is on the right side. "
 	if v.get("dialogos") or v.get("cartela"):
 		txt += "Leave the top quarter of the image calm and uncluttered (sky, wall or background) for speech balloons. "
-	return txt + f"{c['estilo_visual']}. No text, no letters, no speech bubbles, no panel borders, no captions."
-
-
-def ref_con_forma(ref, ancho: int, alto: int):
-	"""La ficha centrada sobre blanco con la forma de la viñeta: FLUX.2 klein devuelve la imagen con la forma de la referencia."""
-	from PIL import Image
-	lienzo = Image.new("RGB", (ancho, alto), (255, 255, 255))
-	im = ref.convert("RGB")
-	im.thumbnail((ancho, alto), Image.LANCZOS)
-	lienzo.paste(im, ((ancho - im.width) // 2, (alto - im.height) // 2))
-	return lienzo
+	return txt + (f"{c['estilo_visual']}. Family friendly: everyone fully clothed. Full bleed scene that fills the whole frame. "
+		"No text, no letters, no speech bubbles, no panel borders, no captions, no white margins.")
 
 
 def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) -> list[dict]:
@@ -284,8 +275,9 @@ def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) ->
 		for intento in range(2):
 			s = semilla + 101 * n + 1000 * intento
 			if ref is not None:
-				forma = ref_con_forma(ref, w, h)
-				img = motores["editar"](forma, f"comic_{semilla}_{nombre}_{intento}.png", prompt, s)
+				## La ficha tal cual como referencia y el lienzo con la forma de la viñeta (si se rellena la ficha
+				## con blanco para darle forma, klein copia el relleno y salen bandas blancas).
+				img = motores["editar"](ref, f"comic_{semilla}_{str(quienes[0]).strip().lower()}.png", prompt, s, w, h)
 			else:
 				img = motores["dibujar"](prompt, w, h, s)
 			rev = revisar(img, v["ilustracion"], ref) if revisar else {"nota": 10}
@@ -591,8 +583,8 @@ def epub_imagenes(c: dict, portada_img: Path, paginas: list[Path], destino: Path
 
 def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje: None,
 		semilla: int = 515, autor: str = "") -> dict:
-	"""motores: dibujar(prompt, ancho, alto, semilla) -> PIL; editar(ref PIL, nombre_ref, prompt, semilla) -> PIL (con la forma
-	de la referencia); revisar(img, pedido, ref|None) -> {"nota"} (opcional)."""
+	"""motores: dibujar(prompt, ancho, alto, semilla) -> PIL; editar(ref PIL, nombre_ref, prompt, semilla, ancho, alto) -> PIL
+	del tamaño pedido; revisar(img, pedido, ref|None) -> {"nota"} (opcional)."""
 	from PIL import Image
 	carpeta.mkdir(parents=True, exist_ok=True)
 	trabajo = carpeta / "trabajo"
@@ -649,6 +641,18 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 
 # ------------------------------------------------------------------ motores de verdad (RunPod)
 
+def con_lienzo(flujo: dict, ancho: int | None, alto: int | None) -> dict:
+	"""Copia de la plantilla de klein con el lienzo y el planificador del tamaño de la viñeta (en la plantilla salen del
+	tamaño de la referencia; rellenar() no pisa conexiones a propósito, así que se cambia aquí, en una copia)."""
+	import copy
+	wf = copy.deepcopy(flujo)
+	if ancho and alto:
+		for nodo in wf.values():
+			if nodo.get("_meta", {}).get("title") in ("Lienzo", "Pasos"):
+				nodo["inputs"]["width"], nodo["inputs"]["height"] = int(ancho), int(alto)
+	return wf
+
+
 def motores_runpod(cli_img, gasto: llm.Gasto) -> dict:
 	from PIL import Image
 	crear_qwen = json.loads((RAIZ / "plantillas" / "runpod" / "crear_qwen.json").read_text(encoding="utf-8"))
@@ -658,12 +662,16 @@ def motores_runpod(cli_img, gasto: llm.Gasto) -> dict:
 		datos = cli_img.generar(crear_qwen, {"PROMPT": prompt, "SEED": semilla, "ANCHO": ancho, "ALTO": alto})[0]
 		return Image.open(io.BytesIO(datos))
 
-	def editar(ref, nombre_ref, prompt, semilla):
-		b = io.BytesIO()
-		ref.convert("RGB").save(b, "PNG")
-		cli_img.subir_imagen(nombre_ref, b.getvalue())
-		datos = cli_img.generar(flujo_edit, {"PROMPT": prompt, "SEED": semilla, "REF1": nombre_ref,
-			"Escala 1 MP": {"megapixels": MAX_MP, "upscale_method": "lanczos"}})[0]
+	subidas: set[str] = set()
+
+	def editar(ref, nombre_ref, prompt, semilla, ancho=None, alto=None):
+		if nombre_ref not in subidas:
+			b = io.BytesIO()
+			ref.convert("RGB").save(b, "PNG")
+			cli_img.subir_imagen(nombre_ref, b.getvalue())
+			subidas.add(nombre_ref)
+		valores = {"PROMPT": prompt, "SEED": semilla, "REF1": nombre_ref, "Escala 1 MP": {"megapixels": 1.0, "upscale_method": "lanczos"}}
+		datos = cli_img.generar(con_lienzo(flujo_edit, ancho, alto), valores)[0]
 		return Image.open(io.BytesIO(datos))
 
 	return {"dibujar": dibujar, "editar": editar, "revisar": lambda img, pedido, ref: revisar_ia(img, pedido, ref, gasto)}
