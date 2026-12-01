@@ -29,7 +29,7 @@ const d = JSON.parse(process.argv[2]);
   Object.assign(m, {
     packageId: d.paquete, name: d.nombre, launcherName: d.nombreCorto, appVersionCode: d.versionCode, appVersionName: d.versionNombre,
     signingKey: { path: d.llave, alias: d.alias }, generatorApp: 'orquestador', fallbackType: 'customtabs', enableNotifications: false,
-    startUrl: d.inicio, orientation: d.orientacion || 'portrait', minSdkVersion: 21,
+    startUrl: d.inicio, orientation: d.orientacion || 'portrait', minSdkVersion: 24,
   });
   if (d.icono) { m.iconUrl = d.icono; m.maskableIconUrl = d.iconoMascara || undefined; }
   if (d.color) { m.themeColor = d.color; m.navigationColor = d.color; }

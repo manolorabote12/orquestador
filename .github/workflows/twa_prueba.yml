@@ -38,6 +38,7 @@ jobs:
         env:
           URL: ${{ inputs.url }}
         run: |
+          set -o pipefail
           cd fabrica
           python3 -m apps.twa "$URL" /tmp/twa --paquete com.orquestador.prueba --nombre "Orquestador prueba" --llave /tmp/prueba.jks --alias subida --clave prueba123 | tee /tmp/twa.log
           ls -la /tmp/twa
