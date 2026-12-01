@@ -366,16 +366,59 @@ def _ellipse_pts(cx, cy, rx, ry, n=72, picos=0, amp=0.0):
 	return pts
 
 
-def bocadillo(im, texto: str, tipo: str, caja: tuple[int, int, int, int], ancla: tuple[float, float], hacia: tuple[float, float], tam: int) -> tuple[int, int, int, int]:
-	"""Dibuja un bocadillo con el texto centrado en `ancla` (centro), con rabito hacia `hacia`. Devuelve su rectángulo."""
+def mapa_detalle(im, caja: tuple[int, int, int, int]):
+	"""Cuánto «detalle» hay en cada punto de la viñeta (bordes): las caras, el pelo y las manos tienen mucho; el cielo o una
+	pared, poco. Sirve para poner los bocadillos donde no tapen nada importante."""
+	import numpy as np
+	from PIL import ImageFilter
+	zona = im.crop(caja).convert("L").reduce(4).filter(ImageFilter.FIND_EDGES).filter(ImageFilter.BoxBlur(3))
+	return np.asarray(zona, dtype=np.float32)
+
+
+def _mejor_sitio(detalle, caja, rx, ry, ancla, tope, ocupado) -> tuple[float, float]:
+	"""Centro del bocadillo: cerca de donde «toca» (orden de lectura), en la mitad de arriba, sin pisar otros bocadillos
+	y en la zona con menos detalle."""
+	x0, y0, x1, y1 = caja
+	ancho, alto = x1 - x0, y1 - y0
+	xmin, xmax = x0 + rx + 14, x1 - rx - 14
+	ymin, ymax = max(y0 + ry + 14, tope + ry), y0 + alto * 0.55
+	if xmax < xmin:
+		xmin = xmax = (x0 + x1) / 2
+	if ymax < ymin:
+		ymax = ymin
+	mejor, coste_min = (min(max(ancla[0], xmin), xmax), min(max(ancla[1], ymin), ymax)), float("inf")
+	for fx in (0, 0.12, -0.12, 0.24, -0.24, 0.36, -0.36):
+		cx = min(max(ancla[0] + fx * ancho, xmin), xmax)
+		for fy in range(0, 6):
+			cy = min(ymin + fy * (ymax - ymin) / 5, ymax)
+			r = (cx - rx, cy - ry, cx + rx, cy + ry)
+			if any(r[0] < o[2] + 10 and r[2] > o[0] - 10 and r[1] < o[3] + 10 and r[3] > o[1] - 10 for o in ocupado):
+				continue
+			if detalle is not None:
+				a0, b0 = int((r[0] - x0) / 4), int((r[1] - y0) / 4)
+				a1, b1 = int((r[2] - x0) / 4), int((r[3] - y0) / 4)
+				trozo = detalle[max(0, b0):max(b0 + 1, b1), max(0, a0):max(a0 + 1, a1)]
+				ruido = float(trozo.mean()) if trozo.size else 0.0
+			else:
+				ruido = 0.0
+			## Lejos de donde le toca o muy abajo, cuesta un poco más (se lee peor).
+			coste = ruido + 6 * abs(cx - ancla[0]) / ancho + 4 * (cy - ymin) / max(alto, 1)
+			if coste < coste_min:
+				mejor, coste_min = (cx, cy), coste
+	return mejor
+
+
+def bocadillo(im, texto: str, tipo: str, caja: tuple[int, int, int, int], ancla: tuple[float, float], hacia: tuple[float, float], tam: int,
+		detalle=None, tope: float | None = None, ocupado: list | None = None) -> tuple[int, int, int, int]:
+	"""Dibuja un bocadillo con el texto (en el sitio más despejado cerca de `ancla`), con rabito hacia `hacia`.
+	Devuelve su rectángulo."""
 	from PIL import ImageDraw
 	d = ImageDraw.Draw(im)
 	x0, y0, x1, y1 = caja
 	f = _fuente("ComicNeue-Bold.ttf", tam)
 	lineas, w, h, alto_l = _bloque(d, texto, f, (x1 - x0) * 0.42)
 	rx, ry = w / 2 * 1.32 + 26, h / 2 * 1.42 + 22
-	cx = min(max(ancla[0], x0 + rx + 14), x1 - rx - 14)
-	cy = min(max(ancla[1], y0 + ry + 14), y1 - ry - 14)
+	cx, cy = _mejor_sitio(detalle, caja, rx, ry, ancla, y0 + 16 if tope is None else tope, ocupado or [])
 	negro, blanco = (18, 18, 18), (255, 255, 255)
 	## Rabito primero (el globo lo tapa por dentro).
 	## Rabito corto (como mucho ~1/7 de la viñeta), que apunta hacia quien habla sin cruzar la imagen.
@@ -455,6 +498,7 @@ def rotular_vineta(im, v: dict, caja: tuple[int, int, int, int], c: dict, semill
 		tope = r[3] + 12
 	salen = [str(n).strip().lower() for n in v.get("personajes") or []]
 	ds = v.get("dialogos") or []
+	detalle = mapa_detalle(im, caja) if ds else None
 	for k, dlg in enumerate(ds):
 		idx = salen.index(str(dlg["quien"]).strip().lower()) if str(dlg["quien"]).strip().lower() in salen else 0
 		lado = 0.28 if (idx == 0 and len(salen) > 1) or (len(salen) <= 1 and k % 2 == 0) else 0.72
@@ -462,7 +506,7 @@ def rotular_vineta(im, v: dict, caja: tuple[int, int, int, int], c: dict, semill
 			lado = 0.5
 		hacia = (x0 + ancho * (0.3 if idx == 0 and len(salen) > 1 else 0.7 if len(salen) > 1 else 0.5), y0 + alto * 0.6)
 		ancla = (x0 + ancho * lado, tope + 140 + k * 40)
-		r = bocadillo(im, str(dlg["texto"]).strip(), dlg.get("tipo", "dialogo"), caja, ancla, hacia, tam)
+		r = bocadillo(im, str(dlg["texto"]).strip(), dlg.get("tipo", "dialogo"), caja, ancla, hacia, tam, detalle=detalle, tope=tope, ocupado=ocupado)
 		ocupado.append(r)
 		tope = max(tope, r[1] + (r[3] - r[1]) // 2)
 	if str(v.get("onomatopeya", "")).strip():

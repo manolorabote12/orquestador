@@ -174,12 +174,28 @@ def main() -> int:
 			pg.screenshot(path=str(sal / "11_cuento.png"))
 			if not pg.locator(".libro-tapa").get_attribute("src"):
 				fallos.append("el cuento no enseña la portada")
+			## Cómic
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(0).click()
+			pg.wait_for_timeout(1200)
+			pg.locator("button.fmt[data-fmt=comic]").click()
+			pg.locator(".crear-composer textarea").first.fill("Una niña detective y su nube parlante descubren quién se lleva las nubes del pueblo")
+			for q in ("Niños (7-12)", "Misterio", "Línea clara europea", "Corto (4 páginas)", "Español"):
+				pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			pg.locator(".crear-composer .btn-brass").click()
+			pg.locator(".crear-resultado .comic-tira").wait_for(timeout=30000)
+			pg.wait_for_timeout(1200)
+			pg.locator(".crear-resultado").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "11b_comic.png"))
+			if pg.locator(".comic-pagina").count() != 4:
+				fallos.append(f"el cómic enseña {pg.locator('.comic-pagina').count()} páginas (esperaba 4)")
+			if not pg.locator(".crear-resultado button", has_text="CBZ").count():
+				fallos.append("el cómic no ofrece el CBZ")
 			## Mis creaciones
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
 			pg.wait_for_timeout(1200)
 			pg.screenshot(path=str(sal / "8_creaciones.png"), full_page=True)
-			if pg.locator(".creacion-card").count() < 6:
-				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 6)")
+			if pg.locator(".creacion-card").count() < 7:
+				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 7)")
 			## Piloto de marketing del cuento: plan de 14 días
 			pg.locator(".creacion-card", has_text="Lía").first.click()
 			pg.wait_for_timeout(800)
