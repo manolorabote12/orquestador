@@ -602,6 +602,29 @@ def preparar_web(cuenta: dict, repo: str, d: dict[str, str], e: dict) -> dict[st
 	return extra
 
 
+def preparar_raiz(cuenta: dict, repo: str, e: dict) -> None:
+	"""Apps a Google Play (1 dic): Android solo abre una app web sin barra del navegador si la raiz del dominio publica
+	/.well-known/assetlinks.json. Las webs viven en <usuario>.github.io/<repo>-web/, asi que hace falta el repositorio
+	PUBLICO <usuario>.github.io (la raiz) y una llave que solo puede escribir en el. El flujo «assetlinks» lo rellena."""
+	login = cuenta["login"]
+	raiz = f"{login}/{login.lower()}.github.io"
+	if not repo_existe(raiz):
+		gh("repo", "create", raiz, "--public", "--add-readme", "--description", "Raiz de la web (enlaces de las apps de Android)")
+		decir(f"  Repositorio publico de la raiz {raiz}: creado")
+	else:
+		decir(f"  Repositorio de la raiz {raiz}: ya existe (solo se toca .well-known/assetlinks.json)")
+	llave = PRIVADO / "raiz_deploy"
+	if not llave.exists() or not e.get("raiz_llave_puesta"):
+		crear_llave_ssh(llave)
+		gh("repo", "deploy-key", "add", str(llave.with_suffix(".pub")), "-R", raiz, "-w", "-t", "orquestador-assetlinks")
+		e["raiz_llave_puesta"] = True
+		guardar_estado(e)
+	gh("secret", "set", "ORQ_RAIZ_DEPLOY_KEY", "-R", repo, entrada=llave.read_text(encoding="utf-8"))
+	gh("variable", "set", "ORQ_RAIZ_REPO", "-R", repo, "--body", raiz)
+	gh("api", "-X", "POST", f"repos/{raiz}/pages", "-f", "source[branch]=main", "-f", "source[path]=/", ok=(0, 1))
+	decir(f"  Enlaces de apps Android: https://{login.lower()}.github.io/.well-known/assetlinks.json")
+
+
 def subir_codigo(repo: str) -> str:
 	gi = RAIZ / ".gitignore"
 	actual = gi.read_text(encoding="utf-8") if gi.exists() else ""
@@ -920,6 +943,7 @@ def main(argv: list[str] | None = None) -> int:
 	ap.add_argument("--solo-comprobar", action="store_true")
 	ap.add_argument("--no-interactivo", action="store_true")
 	ap.add_argument("--revisar", action="store_true", help="revisa que todo funcione ya desplegado (no cambia nada)")
+	ap.add_argument("--solo-android", action="store_true", help="solo prepara la raiz de la web para enlazar apps de Android (1 dic)")
 	ap.add_argument("--entorno", action="store_true", help="(GitHub Actions) comprueba los secretos del entorno y para si hay alguno mal")
 	a = ap.parse_args(argv)
 	interactivo = not a.no_interactivo and sys.stdin.isatty()
@@ -928,6 +952,12 @@ def main(argv: list[str] | None = None) -> int:
 	if a.revisar:
 		return revisar(a.repo)
 	try:
+		if a.solo_android:
+			titulo(1, "Raiz de la web para las apps de Android")
+			cuenta = herramientas()
+			preparar_raiz(cuenta, f"{cuenta['login']}/{a.repo}", estado())
+			decir("\nListo.")
+			return 0
 		titulo(1, "Herramientas")
 		cuenta = herramientas()
 		titulo(2, "Tus claves")
@@ -947,6 +977,7 @@ def main(argv: list[str] | None = None) -> int:
 		titulo(5, "Web publica")
 		extra = preparar_web(cuenta, repo, d, e)
 		guardar_en_github(repo, d, extra)
+		preparar_raiz(cuenta, repo, e)
 		if not a.sin_red:
 			configurar_supabase(d)
 		titulo(6, "Subir y desplegar")
