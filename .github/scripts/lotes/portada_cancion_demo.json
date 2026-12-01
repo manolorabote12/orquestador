@@ -1,0 +1,24 @@
+{
+ "piezas": [
+  {
+   "id": "portada_masa_madre",
+   "motor": "qwen",
+   "ancho": 1328,
+   "alto": 1328,
+   "semilla": 52001,
+   "recorte": false,
+   "prompt": "a joyful grandmother kneading sourdough bread in a sunny Spanish village kitchen at dawn, flour flying in golden light, a flamenco guitar resting on a wooden chair, loaves on the table, warm terracotta and gold colors, empty space at the top",
+   "estilo": "vibrant album cover illustration, painterly, rich warm light, joyful mood, high detail, no text, no letters, no logos"
+  },
+  {
+   "id": "portada_masa_madre_2",
+   "motor": "qwen",
+   "ancho": 1328,
+   "alto": 1328,
+   "semilla": 52002,
+   "recorte": false,
+   "prompt": "a joyful grandmother kneading sourdough bread in a sunny Spanish village kitchen at dawn, flour flying in golden light, a flamenco guitar resting on a wooden chair, loaves on the table, warm terracotta and gold colors, empty space at the top",
+   "estilo": "vibrant album cover illustration, painterly, rich warm light, joyful mood, high detail, no text, no letters, no logos"
+  }
+ ]
+}
