@@ -49,6 +49,7 @@ const REGLAS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^(\d+) puntos$/, (m) => `${m[1]} points`],
   [/^(\d+) activos$/, (m) => `${m[1]} active`],
   [/^(\d+) tuercas$/, (m) => `${m[1]} bolts`],
+  [/^Ver (\d+) más$/, (m) => `See ${m[1]} more`],
   [/^Un juego con plantilla cuesta (\d+) tuercas; a medida, (\d+)\. (?:Te llega para (\d+)\.|Aún no te llega para uno\.)$/, (m) => `A template game costs ${m[1]} bolts; a custom one, ${m[2]}. ` + (m[3] ? `You can afford ${m[3]}.` : "You can't afford one yet.")],
   [/^Puede usar la IA (\d+) veces más .*$/, (m) => `It can use AI ${m[1]} more times (each step that reads, summarizes or writes with AI uses one).`],
   [/^Elegir · (.+)\/(mes|año)$/, (m) => `Choose · ${m[1]}/${m[2] === "mes" ? "month" : "year"}`],

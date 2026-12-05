@@ -17,7 +17,7 @@ export interface Pregunta {
 
 export const PREGUNTAS: Pregunta[] = [
   { id: "genero", texto: "¿Qué tipo de juego es?", ayuda: "Puede ser una mezcla: «estrategia con monturas», «runner con historia»...",
-    sugerencias: ["Estrategia de reino", "RPG por turnos", "Runner", "Gestión / tycoon", "Puzle", "Aventura con decisiones", "Plataformas", "Supervivencia"] },
+    sugerencias: ["Estrategia de reino", "RPG por turnos", "Runner", "Gestión / tycoon", "Puzle", "Aventura con decisiones", "Plataformas", "Supervivencia", "Shooter", "Carreras", "Cartas", "Ritmo musical", "Deportes", "Terror", "Sigilo", "Roguelike", "Novela visual", "Defensa de torres", "Simulación", "Metroidvania"] },
   { id: "fantasia", texto: "¿Quién eres y dónde pasa?", ayuda: "El protagonista y el mundo: «una farera en una isla con niebla», «un posadero junto a una mazmorra».",
     sugerencias: ["Una reina en un valle maldito", "Un farero en una isla con niebla", "Una corredora entre dos mundos", "Un posadero junto a una mazmorra"] },
   { id: "mecanica", texto: "¿Qué haces en cada partida?", ayuda: "Lo que se repite y engancha: «de día construyes, de noche defiendes».",
@@ -25,7 +25,7 @@ export const PREGUNTAS: Pregunta[] = [
   { id: "unico", texto: "¿Qué lo hace distinto a todo lo que hay?", ayuda: "El gancho que hará que alguien lo enseñe: una mecánica, un mundo, un tono.",
     sugerencias: ["Tus decisiones cambian la historia", "El mundo se refleja en el agua", "Los que mueren quedan en un libro de leyendas", "Cada partida el mapa es distinto"] },
   { id: "estetica", texto: "¿Cómo se ve?", ayuda: "El estilo del arte. Todo lo pinta la IA: personajes, fondos, botones y menús.",
-    sugerencias: ["Pintado oscuro y épico", "Cuento ilustrado cálido", "Acuarela suave", "Grabado antiguo", "Pixel art", "Cartoon colorido"] },
+    sugerencias: ["Pintado oscuro y épico", "Cuento ilustrado cálido", "Acuarela suave", "Grabado antiguo", "Pixel art", "Cartoon colorido", "Anime", "Low poly", "Vóxel", "Neón cyberpunk", "Papel recortado", "Plastilina", "Retro 8 bits", "Cómic", "Minimalista", "Terror oscuro", "Óleo clásico", "Kawaii"] },
   { id: "audio", texto: "¿Quieres música y voces propias?", ayuda: "La IA puede componer la banda sonora del juego y narrar la historia con voz. Tarda un poco más en fabricarse.",
     cerrada: true, opcional: true, sugerencias: ["Música y voces", "Solo música", "Sin música ni voces"] },
   { id: "orientacion", texto: "¿Cómo se coge el móvil?", ayuda: "", cerrada: true, sugerencias: ["Vertical", "Horizontal"] },

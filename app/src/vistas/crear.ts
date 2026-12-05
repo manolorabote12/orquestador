@@ -124,6 +124,8 @@ interface Pregunta {
   varias?: boolean;
   libre?: boolean;
   opcional?: boolean;
+  /** Solo las opciones dadas (lo técnico: dónde se publica, la voz de narración...): sin «Otro…». */
+  cerrada?: boolean;
   ejemplo?: string;
 }
 
@@ -137,8 +139,8 @@ const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic"
     chispa: "Cuéntame el negocio o proyecto. Hago la web entera, la pruebo en móvil y ordenador y te la dejo lista para subir.",
     preguntas: [
       { id: "nombre", texto: "Nombre", libre: true, ejemplo: "Panadería Lua" },
-      { id: "accion", texto: "¿Qué tiene que hacer quien entra?", opciones: ["Llamar o escribir", "Reservar", "Comprar", "Pedir presupuesto", "Descargar algo", "Conocerte"] },
-      { id: "estilo", texto: "¿Cómo te imaginas el estilo?", opciones: ["Cálido y artesano", "Elegante", "Moderno y limpio", "Divertido y colorido", "Serio y profesional"] },
+      { id: "accion", texto: "¿Qué tiene que hacer quien entra?", opciones: ["Llamar o escribir", "Reservar", "Comprar", "Pedir presupuesto", "Descargar algo", "Conocerte", "Apuntarse", "Ver mi trabajo", "Donar", "Venir a un evento"] },
+      { id: "estilo", texto: "¿Cómo te imaginas el estilo?", opciones: ["Cálido y artesano", "Elegante", "Moderno y limpio", "Divertido y colorido", "Serio y profesional", "Minimalista", "Lujoso", "Natural y orgánico", "Retro", "Tecnológico", "Oscuro y elegante", "Juvenil", "Editorial (como una revista)", "Rústico", "Infantil"] },
       { id: "datos", texto: "Datos reales para la web", ayuda: "Teléfono, dirección, horario, precios… Solo pongo lo que me digas: nada inventado.", libre: true, opcional: true, ejemplo: "WhatsApp 600 000 000 · Calle Real 12, Granada · L-S 6:30-14:30" },
     ],
   },
@@ -149,10 +151,10 @@ const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic"
     chispa: "Dime qué tiene que resolver. La hago con cuentas, datos en la nube y su panel; unos bots la usan entera antes de dártela.",
     preguntas: [
       { id: "nombre", texto: "Nombre", libre: true, ejemplo: "Pádel Albuñán" },
-      { id: "para_quien", texto: "¿Para quién es?", opciones: ["Mis clientes", "Mi equipo o socios", "Cualquiera", "Solo para mí"] },
-      { id: "datos", texto: "¿Qué ve cada persona?", opciones: ["Cada uno lo suyo (privado)", "Todos comparten lo mismo", "Mezcla: algo privado y algo público"] },
-      { id: "extras", texto: "¿Qué más lleva?", varias: true, opcional: true, opciones: ["IA dentro", "Fotos y archivos", "Cobrar suscripción o pagos", "Avisos por correo"] },
-      { id: "estilo", texto: "Estilo", opciones: ["Limpio y sencillo", "Cálido y cercano", "Oscuro y moderno", "Divertido y colorido", "Profesional"] },
+      { id: "para_quien", texto: "¿Para quién es?", opciones: ["Mis clientes", "Mi equipo o socios", "Mis alumnos", "Mi familia", "Cualquiera", "Solo para mí"] },
+      { id: "datos", texto: "¿Qué ve cada persona?", cerrada: true, opciones: ["Cada uno lo suyo (privado)", "Todos comparten lo mismo", "Mezcla: algo privado y algo público"] },
+      { id: "extras", texto: "¿Qué más lleva?", varias: true, opcional: true, opciones: ["IA dentro", "Fotos y archivos", "Cobrar suscripción o pagos", "Avisos por correo", "Calendario y citas", "Mapa", "Chat entre usuarios", "Ranking o puntos"] },
+      { id: "estilo", texto: "Estilo", opciones: ["Limpio y sencillo", "Cálido y cercano", "Oscuro y moderno", "Divertido y colorido", "Profesional", "Minimalista", "Lujoso", "Tecnológico", "Retro", "Infantil", "Deportivo", "Natural"] },
     ],
   },
   flujo: {
@@ -161,8 +163,8 @@ const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic"
     ejemplo: "Cuando alguien rellene el formulario de mi web, que la IA le conteste con amabilidad y a mí me llegue un aviso",
     chispa: "Cuéntamelo como se lo contarías a un ayudante. Lo monto, lo pruebo con ejemplos y te digo qué tienes que conectar.",
     preguntas: [
-      { id: "cuando", texto: "¿Cuándo salta?", opciones: ["A una hora fija", "Cuando alguien rellena un formulario", "Cuando me escriben por Telegram", "Cuando pasa algo en mi app", "Cuando yo pulse un botón"] },
-      { id: "llega", texto: "¿Por dónde te llega?", varias: true, opciones: ["Correo", "Telegram", "Se guarda en mi app"] },
+      { id: "cuando", texto: "¿Cuándo salta?", cerrada: true, opciones: ["A una hora fija", "Cuando alguien rellena un formulario", "Cuando me escriben por Telegram", "Cuando pasa algo en mi app", "Cuando yo pulse un botón"] },
+      { id: "llega", texto: "¿Por dónde te llega?", varias: true, cerrada: true, opciones: ["Correo", "Telegram", "Se guarda en mi app"] },
       { id: "detalle", texto: "Algún detalle más", libre: true, opcional: true, ejemplo: "Los lunes a las 8, en español, corto y sin emojis" },
     ],
   },
@@ -174,10 +176,10 @@ PREGUNTAS_EXTRA.cancion = {
   ejemplo: "Una canción alegre para el cumpleaños de mi madre, que se llama Carmen y le encanta bailar en la cocina",
   chispa: "Cuéntame la historia. Escribo la letra, la grabo con voz, compruebo que se entiende y te la doy con portada y vídeo.",
   preguntas: [
-    { id: "genero", texto: "Estilo", opciones: ["Pop", "Rock", "Balada", "Reguetón", "Flamenco pop", "Rumba", "Cumbia", "Trap", "Indie", "Electrónica", "Infantil", "Cantautor"] },
-    { id: "voz", texto: "Voz", opciones: ["Mujer", "Hombre", "Dúo", "Coro"] },
-    { id: "animo", texto: "¿Cómo tiene que sonar?", opciones: ["Alegre", "Emocionante", "Tranquila", "Romántica", "Con fuerza", "Divertida"] },
-    { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
+    { id: "genero", texto: "Estilo", opciones: ["Pop", "Rock", "Balada", "Reguetón", "Flamenco pop", "Rumba", "Cumbia", "Trap", "Rap / hip hop", "Indie", "Electrónica", "Cantautor", "Flamenco", "Sevillanas", "Copla", "Salsa", "Bachata", "Merengue", "Bolero", "Ranchera", "Corrido", "Tango", "Bossa nova", "R&B", "Soul", "Funk", "Jazz", "Blues", "Gospel", "Country", "Folk", "Pop rock", "Punk", "Metal", "House", "Techno", "Dance", "Lo-fi", "Synthwave", "K-pop", "J-pop", "Afrobeat", "Reggae", "Clásica / orquestal", "Épica de película", "Musical", "Villancico", "Infantil", "Himno"] },
+    { id: "voz", texto: "Voz", opciones: ["Mujer", "Hombre", "Dúo (mujer y hombre)", "Coro", "Voz rasgada", "Voz suave y susurrada", "Voz potente"] },
+    { id: "animo", texto: "¿Cómo tiene que sonar?", opciones: ["Alegre", "Emocionante", "Tranquila", "Romántica", "Con fuerza", "Divertida", "Fiestera", "Melancólica", "Épica", "Nostálgica", "Oscura", "Motivadora", "Relajante", "Triste"] },
+    { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Catalán", "Gallego", "Euskera", "Portugués", "Francés", "Italiano", "Alemán"] },
     { id: "detalle", texto: "Nombres o frases que tienen que salir", libre: true, opcional: true, ejemplo: "Carmen, la cocina, los domingos" },
   ],
 };
@@ -188,12 +190,12 @@ PREGUNTAS_EXTRA.video = {
   ejemplo: "Un vídeo para mi panadería de masa madre: por qué nuestro pan tarda dos días y que vengan a probarlo",
   chispa: "Cuéntame la idea. Escribo el guion, pinto y animo cada escena, le pongo voz y música, y compruebo que todo se entiende.",
   preguntas: [
-    { id: "donde", texto: "¿Dónde lo vas a publicar?", opciones: ["Reels, TikTok o Shorts (vertical)", "YouTube (horizontal)"] },
-    { id: "tipo", texto: "¿Qué tipo de vídeo?", opciones: ["Anuncio de mi negocio", "Explicar algo", "Cuento o historia", "Curiosidades", "Receta o tutorial", "Motivación"] },
-    { id: "imagen", texto: "Aspecto", opciones: ["Foto realista", "Ilustración", "Animación 3D", "Acuarela", "Cómic", "Cine"] },
-    { id: "voz", texto: "Voz", opciones: ["Mujer", "Hombre"] },
-    { id: "tono", texto: "¿Cómo tiene que sonar?", opciones: ["Cercano", "Entusiasta", "Tranquilo", "Misterioso", "Divertido", "Serio"] },
-    { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
+    { id: "donde", texto: "¿Dónde lo vas a publicar?", cerrada: true, opciones: ["Reels, TikTok o Shorts (vertical)", "YouTube (horizontal)"] },
+    { id: "tipo", texto: "¿Qué tipo de vídeo?", opciones: ["Anuncio de mi negocio", "Explicar algo", "Cuento o historia", "Curiosidades", "Receta o tutorial", "Motivación", "Documental", "Historia real", "Terror", "Humor", "Para niños", "Viajes", "Reseña de un producto", "Noticia", "Deporte", "Presentar un evento", "Felicitación"] },
+    { id: "imagen", texto: "Aspecto", opciones: ["Foto realista", "Cine", "Ilustración", "Animación 3D", "Anime", "Acuarela", "Cómic", "Óleo", "Documental", "Pixel art", "Plastilina", "Recortes de papel", "Dibujo a lápiz", "Neón futurista", "Vintage", "Fantasía épica", "Minimalista"] },
+    { id: "voz", texto: "Voz", cerrada: true, opciones: ["Mujer", "Hombre"] },
+    { id: "tono", texto: "¿Cómo tiene que sonar?", opciones: ["Cercano", "Entusiasta", "Tranquilo", "Misterioso", "Divertido", "Serio", "Épico", "Emotivo", "Inspirador", "Informativo", "Terror"] },
+    { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Portugués", "Francés", "Italiano", "Alemán"] },
     { id: "detalle", texto: "Algo que tenga que salir", libre: true, opcional: true, ejemplo: "El nombre de la panadería, Lua, y la calle Mayor 12" },
   ],
 };
@@ -205,10 +207,10 @@ PREGUNTAS_EXTRA.libro = {
   chispa: "Cuéntame la idea. Escribo el cuento, dibujo a los personajes y los mantengo iguales en cada página, lo maqueto para leer e imprimir y, si quieres, lo narro.",
   preguntas: [
     { id: "edad", texto: "¿Para qué edad?", opciones: ["0-3 años", "3-6 años", "6-9 años", "9-12 años"] },
-    { id: "tema", texto: "¿Qué tiene que dejar?", opciones: ["Valentía", "Amistad", "Emociones", "Hora de dormir", "Naturaleza", "Solo diversión"] },
-    { id: "imagen", texto: "Ilustraciones", opciones: ["Acuarela", "Lápices de colores", "Animación 3D", "Recortes de papel", "Cómic", "Libro clásico"] },
-    { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
-    { id: "voz", texto: "¿Lo narro?", opciones: ["Con narración (audiolibro y vídeo)", "Sin narración"] },
+    { id: "tema", texto: "¿Qué tiene que dejar?", opciones: ["Valentía", "Amistad", "Emociones", "Hora de dormir", "Naturaleza", "Solo diversión", "Familia", "Miedos", "Compartir", "Respeto", "Diversidad", "Cuidar el planeta", "Primer día de cole", "Un hermanito nuevo", "Aprender algo"] },
+    { id: "imagen", texto: "Ilustraciones", opciones: ["Acuarela", "Lápices de colores", "Animación 3D", "Recortes de papel", "Cómic", "Libro clásico", "Gouache", "Collage", "Anime", "Tinta y acuarela", "Estilo nórdico", "Plastilina", "Pixel art", "Óleo"] },
+    { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Catalán", "Gallego", "Euskera", "Portugués", "Francés", "Italiano", "Alemán"] },
+    { id: "voz", texto: "¿Lo narro?", cerrada: true, ayuda: "La voz narra en español, inglés, portugués, francés, italiano y alemán.", opciones: ["Con narración (audiolibro y vídeo)", "Sin narración"] },
     { id: "protagonista", texto: "¿Sale alguien de verdad?", libre: true, opcional: true, ejemplo: "Mi hija Lía, 6 años, pelo rizado y gafas redondas" },
     { id: "autor", texto: "Nombre del autor en la portada", libre: true, opcional: true, ejemplo: "Daniel" },
   ],
@@ -221,10 +223,10 @@ PREGUNTAS_EXTRA.comic = {
   chispa: "Cuéntame la historia. Escribo el guion viñeta a viñeta, dibujo a los personajes y los mantengo iguales, y rotulo los bocadillos a mano (la IA de imagen escribe mal).",
   preguntas: [
     { id: "publico", texto: "¿Para quién?", opciones: ["Niños (7-12)", "Jóvenes", "Todos los públicos", "Adultos"] },
-    { id: "genero", texto: "Género", opciones: ["Aventura", "Humor", "Misterio", "Ciencia ficción", "Fantasía", "Superhéroes"] },
-    { id: "imagen", texto: "Dibujo", opciones: ["Línea clara europea", "Manga", "Cómic americano", "Infantil", "Acuarela", "Blanco y negro"] },
-    { id: "largo", texto: "Largo", opciones: ["Corto (4 páginas)", "Normal (6 páginas)", "Largo (8 páginas)"] },
-    { id: "idioma", texto: "Idioma", opciones: ["Español", "Inglés", "Catalán", "Gallego", "Portugués"] },
+    { id: "genero", texto: "Género", opciones: ["Aventura", "Humor", "Misterio", "Ciencia ficción", "Fantasía", "Superhéroes", "Terror", "Romance", "Policiaco", "Histórico", "Western", "Deporte", "Vida cotidiana", "Biografía", "Educativo", "Piratas"] },
+    { id: "imagen", texto: "Dibujo", opciones: ["Línea clara europea", "Manga", "Cómic americano", "Infantil", "Acuarela", "Blanco y negro", "Noir", "Webtoon", "Cartoon", "Pintado al óleo", "Retro años 50", "Pixel art", "Boceto a lápiz", "Ciencia ficción europea"] },
+    { id: "largo", texto: "Largo", cerrada: true, opciones: ["Corto (4 páginas)", "Normal (6 páginas)", "Largo (8 páginas)"] },
+    { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Catalán", "Gallego", "Euskera", "Portugués", "Francés", "Italiano", "Alemán"] },
     { id: "protagonista", texto: "¿Sale alguien de verdad?", libre: true, opcional: true, ejemplo: "Mi hijo Leo, 9 años, pelo rubio y gafas" },
     { id: "autor", texto: "Nombre del autor en la portada", libre: true, opcional: true, ejemplo: "Daniel" },
   ],
@@ -267,25 +269,45 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     const bloque = h("div", { class: "crear-pregunta" }, h("h3", { class: "composer-sub" }, p.texto + (p.opcional ? " (opcional)" : "")));
     if (p.ayuda) bloque.append(h("p", { class: "muted small" }, p.ayuda));
     if (p.opciones) {
+      // Opciones de un toque, «Ver N más» si son muchas y, salvo en lo técnico, «Otro…» para escribir lo que quieras.
       const chips = h("div", { class: "chips", role: "group", "aria-label": p.texto });
       const elegidos = new Set<string>();
-      for (const o of p.opciones) {
-        const b = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, o) as HTMLButtonElement;
+      let propio = "";
+      const VISIBLES = 12;
+      const otro = h("input", { type: "text", class: "crear-otro", maxlength: "120", hidden: true,
+        placeholder: p.varias ? "Añade lo tuyo…" : "Escríbelo a tu manera…", "aria-label": `${p.texto}: otro` }) as HTMLInputElement;
+      const pintar = () => {
+        for (const x of chips.querySelectorAll<HTMLButtonElement>("button[data-valor]")) x.setAttribute("aria-pressed", String(elegidos.has(x.dataset.valor!)));
+        const todo = [...elegidos, ...(propio ? [propio] : [])];
+        if (todo.length) valores[p.id] = todo.join(", "); else delete valores[p.id];
+        actualizar();
+      };
+      p.opciones.forEach((o, i) => {
+        const b = h("button", { class: "chip", type: "button", "aria-pressed": "false", "data-valor": o }, o) as HTMLButtonElement;
+        if (i >= VISIBLES) b.hidden = true;
         b.addEventListener("click", () => {
-          if (p.varias) {
-            if (elegidos.has(o)) elegidos.delete(o); else elegidos.add(o);
-          } else {
-            elegidos.clear();
-            elegidos.add(o);
-          }
-          for (const x of chips.querySelectorAll("button")) x.setAttribute("aria-pressed", String(elegidos.has(x.textContent ?? "")));
-          valores[p.id] = [...elegidos].join(", ");
-          if (!valores[p.id]) delete valores[p.id];
-          actualizar();
+          if (p.varias) { if (elegidos.has(o)) elegidos.delete(o); else elegidos.add(o); }
+          else { elegidos.clear(); elegidos.add(o); propio = ""; otro.value = ""; otro.hidden = true; botonOtro.setAttribute("aria-pressed", "false"); }
+          pintar();
         });
         chips.append(b);
+      });
+      if (p.opciones.length > VISIBLES) {
+        const mas = h("button", { class: "chip chip-mas", type: "button" }, `Ver ${p.opciones.length - VISIBLES} más`) as HTMLButtonElement;
+        mas.addEventListener("click", () => { for (const x of chips.querySelectorAll<HTMLElement>("button[data-valor]")) x.hidden = false; mas.remove(); });
+        chips.append(mas);
       }
+      const botonOtro = h("button", { class: "chip chip-otro", type: "button", "aria-pressed": "false" }, "Otro…") as HTMLButtonElement;
+      botonOtro.addEventListener("click", () => {
+        otro.hidden = false;
+        botonOtro.setAttribute("aria-pressed", "true");
+        if (!p.varias) { elegidos.clear(); pintar(); }
+        otro.focus();
+      });
+      otro.addEventListener("input", () => { propio = otro.value.trim(); pintar(); });
+      if (!p.cerrada) chips.append(botonOtro);
       bloque.append(chips);
+      if (!p.cerrada) bloque.append(otro);
     } else {
       const campo = h(p.id === "datos" || p.id === "detalle" ? "textarea" : "input", { type: "text", maxlength: "300", placeholder: p.ejemplo ? `Ej.: ${p.ejemplo}` : "", "aria-label": p.texto }) as HTMLInputElement;
       if (campo.tagName === "TEXTAREA") campo.style.minHeight = "72px";

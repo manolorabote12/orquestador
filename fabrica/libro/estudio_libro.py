@@ -336,7 +336,8 @@ def maquetar_pdf(c: dict, carpeta_img: Path, destino: Path, imprimir: bool) -> i
 		cerrar()
 	## Fin
 	fondo()
-	centrado("Fin" if str(c.get("idioma", "es")).startswith(("es", "gl", "ca")) else "The End", "Lora-Italic", 30, H / 2)
+	fin = {"es": "Fin", "gl": "Fin", "ca": "Fi", "eu": "Amaiera", "pt": "Fim", "fr": "Fin", "it": "Fine", "de": "Ende"}
+	centrado(fin.get(str(c.get("idioma", "es"))[:2], "The End"), "Lora-Italic", 30, H / 2)
 	cerrar()
 	## Relleno para imprenta: mínimo 24 páginas y número par (la última, la contraportada interior con la sinopsis).
 	if imprimir:

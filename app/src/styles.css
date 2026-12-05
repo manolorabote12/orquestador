@@ -1610,3 +1610,8 @@ details.faq > p { margin: 0 2px 14px; }
 .ficha-descargas h4 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--fa2, var(--ink-dim)); }
 .descargas-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
 .descargas-chips .chip svg { width: 15px; height: 15px; flex: none; }
+
+/* «Otro…» y «Ver N más» en las preguntas de cada formato. */
+.chip-otro { border-style: dashed; }
+.chip-mas { background: transparent; border-style: dotted; color: var(--ink-dim); }
+.crear-otro { width: 100%; margin-top: 8px; }
