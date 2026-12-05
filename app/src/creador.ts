@@ -33,8 +33,8 @@ export function nivel(p: PerfilCreador): { nombre: string; siguiente: string | n
 
 export function insignias(p: PerfilCreador): Insignia[] {
   return [
-    { id: "primer", nombre: "Primer juego", como: "Fabrica tu primer juego", tiene: p.juegos >= 1 },
-    { id: "cinco", nombre: "Estudio en marcha", como: "Fabrica 5 juegos", tiene: p.juegos >= 5 },
+    { id: "primer", nombre: "Primera creación", como: "Crea lo primero: un juego, una canción, un libro...", tiene: p.juegos >= 1 },
+    { id: "cinco", nombre: "Estudio en marcha", como: "Crea 5 cosas", tiene: p.juegos >= 5 },
     { id: "compartido", nombre: "Al mundo", como: "Comparte un juego en el escaparate", tiene: p.publicados >= 1 },
     { id: "cien", nombre: "100 partidas", como: "Que jueguen 100 partidas a tus juegos", tiene: p.jugadas >= 100 },
     { id: "querido", nombre: "Querido", como: "Consigue 25 me gusta", tiene: p.megusta >= 25 },

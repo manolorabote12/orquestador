@@ -5,6 +5,11 @@ export const EN: Record<string, string> = {
   // Cabecera, entrada y pestañas
   "taller de juegos": "game workshop",
   "crea con IA": "create with AI",
+  "Primera creación": "First creation",
+  "Crea lo primero: un juego, una canción, un libro...": "Make your first thing: a game, a song, a book...",
+  "Crea 5 cosas": "Create 5 things",
+  "¿Lo que creo es mío?": "Do I own what I create?",
+  "¿Qué puedo crear?": "What can I create?",
   "Lee un libro hecho aquí": "Read a book made here", "Mira un póster hecho aquí": "See a poster made here",
   "Las cuatro versiones de un mismo encargo: el texto lo escribe la IA, letra a letra.": "Four versions of the same request: the AI writes the text, letter by letter.",
   "Libro": "Book",

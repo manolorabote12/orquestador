@@ -27,11 +27,13 @@ const SOPORTE = ((import.meta.env.VITE_CORREO as string | undefined) ?? "").trim
  *  y se ven antes de confirmar, por eso aquí no se repiten. */
 const PREGUNTAS: [string, string][] = [
   ["¿Qué son las tuercas?",
-    "La moneda del taller. Fabricar un juego, pedir cambios o hacer un vídeo cuestan tuercas; antes de confirmar siempre ves cuántas. Se consiguen con packs, con un plan mensual o viendo anuncios con premio."],
+    "La moneda del taller. Crear un juego, una canción, un libro o un vídeo, o pedir cambios, cuesta tuercas; antes de confirmar siempre ves cuántas. Se consiguen con packs, con un plan mensual o viendo anuncios con premio."],
   ["Si la fabricación falla, ¿pierdo las tuercas?",
-    "No. Si un juego no se puede terminar, las tuercas vuelven solas a tu cuenta (hasta 3 devoluciones al día)."],
-  ["¿El juego es mío?",
-    "Sí. El código, el arte y el sonido se hacen con modelos de uso comercial. Puedes descargar el proyecto de Godot cuando quieras y publicarlo con tu cuenta."],
+    "No. Si algo no se puede terminar, las tuercas vuelven solas a tu cuenta (hasta 3 devoluciones al día)."],
+  ["¿Lo que creo es mío?",
+    "Sí. Todo se hace con modelos de uso comercial: puedes vender tus libros en Amazon, subir tus canciones y vídeos a YouTube o a Spotify y publicar tus juegos y apps en Google Play con tu cuenta. De los juegos puedes bajar el proyecto de Godot cuando quieras. Al publicar, declara que está hecho con IA: las tiendas lo piden."],
+  ["¿Qué puedo crear?",
+    "Juegos para móvil y para PC, apps, webs, automatizaciones, canciones con su videoclip, vídeos para redes, cuentos ilustrados, cómics, libros de cualquier tipo (novela, poesía, guías, recetas...) y arte para imprimir (láminas, pósters, portadas, logos). En cada pregunta puedes elegir una opción o escribir la tuya."],
   ["¿Cómo lo subo a Google Play?",
     "Abre tu juego y sigue «Camino a Google Play». Necesitas tu propia cuenta de desarrollador de Google (un pago único a Google). Si tu cuenta es personal y nueva, Google pide 12 probadores durante 14 días: la Lanzadera te ayuda a conseguirlos."],
   ["¿Cómo gano dinero con mi juego?",
