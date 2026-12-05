@@ -411,7 +411,7 @@ function reproductorCancion(app: App, r: Resultado): HTMLElement {
   });
   caja.append(tapa, audio,
     h("div", { class: "chips" },
-      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video, "El vídeo no está disponible.") }, "Vídeo con la letra"),
+      r.video ? h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video, "El vídeo no está disponible.") }, "Vídeo con la letra") : "",
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.audio, "El MP3 no está disponible.") }, "MP3"),
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.wav, "El WAV no está disponible.") }, "WAV (calidad máxima)"),
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.portada, "La portada no está disponible.") }, "Portada 3000 px")),
@@ -953,7 +953,9 @@ function panelFlujo(app: App, proyectoId: string, rutaFlujo: string): HTMLElemen
       h("div", { class: "flujo-encendido-txt" }, h("strong", {}, e.activo ? "Encendida" : "Apagada"),
         h("small", { class: "muted" }, e.activo ? "Funciona sola" + (e.disparador === "hora" && e.cron ? ` (${cronLegible(e.cron)})` : "") + "." : "No hará nada hasta que la enciendas."))));
     if (e.fallos >= 5) panel.append(h("p", { class: "status err" }, "Se pausó sola porque falló 5 veces seguidas. Mira el historial, pruébala y vuelve a encenderla."));
-    panel.append(h("p", { class: "muted small" }, `Le quedan ${e.creditos} usos de IA.`));
+    panel.append(h("p", { class: "muted small" }, e.creditos > 0
+      ? `Puede usar la IA ${e.creditos} veces más (cada paso que lee, resume o escribe con IA gasta una).`
+      : "Se le acabaron los usos de IA: los pasos que usan IA no podrán hacerse."));
 
     // 2 - Formulario u otra app: su dirección y un formulario listo para pegar en tu web.
     if (e.enlace && ["formulario", "webhook"].includes(e.disparador)) {

@@ -7,7 +7,7 @@ import { seccionEscaparate, tarjetaBienvenida } from "./escaparate";
 import { seccionReto } from "./reto";
 import { abrirJugador } from "../jugador";
 import { GENERO_NOMBRE, GIROS, PLANTILLAS, type Plantilla } from "../plantillas-datos";
-import { ICONOS, abrir, aviso, crearChispa, h, imagenChispa, svg, type Pose, type VistaHecha, fotoGenero } from "../ui";
+import { ICONOS, PRECIO_A_MEDIDA, abrir, aviso, crearChispa, h, imagenChispa, svg, type Pose, type VistaHecha, fotoGenero } from "../ui";
 import { mensajeError } from "../errores";
 import { encaja, nuevos, type Tipo } from "../catalogo";
 import { USOS, infoUso, type Uso } from "../usos";
@@ -19,7 +19,7 @@ import { compositorCreacion, selectorFormatos, type FormatoMenu } from "./crear"
 import type { Formato } from "../api";
 
 /** Juego a medida (estudio, sin plantilla): precio orientativo; el de verdad lo pone el servidor (pricing.game_libre). */
-const PRECIO_LIBRE = 150;
+const PRECIO_LIBRE = PRECIO_A_MEDIDA;
 
 // Dos engranajes de latón engranados (el pequeño gira al revés y más deprisa).
 const DIENTES = (n: number, r: number) => Array.from({ length: n }, (_, i) =>

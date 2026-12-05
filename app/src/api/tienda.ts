@@ -96,9 +96,10 @@ export function supaTienda(con: Conexion): ApiTienda {
     },
 
     async precios() {
-      const { data } = await con.sb.from("pricing").select("kind,credits");
+      // Solo lo que está a la venta: lo apagado no se enseña con un precio que luego no se puede pagar.
+      const { data } = await con.sb.from("pricing").select("kind,credits,enabled");
       const out: Record<string, number> = {};
-      for (const r of (data ?? []) as { kind: string; credits: number }[]) out[r.kind] = r.credits;
+      for (const r of (data ?? []) as { kind: string; credits: number; enabled: boolean }[]) if (r.enabled !== false) out[r.kind] = r.credits;
       return out;
     },
 

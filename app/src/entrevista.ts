@@ -61,6 +61,9 @@ export function crearEntrevista(): Entrevista {
   const valores: Record<string, string> = { orientacion: "Vertical", publico: "Para todos" };
   let aviso: (() => void) | null = null;
   const lista = h("div", { class: "entrevista" });
+  // Lo que ya tiene respuesta por defecto o es opcional va plegado: a la vista, solo lo imprescindible.
+  const afinar = h("details", { class: "entrevista-afinar" },
+    h("summary", {}, "Afinar más (opcional)", h("small", { class: "muted" }, "Música y voces, orientación, público y juegos parecidos")));
   const controles = new Map<string, { botones: HTMLButtonElement[]; campo: HTMLInputElement | null }>();
   PREGUNTAS.forEach((p, i) => {
     const chips = h("div", { class: "chips desliza", role: "group", "aria-label": p.texto });
@@ -83,11 +86,12 @@ export function crearEntrevista(): Entrevista {
       for (const x of botones) x.setAttribute("aria-pressed", String(x.textContent === campo.value.trim()));
       aviso?.();
     });
-    lista.append(h("div", { class: "pregunta" },
+    (p.cerrada || p.opcional ? afinar : lista).append(h("div", { class: "pregunta" },
       h("p", { class: "pregunta-texto" }, h("span", { class: "pregunta-num" }, String(i + 1)), p.texto),
       p.ayuda ? h("p", { class: "muted small" }, p.ayuda) : "",
       chips, campo ?? ""));
   });
+  lista.append(afinar);
   return {
     el: lista,
     valores: () => Object.fromEntries(Object.entries(valores).filter(([, v]) => v.trim()).map(([k, v]) => [k, v.trim().slice(0, 300)])),

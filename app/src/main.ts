@@ -23,7 +23,7 @@ const CARTELES: Partial<Record<Vista, [string, string, Pose]>> = {
   galeria: ["Juega gratis", "Juegos que la comunidad ha fabricado. Toca uno y juega al momento.", "jugando"],
   juegos: ["Tu estudio", "Todo lo que has creado: juegos, apps, webs, canciones, vídeos, cuentos y más, listo para usar, cambiar y publicar.", "trabajando"],
   lanzadera: ["Despega tu juego", "Probadores para tu juego: os ayudáis a cumplir lo que pide Google.", "cohete"],
-  tuercas: ["Tienda", "Tuercas para fabricar y cambiar tus juegos, y planes para no pensar en el saldo.", "tuercas"],
+  tuercas: ["Tienda", "Tuercas para crear y cambiar lo que quieras, y planes para no pensar en el saldo.", "tuercas"],
   cuenta: ["Tu cuenta", "Tu perfil de creador, tus logros y tus ajustes.", "ganando"],
 };
 
@@ -123,7 +123,7 @@ async function arrancar(): Promise<void> {
   const contenido = h("main", { id: "contenido" });
   const tabs = h("nav", { class: "tabbar", "aria-label": "Principal" });
   const barra = h("header", { class: "topbar" },
-    h("div", { class: "logo" }, svg(MARCA), h("b", {}, "Orquestador"), h("span", {}, "taller de juegos")),
+    h("div", { class: "logo" }, svg(MARCA), h("b", {}, "Orquestador"), h("span", {}, "crea con IA")),
     tuercasEl);
   const banda = api.demo
     ? h("div", { class: "demo-band" }, "Modo demostración: todo simulado, nada se cobra")

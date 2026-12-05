@@ -107,12 +107,17 @@ export function vistaEntrar(app: App): VistaHecha {
     estado.textContent = "";
   });
 
-  // Mosaico de portadas ilustradas: de un vistazo, qué tipo de juegos salen de aquí.
+  // Mosaico de lo que sale de aquí: portadas de juegos y creaciones de verdad hechas con la fábrica
+  // (el cómic de Lía, «Masa Madre» y el cuento; public/entrada).
   const mosaico = h("div", { class: "mosaico-entrar", "aria-hidden": "true" });
-  for (const id of ["plataformas", "rpg", "reino", "royale", "carreras", "supervivencia"]) mosaico.append(fotoGenero(id, { width: "120", height: "213" }));
+  for (const id of ["plataformas", "comic", "rpg", "cancion", "reino", "cuento"]) {
+    mosaico.append(["comic", "cancion", "cuento"].includes(id)
+      ? h("img", { src: `entrada/${id}.webp`, alt: "", loading: "lazy", decoding: "async", width: "120", height: "173" })
+      : fotoGenero(id, { width: "120", height: "213" }));
+  }
   const portada = h("header", { class: "portada-entrar" }, mosaico,
-    h("h1", {}, "Tu juego, fabricado con palabras"),
-    h("p", {}, "Cuéntale tu idea a Chispa y la fábrica hace el juego entero: niveles, arte, música y listo para Google Play."),
-    h("ol", { class: "pasos-entrar" }, h("li", {}, "Describe tu idea"), h("li", {}, "Mira el diseño gratis"), h("li", {}, "Juega y publícalo")));
+    h("h1", {}, "Lo que imagines, fabricado con palabras"),
+    h("p", {}, "Cuéntale tu idea a Chispa y la fábrica lo hace entero: juegos, apps, webs, canciones, vídeos, cuentos y cómics."),
+    h("ol", { class: "pasos-entrar" }, h("li", {}, "Describe tu idea"), h("li", {}, "Mira cómo se monta"), h("li", {}, "Úsalo y publícalo")));
   return { el: h("div", { class: "wrap-inner" }, portada, chispa.el, paso1, paso2, estado) };
 }

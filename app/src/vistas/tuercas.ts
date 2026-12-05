@@ -4,7 +4,7 @@
 import type { App } from "../main";
 import { motivoTuercas, type EstadoTienda, type Invitacion, type MisGanancias, type Periodo, type ProductoTienda } from "../api";
 import { compartirEnlace } from "../compartir";
-import { ICONOS, aviso, bloqueError, h, svg, type VistaHecha } from "../ui";
+import { ICONOS, PRECIO_A_MEDIDA, aviso, bloqueError, h, svg, type VistaHecha } from "../ui";
 import { mensajeError } from "../errores";
 
 export function vistaTuercas(app: App): VistaHecha {
@@ -19,7 +19,7 @@ export function vistaTuercas(app: App): VistaHecha {
       h("div", { class: "sheet-head" }, h("h2", {}, "Saldo")),
       h("div", { class: "balance" }, svg(ICONOS.tuerca), saldo),
       h("p", { class: "muted", style: "text-align:center" },
-        `Un juego completo cuesta ${app.precio} tuercas. ` + (juegos > 0 ? `Te llega para ${juegos}.` : "Aún no te llega para uno.")));
+        `Un juego con plantilla cuesta ${app.precio} tuercas; a medida, ${PRECIO_A_MEDIDA}. ` + (juegos > 0 ? `Te llega para ${juegos}.` : "Aún no te llega para uno.")));
     raiz.replaceChildren(cabecera, h("section", { class: "sheet" }, h("p", { class: "muted" }, "Cargando la tienda...")));
     let t: EstadoTienda;
     try {
@@ -38,12 +38,15 @@ export function vistaTuercas(app: App): VistaHecha {
   // Cuánto cuesta cada cosa (de la tabla de precios del servidor): sin sorpresas.
   function seccionPrecios(): HTMLElement {
     const cuerpo = h("div", {}, h("p", { class: "muted small" }, "Cargando precios..."));
-    const sec = h("details", { class: "sheet plegable" }, h("summary", {}, h("h2", {}, "¿Cuánto cuesta cada cosa?")), cuerpo);
-    const que: [string, string][] = [["game", "Un juego completo"], ["game_change", "Un cambio (según lo que cambie; Chispa te dice el precio antes)"],
-      ["game_mod", "Que Chispa programe algo nuevo"], ["game_restore", "Volver a una versión anterior"], ["game_marketing", "3 vídeos de promoción"]];
+    const sec = h("details", { class: "sheet plegable" }, h("summary", {}, h("h2", {}, "¿Cuánto cuesta cada cosa?"), svg(ICONOS.abajo)), cuerpo);
+    const que: [string, string][] = [["game", "Un juego con plantilla"], ["game_change", "Un cambio (según lo que cambie; Chispa te dice el precio antes)"],
+      ["game_mod", "Que Chispa programe algo nuevo"], ["game_restore", "Volver a una versión anterior"], ["game_marketing", "3 vídeos de promoción"],
+      ["game_pc", "Versión para PC (Windows, Linux y web)"], ["creacion_web", "Una web"], ["creacion_app", "Una app"],
+      ["creacion_android", "Tu app en Google Play"], ["creacion_cancion", "Una canción"], ["creacion_video", "Un vídeo"],
+      ["creacion_libro", "Un cuento ilustrado"], ["creacion_comic", "Un cómic"], ["creacion_flujo", "Una automatización"]];
     void app.api.precios().then((pr) => {
       cuerpo.replaceChildren(h("ul", { class: "gan-movs" }, ...que.filter(([k]) => k === "game_change" || pr[k] !== undefined).map(([k, txt]) => h("li", {},
-        h("span", {}, txt), h("span", { class: "muted" }, k === "game_change" ? "variable" : `${pr[k]} tuercas`)))),
+        h("span", {}, txt), h("span", { class: "muted" }, k === "game_change" ? "variable" : pr[k] === 0 ? "gratis" : `${pr[k]} tuercas`)))),
         h("p", { class: "muted small" }, "Si algo no sale, te devolvemos las tuercas solas. Nunca se cobra sin que digas que sí."));
     }).catch(() => cuerpo.replaceChildren(h("p", { class: "muted small" }, "No se pudieron cargar los precios.")));
     return sec;
@@ -52,7 +55,7 @@ export function vistaTuercas(app: App): VistaHecha {
   // En qué se han ido (y de dónde han venido) las tuercas: cada gasto con su juego o cambio.
   function seccionMovimientos(): HTMLElement {
     const cuerpo = h("div", { "aria-live": "polite" }, h("p", { class: "muted small" }, "Cargando..."));
-    const sec = h("details", { class: "sheet plegable" }, h("summary", {}, h("h2", {}, "Tus movimientos de tuercas")), cuerpo);
+    const sec = h("details", { class: "sheet plegable" }, h("summary", {}, h("h2", {}, "Tus movimientos de tuercas"), svg(ICONOS.abajo)), cuerpo);
     void app.api.movimientos().then((ms) => {
       if (!ms.length) { cuerpo.replaceChildren(h("p", { class: "muted small" }, "Aún no hay movimientos.")); return; }
       const fecha = (iso: string) => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
@@ -240,7 +243,7 @@ export function vistaTuercas(app: App): VistaHecha {
         g.por_juego.length ? h("ul", { class: "gan-juegos" }, ...g.por_juego.slice(0, 5).map((x) => h("li", {}, h("span", {}, x.titulo), h("span", { class: "muted" }, `${x.anuncios}`)))) : h("span"),
         h("div", { class: "btn-row" }, pasar, cobrar), formulario,
         h("p", { class: "muted small" }, `En tuercas te llevas ${g.tuercas_por_euro} por cada euro (comprándolas son unas 70).`),
-        g.movimientos.length ? h("details", { class: "plegable" }, h("summary", {}, h("h3", {}, "Movimientos")),
+        g.movimientos.length ? h("details", { class: "plegable" }, h("summary", {}, h("h3", {}, "Movimientos"), svg(ICONOS.abajo)),
           h("ul", { class: "gan-movs" }, ...g.movimientos.map((m) => h("li", {},
             h("span", {}, nombres[m.tipo] ?? m.tipo, m.nota ? h("span", { class: "muted small" }, ` · ${m.nota}`) : ""),
             h("span", { class: m.cent >= 0 ? "ok" : "muted" }, `${m.cent >= 0 ? "+" : ""}${euros(m.cent)}${m.tuercas ? ` → ${m.tuercas} tuercas` : ""}`))))) : h("span"));

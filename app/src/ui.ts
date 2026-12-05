@@ -157,6 +157,9 @@ export function hace(fechaIso: string): string {
   return new Date(fechaIso).toLocaleDateString("es-ES", { day: "numeric", month: "short" });
 }
 
+// Lo que cuesta un juego a medida (Chispa programa un género nuevo); el de plantilla viene del servidor.
+export const PRECIO_A_MEDIDA = 150;
+
 export interface VistaHecha {
   el: HTMLElement;
   limpiar?: () => void;

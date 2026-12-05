@@ -154,10 +154,13 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       }
     }
     const cuerpo = entradas.length ? tarjetas : h("div", { class: "empty" },
-      h("p", {}, "Todavía no has fabricado ningún juego."),
-      h("div", { class: "vacio-ideas", "aria-hidden": "true" }, ...["plataformas", "puzle", "horda"].map((id) => fotoGenero(id, { width: "96", height: "170" }))),
+      h("p", {}, "Todavía no has creado nada. Aquí aparecerá todo lo que hagas."),
+      h("div", { class: "vacio-ideas", "aria-hidden": "true" },
+        fotoGenero("plataformas", { width: "96", height: "170" }),
+        h("img", { src: "entrada/comic.webp", alt: "", loading: "lazy", width: "96", height: "139" }),
+        h("img", { src: "entrada/cancion.webp", alt: "", loading: "lazy", width: "96", height: "139" })),
       h("div", { style: "height:12px" }),
-      h("button", { class: "btn btn-brass", onclick: () => app.ir("taller") }, "Ir al taller"));
+      h("button", { class: "btn btn-brass", onclick: () => app.ir("taller") }, "Crear algo"));
     // 2 - Con juegos ya hechos: invitar al siguiente (lo que más hace volver a la app).
     const siguiente = entradas.length ? h("section", { class: "sheet siguiente" },
       h("div", { class: "sheet-head" }, h("h2", {}, "Tu próximo juego")),

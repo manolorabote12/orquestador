@@ -49,7 +49,11 @@ export function seccionEscaparate(app: App): HTMLElement {
   function tarjeta(j: JuegoEscaparate): HTMLElement {
     const f = app.api.archivosEscaparate(j);
     const icono = h("img", { class: "esc-icono", alt: "", loading: "lazy", src: f.icono });
-    icono.addEventListener("error", () => { icono.style.visibility = "hidden"; });
+    // Sin icono (aún no subido o falla la red): la portada ilustrada de su tipo de juego, no una caja vacía.
+    icono.addEventListener("error", () => {
+      if (j.genero && !icono.src.includes("generos")) icono.src = `generos_arte/${j.genero}.webp`;
+      else icono.style.visibility = "hidden";
+    });
     const jugar = h("button", { class: "esc-jugar", type: "button", "aria-label": `Jugar a ${j.titulo}` }, icono,
       h("strong", {}, j.titulo), h("span", { class: "muted small" }, [GENERO[j.genero] ?? "", j.autor].filter(Boolean).join(" · ")),
       h("span", { class: "small" }, `▶ ${j.jugadas}`));
