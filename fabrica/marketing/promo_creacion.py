@@ -395,6 +395,10 @@ def clips(c: dict, plan: dict, a: dict, carpeta: Path, tmp: Path) -> list[Path]:
 		d = _dur(a["video"])
 		cuerpos.append(_vertical_de(a["video"], 0, min(15.0, d), tmp / "c1.mp4"))
 		cuerpos.append(_vertical_de(a["video"], max(0.0, d / 2 - 6), min(12.0, d), tmp / "c2.mp4"))
+	elif fmt == "cancion" and a.get("video") and a.get("audio"):
+		## Con videoclip (5 dic): los dos trozos más fuertes de la canción, con sus imágenes animadas.
+		for t0 in ventanas_fuertes(a["audio"], 15.0, 2):
+			cuerpos.append(_vertical_de(a["video"], t0, 15.0, tmp / f"c{len(cuerpos) + 1}.mp4"))
 	elif fmt == "cancion" and a.get("audio"):
 		ini = ventanas_fuertes(a["audio"], 15.0, 2)
 		for k, t0 in enumerate(ini):

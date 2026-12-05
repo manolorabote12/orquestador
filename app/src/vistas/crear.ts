@@ -1066,7 +1066,7 @@ function panelYoutube(app: App, p: Proyecto): HTMLElement {
 
 // ------------------------------------------------------------------ piloto de marketing (30 nov)
 
-const FORMATOS_PROMO: Formato[] = ["video", "cancion", "libro", "comic", "web", "app"];
+const FORMATOS_PROMO: Formato[] = ["video", "cancion", "libro", "comic", "web", "app", "obra", "arte"];
 /** Dónde se publica cada red (se abre en otra pestaña; nunca publicamos por la persona). */
 const WEB_RED: Record<string, string> = {
   tiktok: "https://www.tiktok.com/upload", instagram: "https://www.instagram.com/", youtube_shorts: "https://studio.youtube.com/",

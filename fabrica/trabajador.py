@@ -410,7 +410,7 @@ def _bajar_referencia(sb: Supabase, usuario: str, proyecto_id: str, proyecto: Pa
 	img.convert("RGBA").save(destino, "PNG")
 
 
-FORMATOS_PROMO = ("video", "cancion", "libro", "comic", "web", "app")
+FORMATOS_PROMO = ("video", "cancion", "libro", "comic", "web", "app", "obra", "arte")
 
 
 def atender_promo(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
@@ -443,6 +443,16 @@ def atender_promo(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		elif fmt == "cancion":
 			a["principal"] = bajar(f.get("portada"), "portada.jpg")
 			a["audio"] = bajar(f.get("audio"), "audio.mp3")
+			clip = f.get("videoclip") if isinstance(f.get("videoclip"), dict) else {}
+			if clip.get("video"):
+				a["video"] = bajar(clip["video"], "videoclip.mp4")
+		elif fmt == "obra":
+			a["principal"] = bajar(f.get("portada"), "portada.jpg")
+			a["imagenes"] = [a["principal"]] if a.get("principal") else []
+		elif fmt == "arte":
+			vs = [p for p in (bajar(r, f"var_{k}.png") for k, r in enumerate((f.get("variantes") or [])[:4])) if p]
+			a["principal"] = vs[0] if vs else bajar(f.get("portada"), "portada.png")
+			a["imagenes"] = vs
 		elif fmt == "comic":
 			pags = [p for p in (bajar(r, f"pag_{k:02d}.jpg") for k, r in enumerate((f.get("paginas_img") or [])[:6])) if p]
 			a["principal"] = bajar(f.get("portada"), "portada.jpg") or (pags[0] if pags else None)
