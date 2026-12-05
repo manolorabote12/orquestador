@@ -174,6 +174,7 @@ class EstudioApp(estudio_web.EstudioWeb):
 		self.pruebas_necesarias = ("web", "bots", "datos")
 		self.texto_inicio = "Estoy pensando tu app: para quién es, sus pantallas, sus datos y su estilo"
 		self.max_turnos = max(self.max_turnos, 140)
+		self.formato_tipo = "app"
 
 	def _ruta(self, r: str, escribir: bool = False) -> Path:
 		ruta = super()._ruta(r, escribir)

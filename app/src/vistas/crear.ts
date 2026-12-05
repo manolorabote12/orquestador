@@ -147,6 +147,23 @@ interface Pregunta {
 }
 
 type Definicion = { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] };
+// Tipos de web y de app (5 dic): los mismos que fabrica/web/tipos.py, que da a cada uno su oficio.
+export const TIPOS_WEB = [
+  "Negocio local", "Restaurante o bar", "Tienda online", "Portfolio", "Blog o revista",
+  "Landing de producto", "Evento o boda", "Academia o cursos", "Inmobiliaria", "Clínica o salud",
+  "Gimnasio o entrenador", "Hotel o casa rural", "Asociación u ONG", "Música o artista", "Videojuego",
+  "Currículum personal", "Despacho profesional", "Taller o reformas", "Belleza y peluquería", "Turismo y guías",
+  "Ocio y entretenimiento", "Finanzas y seguros", "Energía y placas solares",
+];
+export const TIPOS_APP = [
+  "Reservas y citas", "Calendario y agenda", "Finanzas personales", "Hábitos gamificados", "Fitness y entrenamiento",
+  "Tienda y pedidos", "Red social o comunidad", "Gestión de equipo o tareas", "Educativa o cursos", "Quiz y trivial",
+  "Diario o notas", "Recetas y cocina", "Viajes y planes", "Inventario y almacén", "Clientes y presupuestos",
+  "Eventos y entradas", "Energía y consumo", "Salud y bienestar", "Mascotas", "Encuestas y votaciones",
+  "Marketplace de segunda mano", "Asistente con IA", "Juego de ocio sencillo",
+];
+const IDIOMAS_WEB = ["Español", "Inglés", "Francés", "Alemán", "Italiano", "Portugués", "Catalán", "Euskera", "Gallego"];
+
 const PREGUNTAS_EXTRA: Partial<Record<Formato, Definicion>> = {};
 const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic" | "obra" | "arte" | "podcast">, Definicion> = {
   web: {
@@ -156,8 +173,12 @@ const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic"
     chispa: "Cuéntame el negocio o proyecto. Hago la web entera, la pruebo en móvil y ordenador y te la dejo lista para subir.",
     preguntas: [
       { id: "nombre", texto: "Nombre", libre: true, ejemplo: "Panadería Lua" },
+      { id: "tipo", texto: "¿Qué tipo de web?", opciones: TIPOS_WEB },
       { id: "accion", texto: "¿Qué tiene que hacer quien entra?", opciones: ["Llamar o escribir", "Reservar", "Comprar", "Pedir presupuesto", "Descargar algo", "Conocerte", "Apuntarse", "Ver mi trabajo", "Donar", "Venir a un evento"] },
       { id: "estilo", texto: "¿Cómo te imaginas el estilo?", opciones: ["Cálido y artesano", "Elegante", "Moderno y limpio", "Divertido y colorido", "Serio y profesional", "Minimalista", "Lujoso", "Natural y orgánico", "Retro", "Tecnológico", "Oscuro y elegante", "Juvenil", "Editorial (como una revista)", "Rústico", "Infantil"] },
+      { id: "extras", texto: "¿Qué más lleva?", varias: true, opcional: true, opciones: ["Galería", "Carrito de compra", "Calculadora o simulador", "Cuenta atrás",
+        "Preguntas frecuentes", "Blog o noticias", "Mapa de cómo llegar", "Animaciones llamativas", "Modo oscuro"] },
+      { id: "idiomas", texto: "Idiomas", varias: true, opcional: true, cerrada: true, ayuda: "Si eliges varios, la web lleva su selector de idioma.", opciones: IDIOMAS_WEB },
       { id: "datos", texto: "Datos reales para la web", ayuda: "Teléfono, dirección, horario, precios… Solo pongo lo que me digas: nada inventado.", libre: true, opcional: true, ejemplo: "WhatsApp 600 000 000 · Calle Real 12, Granada · L-S 6:30-14:30" },
     ],
   },
@@ -168,9 +189,12 @@ const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic"
     chispa: "Dime qué tiene que resolver. La hago con cuentas, datos en la nube y su panel; unos bots la usan entera antes de dártela.",
     preguntas: [
       { id: "nombre", texto: "Nombre", libre: true, ejemplo: "Pádel Albuñán" },
+      { id: "tipo", texto: "¿Qué tipo de app?", opciones: TIPOS_APP },
       { id: "para_quien", texto: "¿Para quién es?", opciones: ["Mis clientes", "Mi equipo o socios", "Mis alumnos", "Mi familia", "Cualquiera", "Solo para mí"] },
       { id: "datos", texto: "¿Qué ve cada persona?", cerrada: true, opciones: ["Cada uno lo suyo (privado)", "Todos comparten lo mismo", "Mezcla: algo privado y algo público"] },
-      { id: "extras", texto: "¿Qué más lleva?", varias: true, opcional: true, opciones: ["IA dentro", "Fotos y archivos", "Cobrar suscripción o pagos", "Avisos por correo", "Calendario y citas", "Mapa", "Chat entre usuarios", "Ranking o puntos"] },
+      { id: "extras", texto: "¿Qué más lleva?", varias: true, opcional: true, opciones: ["Gamificación (puntos, rachas, logros)", "Gráficas y estadísticas", "IA dentro", "Fotos y archivos",
+        "Cobrar suscripción o pagos", "Avisos por correo", "Calendario y citas", "Mapa", "Chat entre usuarios", "Ranking", "Modo oscuro", "Funciona sin conexión", "Exportar a Excel (CSV)"] },
+      { id: "idiomas", texto: "Idiomas", varias: true, opcional: true, cerrada: true, ayuda: "Si eliges varios, la app lleva su selector de idioma.", opciones: IDIOMAS_WEB },
       { id: "estilo", texto: "Estilo", opciones: ["Limpio y sencillo", "Cálido y cercano", "Oscuro y moderno", "Divertido y colorido", "Profesional", "Minimalista", "Lujoso", "Tecnológico", "Retro", "Infantil", "Deportivo", "Natural"] },
     ],
   },

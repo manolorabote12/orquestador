@@ -49,7 +49,7 @@ def main() -> int:
 			pg.locator("button.fmt[data-fmt=app]").click()
 			pg.wait_for_timeout(300)
 			pg.locator(".crear-composer textarea").first.fill("Una app para que los socios de mi club de pádel reserven pista y se apunten a torneos")
-			for q in ("Mi equipo o socios", "Mezcla: algo privado y algo público", "Limpio y sencillo"):
+			for q in ("Reservas y citas", "Mi equipo o socios", "Mezcla: algo privado y algo público", "Limpio y sencillo"):
 				pg.locator(".crear-composer button.chip", has_text=q).first.click()
 			pg.locator(".crear-composer input").first.fill("Pádel Albuñán")
 			pg.screenshot(path=str(sal / "2_app_compositor.png"), full_page=True)
@@ -77,7 +77,7 @@ def main() -> int:
 			pg.locator("button.fmt[data-fmt=web]").click()
 			pg.locator(".crear-composer textarea").first.fill("Web para mi panadería de masa madre: que vean el pan, el horario y que encarguen")
 			pg.locator(".crear-composer input").first.fill("Panadería Lua")
-			for q in ("Llamar o escribir", "Cálido y artesano"):
+			for q in ("Negocio local", "Llamar o escribir", "Cálido y artesano"):
 				pg.locator(".crear-composer button.chip", has_text=q).first.click()
 			pg.locator(".crear-composer .btn-brass").click()
 			pg.locator(".crear-resultado").wait_for(timeout=30000)
