@@ -68,6 +68,19 @@ def main() -> int:
 			fallos.append(f"pack: {len(r3['pack'])} tamaños, impresión {'impresion' in r3}")
 		if len(hechas) - 4 > 9:
 			fallos.append(f"repinta de más: {len(hechas) - 4} imágenes extra")
+		## Con crítico: un tamaño con el texto mal escrito se repinta con otra semilla; se queda el bueno.
+		semillas = []
+		def dib3(prompt, w, h, s):
+			semillas.append((w, h, s))
+			if "logo" not in prompt.lower():
+				fallos.append("el prompt del pack no prohíbe logos")
+			return dibujar(prompt, w, h, s)
+		notas_pack = iter([9, 9, 9, 9] + [3, 8] * 20)
+		ea.crear("miniatura", {}, d / "pack2", {"dibujar": dib3, "revisar": lambda img, q: {"nota": next(notas_pack)}}, llm.Gasto(),
+			plan=dict(p3, plataformas=["x_cabecera"]))
+		extra = semillas[4:]
+		if len(extra) != 2 or extra[0][2] == extra[1][2]:
+			fallos.append(f"no repite el tamaño con el texto mal: {extra}")
 		if ea.plataformas_de({"p": "Cuadrada (Instagram, Facebook, WhatsApp)"}) != ["cuadrada"]:
 			fallos.append(f"nombre exacto mal leído: {ea.plataformas_de({'p': 'Cuadrada (Instagram, Facebook, WhatsApp)'})}")
 		r2 = ea.crear("logo", {}, d / "logo", {"dibujar": dibujar}, llm.Gasto(), plan=LOGO)
