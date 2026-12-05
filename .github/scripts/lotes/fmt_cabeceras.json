@@ -1,0 +1,185 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "fmt_juego_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47000,
+   "recorte": false,
+   "prompt": "wide banner: a magical inventor workbench where a tiny glowing game world with a castle, platforms and coins rises from a golden blueprint, a game controller made of brass",
+   "estilo": "polished premium mobile game key art, painterly 3D render, deep navy blue night with warm brass gold accents and soft cyan glows, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_juego_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47001,
+   "recorte": false,
+   "prompt": "wide banner: a magical inventor workbench where a tiny glowing game world with a castle, platforms and coins rises from a golden blueprint, a game controller made of brass",
+   "estilo": "polished premium mobile game key art, painterly 3D render, deep navy blue night with warm brass gold accents and soft cyan glows, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_app_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47010,
+   "recorte": false,
+   "prompt": "wide banner: floating glass smartphone screens showing abstract colorful app cards, charts and toggles, connected by thin light lines, hovering over a calm desk",
+   "estilo": "sleek modern product key art, glossy glassmorphism 3D render, electric blue and white palette with soft violet highlights, clean studio lighting, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_app_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47011,
+   "recorte": false,
+   "prompt": "wide banner: floating glass smartphone screens showing abstract colorful app cards, charts and toggles, connected by thin light lines, hovering over a calm desk",
+   "estilo": "sleek modern product key art, glossy glassmorphism 3D render, electric blue and white palette with soft violet highlights, clean studio lighting, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_web_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47020,
+   "recorte": false,
+   "prompt": "wide banner: a floating isometric website made of layered glass panels above a small cozy shop street at dusk, a glowing globe and soft network lines",
+   "estilo": "clean premium 3D illustration, teal and emerald palette with soft mint glows and warm window lights, gentle dusk sky, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_web_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47021,
+   "recorte": false,
+   "prompt": "wide banner: a floating isometric website made of layered glass panels above a small cozy shop street at dusk, a glowing globe and soft network lines",
+   "estilo": "clean premium 3D illustration, teal and emerald palette with soft mint glows and warm window lights, gentle dusk sky, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_flujo_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47030,
+   "recorte": false,
+   "prompt": "wide banner: a tidy conveyor of glowing gears, envelopes and documents moving through connected nodes and circuit paths, little robotic arms sorting them",
+   "estilo": "precise isometric 3D render, dark graphite background with lime green and aqua glowing circuit lines, technical and calm, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_flujo_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47031,
+   "recorte": false,
+   "prompt": "wide banner: a tidy conveyor of glowing gears, envelopes and documents moving through connected nodes and circuit paths, little robotic arms sorting them",
+   "estilo": "precise isometric 3D render, dark graphite background with lime green and aqua glowing circuit lines, technical and calm, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_pc_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47040,
+   "recorte": false,
+   "prompt": "wide banner: a gaming desk with a wide curved monitor showing a colorful fantasy game world, mechanical keyboard with glowing keys and a mouse, soft room light",
+   "estilo": "premium hardware key art, 3D render, ultraviolet purple and steel blue palette with RGB rim lights, moody night room, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_pc_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47041,
+   "recorte": false,
+   "prompt": "wide banner: a gaming desk with a wide curved monitor showing a colorful fantasy game world, mechanical keyboard with glowing keys and a mouse, soft room light",
+   "estilo": "premium hardware key art, 3D render, ultraviolet purple and steel blue palette with RGB rim lights, moody night room, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_cancion_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47050,
+   "recorte": false,
+   "prompt": "wide banner: a recording studio at night: a vintage golden microphone, a spinning vinyl record, glowing sound waves and floating music notes",
+   "estilo": "vibrant music album key art, glossy 3D render, deep purple with hot magenta and pink neon glows, bokeh lights, concert atmosphere, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_cancion_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47051,
+   "recorte": false,
+   "prompt": "wide banner: a recording studio at night: a vintage golden microphone, a spinning vinyl record, glowing sound waves and floating music notes",
+   "estilo": "vibrant music album key art, glossy 3D render, deep purple with hot magenta and pink neon glows, bokeh lights, concert atmosphere, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_video_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47060,
+   "recorte": false,
+   "prompt": "wide banner: a cinema set: a film clapperboard, an old movie camera with a bright projector beam full of floating film frames, velvet curtain",
+   "estilo": "cinematic movie poster key art, dramatic 3D render, crimson red and warm amber spotlight palette with dark shadows, film grain, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_video_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47061,
+   "recorte": false,
+   "prompt": "wide banner: a cinema set: a film clapperboard, an old movie camera with a bright projector beam full of floating film frames, velvet curtain",
+   "estilo": "cinematic movie poster key art, dramatic 3D render, crimson red and warm amber spotlight palette with dark shadows, film grain, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_libro_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47070,
+   "recorte": false,
+   "prompt": "wide banner: a giant open storybook whose pages unfold into a tiny watercolor village with a winding path, paper birds and a crescent moon",
+   "estilo": "soft watercolor and gouache children's book illustration, warm cream, peach and honey gold palette with dusky blue shadows, hand painted texture, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_libro_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47071,
+   "recorte": false,
+   "prompt": "wide banner: a giant open storybook whose pages unfold into a tiny watercolor village with a winding path, paper birds and a crescent moon",
+   "estilo": "soft watercolor and gouache children's book illustration, warm cream, peach and honey gold palette with dusky blue shadows, hand painted texture, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_comic_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47080,
+   "recorte": false,
+   "prompt": "wide banner: a dynamic comic book splash scene: bursting halftone explosion shapes, speed lines, a big empty speech balloon and comic panels flying out of an open comic book",
+   "estilo": "bold pop art comic illustration, thick black ink outlines, halftone dots, saturated yellow, red and cyan flat colors, high energy, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_comic_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 47081,
+   "recorte": false,
+   "prompt": "wide banner: a dynamic comic book splash scene: bursting halftone explosion shapes, speed lines, a big empty speech balloon and comic panels flying out of an open comic book",
+   "estilo": "bold pop art comic illustration, thick black ink outlines, halftone dots, saturated yellow, red and cyan flat colors, high energy, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  }
+ ]
+}
