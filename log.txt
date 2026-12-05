@@ -1,0 +1,22 @@
+[diseno] «14.000 años de pan»: miniatura de YouTube, horizontal, con el texto «14.000 AÑOS DE PAN»
+[arte] Pinto la variante 1 de 4
+[arte] Variante 1 de 4
+[arte] Pinto la variante 2 de 4
+[arte] Variante 2 de 4
+[arte] Pinto la variante 3 de 4
+[arte] Variante 3 de 4
+[arte] Pinto la variante 4 de 4
+[arte] Variante 4 de 4
+[arte] Cuatro variantes; la mejor va primero
+[arte] Adapto el diseño: Miniatura de YouTube
+[arte] Adapto el diseño: Historias, Reels, Shorts y TikTok
+[arte] Adapto el diseño: Post de Instagram
+[arte] Adapto el diseño: Cuadrada (Instagram, Facebook, WhatsApp)
+[arte] Adapto el diseño: Cabecera de X
+[arte] Adapto el diseño: Cabecera de LinkedIn
+[arte] Adapto el diseño: Portada de Facebook
+[arte] Adapto el diseño: Banner de Twitch
+[arte] Adapto el diseño: Pin de Pinterest
+[arte] Pack listo: 11 tamaños
+[fin] Lista
+{"youtube_miniatura": "dibujos/arte_pack_pan/pack/youtube_miniatura_1280x720.jpg", "youtube_cabecera": "dibujos/arte_pack_pan/pack/youtube_cabecera_2560x1440.jpg", "vertical": "dibujos/arte_pack_pan/pack/vertical_1080x1920.jpg", "instagram_post": "dibujos/arte_pack_pan/pack/instagram_post_1080x1350.jpg", "cuadrada": "dibujos/arte_pack_pan/pack/cuadrada_1080x1080.jpg", "portada_audio": "dibujos/arte_pack_pan/pack/portada_audio_3000x3000.jpg", "x_cabecera": "dibujos/arte_pack_pan/pack/x_cabecera_1500x500.jpg", "linkedin_cabecera": "dibujos/arte_pack_pan/pack/linkedin_cabecera_1584x396.jpg", "facebook_portada": "dibujos/arte_pack_pan/pack/facebook_portada_1640x624.jpg", "twitch_banner": "dibujos/arte_pack_pan/pack/twitch_banner_1200x480.jpg", "pinterest": "dibujos/arte_pack_pan/pack/pinterest_1000x1500.jpg"}

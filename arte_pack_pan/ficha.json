@@ -1,0 +1,33 @@
+{
+ "titulo": "14.000 años de pan",
+ "tipo": "miniatura de YouTube",
+ "orientacion": "horizontal",
+ "texto": "14.000 AÑOS DE PAN",
+ "pack": {
+  "youtube_miniatura": "Miniatura de YouTube",
+  "youtube_cabecera": "Cabecera de canal de YouTube",
+  "vertical": "Historias, Reels, Shorts y TikTok",
+  "instagram_post": "Post de Instagram",
+  "cuadrada": "Cuadrada (Instagram, Facebook, WhatsApp)",
+  "portada_audio": "Portada de Spotify o pódcast",
+  "x_cabecera": "Cabecera de X",
+  "linkedin_cabecera": "Cabecera de LinkedIn",
+  "facebook_portada": "Portada de Facebook",
+  "twitch_banner": "Banner de Twitch",
+  "pinterest": "Pin de Pinterest"
+ },
+ "papel": "A3",
+ "notas": [
+  null,
+  null,
+  null,
+  null
+ ],
+ "prompts": [
+  "dramatic YouTube thumbnail: a glowing golden sourdough loaf held up like a treasure in front of ancient Egyptian pyramids at sunset, high contrast, vivid colors, big bold white text \"14.000 AÑOS DE PAN\" with black outline on the left side",
+  "dramatic YouTube thumbnail: a split image of a prehistoric flat bread on hot stones on the left and a modern crusty sourdough on the right, glowing arrow between them, big bold yellow text \"14.000 AÑOS DE PAN\" at the top",
+  "dramatic YouTube thumbnail: an astonished baker holding a steaming loaf, flour exploding in the air, warm cinematic light, big bold white text \"14.000 AÑOS DE PAN\" on the right side",
+  "dramatic YouTube thumbnail: a timeline of breads from ancient to modern floating over a dark background with warm spotlights, big bold golden text \"14.000 AÑOS DE PAN\" centered"
+ ],
+ "hecho_con_ia": true
+}
