@@ -121,7 +121,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
         // 1 - Tarjeta con la captura del juego en marcha (si la hay), su tipo y sus giros.
         const giros = (e.giros ?? []).map((id) => GIROS.find((g) => g.id === id)?.nombre ?? id).slice(0, 2);
         if (e.formato) {
-          tarjetas.append(h("button", { class: "game-card creacion-card", onclick: () => void ficha(e.id),
+          tarjetas.append(h("button", { class: "game-card creacion-card", "data-fmt": e.formato, onclick: () => void ficha(e.id),
             "data-buscar": `${e.titulo} ${nombreFormato(e.formato)}`.toLowerCase(), "data-genero": `creacion_${e.formato}` },
             h("img", { class: "game-icon", alt: "", src: `formatos/${e.formato}.webp`, onerror: (ev: Event) => { (ev.target as HTMLElement).style.visibility = "hidden"; } }),
             h("div", { class: "game-card-txt" },

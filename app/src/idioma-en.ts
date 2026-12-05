@@ -5,6 +5,7 @@ export const EN: Record<string, string> = {
   // Cabecera, entrada y pestañas
   "taller de juegos": "game workshop",
   "crea con IA": "create with AI",
+  "¿Qué juego de PC hacemos?": "What PC game shall we make?",
   "Afinar más (opcional)": "Fine-tune (optional)",
   "Música y voces, orientación, público y juegos parecidos": "Music and voices, orientation, audience and similar games",
   "Lo que imagines, fabricado con palabras": "Whatever you imagine, built from words",

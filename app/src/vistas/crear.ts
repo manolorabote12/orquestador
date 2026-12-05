@@ -53,6 +53,14 @@ function iconoFormato(id: FormatoMenu): HTMLElement {
   return caja;
 }
 
+/** Cabecera ilustrada de un formato (public/cabeceras/fmt_<id>.webp, hecha en RunPod: lotes/fmt_cabeceras.json).
+ *  Cada formato tiene su dibujo y su color (styles.css: [data-fmt]); así un vídeo no se parece a una canción. */
+export function cabeceraFormato(id: FormatoMenu, titulo: string, sub?: string, extra?: Node): HTMLElement {
+  return h("header", { class: "fmt-cab", "data-fmt": id, style: `--fmt-cab: url("cabeceras/fmt_${id}.webp")` },
+    h("div", { class: "fmt-cab-txt" }, h("span", { class: "fmt-cab-sello" }, FORMATOS.find((f) => f.id === id)?.nombre ?? ""), h("h2", {}, titulo), sub ? h("p", {}, sub) : ""),
+    extra ?? "");
+}
+
 /** La fila de formatos. alElegir recibe el formato; los «pronto» solo avisan. */
 export function selectorFormatos(alElegir: (f: FormatoMenu) => void, inicial: FormatoMenu = "juego"): { el: HTMLElement; marcar(f: FormatoMenu): void } {
   const botones: HTMLButtonElement[] = [];
@@ -251,11 +259,11 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     h("span", { class: "price" }, svg(ICONOS.tuerca), String(precio))) as HTMLButtonElement;
   const nota = h("p", { class: "muted small crear-nota" });
   const estado = h("p", { class: "status", role: "status" });
-  const form = h("section", { class: "sheet plano composer crear-composer" },
-    h("div", { class: "sheet-head" }, h("h2", {}, def.titulo), cuenta),
+  const form = h("section", { class: "sheet plano composer crear-composer fmt-tema", "data-fmt": formato },
+    cabeceraFormato(formato, def.titulo, info.que, cuenta),
     h("h3", { class: "composer-sub" }, def.idea), idea, caja,
     h("div", { class: "btn-row composer-acciones" }, crear), estado, nota);
-  const vivo = h("section", { class: "sheet crear-vivo", hidden: true, "aria-live": "polite" });
+  const vivo = h("section", { class: "sheet crear-vivo fmt-tema", "data-fmt": formato, hidden: true, "aria-live": "polite" });
   const el = h("div", { class: "crear" }, form, vivo);
 
   idea.addEventListener("input", () => actualizar());
@@ -659,10 +667,12 @@ async function verFlujo(app: App, ruta: string, donde: HTMLElement): Promise<voi
 /** Ficha de una creación en Mis creaciones. */
 export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLElement {
   const r = p.files;
-  const hoja = h("section", { class: "sheet" },
-    h("div", { class: "sheet-head" }, h("h2", {}, nombreFormato(r?.formato)), h("button", { class: "chip", type: "button", onclick: volver }, "Volver")));
+  const hoja = h("section", { class: "sheet fmt-tema ficha-creacion", "data-fmt": r?.formato ?? "juego" },
+    cabeceraFormato((r?.formato ?? "juego") as FormatoMenu, p.titulo, nombreFormato(r?.formato),
+      h("button", { class: "chip fmt-cab-volver", type: "button", onclick: volver }, "Volver")));
   const tarjeta = tarjetaResultado(app, p.titulo, r, p.id);
   tarjeta.querySelector(".btn-encender")?.remove();
+  tarjeta.querySelector(":scope > h3")?.remove();
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
   if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro")) hoja.append(panelYoutube(app, p));

@@ -214,7 +214,7 @@ def main() -> int:
 			pg.locator(".promo-dia.siguiente").scroll_into_view_if_needed()
 			pg.screenshot(path=str(sal / "12b_promo_dia2.png"))
 			## YouTube: el vídeo de la panadería, a su canal (en la demo se conecta al momento)
-			pg.locator(".sheet-head button", has_text="Volver").first.click()
+			pg.locator(".fmt-cab-volver, .sheet-head button", has_text="Volver").first.click()
 			pg.wait_for_timeout(800)
 			pg.locator(".creacion-card", has_text="El pan").first.click()
 			pg.wait_for_timeout(800)
@@ -227,7 +227,7 @@ def main() -> int:
 			if "público" not in pg.locator(".yt-panel").inner_text():
 				fallos.append("YouTube no dice que se subió público")
 			## Google Play para la app del club de pádel: publicar, preparar el .aab y enlazar con la huella de Play
-			pg.locator(".sheet-head button", has_text="Volver").first.click()
+			pg.locator(".fmt-cab-volver, .sheet-head button", has_text="Volver").first.click()
 			pg.wait_for_timeout(800)
 			pg.locator(".creacion-card", has_text="Notas Lua").first.click()
 			pg.wait_for_timeout(800)
@@ -235,7 +235,7 @@ def main() -> int:
 				fallos.append("Google Play no pide publicar antes la app")
 			pg.locator(".crear-resultado button", has_text="Publicar").click()
 			pg.locator(".crear-publicada").wait_for(timeout=8000)
-			pg.locator(".sheet-head button", has_text="Volver").first.click()
+			pg.locator(".fmt-cab-volver, .sheet-head button", has_text="Volver").first.click()
 			pg.wait_for_timeout(800)
 			pg.locator(".creacion-card", has_text="Notas Lua").first.click()
 			pg.wait_for_timeout(800)

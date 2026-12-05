@@ -15,7 +15,7 @@ import { abrirSeccion } from "./juegos";
 import { fanfarria, musica, sonar } from "../sonido";
 import { chispas } from "../efectos";
 import { IDEAS_LISTAS, crearEntrevista } from "../entrevista";
-import { compositorCreacion, selectorFormatos, type FormatoMenu } from "./crear";
+import { cabeceraFormato, compositorCreacion, selectorFormatos, type FormatoMenu } from "./crear";
 import type { Formato } from "../api";
 
 /** Juego a medida (estudio, sin plantilla): precio orientativo; el de verdad lo pone el servidor (pricing.game_libre). */
@@ -509,8 +509,10 @@ export function vistaTaller(app: App): VistaHecha {
   const subIdeas = h("h3", { class: "composer-sub" }, "Ideas para empezar");
   const subTipos = h("h3", { class: "composer-sub" }, "O elige un tipo");
   soloRapido.push(usos, verPrevia, subIdeas, chips, subTipos, rapidos, tipos, mas, destacados);
-  const form = h("section", { class: "sheet plano composer" },
-    h("div", { class: "sheet-head" }, h("h2", {}, "¿Qué juego fabricamos?"), cuenta),
+  const cabJuego = (f: "juego" | "pc") => cabeceraFormato(f, f === "pc" ? "¿Qué juego de PC hacemos?" : "¿Qué juego fabricamos?",
+    f === "pc" ? "Windows, Linux y navegador" : "Para móvil, listo para Google Play", cuenta);
+  const form = h("section", { class: "sheet plano composer fmt-tema", "data-fmt": "juego" },
+    cabJuego("juego"),
     modos, usos, idea, marca, cajaEntrevista,
     h("div", { class: "btn-row composer-acciones" }, verPrevia, fabricar), previaCaja, estado, nota,
     subIdeas, chips, subTipos, rapidos, tipos, mas);
@@ -1039,6 +1041,8 @@ export function vistaTaller(app: App): VistaHecha {
     const esJuego = f === "juego" || f === "pc";
     for (const el of [...zonaJuego, ...raiz.querySelectorAll<HTMLElement>(".solo-sin-fabricar")]) el.hidden = !esJuego;
     if (esJuego) {
+      form.dataset.fmt = f;
+      form.querySelector(":scope > .fmt-cab")?.replaceWith(cabJuego(f));
       chispa.decir(f === "pc"
         ? "¡Juego para el ordenador! Lo hago y, cuando esté, en su ficha → Compartir → «En el ordenador» sacas Windows, Linux y navegador."
         : "¡A por el juego! Cuéntame quién es el héroe y qué hace.", "happy");
