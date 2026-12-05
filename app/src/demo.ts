@@ -605,7 +605,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 90, creacion_app: 180, creacion_cancion: 30, creacion_video: 60, creacion_libro: 50, creacion_comic: 60, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 60 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 90, creacion_app: 180, creacion_cancion: 30, creacion_video: 60, creacion_libro: 50, creacion_comic: 60, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 60, creacion_obra: 80, creacion_arte: 20 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
