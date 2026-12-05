@@ -204,7 +204,7 @@ PREGUNTAS_EXTRA.video = {
   preguntas: [
     { id: "donde", texto: "¿Dónde lo vas a publicar?", cerrada: true, opciones: ["Reels, TikTok o Shorts (vertical)", "YouTube (horizontal)"] },
     { id: "tipo", texto: "¿Qué tipo de vídeo?", opciones: ["Anuncio de mi negocio", "Explicar algo", "Cuento o historia", "Curiosidades", "Receta o tutorial", "Motivación", "Documental", "Historia real", "Terror", "Humor", "Para niños", "Viajes", "Reseña de un producto", "Noticia", "Deporte", "Presentar un evento", "Felicitación"] },
-    { id: "duracion", texto: "¿Cuánto dura?", cerrada: true, ayuda: "Los de más de un minuto son para YouTube y cuestan 140 tuercas.",
+    { id: "duracion", texto: "¿Cuánto dura?", cerrada: true, opcional: true, ayuda: "Si no eliges, hasta 90 s. Los de más de un minuto son para YouTube y cuestan 140 tuercas.",
       opciones: ["15-30 s", "30-60 s", "1-2 min", "2-3 min", "3-5 min"] },
     { id: "imagen", texto: "Aspecto", opciones: ["Foto realista", "Cine", "Ilustración", "Animación 3D", "Anime", "Acuarela", "Cómic", "Óleo", "Documental", "Pixel art", "Plastilina", "Recortes de papel", "Dibujo a lápiz", "Neón futurista", "Vintage", "Fantasía épica", "Minimalista"] },
     { id: "voz", texto: "Voz", cerrada: true, opciones: ["Mujer", "Hombre"] },
