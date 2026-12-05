@@ -463,6 +463,13 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
   return caja;
 }
 
+/** La misma fila de descargas en canción, vídeo, cuento y cómic: su título, y cada archivo con su icono. */
+function filaDescargas(...botones: (HTMLElement | "")[]): HTMLElement {
+  const fila = h("div", { class: "chips descargas-chips" }, ...botones);
+  for (const b of fila.querySelectorAll<HTMLElement>(".chip")) if (!b.dataset.sinIcono) b.prepend(svg(ICONOS.descarga));
+  return h("div", { class: "ficha-descargas" }, h("h4", {}, "Descargar"), fila);
+}
+
 function reproductorCancion(app: App, r: Resultado): HTMLElement {
   const caja = h("div", { class: "cancion" });
   const tapa = h("img", { class: "cancion-tapa", alt: "Portada", decoding: "async" }) as HTMLImageElement;
@@ -485,10 +492,10 @@ function reproductorCancion(app: App, r: Resultado): HTMLElement {
     catch { letra.append(h("p", { class: "muted small" }, "No se pudo cargar la letra.")); }
   });
   caja.append(tapa, audio,
-    h("div", { class: "chips" },
-      r.video ? h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video, "El vídeo no está disponible.") }, "Vídeo con la letra") : "",
+    filaDescargas(
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.audio, "El MP3 no está disponible.") }, "MP3"),
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.wav, "El WAV no está disponible.") }, "WAV (calidad máxima)"),
+      r.video ? h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video, "El vídeo no está disponible.") }, "Vídeo con la letra") : "",
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.portada, "La portada no está disponible.") }, "Portada 3000 px")),
     letra,
     h("p", { class: "muted small" }, "Lista para YouTube y para distribuidoras como DistroKid o Amuse (Spotify, Apple Music). Al subirla, marca que está hecha con IA."));
@@ -525,11 +532,12 @@ function tarjetaLibro(app: App, r: Resultado): HTMLElement {
     });
     caja.append(tira);
   }
-  caja.append(h("div", { class: "chips" },
-    ...(r.pdf_imprenta ? [boton("PDF para imprenta", r.pdf_imprenta)] : []), ...(r.cubierta_imprenta ? [boton("Cubierta para imprenta", r.cubierta_imprenta)] : []),
-    boton("EPUB (Kindle y tiendas)", r.epub),
+  caja.append(filaDescargas(
+    boton("PDF", r.pdf), boton("EPUB (Kindle y tiendas)", r.epub),
     ...(r.cbz ? [boton("CBZ (lectores de cómic)", r.cbz)] : []),
-    ...(r.video ? [boton("Vídeo-cuento", r.video)] : []), boton("Portada", r.portada)));
+    ...(r.video ? [boton("Vídeo-cuento", r.video)] : []),
+    ...(r.pdf_imprenta ? [boton("PDF para imprenta", r.pdf_imprenta)] : []), ...(r.cubierta_imprenta ? [boton("Cubierta para imprenta", r.cubierta_imprenta)] : []),
+    boton("Portada", r.portada)));
   caja.append(h("p", { class: "muted small" },
     esComic
       ? `${r.paginas ? r.paginas + " páginas" : ""}${r.vinetas ? `, ${r.vinetas} viñetas` : ""}. El CBZ lo abren los lectores de cómic (Panels, YACReader, CDisplayEx) y el EPUB, Kindle y Apple Books. Al publicarlo, declara que el guion y los dibujos están hechos con IA.`
@@ -589,9 +597,10 @@ function reproductorVideo(app: App, r: Resultado): HTMLElement {
     try { guion.append(h("pre", {}, (await (await fetch(await app.api.url(r.guion))).text()).trim())); }
     catch { guion.append(h("p", { class: "muted small" }, "No se pudo cargar el guion.")); }
   });
+  copiar.dataset.sinIcono = "1";
   caja.append(video,
-    h("div", { class: "chips" },
-      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video, "El vídeo no está disponible.") }, "Descargar MP4"),
+    filaDescargas(
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video, "El vídeo no está disponible.") }, "MP4"),
       h("button", { class: "chip", type: "button", onclick: abrirRuta(r.miniatura, "La miniatura no está disponible.") }, "Miniatura"),
       copiar),
     guion,

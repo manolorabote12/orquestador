@@ -1458,7 +1458,7 @@ details.faq > p { margin: 0 2px 14px; }
 .cancion { display: grid; gap: 10px; justify-items: stretch; }
 .cancion-tapa { width: min(320px, 100%); aspect-ratio: 1; object-fit: cover; border-radius: 12px; justify-self: center; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45); }
 .cancion-audio { width: 100%; }
-.cancion-letra summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--brass-hi); }
+.cancion-letra summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--fa2, var(--brass-hi)); }
 .cancion-letra pre { white-space: pre-wrap; font-family: var(--body); line-height: 1.6; margin: 0; padding: 12px; border-radius: 10px; background: rgba(232, 240, 250, 0.04); }
 
 /* Vídeo narrado (30 nov) */
@@ -1602,3 +1602,11 @@ details.faq > p { margin: 0 2px 14px; }
   background: var(--brass); color: var(--paper-deep); font-weight: 800; font-size: 12px; }
 .guia-primera li strong { color: var(--ink); display: block; }
 .guia-cerrar { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-dim); }
+
+/* Fila de descargas igual en todas las fichas. */
+.ficha-descargas { display: grid; gap: 6px; margin: 10px 0 4px; justify-self: stretch; width: 100%; text-align: left; }
+.descargas-chips { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 6px; }
+.descargas-chips .chip { white-space: nowrap; }
+.ficha-descargas h4 { margin: 0; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; color: var(--fa2, var(--ink-dim)); }
+.descargas-chips .chip { display: inline-flex; align-items: center; gap: 6px; }
+.descargas-chips .chip svg { width: 15px; height: 15px; flex: none; }

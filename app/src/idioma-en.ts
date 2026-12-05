@@ -5,6 +5,7 @@ export const EN: Record<string, string> = {
   // Cabecera, entrada y pestañas
   "taller de juegos": "game workshop",
   "crea con IA": "create with AI",
+  "Descargar": "Download",
   "Elige": "Pick", "qué crear": "what to make", "Cuéntalo": "Describe it", "con tus palabras": "in your own words",
   "Mira": "Watch", "cómo se monta y úsalo": "it come together, then use it", "Cerrar la guía": "Close the guide",
   "Escucha una canción hecha aquí": "Listen to a song made here", "Mira un vídeo hecho aquí": "Watch a video made here",
