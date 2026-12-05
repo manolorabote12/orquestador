@@ -18,8 +18,17 @@ from cancion import estudio_cancion as ec  # noqa: E402
 
 
 def main() -> int:
-	c = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
-	out = Path(sys.argv[2])
+	lote = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+	## Varios géneros de una vez (5 dic): {"canciones": [{...}, ...]} -> una carpeta por canción.
+	if "canciones" in lote:
+		fallos = 0
+		for i, c in enumerate(lote["canciones"]):
+			fallos += una(c, Path(sys.argv[2]) / f"{i + 1:02d}_{c.get('id', 'cancion')}")
+		return 1 if fallos == len(lote["canciones"]) else 0
+	return una(lote, Path(sys.argv[2]))
+
+
+def una(c: dict, out: Path) -> int:
 	out.mkdir(parents=True, exist_ok=True)
 	cli = hacer_cliente(os.environ["ORQ_COMFY"])
 	if hasattr(cli, "timeout"):

@@ -1,0 +1,84 @@
+{
+ "canciones": [
+  {
+   "id": "jazz",
+   "titulo": "Late Night Coffee",
+   "idioma": "en",
+   "etiquetas": "smooth jazz, upright bass, brushed drums, warm piano, muted trumpet, male crooner vocals, intimate, late night club",
+   "bpm": 92,
+   "tonalidad": "F major",
+   "segundos": 75,
+   "letra": "[verse]\nThe city hums a quiet tune tonight\nthe coffee's warm beneath the yellow light\nyou laugh and every table turns to see\nthe slowest song is playing just for me\n\n[chorus]\nStay a little longer, love\nthe night is young enough\nlet the piano say the rest\nstay a little longer, love\n\n[outro]\nstay a little longer, love"
+  },
+  {
+   "id": "metal",
+   "titulo": "Fuego en la piedra",
+   "idioma": "es",
+   "etiquetas": "heavy metal, distorted electric guitars, double kick drums, powerful clean male vocals, epic, driving bass, guitar solo",
+   "bpm": 150,
+   "tonalidad": "E minor",
+   "segundos": 75,
+   "letra": "[verse]\nRompe el silencio la montaña al despertar\ncadenas viejas que no pueden aguantar\nalzo la voz contra la noche y el temor\ny cada golpe me devuelve el corazón\n\n[chorus]\nFuego en la piedra\nno me vas a apagar\nfuego en la piedra\nvuelvo a levantar\n\n[outro]\nfuego en la piedra"
+  },
+  {
+   "id": "sevillanas",
+   "titulo": "Romero de abril",
+   "idioma": "es",
+   "etiquetas": "sevillanas, flamenco guitar, palmas, castanets, female flamenco vocals, festive, andalusian fair",
+   "bpm": 120,
+   "tonalidad": "A minor",
+   "segundos": 75,
+   "letra": "[verse]\nPor el camino del río\nya viene la primavera\ncon un vestido de lunares\ny una flor en la cadera\n\n[chorus]\nAy romero de abril\nque me lleva la feria\nay romero de abril\nbaila conmigo, morena\n\n[outro]\nbaila conmigo, morena"
+  },
+  {
+   "id": "bachata",
+   "titulo": "Dos velas",
+   "idioma": "es",
+   "etiquetas": "bachata, requinto guitar, bongos, guira, bass, romantic male vocals, smooth, caribbean",
+   "bpm": 128,
+   "tonalidad": "D minor",
+   "segundos": 75,
+   "letra": "[verse]\nDos velas en la mesa y tu silla sin llenar\nel reloj de la cocina no se cansa de contar\nte escribí cien mensajes que no supe mandar\ny esta noche la bachata me ha enseñado a llorar\n\n[chorus]\nVuelve, que las velas se apagan\nvuelve, que la luna te llama\nvuelve antes de que amanezca\nvuelve, que te espera mi alma\n\n[outro]\nvuelve, que te espera mi alma"
+  },
+  {
+   "id": "kpop",
+   "titulo": "Brillo",
+   "idioma": "es",
+   "etiquetas": "k-pop, upbeat dance pop, punchy synths, trap hi-hats, catchy hook, female group vocals, bright, energetic",
+   "bpm": 124,
+   "tonalidad": "C# minor",
+   "segundos": 75,
+   "letra": "[verse]\nLuces en la ciudad, no me puedo quedar\nsubo el volumen y empiezo a bailar\ntodo lo que soñé está a punto de brillar\nhoy nadie me va a parar\n\n[chorus]\nBrillo, brillo, mírame brillar\nbrillo, brillo, no voy a parar\nbrillo, brillo, hasta el final\n\n[outro]\nhasta el final"
+  },
+  {
+   "id": "reggae",
+   "titulo": "Sunny Side",
+   "idioma": "en",
+   "etiquetas": "roots reggae, offbeat guitar skank, deep bass, one drop drums, organ bubble, relaxed male vocals, sunny",
+   "bpm": 76,
+   "tonalidad": "G major",
+   "segundos": 75,
+   "letra": "[verse]\nWake up slow, the morning feeling fine\nthe sea is calling and the sun will shine\nno need to hurry, no need to run\nwe got the whole day under the sun\n\n[chorus]\nLiving on the sunny side\nlet the worries pass on by\nliving on the sunny side\nsmile and let it ride\n\n[outro]\nsmile and let it ride"
+  },
+  {
+   "id": "lofi",
+   "titulo": "Domingo lento",
+   "idioma": "es",
+   "etiquetas": "lo-fi hip hop, dusty drums, mellow electric piano, vinyl crackle, soft female vocals, chill, cozy",
+   "bpm": 80,
+   "tonalidad": "E-flat major",
+   "segundos": 75,
+   "letra": "[verse]\nLa lluvia en la ventana y el té sin terminar\nun libro abierto que no voy a acabar\nla tarde se hace larga y no me importa nada\nme quedo aquí tranquila, envuelta en la manta\n\n[chorus]\nDomingo lento, quédate un rato\nque el mundo espere, que vaya despacio\ndomingo lento\n\n[outro]\ndomingo lento"
+  },
+  {
+   "id": "orquestal",
+   "titulo": "La última luz",
+   "idioma": "es",
+   "etiquetas": "epic orchestral, cinematic strings, french horns, timpani, choir, powerful female soprano vocals, majestic, film score",
+   "bpm": 90,
+   "tonalidad": "D minor",
+   "segundos": 75,
+   "letra": "[verse]\nCuando caiga la última luz\ny se apague el rumor del mar\nlevantaré la voz por ti\ny la noche se irá\n\n[chorus]\nLuz, que nunca se rinde\nluz, que vuelve a nacer\nluz, sobre el horizonte\nluz, al amanecer\n\n[outro]\nal amanecer"
+  }
+ ]
+}
