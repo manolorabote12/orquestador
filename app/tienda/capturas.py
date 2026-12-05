@@ -195,6 +195,8 @@ def main() -> int:
 			b = p.chromium.launch()
 			## En español siempre (la demo enseña lo hecho en español); los titulares van en el idioma pedido.
 			pg = b.new_page(viewport={"width": 390, "height": 760}, device_scale_factor=2, locale="es-ES")
+			## La guía de primera vez ocupa media pantalla: en las capturas, ya vista.
+			pg.add_init_script("try { localStorage.setItem('orq_guia_vista', '1'); } catch (e) {}")
 			pg.on("pageerror", lambda e: errores.append(str(e)))
 			pg.goto(f"http://127.0.0.1:{srv.server_address[1]}/index.html")
 			pg.wait_for_timeout(1000)
