@@ -758,7 +758,7 @@ export class Demo implements Backend {
     this.enMarcha.delete(id);
     t.result = formato === "obra"
       ? { formato, capturas: [], pdf: "demo/obra/libro.pdf", pdf_imprenta: "demo/obra/libro.pdf", cubierta_imprenta: "demo/obra/cubierta_imprenta.pdf",
-        epub: "demo/obra/libro.epub", portada: "demo/obra/portada.jpg", texto: "demo/obra/texto.txt", paginas: 24, palabras: 3100, tipo_libro: "relato",
+        epub: "demo/obra/libro.epub", portada: "demo/obra/portada.jpg", texto: "demo/obra/texto.txt", paginas: 10, palabras: 1788, tipo_libro: "relato",
         resumen: RESUMEN_CREACION[formato] }
       : formato === "arte"
       ? { formato, capturas: [], variantes: [1, 2, 3, 4].map((i) => `demo/arte/variante_${i}.jpg`), impresion: "demo/arte/variante_1.jpg", papel: "A3",
@@ -1901,6 +1901,8 @@ export class Demo implements Backend {
     if (/^demo\/pc\/juego-(windows|linux|web)\.zip$/.test(ruta)) return ruta;
     if (/^demo\/android\/app\.(aab|apk)$/.test(ruta)) return ruta;
     if (/^demo\/comic\/[a-z_0-9]+\.(jpg|pdf|epub)$/.test(ruta)) return ruta;
+    if (/^demo\/(obra|arte)\/[a-z_0-9]+\.(jpg|pdf|epub|txt)$/.test(ruta)) return ruta;
+    if (ruta === "demo/videoclip.mp4") return ruta;
     if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|ficha_libro\.json|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");

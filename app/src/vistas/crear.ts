@@ -642,6 +642,7 @@ function tarjetaArte(app: App, r: Resultado): HTMLElement {
 /** Publicar en Amazon KDP (1 dic): KDP no tiene API, así que es una guía con todo listo para copiar y subir. */
 function guiaKdp(app: App, r: Resultado): HTMLElement {
   const esComic = r.formato === "comic";
+  const esObra = r.formato === "obra";
   const copiar = h("button", { class: "chip", type: "button" }, "Copiar descripción y palabras clave") as HTMLButtonElement;
   copiar.addEventListener("click", async () => {
     if (!r.ficha_libro) return aviso("La ficha no está disponible.");
@@ -654,11 +655,12 @@ function guiaKdp(app: App, r: Resultado): HTMLElement {
   });
   const pasos = [
     "Entra en kdp.amazon.com con tu cuenta de Amazon y rellena una vez tus datos de cobro e impuestos.",
-    `Pulsa «Crear» → «eBook Kindle». Pega el título, la descripción y las 7 palabras clave (botón de abajo) y elige la categoría ${esComic ? "«Cómics y novelas gráficas»" : "«Infantil»"}.`,
+    `Pulsa «Crear» → «eBook Kindle». Pega el título, la descripción y las 7 palabras clave (botón de abajo) y elige la categoría ${esComic ? "«Cómics y novelas gráficas»" : esObra ? "que encaje (Literatura y ficción, Poesía, Cocina, Autoayuda, Juvenil...)" : "«Infantil»"}.`,
     "En «Contenido generado por IA» marca que sí: texto e imágenes. Amazon lo pide y no te penaliza por decirlo.",
     "Manuscrito: sube el EPUB. Portada: sube la imagen de portada. Mira la vista previa antes de seguir.",
     "Precio: entre 2,99 y 9,99 € te da el 70 % de cada venta. Publica: tarda hasta 72 horas en salir.",
-    ...(r.pdf_imprenta ? ["Tapa blanda: «Crear» → «Tapa blanda». Medida 8,5 × 11\", interior a color estándar, papel blanco, «con sangrado», acabado brillo. Sube el PDF para imprenta y la cubierta para imprenta. Pide una copia de prueba antes de publicar."] : []),
+    ...(esObra ? ["Tapa blanda: «Crear» → «Tapa blanda». Medida 6 × 9\", interior en blanco y negro y papel crema (si lleva ilustraciones, color y papel blanco), «sin sangrado», acabado mate. Sube el PDF del libro y la cubierta para imprenta. Pide una copia de prueba antes de publicar."]
+      : r.pdf_imprenta ? ["Tapa blanda: «Crear» → «Tapa blanda». Medida 8,5 × 11\", interior a color estándar, papel blanco, «con sangrado», acabado brillo. Sube el PDF para imprenta y la cubierta para imprenta. Pide una copia de prueba antes de publicar."] : []),
   ];
   return h("details", { class: "paso kdp-guia" }, h("summary", {}, h("span", {}, "Publicarlo en Amazon (KDP)")),
     h("ol", { class: "small" }, ...pasos.map((t) => h("li", {}, t))), copiar);
