@@ -208,7 +208,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
       - name: Base de datos y funciones
         run: |
           # Si algo falla, las ultimas lineas salen en el resumen de GitHub (sin abrir el registro).

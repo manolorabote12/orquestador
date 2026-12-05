@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.5.0
       - name: Funciones
         run: |
           mkdir -p /tmp/nube/supabase && cp -r supabase/nube-apps/functions /tmp/nube/supabase/functions
