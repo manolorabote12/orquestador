@@ -7,6 +7,8 @@ import { ICONOS, abrir, aviso, h, svg } from "../ui";
 import { mensajeError } from "../errores";
 import { fanfarria, sonar } from "../sonido";
 import { vibrar } from "../comodidad";
+import { compartir } from "../compartir";
+import { PLATAFORMAS as KIT_PLATAFORMAS, componer as componerKit } from "../kit-redes";
 
 export type FormatoMenu = "juego" | Formato | "pc";
 
@@ -919,6 +921,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
   if (r?.formato === "cancion") hoja.append(panelVideoclip(app, p));
+  if (r) hoja.append(panelKitRedes(app, p, r));
   if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro" || r.formato === "podcast")) hoja.append(panelYoutube(app, p));
   if (r?.formato === "app") hoja.append(panelAndroid(app, p));
   if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));
@@ -1061,6 +1064,37 @@ function panelVideoclip(app: App, p: Proyecto): HTMLElement {
     elegir(h("div", { class: "chips", role: "group", "aria-label": "Letra en pantalla" }), (v) => { letra = v === "si"; },
       [["si", "Con la letra (karaoke)"], ["no", "Solo imágenes"]]),
     hacer, estado);
+  return panel;
+}
+
+/** Kit para redes (5 dic): la portada de la creación en el tamaño de cada plataforma, hecho en el móvil, gratis. */
+function panelKitRedes(app: App, p: Proyecto, r: Resultado): HTMLElement | "" {
+  const fuente = r.portada ?? r.miniatura ?? r.icono ?? r.variantes?.[0] ?? r.paginas_img?.[0];
+  if (!fuente) return "";
+  const panel = h("section", { class: "promo-panel kit-panel" }, h("h3", {}, "Kit para redes"),
+    h("p", { class: "muted small" }, "Tu portada con el título, en el tamaño exacto de cada red. Se hace al momento en tu móvil y no cuesta tuercas."));
+  const vista = h("img", { class: "kit-vista", alt: "", hidden: true }) as HTMLImageElement;
+  const acento = getComputedStyle(document.documentElement).getPropertyValue("--brass").trim() || "#e8b04b";
+  const fila = h("div", { class: "chips", role: "group", "aria-label": "Plataformas" });
+  for (const pl of KIT_PLATAFORMAS) {
+    const b = h("button", { class: "chip", type: "button" }, pl.nombre) as HTMLButtonElement;
+    b.addEventListener("click", async () => {
+      b.disabled = true;
+      try {
+        const url = await app.api.url(fuente);
+        const color = getComputedStyle(panel).getPropertyValue("--fa").trim() || acento;
+        const blob = await componerKit(url, p.titulo, nombreFormato(r.formato), pl, color);
+        const local = URL.createObjectURL(blob);
+        vista.src = local;
+        vista.hidden = false;
+        const res = await compartir(local, `${p.titulo.replace(/[^\p{L}\p{N}]+/gu, "_").slice(0, 40)}_${pl.id}.jpg`, p.titulo);
+        if (res === "descargado") aviso("Imagen descargada.");
+      } catch (e) { aviso(mensajeError(e, "No se pudo crear la imagen.")); }
+      finally { b.disabled = false; }
+    });
+    fila.append(b);
+  }
+  panel.append(fila, vista);
   return panel;
 }
 

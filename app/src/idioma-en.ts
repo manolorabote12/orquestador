@@ -5,6 +5,10 @@ export const EN: Record<string, string> = {
   // Cabecera, entrada y pestañas
   "taller de juegos": "game workshop",
   "crea con IA": "create with AI",
+  "Kit para redes": "Social media kit",
+  "Tu portada con el título, en el tamaño exacto de cada red. Se hace al momento en tu móvil y no cuesta tuercas.": "Your cover with its title, in each network's exact size. Made instantly on your phone, no bolts needed.",
+  "Imagen descargada.": "Image downloaded.",
+  "No se pudo crear la imagen.": "Couldn't create the image.",
   "Pódcast": "Podcast",
   "Dos voces que conversan, para Spotify y YouTube": "Two voices in conversation, for Spotify and YouTube",
   "Tu pódcast": "Your podcast",

@@ -33,10 +33,10 @@ export async function compartir(url: string, nombre: string, texto: string): Pro
     if (Capacitor.isNativePlatform()) {
       const [{ Filesystem, Directory }, { Share }] = await Promise.all([import("@capacitor/filesystem"), import("@capacitor/share")]);
       const escrito = await Filesystem.writeFile({ path: nombre, data: await aBase64(blob), directory: Directory.Cache });
-      await Share.share({ title: nombre, text: texto, files: [escrito.uri], dialogTitle: "Publicar el vídeo" });
+      await Share.share({ title: nombre, text: texto, files: [escrito.uri], dialogTitle: blob.type.startsWith("image/") ? "Guardar o publicar la imagen" : "Publicar el vídeo" });
       return "compartido";
     }
-    const archivo = new File([blob], nombre, { type: "video/mp4" });
+    const archivo = new File([blob], nombre, { type: blob.type || "video/mp4" });
     if (navigator.canShare?.({ files: [archivo] })) {
       await navigator.share({ files: [archivo], text: texto });
       return "compartido";
