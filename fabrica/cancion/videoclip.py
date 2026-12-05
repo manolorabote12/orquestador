@@ -41,8 +41,9 @@ cámara y de lo que sale), sin cortes dentro del plano. Reglas:
   ilustración literal de cada frase.
 - «estilo»: el estilo visual de TODO el clip, en inglés (técnica, paleta, luz, época, lente). Que case con el género:
   un clip de metal no se parece a uno de lo-fi.
-- «protagonista»: si sale alguien, descríbelo en inglés con rasgos fijos (edad, pelo, ropa, colores) para repetirlo
-  igual en cada plano; si no sale nadie, cadena vacía.
+- «protagonista»: si sale alguien, descríbelo en inglés con rasgos fijos (edad, pelo, ropa, colores); si no sale nadie,
+  cadena vacía. En los planos donde aparezca, escribe PROTA en su lugar (p. ej. «PROTA kneading dough by the window»):
+  ahí se pone su descripción. Que no salga en todos: alterna con planos de lugares, objetos y ambiente.
 - «planos»: por sección (intro, verse, pre-chorus, chorus, bridge, outro), una lista de planos en inglés, cada uno una
   imagen concreta y animable (qué se ve, encuadre, movimiento). El estribillo, sus planos más espectaculares.
   Entre 2 y 4 planos por sección; en total, entre 8 y 14.
@@ -178,7 +179,8 @@ def _ass_karaoke(lineas: list[dict], titulo: str, w: int, h: int) -> str:
 		f"Style: Titulo,DejaVu Sans,{round(grande * 1.5)},&H00FFFFFF,&H00FFFFFF,&H00000000,&H78000000,1,0,0,0,100,100,0,0,1,5,3,5,80,80,0,1\n\n"
 		"[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
 	ini_letra = float(lineas[0]["ini"]) if lineas else 4.0
-	ev = [f"Dialogue: 0,{t(0.3)},{t(min(4.0, max(1.5, ini_letra - 0.3)))},Titulo,,0,0,0,{{\\fad(400,400)}},{titulo}"]
+	## El efecto va en el texto («{\\fad}Título»), no en la columna Effect: la primera prueba enseñó «400)},Masa Madre».
+	ev = [f"Dialogue: 0,{t(0.3)},{t(min(4.0, max(1.5, ini_letra - 0.3)))},Titulo,,0,0,0,,{{\\fad(400,400)}}{titulo}"]
 	for i, l in enumerate(lineas):
 		fin = max(float(l["fin"]) + 0.5, float(l["ini"]) + 1.4)
 		if i + 1 < len(lineas):
@@ -221,7 +223,12 @@ def crear(c: dict, lineas: list[dict], audio: Path, total: float, carpeta: Path,
 		for i, clave in enumerate(unicos):
 			tipo, k = clave.split(":")
 			desc = plan["planos"][tipo][int(k)]
-			prompt = f"{desc}. {('Main character: ' + prota + '. ') if prota else ''}{plan['estilo']}. Music video still, cinematic. No text, no letters, no watermark."
+			## PROTA marca dónde sale el protagonista; sin la marca, el plano es de lugar u objeto (la primera prueba lo
+			## metía en todos: la abuela salía hasta en el plano del horno).
+			if prota and "PROTA" in desc:
+				desc = desc.replace("PROTA", prota)
+			prompt = f"{desc.replace('PROTA', 'a person')}. {plan['estilo']}. Music video still, cinematic. No text, no letters, no watermark."
+			desc = desc.replace("PROTA", "a person")
 			img = motores["dibujar"](prompt, *fmt["imagen"], semilla + 31 * i)
 			img.save(carpeta / f"plano_{i + 1:02d}.jpg", quality=90)
 			frames[clave] = motores["animar"](img, f"{desc}. Smooth cinematic camera motion, music video.", *fmt["clip"], semilla + 31 * i + 7)
@@ -236,15 +243,19 @@ def crear(c: dict, lineas: list[dict], audio: Path, total: float, carpeta: Path,
 		_correr(["-f", "concat", "-safe", "0", "-i", str(lista), "-c", "copy", str(mudo)], "Unir")
 		destino = carpeta / "videoclip.mp4"
 		w, h = fmt["final"]
-		vf = "format=yuv420p"
+		kbps = int(min(3500, 45 * 8 * 1000 / max(total, 1) - 200))
+		escala = ""
+		if kbps < 2400:
+			w, h = (1280, 720) if w > h else (720, 1280)
+			escala = f"scale={w}:{h}:flags=lanczos,"
+		vf = escala + "format=yuv420p"
 		if letra_en_pantalla:
 			ass = trabajo / "letra.ass"
 			ass.write_text(_ass_karaoke(lineas, c["titulo"], w, h), encoding="utf-8")
-			vf = "ass=" + str(ass).replace(":", r"\:") + ",format=yuv420p"
-		## Tope de 3,5 Mb/s: un clip de 3-4 minutos queda por debajo de 100 MB (lo que admite el almacenamiento) y en
-		## YouTube se ve igual (lo vuelve a comprimir). La primera prueba real, sin tope, pesó 107 MB.
+			vf = escala + "ass=" + str(ass).replace(":", r"\:") + ",format=yuv420p"
+		## Tope para que el archivo quepa en 45 MB (la primera prueba, sin tope, pesó 107 MB); los clips largos, a 720p.
 		_correr(["-i", str(mudo), "-i", str(audio), "-vf", vf, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast",
-			"-crf", "21", "-maxrate", "3500k", "-bufsize", "7000k", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(destino)],
+			"-crf", "21", "-maxrate", f"{kbps}k", "-bufsize", f"{2 * kbps}k", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(destino)],
 			"Montaje", timeout=3600)
 		(carpeta / "videoclip_plan.json").write_text(json.dumps({"plan": plan, "tramos": tramos}, ensure_ascii=False, indent=1), encoding="utf-8")
 		avisar("video", "ok", f"Videoclip listo: {len(tramos)} cortes y {len(unicos)} planos animados")

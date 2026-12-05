@@ -32,7 +32,7 @@ pan de domingo, pan de siempre"""
 
 PLAN = {"concepto": "Un barrio que despierta con el pan", "estilo": "warm golden hour cinematic photography, 35mm film, soft grain",
 	"protagonista": "an elderly baker woman with grey bun and flour-dusted apron",
-	"planos": {"intro": ["empty street at dawn, slow push in"], "verse": ["bakery window with steam", "hands kneading dough", "neighbours walking"],
+	"planos": {"intro": ["empty street at dawn, slow push in"], "verse": ["bakery window with steam", "PROTA kneading dough", "neighbours walking"],
 		"chorus": ["golden bread coming out of the oven", "flour flying in sunbeams"], "outro": ["bread on a table at sunset"]}}
 
 
@@ -59,8 +59,10 @@ def main() -> int:
 
 	def dibujar(prompt, w, h, s):
 		llamadas["dibujar"] += 1
-		if "No text" not in prompt or "elderly baker" not in prompt:
-			fallos.append(f"prompt sin estilo o protagonista: {prompt[:80]}")
+		if "No text" not in prompt or "PROTA" in prompt:
+			fallos.append(f"prompt sin estilo o con la marca PROTA: {prompt[:80]}")
+		if ("elderly baker" in prompt) != ("kneading" in prompt):
+			fallos.append(f"el protagonista solo sale donde lo marca el plan: {prompt[:80]}")
 		return Image.new("RGB", (w, h), (s * 7 % 255, 120, 90))
 
 	def animar(img, prompt, w, h, s):
@@ -83,6 +85,9 @@ def main() -> int:
 			str(r["video"])], capture_output=True, text=True).stdout.strip()
 		if w != "1920,1080":
 			fallos.append(f"tamaño {w}")
+	ass = vc._ass_karaoke(lineas, "Masa Madre", 1920, 1080)
+	if ",,{\\fad(400,400)}Masa Madre" not in ass:
+		fallos.append("el título del karaoke lleva el efecto en la columna equivocada")
 	print("\n".join(fallos) or "TODO BIEN")
 	return 1 if fallos else 0
 
