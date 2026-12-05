@@ -29,7 +29,7 @@ on:
 jobs:
   animar:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     permissions:
       contents: write
     env:
@@ -183,7 +183,7 @@ jobs:
           ORQ_VOCES="runpod://$ep" python3 .github/scripts/narrar.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1200 dibujos/log.txt)"
       - name: Subir a la rama dibujos
-        if: always() && (inputs.accion == 'dibujar' || inputs.accion == 'musica' || inputs.accion == 'cancion' || inputs.accion == 'video' || inputs.accion == 'libro' || inputs.accion == 'comic' || inputs.accion == 'narrar')
+        if: always() && (inputs.accion == 'dibujar' || inputs.accion == 'musica' || inputs.accion == 'cancion' || inputs.accion == 'video' || inputs.accion == 'videoclip' || inputs.accion == 'libro' || inputs.accion == 'comic' || inputs.accion == 'narrar')
         run: |
           [ -d dibujos ] || exit 0
           cd dibujos
