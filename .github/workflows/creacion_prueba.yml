@@ -1,0 +1,83 @@
+# Prueba real de una web o una app (5 dic): el mismo estudio que usa la fábrica, con la entrevista que mandaría la app
+# (tipo, extras, idiomas...). El resultado (web lista para subir, capturas e informe) va a la rama «creaciones».
+name: creacion_prueba
+on:
+  workflow_dispatch:
+    inputs:
+      formato:
+        description: "web o app"
+        type: choice
+        options: [web, app]
+      idea:
+        description: "La idea, como la escribiría el cliente"
+        required: true
+      titulo:
+        description: "Nombre"
+        required: true
+      nombre:
+        description: "Carpeta (minúsculas, sin espacios)"
+        required: true
+      entrevista:
+        description: "JSON con las respuestas (tipo, extras, idiomas, estilo...)"
+        required: false
+        default: "{}"
+      tope:
+        description: "Tope de gasto en dólares"
+        required: false
+        default: "6"
+concurrency:
+  group: creaciones
+  cancel-in-progress: false
+jobs:
+  estudio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            fabrica
+            orqkit
+            nube
+      - name: Herramientas
+        run: |
+          sudo pip3 install -q --break-system-packages pillow numpy jsonschema defusedxml playwright
+          sudo python3 -m playwright install --with-deps chromium > /dev/null
+      - name: Crear
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          FORMATO: ${{ inputs.formato }}
+          IDEA: ${{ inputs.idea }}
+          TITULO: ${{ inputs.titulo }}
+          NOMBRE: ${{ inputs.nombre }}
+          ENTREVISTA: ${{ inputs.entrevista }}
+          TOPE: ${{ inputs.tope }}
+        run: |
+          ep=$(python3 nube/animaciones.py endpoint)
+          mkdir -p salida/$NOMBRE
+          modulo=$([ "$FORMATO" = app ] && echo apps.estudio_app || echo web.estudio_web)
+          set -o pipefail
+          cd fabrica
+          sudo --preserve-env=ANTHROPIC_API_KEY,RUNPOD_API_KEY env PATH="$PATH" HOME=/root ORQ_COMFY="runpod://$ep" \
+            python3 -m $modulo "$IDEA" /tmp/obra --titulo "$TITULO" --tope "$TOPE" --entrevista "$ENTREVISTA" \
+            --salida ../salida/$NOMBRE 2>&1 | tee ../salida/$NOMBRE/log.txt || true
+      - name: Guardar en la rama creaciones
+        if: always()
+        env:
+          NOMBRE: ${{ inputs.nombre }}
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" /tmp/obra salida 2>/dev/null || true
+          mkdir -p rama && cd rama
+          git init -q -b creaciones
+          git fetch -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" creaciones 2>/dev/null && git checkout -q FETCH_HEAD -- . 2>/dev/null || true
+          rm -rf "$NOMBRE" && mkdir -p "$NOMBRE"
+          cp -r ../salida/$NOMBRE/. "$NOMBRE/" 2>/dev/null || true
+          [ -d /tmp/obra/publicar ] && cp -r /tmp/obra/publicar "$NOMBRE/sitio" || true
+          [ -d /tmp/obra/build/libre_fotos ] && cp -r /tmp/obra/build/libre_fotos "$NOMBRE/fotos" || true
+          git add -A
+          git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "Creación de prueba: $NOMBRE" || true
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" creaciones
+          [ -f "$NOMBRE/informe.json" ] && echo "::notice::$(head -c 900 $NOMBRE/informe.json | tr '\n' ' ')" || true

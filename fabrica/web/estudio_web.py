@@ -200,10 +200,12 @@ def main() -> int:
 	ap.add_argument("--titulo", default="Mi web")
 	ap.add_argument("--tope", type=float, default=5.0)
 	ap.add_argument("--salida", default="")
+	ap.add_argument("--entrevista", default="", help="JSON con las respuestas del cliente (tipo, extras, idiomas...)")
 	a = ap.parse_args()
+	entrevista = {k: str(v) for k, v in json.loads(a.entrevista).items()} if a.entrevista.strip() else None
 	carpeta = Path(a.carpeta).resolve()
 	preparar(carpeta)
-	inf = EstudioWeb(carpeta, a.idea, a.titulo, a.tope, Path(a.salida or carpeta / "informe")).ejecutar()
+	inf = EstudioWeb(carpeta, a.idea, a.titulo, a.tope, Path(a.salida or carpeta / "informe"), entrevista=entrevista).ejecutar()
 	if inf.get("ok"):
 		print("Lista para subir en", publicar(carpeta))
 	print(json.dumps({k: v for k, v in inf.items() if k != "huella"}, ensure_ascii=False)[:2000])
