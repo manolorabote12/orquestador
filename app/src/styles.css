@@ -1615,3 +1615,17 @@ details.faq > p { margin: 0 2px 14px; }
 .chip-otro { border-style: dashed; }
 .chip-mas { background: transparent; border-style: dotted; color: var(--ink-dim); }
 .crear-otro { width: 100%; margin-top: 8px; }
+[data-fmt="obra"]    { --fa: #c9a27a; --fa2: #ecd2b0; --fa-ink: #241608; }
+[data-fmt="arte"]    { --fa: #ff8a4c; --fa2: #ffc49a; --fa-ink: #2b0f02; }
+[data-fmt="obra"]    { --patron: repeating-linear-gradient(180deg, transparent 0 26px, rgba(236,210,176,.05) 26px 27px); }
+[data-fmt="arte"]    { --patron: radial-gradient(circle at 15% 20%, rgba(255,138,76,.16), transparent 35%), radial-gradient(circle at 85% 70%, rgba(91,140,255,.12), transparent 40%), radial-gradient(circle at 50% 100%, rgba(255,79,163,.10), transparent 45%); }
+
+/* Arte: la variante grande y las cuatro en miniatura. */
+.arte-caja { display: grid; gap: 10px; }
+.arte-grande { width: 100%; max-height: 560px; object-fit: contain; border-radius: 12px; background: rgba(0, 0, 0, 0.25); }
+.arte-tira { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.arte-mini { position: relative; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: none; aspect-ratio: 1; }
+.arte-mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.arte-mini[aria-pressed="true"] { border-color: var(--fa, var(--brass)); }
+.arte-mejor { position: absolute; left: 4px; bottom: 4px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800;
+  background: var(--fa, var(--brass)); color: var(--fa-ink, #000); }

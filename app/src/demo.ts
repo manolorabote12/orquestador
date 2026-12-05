@@ -209,6 +209,24 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [1.4, { paso: "pruebas", estado: "ok", mensaje: "La prueba en seco ha ido bien (mensaje vacío: se para sin molestar)" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Automatización guardada", titulo: "Contestar el formulario" }],
   ],
+  obra: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Planeo el libro: tipo, tono y capítulos" }],
+    [1.4, { paso: "diseno", estado: "info", mensaje: "«La farera de la niebla»: relato, 3 capítulos (el editor le pone un 8)" }],
+    [1.0, { paso: "diseno", estado: "info", mensaje: "Capítulo 1 de 3: «La niebla»" }],
+    [1.0, { paso: "diseno", estado: "info", mensaje: "Capítulo 2 de 3: «La barca»" }],
+    [1.0, { paso: "diseno", estado: "info", mensaje: "Capítulo 3 de 3: «La luz»" }],
+    [1.0, { paso: "arte", estado: "ok", mensaje: "Portada pintada" }],
+    [1.0, { paso: "libro", estado: "ok", mensaje: "Maquetado: PDF 6 × 9 con índice, cubierta para imprenta y EPUB" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "La farera de la niebla" }],
+  ],
+  arte: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Pienso la pieza y cuatro composiciones distintas" }],
+    [1.2, { paso: "diseno", estado: "info", mensaje: "«Fiesta del pan»: póster vertical, con el texto «FIESTA DEL PAN»" }],
+    [1.4, { paso: "arte", estado: "inicio", mensaje: "Pinto las cuatro variantes" }],
+    [1.4, { paso: "arte", estado: "ok", mensaje: "Cuatro variantes; la mejor va primero (nota 9)" }],
+    [0.8, { paso: "arte", estado: "ok", mensaje: "Preparada para imprimir en A3" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "Fiesta del pan" }],
+  ],
 };
 const RESUMEN_CREACION: Record<Formato, string> = {
   web: "Web de una sola página para una panadería de masa madre: portada, horario, encargos por WhatsApp y cómo llegar.",
@@ -218,6 +236,8 @@ const RESUMEN_CREACION: Record<Formato, string> = {
   comic: "Alguien se está llevando las nubes del pueblo. Lía y Nimbo, su nube parlante, investigan.",
   libro: "En el pueblo de Lía no llueve desde hace semanas. Una nube tímida tiene miedo de dejar caer su agua. ¿La ayudará Lía a ser valiente?",
   flujo: "Cuando alguien rellena tu formulario, la IA le contesta al momento, te llega un aviso y se apunta en tu lista de contactos.",
+  obra: "Una farera vive sola en una isla de niebla. Una noche aparece una barca vacía y, con ella, una pregunta que lleva veinte años sin respuesta.",
+  arte: "Póster vertical para la fiesta del pan: espigas doradas y un horno de leña al atardecer.",
 };
 
 const GUION: [number, Evento][] = [
@@ -655,7 +675,7 @@ export class Demo implements Backend {
   }
 
   async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
-    const precio = { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50, comic: 60 }[formato];
+    const precio = { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50, comic: 60, obra: 80, arte: 20 }[formato];
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= precio;
@@ -736,7 +756,14 @@ export class Demo implements Backend {
     }
     t.status = "done";
     this.enMarcha.delete(id);
-    t.result = formato === "comic"
+    t.result = formato === "obra"
+      ? { formato, capturas: [], pdf: "demo/obra/libro.pdf", pdf_imprenta: "demo/obra/libro.pdf", cubierta_imprenta: "demo/obra/cubierta_imprenta.pdf",
+        epub: "demo/obra/libro.epub", portada: "demo/obra/portada.jpg", texto: "demo/obra/texto.txt", paginas: 24, palabras: 3100, tipo_libro: "relato",
+        resumen: RESUMEN_CREACION[formato] }
+      : formato === "arte"
+      ? { formato, capturas: [], variantes: [1, 2, 3, 4].map((i) => `demo/arte/variante_${i}.jpg`), impresion: "demo/arte/variante_1.jpg", papel: "A3",
+        portada: "demo/arte/variante_1.jpg", resumen: RESUMEN_CREACION[formato] }
+      : formato === "comic"
       ? { formato, capturas: [], pdf: "demo/comic/comic.pdf", epub: "demo/comic/comic.epub", cbz: "demo/comic/comic.pdf", portada: "demo/comic/portada.jpg",
         paginas_img: [1, 2, 3, 4].map((i) => `demo/comic/pagina_${i}.jpg`), paginas: 4, vinetas: 15, resumen: RESUMEN_CREACION[formato] }
       : formato === "libro"

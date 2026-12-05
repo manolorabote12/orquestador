@@ -1308,6 +1308,114 @@ def atender_videoclip(sb: Supabase, trabajo: dict, opciones: argparse.Namespace)
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def _cerrar_fallo(sb: Supabase, job: str, e: Exception, usd: float) -> None:
+	traceback.print_exc()
+	try:
+		sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=round(usd, 4), p_refund=True)
+	except Exception as e2:  # noqa: BLE001
+		print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+
+
+def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Libro de cualquier tipo (5 dic): novela, relato, poesía, guía, recetas, memorias... plan con editor, capítulo a
+	capítulo, portada (y una ilustración por capítulo si conviene), PDF 6 x 9" con índice, cubierta de imprenta y EPUB."""
+	from arte.runpod import cliente as hacer_cliente
+	from libro import estudio_obra as eo
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	detalle = trabajo.get("detail") or {}
+	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
+	autor = str(entrevista.get("autor", "")).strip()[:60]
+	t0 = time.time()
+	gasto = llm.Gasto()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_obra_"))
+	cli = None
+	try:
+		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		if hasattr(cli, "timeout"):
+			cli.timeout = 900.0
+		from video import estudio_video as ev
+		dibujar = ev.motores_runpod(cli, None, gasto)["dibujar"]
+		inf = eo.crear(idea, entrevista, tmp / "obra", {"dibujar": dibujar}, gasto, avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje),
+			semilla=abs(hash(job)) % 90000, autor=autor)
+		titulo = str(inf["titulo"])[:70]
+		destino = f"{usuario}/{job}/v1"
+		cadena.evento("subida", "inicio", "Guardando tu libro...")
+		archivos: dict = {"formato": "obra", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+			"paginas": inf["paginas"], "palabras": inf["palabras"], "tipo_libro": str(inf.get("tipo", ""))[:40],
+			"pdf": sb.subir(f"{destino}/libro.pdf", inf["pdf"]), "pdf_imprenta": sb.subir(f"{destino}/libro.pdf", inf["pdf_imprenta"]),
+			"cubierta_imprenta": sb.subir(f"{destino}/cubierta_imprenta.pdf", inf["cubierta_imprenta"]),
+			"epub": sb.subir(f"{destino}/libro.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
+			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"])}
+		from PIL import Image
+		ico = tmp / "icono.png"
+		Image.open(tmp / "obra" / "trabajo" / "portada.png").convert("RGB").resize((512, 512)).save(ico)
+		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)
+		archivos["ilustraciones"] = [archivos["portada"]]
+		cadena.evento("subida", "ok", "Guardado")
+		spec = {"titulo": titulo, "formato": "obra", "resumen": inf.get("resumen", ""), "entrevista": entrevista}
+		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
+		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		cadena.evento("fin", "ok", f"«{titulo}» está listo")
+	except Exception as e:  # noqa: BLE001
+		_cerrar_fallo(sb, job, e, gasto.usd)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
+def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Arte (5 dic): láminas, pósters, portadas, logos... 4 variantes puntuadas por un crítico con ojos, la mejor ampliada
+	para imprimir (PNG y PDF del tamaño del papel) y, en logos y pegatinas, con el fondo transparente."""
+	from arte.runpod import cliente as hacer_cliente
+	from lamina import estudio_arte as ea
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	detalle = trabajo.get("detail") or {}
+	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
+	papel = next((x for x in ("50x70", "A4", "A3") if x.lower() in str(entrevista.get("papel", "")).lower().replace(" ", "")), "A3")
+	t0 = time.time()
+	gasto = llm.Gasto()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_arte_"))
+	cli = None
+	try:
+		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		if hasattr(cli, "timeout"):
+			cli.timeout = 900.0
+		inf = ea.crear(idea, entrevista, tmp / "arte", ea.motores_runpod(cli, gasto), gasto,
+			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000, papel=papel)
+		titulo = str(inf["titulo"])[:60]
+		destino = f"{usuario}/{job}/v1"
+		cadena.evento("subida", "inicio", "Guardando...")
+		archivos: dict = {"formato": "arte", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:200], "papel": papel,
+			"variantes": [sb.subir(f"{destino}/variante_{k + 1}.png", r) for k, r in enumerate(inf["variantes"])],
+			"ficha_arte": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
+		for k in ("impresion", "pdf", "transparente", "sobre_blanco"):
+			if inf.get(k):
+				archivos[k] = sb.subir(f"{destino}/{Path(inf[k]).name}", inf[k])
+		from PIL import Image
+		ico = tmp / "icono.png"
+		Image.open(inf["variantes"][0]).convert("RGB").resize((512, 512)).save(ico)
+		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)
+		archivos["portada"] = archivos["variantes"][0]
+		cadena.evento("subida", "ok", "Guardado")
+		spec = {"titulo": titulo, "formato": "arte", "resumen": inf.get("resumen", ""), "entrevista": entrevista}
+		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
+		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		cadena.evento("fin", "ok", f"«{titulo}» está lista")
+	except Exception as e:  # noqa: BLE001
+		_cerrar_fallo(sb, job, e, gasto.usd)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	"""Sube a YouTube el vídeo de una creación (vídeo narrado, canción con letra o vídeo-cuento), con su título,
 	descripción y etiquetas de la ficha y «contenido sintético» declarado."""
@@ -1424,6 +1532,10 @@ def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 		return atender_comic(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game_pc":
 		return atender_pc(sb, trabajo, opciones)
+	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "obra":
+		return atender_obra(sb, trabajo, opciones)
+	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "arte":
+		return atender_arte(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "libro":
 		return atender_libro(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "video":

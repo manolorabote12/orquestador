@@ -88,6 +88,15 @@ export interface Resultado {
   /** Videoclip de una canción (5 dic): planos animados al ritmo de la letra. */
   videoclip?: { video: string; formato: "horizontal" | "vertical"; planos: number; cortes: number; letra?: boolean; concepto?: string };
   paginas_img?: string[];
+  /** Libro (5 dic): palabras y tipo (novela, poesía, recetas...). */
+  palabras?: number;
+  tipo_libro?: string;
+  /** Arte (5 dic): las 4 variantes (la mejor primero), la lámina para imprimir y el PNG transparente. */
+  variantes?: string[];
+  impresion?: string;
+  transparente?: string;
+  sobre_blanco?: string;
+  papel?: string;
   vinetas?: number;
   duracion?: number;
   /** Web o app ya publicada: su dirección. */
@@ -95,7 +104,7 @@ export interface Resultado {
 }
 
 /** Lo que se puede crear además de juegos. */
-export type Formato = "web" | "app" | "flujo" | "cancion" | "video" | "libro" | "comic";
+export type Formato = "web" | "app" | "flujo" | "cancion" | "video" | "libro" | "comic" | "obra" | "arte";
 
 /** Una automatización instalada en la Nube: su estado, cómo se dispara y lo último que hizo. */
 export interface EstadoFlujo {

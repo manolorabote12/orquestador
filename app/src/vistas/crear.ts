@@ -29,6 +29,8 @@ export const FORMATOS: InfoFormato[] = [
   { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 60 },
   { id: "libro", nombre: "Cuento", que: "Ilustrado, para imprimir y escuchar", precio: 50 },
   { id: "comic", nombre: "Cómic", que: "Viñetas, bocadillos y onomatopeyas", precio: 60 },
+  { id: "obra", nombre: "Libro", que: "Novela, relatos, poesía, guías o recetas", precio: 80 },
+  { id: "arte", nombre: "Arte", que: "Láminas, pósters, portadas y logos", precio: 20 },
 ];
 
 // Dibujo de línea de respaldo si el icono pintado no carga.
@@ -41,6 +43,8 @@ const LINEA: Record<FormatoMenu, string> = {
   cancion: ICONOS.musica,
   video: ICONOS.video,
   comic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 11h18M12 11v10"/><path d="M7 6.2h6a1.6 1.6 0 0 1 0 3.2H9.5L8 10.6V9.4H7a1.6 1.6 0 0 1 0-3.2z"/></svg>`,
+  obra: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 7.5h6M9 10.5h4"/></svg>`,
+  arte: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.1-1.8-.6-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>`,
   libro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5V20"/></svg>`,
 };
 
@@ -131,7 +135,7 @@ interface Pregunta {
 
 type Definicion = { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] };
 const PREGUNTAS_EXTRA: Partial<Record<Formato, Definicion>> = {};
-const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic">, Definicion> = {
+const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic" | "obra" | "arte">, Definicion> = {
   web: {
     titulo: "Tu web",
     idea: "¿De qué es la web?",
@@ -232,13 +236,48 @@ PREGUNTAS_EXTRA.comic = {
   ],
 };
 
+PREGUNTAS_EXTRA.obra = {
+  titulo: "Tu libro",
+  idea: "¿De qué va el libro?",
+  ejemplo: "Una novela corta de misterio en un pueblo de la Alpujarra: una farmacéutica descubre que las cartas que llegan al pueblo son de alguien que murió hace treinta años",
+  chispa: "Cuéntame la idea. Planeo el libro, lo escribo capítulo a capítulo sin perder el hilo y te lo doy maquetado para leer, imprimir y vender.",
+  preguntas: [
+    { id: "tipo", texto: "¿Qué tipo de libro?", opciones: ["Novela", "Relatos", "Poesía", "Guía práctica", "Recetas", "Biografía o memorias", "Ensayo o divulgación",
+      "Autoayuda", "Juvenil", "Libro para primeros lectores", "Fábulas", "Libro de viajes", "Humor", "Teatro"] },
+    { id: "genero", texto: "Género o tema", opcional: true, opciones: ["Misterio", "Romance", "Fantasía", "Ciencia ficción", "Terror", "Histórica", "Aventura",
+      "Drama", "Thriller", "Cocina", "Salud y deporte", "Negocios", "Crianza", "Naturaleza", "Espiritualidad", "Tecnología"] },
+    { id: "publico", texto: "¿Para quién?", opciones: ["Adultos", "Jóvenes (12-17)", "Niños (8-12)", "Todos los públicos"] },
+    { id: "tono", texto: "Tono", opciones: ["Emocionante", "Divertido", "Íntimo", "Oscuro", "Inspirador", "Práctico y claro", "Poético", "Cercano"] },
+    { id: "largo", texto: "Extensión", cerrada: true, opciones: ["Corto (3-6 capítulos)", "Medio (6-10 capítulos)", "Largo (10-16 capítulos)"] },
+    { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Catalán", "Gallego", "Euskera", "Portugués", "Francés", "Italiano", "Alemán"] },
+    { id: "detalle", texto: "Personajes, lugares o datos que tienen que salir", libre: true, opcional: true, ejemplo: "La farmacéutica se llama Inés; el pueblo es Albuñán" },
+    { id: "autor", texto: "Nombre del autor en la portada", libre: true, opcional: true, ejemplo: "Daniel" },
+  ],
+};
+
+PREGUNTAS_EXTRA.arte = {
+  titulo: "Tu pieza de arte",
+  idea: "¿Qué quieres?",
+  ejemplo: "Un póster para la fiesta del pan de mi pueblo, el 12 de mayo, con espigas doradas y un horno de leña al atardecer",
+  chispa: "Dime qué quieres y en qué estilo. Te hago cuatro versiones distintas, un crítico elige la mejor y te la preparo para imprimir.",
+  preguntas: [
+    { id: "tipo", texto: "¿Qué es?", opciones: ["Lámina para enmarcar", "Póster o cartel", "Portada de libro", "Portada de disco", "Logo", "Pegatina",
+      "Ilustración", "Fondo de pantalla", "Invitación", "Tarjeta de felicitación", "Camiseta (diseño)", "Retrato ilustrado"] },
+    { id: "estilo", texto: "Estilo", opciones: ["Acuarela", "Óleo", "Ilustración digital", "Foto realista", "Anime", "Pixel art", "Minimalista", "Art déco",
+      "Vintage", "Pop art", "Línea fina", "Tinta china", "Low poly", "Vaporwave", "Grabado", "Collage", "Infantil", "Cómic", "Fantasía épica", "Plano y geométrico"] },
+    { id: "colores", texto: "Colores", opcional: true, opciones: ["Cálidos", "Fríos", "Pastel", "Blanco y negro", "Vivos", "Tierra", "Neón", "Dorado y negro"] },
+    { id: "texto", texto: "Texto que tiene que salir (exacto)", libre: true, opcional: true, ejemplo: "FIESTA DEL PAN · 12 DE MAYO" },
+    { id: "papel", texto: "Tamaño para imprimir", cerrada: true, opciones: ["A4", "A3", "50x70 cm"] },
+  ],
+};
+
 const PASOS: Record<string, string> = {
   diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo", voz: "Voz", libro: "Maquetación",
   preparar: "Preparando", youtube: "YouTube", android: "Google Play", apk: "Android", pc: "PC", trailer: "Tráiler", ficha: "Ficha",
 };
 
 // Cuánto suele tardar cada formato (minutos, de-a): para la barra de espera y el texto.
-const DURACION: Partial<Record<FormatoMenu, [number, number]>> = { cancion: [5, 15], video: [10, 25], libro: [10, 20], comic: [15, 30], web: [10, 30], app: [15, 40], flujo: [5, 15] };
+const DURACION: Partial<Record<FormatoMenu, [number, number]>> = { obra: [10, 30], arte: [3, 8], cancion: [5, 15], video: [10, 25], libro: [10, 20], comic: [15, 30], web: [10, 30], app: [15, 40], flujo: [5, 15] };
 
 /** Los fallos llegan como códigos del servidor: aquí, qué ha pasado en cristiano. */
 export function explicarFallo(error: string | null): string {
@@ -456,7 +495,8 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
   if (r?.resumen) caja.append(h("p", { class: "muted" }, r.resumen));
   if (r?.formato === "cancion") caja.append(reproductorCancion(app, r));
   if (r?.formato === "video") caja.append(reproductorVideo(app, r));
-  if (r?.formato === "libro" || r?.formato === "comic") caja.append(tarjetaLibro(app, r));
+  if (r?.formato === "libro" || r?.formato === "comic" || r?.formato === "obra") caja.append(tarjetaLibro(app, r));
+  if (r?.formato === "arte") caja.append(tarjetaArte(app, r));
   const botones = h("div", { class: "btn-row crear-botones" });
   if (r?.vista) {
     botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void abrirVista(app, r.vista!, titulo) },
@@ -537,7 +577,8 @@ function tarjetaLibro(app: App, r: Resultado): HTMLElement {
     return b;
   };
   const esComic = r.formato === "comic";
-  const leer = boton(esComic ? "Leer el cómic" : "Leer el cuento", r.pdf, "btn btn-brass");
+  const esObra = r.formato === "obra";
+  const leer = boton(esComic ? "Leer el cómic" : esObra ? "Leer el libro" : "Leer el cuento", r.pdf, "btn btn-brass");
   caja.append(tapa, leer);
   if (r.audio) {
     const audio = h("audio", { controls: true, preload: "none", class: "cancion-audio" }) as HTMLAudioElement;
@@ -555,16 +596,46 @@ function tarjetaLibro(app: App, r: Resultado): HTMLElement {
     caja.append(tira);
   }
   caja.append(filaDescargas(
-    boton("PDF", r.pdf), boton("EPUB (Kindle y tiendas)", r.epub),
+    boton("PDF", r.pdf), boton("EPUB (Kindle y tiendas)", r.epub), ...(esObra && r.texto ? [boton("Texto (.txt)", r.texto)] : []),
     ...(r.cbz ? [boton("CBZ (lectores de cómic)", r.cbz)] : []),
     ...(r.video ? [boton("Vídeo-cuento", r.video)] : []),
-    ...(r.pdf_imprenta ? [boton("PDF para imprenta", r.pdf_imprenta)] : []), ...(r.cubierta_imprenta ? [boton("Cubierta para imprenta", r.cubierta_imprenta)] : []),
+    ...(r.pdf_imprenta && !esObra ? [boton("PDF para imprenta", r.pdf_imprenta)] : []), ...(r.cubierta_imprenta ? [boton("Cubierta para imprenta", r.cubierta_imprenta)] : []),
     boton("Portada", r.portada)));
   caja.append(h("p", { class: "muted small" },
-    esComic
+    esObra
+      ? `${r.paginas ? r.paginas + " páginas" : ""}${r.palabras ? ` y ${r.palabras.toLocaleString("es-ES")} palabras` : ""}. El PDF va a 6 × 9 pulgadas (el tamaño de novela de Amazon KDP) y sirve también para imprenta, con su cubierta completa. Al publicarlo, declara que el texto está hecho con IA.`
+      : esComic
       ? `${r.paginas ? r.paginas + " páginas" : ""}${r.vinetas ? `, ${r.vinetas} viñetas` : ""}. El CBZ lo abren los lectores de cómic (Panels, YACReader, CDisplayEx) y el EPUB, Kindle y Apple Books. Al publicarlo, declara que el guion y los dibujos están hechos con IA.`
       : `${r.paginas ? r.paginas + " páginas. " : ""}El PDF de imprenta va a 8,5 × 11 pulgadas con sangrado, como lo pide Amazon KDP. Al publicarlo, declara que el texto y las ilustraciones están hechos con IA.`));
   caja.append(guiaKdp(app, r));
+  return caja;
+}
+
+/** Arte (5 dic): las cuatro variantes (la mejor primero), para ver en grande y descargar. */
+function tarjetaArte(app: App, r: Resultado): HTMLElement {
+  const caja = h("div", { class: "arte-caja" });
+  const grande = h("img", { class: "arte-grande", alt: "La mejor variante" }) as HTMLImageElement;
+  const tira = h("div", { class: "arte-tira", role: "group", "aria-label": "Variantes" });
+  (r.variantes ?? []).forEach((ruta, i) => {
+    const b = h("button", { class: "arte-mini", type: "button", "aria-pressed": String(i === 0), "aria-label": `Variante ${i + 1}` }) as HTMLButtonElement;
+    const im = h("img", { alt: "" }) as HTMLImageElement;
+    void app.api.url(ruta).then((u) => { im.src = u; if (i === 0) grande.src = u; }).catch(() => b.remove());
+    b.append(im, i === 0 ? h("span", { class: "arte-mejor" }, "La mejor") : "");
+    b.addEventListener("click", () => { grande.src = im.src; for (const x of tira.children) x.setAttribute("aria-pressed", String(x === b)); });
+    tira.append(b);
+  });
+  const abrirRuta = (ruta: string | undefined) => async () => {
+    if (!ruta) return aviso("No está disponible.");
+    try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir.")); }
+  };
+  caja.append(grande, tira, filaDescargas(
+    ...(r.impresion ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.impresion) }, `Para imprimir ${r.papel ?? ""} (PNG)`)] : []),
+    ...(r.pdf ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.pdf) }, `Para imprimir ${r.papel ?? ""} (PDF)`)] : []),
+    ...(r.transparente ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.transparente) }, "PNG sin fondo")] : []),
+    ...(r.sobre_blanco ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.sobre_blanco) }, "Sobre blanco")] : []),
+    ...(r.variantes ?? []).map((v, i) => h("button", { class: "chip", type: "button", onclick: abrirRuta(v) }, `Variante ${i + 1}`))),
+    h("p", { class: "muted small" }, r.transparente ? "El PNG sin fondo sirve para camisetas, pegatinas y webs."
+      : "La versión para imprimir va a la resolución de imprenta; las grandes se ven mejor a un par de pasos."));
   return caja;
 }
 
