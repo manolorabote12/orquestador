@@ -241,8 +241,11 @@ def crear(c: dict, lineas: list[dict], audio: Path, total: float, carpeta: Path,
 			ass = trabajo / "letra.ass"
 			ass.write_text(_ass_karaoke(lineas, c["titulo"], w, h), encoding="utf-8")
 			vf = "ass=" + str(ass).replace(":", r"\:") + ",format=yuv420p"
+		## Tope de 3,5 Mb/s: un clip de 3-4 minutos queda por debajo de 100 MB (lo que admite el almacenamiento) y en
+		## YouTube se ve igual (lo vuelve a comprimir). La primera prueba real, sin tope, pesó 107 MB.
 		_correr(["-i", str(mudo), "-i", str(audio), "-vf", vf, "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "veryfast",
-			"-crf", "19", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(destino)], "Montaje", timeout=3600)
+			"-crf", "21", "-maxrate", "3500k", "-bufsize", "7000k", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(destino)],
+			"Montaje", timeout=3600)
 		(carpeta / "videoclip_plan.json").write_text(json.dumps({"plan": plan, "tramos": tramos}, ensure_ascii=False, indent=1), encoding="utf-8")
 		avisar("video", "ok", f"Videoclip listo: {len(tramos)} cortes y {len(unicos)} planos animados")
 		return {"video": destino, "planos": len(unicos), "cortes": len(tramos)}
