@@ -202,7 +202,7 @@ def main() -> int:
 			pg.locator(".promo-panel button", has_text="Preparar el lanzamiento").click()
 			pg.locator(".promo-dias").wait_for(timeout=30000)
 			pg.wait_for_timeout(800)
-			pg.locator(".promo-panel").scroll_into_view_if_needed()
+			pg.locator(".promo-panel", has_text="Tu lanzamiento").scroll_into_view_if_needed()
 			pg.screenshot(path=str(sal / "12_promo.png"))
 			if pg.locator(".promo-dia").count() != 12:
 				fallos.append(f"el plan tiene {pg.locator('.promo-dia').count()} días (esperaba 12)")
