@@ -1629,3 +1629,16 @@ details.faq > p { margin: 0 2px 14px; }
 .arte-mini[aria-pressed="true"] { border-color: var(--fa, var(--brass)); }
 .arte-mejor { position: absolute; left: 4px; bottom: 4px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800;
   background: var(--fa, var(--brass)); color: var(--fa-ink, #000); }
+
+/* «¿Qué creamos hoy?» en el móvil (5 dic): 11 formatos en 3 columnas compactas (icono y nombre); lo que es cada uno,
+   en una línea debajo con el elegido. En pantallas anchas, como antes, con su descripción en cada tarjeta. */
+.fmt-desc { margin: 10px 2px 0; font-size: 13.5px; color: var(--ink-dim); min-height: 1.3em; }
+.fmt-desc strong { color: var(--fa2, var(--brass-hi)); }
+@media (max-width: 1023px) {
+  .fmt-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .fmt { align-items: center; text-align: center; min-height: 0; padding: 10px 4px 9px; gap: 4px; }
+  .fmt-icono, .fmt-icono img { width: 42px; height: 42px; }
+  .fmt-txt strong { font-size: 15px; overflow-wrap: normal; word-break: keep-all; }
+  .fmt-txt small { display: none; }
+}
+@media (min-width: 1024px) { .fmt-desc { display: none; } }

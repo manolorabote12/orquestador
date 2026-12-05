@@ -114,10 +114,15 @@ export function selectorFormatos(alElegir: (f: FormatoMenu) => void, inicial: Fo
     botones.push(b);
     fila.append(b);
   }
+  const desc = h("p", { class: "fmt-desc", "aria-live": "polite" });
   function marcar(id: FormatoMenu) {
     for (const x of botones) x.setAttribute("aria-pressed", String(x.dataset.fmt === id));
+    const f = FORMATOS.find((x) => x.id === id);
+    desc.dataset.fmt = id;
+    desc.replaceChildren(h("strong", {}, f?.nombre ?? ""), ": ", f?.que ?? "");
   }
-  const el = h("section", { class: "fmt-seccion" }, h("h2", { class: "fmt-titulo" }, "¿Qué creamos hoy?"), fila);
+  marcar(inicial);
+  const el = h("section", { class: "fmt-seccion" }, h("h2", { class: "fmt-titulo" }, "¿Qué creamos hoy?"), fila, desc);
   return { el, marcar };
 }
 

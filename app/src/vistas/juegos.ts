@@ -123,7 +123,8 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
         if (e.formato) {
           tarjetas.append(h("button", { class: "game-card creacion-card", "data-fmt": e.formato, onclick: () => void ficha(e.id),
             "data-buscar": `${e.titulo} ${nombreFormato(e.formato)}`.toLowerCase(), "data-genero": `creacion_${e.formato}` },
-            h("img", { class: "game-icon", alt: "", src: `formatos/${e.formato}.webp`, onerror: (ev: Event) => { (ev.target as HTMLElement).style.visibility = "hidden"; } }),
+            // Su propia portada (canción, libro, cómic, arte...) si la tiene; si no, el icono del formato.
+            e.icono ? icono(e.icono) : h("img", { class: "game-icon", alt: "", src: `formatos/${e.formato}.webp`, onerror: (ev: Event) => { (ev.target as HTMLElement).style.visibility = "hidden"; } }),
             h("div", { class: "game-card-txt" },
               h("h3", {}, e.titulo),
               h("p", { class: "game-genero" }, nombreFormato(e.formato)),

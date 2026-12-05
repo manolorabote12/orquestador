@@ -835,7 +835,7 @@ export class Demo implements Backend {
     const encargos: Entrada[] = this.s.trabajos.filter((t) => t.kind === "game" && !t.project_id)
       .map((t) => ({ tipo: "encargo", trabajo: structuredClone(t) }));
     const proyectos: Entrada[] = this.s.proyectos.map((p) => ({
-      tipo: "proyecto", id: p.id, titulo: p.titulo, version: p.version, icono: p.files.icono, fecha: p.updated_at,
+      tipo: "proyecto", id: p.id, titulo: p.titulo, version: p.version, icono: p.files.icono ?? (p.files.formato ? p.files.portada ?? p.files.paginas_img?.[0] ?? p.files.miniatura : undefined), fecha: p.updated_at,
       genero: p.files.formato ? undefined : "plataformas", giros: p.giros ?? [], portada: p.files.capturas?.[2] ?? p.files.capturas?.[0],
       formato: p.files.formato,
       ocupado: this.s.trabajos.some((t) => t.project_id === p.id && (t.status === "queued" || t.status === "running")),
