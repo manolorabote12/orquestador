@@ -68,7 +68,7 @@ export function cabeceraFormato(id: FormatoMenu, titulo: string, sub?: string, e
 /** Un ejemplo de verdad hecho con la fábrica (public/demo), para ver qué sale antes de gastar nada. */
 function ejemploFormato(id: FormatoMenu): HTMLElement | "" {
   const titulo: Partial<Record<FormatoMenu, string>> = { cancion: "Escucha una canción hecha aquí", video: "Mira un vídeo hecho aquí",
-    libro: "Hojea un cuento hecho aquí", comic: "Hojea un cómic hecho aquí" };
+    libro: "Hojea un cuento hecho aquí", comic: "Hojea un cómic hecho aquí", obra: "Lee un libro hecho aquí", arte: "Mira un póster hecho aquí" };
   if (!titulo[id]) return "";
   const caja = h("details", { class: "fmt-ejemplo" }, h("summary", {}, titulo[id]!, svg(ICONOS.abajo)));
   caja.addEventListener("toggle", () => {
@@ -80,9 +80,12 @@ function ejemploFormato(id: FormatoMenu): HTMLElement | "" {
     } else if (id === "video") {
       caja.append(h("video", { class: "fmt-ejemplo-video", controls: "", preload: "none", playsinline: "", poster: "demo/miniatura_video.jpg", src: "demo/video.mp4" }));
     } else {
-      const pags = id === "comic" ? ["comic/portada.jpg", "comic/pagina_1.jpg", "comic/pagina_2.jpg", "comic/pagina_3.jpg"] : ["portada_cuento.jpg"];
-      caja.append(h("div", { class: "fmt-ejemplo-paginas" }, ...pags.map((x) => h("img", { src: `demo/${x}`, alt: "", loading: "lazy" }))),
-        h("a", { class: "chip", href: id === "comic" ? "demo/comic/comic.pdf" : "demo/cuento.pdf", target: "_blank", rel: "noopener" }, "Abrir el PDF completo"));
+      const pags = id === "comic" ? ["comic/portada.jpg", "comic/pagina_1.jpg", "comic/pagina_2.jpg", "comic/pagina_3.jpg"]
+        : id === "arte" ? [1, 2, 3, 4].map((k) => `arte/variante_${k}.jpg`) : id === "obra" ? ["obra/portada.jpg"] : ["portada_cuento.jpg"];
+      caja.append(h("div", { class: "fmt-ejemplo-paginas" }, ...pags.map((x) => h("img", { src: `demo/${x}`, alt: "", loading: "lazy" }))));
+      if (id !== "arte") caja.append(h("a", { class: "chip", href: id === "comic" ? "demo/comic/comic.pdf" : id === "obra" ? "demo/obra/libro.pdf" : "demo/cuento.pdf",
+        target: "_blank", rel: "noopener" }, "Abrir el PDF completo"));
+      else caja.append(h("p", { class: "muted small" }, "Las cuatro versiones de un mismo encargo: el texto lo escribe la IA, letra a letra."));
       if (id === "libro") caja.append(h("audio", { controls: "", preload: "none", src: "demo/audiolibro.mp3" }));
     }
     caja.append(h("p", { class: "muted small" }, "Hecho de punta a punta con Orquestador, sin tocar nada a mano."));
