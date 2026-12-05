@@ -5,6 +5,11 @@ export const EN: Record<string, string> = {
   // Cabecera, entrada y pestañas
   "taller de juegos": "game workshop",
   "crea con IA": "create with AI",
+  "Videoclip": "Music video", "Un videoclip": "A music video", "Hacer el videoclip": "Make the music video", "Formato": "Format",
+  "Letra en pantalla": "Lyrics on screen", "YouTube (horizontal)": "YouTube (landscape)", "Shorts, Reels y TikTok (vertical)": "Shorts, Reels and TikTok (vertical)",
+  "Con la letra (karaoke)": "With lyrics (karaoke)", "Solo imágenes": "Images only",
+  "Al subir la canción a YouTube desde aquí, sube el videoclip.": "Uploading the song to YouTube from here uploads the music video.",
+  "La IA piensa un concepto, pinta y anima escenas en el estilo de tu canción y corta al empezar cada frase. El estribillo repite sus mejores planos, como en los videoclips de verdad. Tarda entre 20 y 40 minutos.": "AI comes up with a concept, paints and animates scenes in your song's style and cuts on every sung line. The chorus repeats its best shots, like real music videos. Takes 20 to 40 minutes.",
   "Otro…": "Other…",
   "Añade lo tuyo…": "Add your own…",
   "Escríbelo a tu manera…": "Write it your way…",

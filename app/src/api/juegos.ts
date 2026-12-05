@@ -85,6 +85,8 @@ export interface Resultado {
   android?: { aab: string; apk: string; paquete: string; version_code: number; huella: string; huella_play?: string; host?: string };
   /** Subida a YouTube de una creación con vídeo (1 dic). */
   youtube?: { id: string; url: string; privacidad: "oculto" | "publico"; titulo?: string };
+  /** Videoclip de una canción (5 dic): planos animados al ritmo de la letra. */
+  videoclip?: { video: string; formato: "horizontal" | "vertical"; planos: number; cortes: number; letra?: boolean; concepto?: string };
   paginas_img?: string[];
   vinetas?: number;
   duracion?: number;

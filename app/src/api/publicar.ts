@@ -132,6 +132,8 @@ export interface ApiPublicar {
   versionPc(proyectoId: string): Promise<{ job_id: string; credits: number }>;
   /** Sube a YouTube el vídeo de una creación (vídeo, canción con letra o vídeo-cuento). Gratis. */
   subirYoutube(proyectoId: string, privacidad: "oculto" | "publico"): Promise<{ job_id: string }>;
+  /** Videoclip de una canción: planos animados con IA al ritmo de la letra. */
+  videoclip(proyectoId: string, formato: "horizontal" | "vertical", letra: boolean): Promise<{ job_id: string; credits: number }>;
   /** App para Google Play (TWA): encarga el .aab a la fábrica. */
   appAndroid(proyectoId: string): Promise<{ job_id: string; credits: number }>;
   /** Guarda la huella SHA-256 de la llave de firma de Play (Play Console → Integridad de la app). */
@@ -218,6 +220,10 @@ export function supaPublicar(con: Conexion): ApiPublicar {
 
     subirYoutube(proyectoId: string, privacidad: "oculto" | "publico") {
       return con.invocar<{ job_id: string }>("subir-youtube", { project_id: proyectoId, privacidad }, "No se pudo preparar la subida a YouTube.");
+    },
+
+    videoclip(proyectoId: string, formato: "horizontal" | "vertical", letra: boolean) {
+      return con.invocar<{ job_id: string; credits: number }>("videoclip", { project_id: proyectoId, formato, letra }, "No se pudo encargar el videoclip.");
     },
 
     appAndroid(proyectoId: string) {

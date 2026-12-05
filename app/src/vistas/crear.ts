@@ -773,6 +773,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   tarjeta.querySelector(":scope > h3")?.remove();
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
+  if (r?.formato === "cancion") hoja.append(panelVideoclip(app, p));
   if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro")) hoja.append(panelYoutube(app, p));
   if (r?.formato === "app") hoja.append(panelAndroid(app, p));
   if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));
@@ -853,11 +854,76 @@ function panelAndroid(app: App, p: Proyecto): HTMLElement {
 
 // ------------------------------------------------------------------ YouTube (1 dic)
 
+/** Videoclip de una canción (5 dic): se encarga desde su ficha cuando ya te gusta cómo suena. */
+function panelVideoclip(app: App, p: Proyecto): HTMLElement {
+  const panel = h("section", { class: "promo-panel clip-panel", "aria-live": "polite" }, h("h3", {}, "Videoclip"));
+  const clip = (p.files as { videoclip?: Resultado["videoclip"] } | null)?.videoclip;
+  if (clip?.video) {
+    const v = h("video", { controls: true, playsinline: true, preload: "none", class: "video-reproductor" + (clip.formato === "vertical" ? " vertical" : "") }) as HTMLVideoElement;
+    void app.api.url(clip.video).then((u) => { v.src = u; }).catch(() => v.remove());
+    panel.append(v, h("p", { class: "muted small" }, `${clip.planos} planos animados y ${clip.cortes} cortes al ritmo de la letra.`
+      + (clip.concepto ? ` ${clip.concepto}` : "")),
+      filaDescargas(h("button", { class: "chip", type: "button", onclick: async () => {
+        try { await abrir(await app.api.url(clip.video)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir.")); }
+      } }, "MP4")),
+      h("p", { class: "muted small" }, "Al subir la canción a YouTube desde aquí, sube el videoclip."));
+    return panel;
+  }
+  const estado = h("p", { class: "muted small" });
+  let formato: "horizontal" | "vertical" = "horizontal";
+  let letra = true;
+  const elegir = (grupo: HTMLElement, cb: (v: string) => void, ops: [string, string][]) => {
+    for (const [v, txt] of ops) {
+      const b = h("button", { class: "chip", type: "button", "aria-pressed": String(v === ops[0][0]) }, txt) as HTMLButtonElement;
+      b.addEventListener("click", () => { for (const x of grupo.children) x.setAttribute("aria-pressed", String(x === b)); cb(v); });
+      grupo.append(b);
+    }
+    return grupo;
+  };
+  const precio = h("span", { class: "price" }, svg(ICONOS.tuerca), "60");
+  void app.api.precios().then((pr) => { if (pr.creacion_videoclip !== undefined) precio.lastChild!.textContent = String(pr.creacion_videoclip); }).catch(() => undefined);
+  const hacer = h("button", { class: "btn btn-brass", type: "button" }, "Hacer el videoclip", precio) as HTMLButtonElement;
+  hacer.addEventListener("click", async () => {
+    hacer.disabled = true;
+    estado.textContent = "En la cola de la fábrica...";
+    try {
+      const r = await app.api.videoclip(p.id, formato, letra);
+      app.ponerTuercas(r.credits);
+      const parar = app.api.seguir(r.job_id, async (t) => {
+        const ultimo = t.progress[t.progress.length - 1];
+        if (ultimo) estado.textContent = ultimo.mensaje;
+        if (t.status === "done") {
+          parar();
+          fanfarria();
+          try { panel.replaceWith(panelVideoclip(app, await app.api.proyecto(p.id))); } catch { estado.textContent = "Listo: vuelve a abrir la canción para verlo."; }
+        } else if (t.status === "failed") {
+          parar();
+          estado.textContent = `No ha salido bien. ${explicarFallo(t.error)}` + (t.refunded ? " Te hemos devuelto las tuercas." : "");
+          hacer.disabled = false;
+        }
+      });
+    } catch (e) {
+      estado.textContent = "";
+      aviso(mensajeError(e, "No se pudo encargar el videoclip."));
+      hacer.disabled = false;
+    }
+  });
+  panel.append(h("p", { class: "muted small" }, "La IA piensa un concepto, pinta y anima escenas en el estilo de tu canción y corta al empezar cada frase. El estribillo repite sus mejores planos, como en los videoclips de verdad. Tarda entre 20 y 40 minutos."),
+    h("h4", {}, "Formato"),
+    elegir(h("div", { class: "chips", role: "group", "aria-label": "Formato del videoclip" }), (v) => { formato = v as typeof formato; },
+      [["horizontal", "YouTube (horizontal)"], ["vertical", "Shorts, Reels y TikTok (vertical)"]]),
+    h("h4", {}, "Letra en pantalla"),
+    elegir(h("div", { class: "chips", role: "group", "aria-label": "Letra en pantalla" }), (v) => { letra = v === "si"; },
+      [["si", "Con la letra (karaoke)"], ["no", "Solo imágenes"]]),
+    hacer, estado);
+  return panel;
+}
+
 function panelYoutube(app: App, p: Proyecto): HTMLElement {
   const panel = h("section", { class: "promo-panel yt-panel", "aria-live": "polite" });
   const yt = (p.files as { youtube?: Resultado["youtube"] } | null)?.youtube;
   const estado = h("p", { class: "muted small" });
-  const queEs = p.files?.formato === "cancion" ? "el vídeo con la letra" : p.files?.formato === "libro" ? "el vídeo-cuento narrado" : "el vídeo";
+  const queEs = p.files?.formato === "cancion" ? ((p.files as { videoclip?: unknown }).videoclip ? "el videoclip" : "el vídeo con la letra") : p.files?.formato === "libro" ? "el vídeo-cuento narrado" : "el vídeo";
   panel.append(h("h3", {}, "YouTube"));
   if (yt) {
     panel.append(h("p", { class: "small" }, `En tu canal (${yt.privacidad === "publico" ? "público" : "oculto: solo quien tenga el enlace"}).`),

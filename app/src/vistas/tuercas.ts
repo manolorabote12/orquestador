@@ -42,7 +42,7 @@ export function vistaTuercas(app: App): VistaHecha {
     const que: [string, string][] = [["game", "Un juego con plantilla"], ["game_change", "Un cambio (según lo que cambie; Chispa te dice el precio antes)"],
       ["game_mod", "Que Chispa programe algo nuevo"], ["game_restore", "Volver a una versión anterior"], ["game_marketing", "3 vídeos de promoción"],
       ["game_pc", "Versión para PC (Windows, Linux y web)"], ["creacion_web", "Una web"], ["creacion_app", "Una app"],
-      ["creacion_android", "Tu app en Google Play"], ["creacion_cancion", "Una canción"], ["creacion_video", "Un vídeo"],
+      ["creacion_android", "Tu app en Google Play"], ["creacion_cancion", "Una canción"], ["creacion_videoclip", "Un videoclip"], ["creacion_video", "Un vídeo"],
       ["creacion_libro", "Un cuento ilustrado"], ["creacion_comic", "Un cómic"], ["creacion_flujo", "Una automatización"]];
     void app.api.precios().then((pr) => {
       cuerpo.replaceChildren(h("ul", { class: "gan-movs" }, ...que.filter(([k]) => k === "game_change" || pr[k] !== undefined).map(([k, txt]) => h("li", {},

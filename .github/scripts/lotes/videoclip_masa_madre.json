@@ -1,0 +1,31 @@
+{
+ "titulo": "Masa Madre",
+ "idioma": "es",
+ "formato": "horizontal",
+ "audio": "app/public/demo/cancion.mp3",
+ "letra": "app/public/demo/letra.txt",
+ "plan": {
+  "concepto": "Un barrio que despierta con el olor del pan de la abuela",
+  "estilo": "warm cinematic film look, golden morning light, 35mm, soft film grain, rich warm colors, shallow depth of field, Andalusian old town",
+  "protagonista": "a cheerful elderly Spanish grandmother with a grey hair bun, round glasses, rosy cheeks, a blue floral dress and a flour-dusted white apron",
+  "planos": {
+   "intro": [
+    "a narrow whitewashed street at dawn with a small bakery, warm light glowing from its window, slow push in"
+   ],
+   "verse": [
+    "the grandmother kneading dough on a wooden table in a sunny rustic kitchen, flour floating in the light, gentle camera drift",
+    "an open window with lace curtains moving in the breeze, an old clock and fresh loaves on the table",
+    "neighbours smiling in a queue at the bakery door in a sunny Andalusian street, slow pan",
+    "close view of a crusty sourdough loaf cracking as it cools on a rack, steam rising"
+   ],
+   "chorus": [
+    "golden loaves coming out of a glowing wood-fired oven on a long wooden peel, sparks and warm light, dynamic push in",
+    "the grandmother laughing and tossing flour that sparkles in a sunbeam, slow motion",
+    "a family sharing bread around a big table on a sunny patio with flowers, warm camera orbit"
+   ],
+   "outro": [
+    "a basket of bread on a windowsill at sunset over the rooftops of the old town, slow pull back"
+   ]
+  }
+ }
+}

@@ -1245,6 +1245,69 @@ def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+def atender_videoclip(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Videoclip de una canción ya hecha (5 dic): vuelve a oír la canción (Whisper, para los tiempos de cada frase), la IA
+	planea los planos por sección, se pintan y animan en RunPod y se montan cortando al empezar cada frase."""
+	from arte.runpod import cliente as hacer_cliente
+	from cancion import estudio_cancion as ec
+	from cancion import videoclip as vc
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	d = trabajo.get("detail") or {}
+	f = trabajo.get("project_files") or {}
+	formato = "vertical" if d.get("formato") == "vertical" else "horizontal"
+	t0 = time.time()
+	gasto = llm.Gasto()
+
+	def avisar(ev: dict) -> None:
+		sb.rpc("job_progress", p_job=job, p_event={k: v for k, v in ev.items() if k in ("paso", "estado", "mensaje", "t")})
+
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_videoclip_"))
+	try:
+		cadena.evento("preparar", "inicio", "Escucho tu canción para saber cuándo empieza cada frase")
+		audio = sb.bajar(f["audio"], tmp / "cancion.mp3")
+		ficha: dict = {}
+		if f.get("ficha_musica"):
+			try:
+				ficha = json.loads(sb.bajar(f["ficha_musica"], tmp / "ficha.json").read_text(encoding="utf-8"))
+			except (RuntimeError, ValueError, OSError):
+				ficha = {}
+		letra = str(ficha.get("letra") or "")
+		if not letra and f.get("letra"):
+			letra = sb.bajar(f["letra"], tmp / "letra.txt").read_text(encoding="utf-8").split("\n", 2)[-1]
+		c = {"titulo": str(ficha.get("titulo") or f.get("titulo") or "Mi canción"), "letra": letra, "etiquetas": str(ficha.get("estilo") or "")}
+		oido = ec.transcribir(audio, str(ficha.get("idioma") or "es"))
+		lineas = ec.lineas_con_tiempos(letra, oido["palabras"])
+		if len(lineas) < 4:
+			raise vc.ClipError("No he podido seguir la letra de la canción")
+		cadena.evento("diseno", "inicio", "Pienso el videoclip: concepto, estilo y planos")
+		plan = vc.planear(c, {}, gasto)
+		cadena.evento("diseno", "ok", f"Concepto: {plan.get('concepto', '')}"[:200])
+		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		if hasattr(cli, "timeout"):
+			cli.timeout = 900.0
+		total = ec._duracion(audio)
+		inf = vc.crear(c, lineas, audio, total, tmp / "clip", vc.motores_runpod(cli), plan, formato, d.get("letra") is not False,
+			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000)
+		cadena.evento("subida", "inicio", "Guardando el videoclip...")
+		destino = f"{usuario}/{trabajo.get('project_id')}/videoclip_{job[:8]}"
+		archivos = {"video": sb.subir(f"{destino}/videoclip.mp4", inf["video"]), "formato": formato, "planos": inf["planos"],
+			"cortes": inf["cortes"], "letra": d.get("letra") is not False, "concepto": str(plan.get("concepto", ""))[:300]}
+		coste = round(gasto.usd + (time.time() - t0) * CPU_USD_SEG + 0.08 * inf["planos"], 4)
+		sb.rpc("complete_videoclip_job", p_job=job, p_cost_usd=coste, p_files=archivos)
+		cadena.evento("fin", "ok", "Videoclip listo")
+	except Exception as e:  # noqa: BLE001
+		traceback.print_exc()
+		try:
+			sb.rpc("fail_job", p_job=job, p_error=(str(e)[:400] or e.__class__.__name__), p_cost_usd=round(gasto.usd, 4), p_refund=True)
+		except Exception as e2:  # noqa: BLE001
+			print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
 def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	"""Sube a YouTube el vídeo de una creación (vídeo narrado, canción con letra o vídeo-cuento), con su título,
 	descripción y etiquetas de la ficha y «contenido sintético» declarado."""
@@ -1266,7 +1329,8 @@ def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		if not refresh:
 			raise youtube.ErrorYoutube("Tu canal de YouTube no está conectado")
 		cadena.evento("youtube", "inicio", "Preparando la subida...")
-		video = sb.bajar(f["video"], tmp / "video.mp4")
+		clip = (f.get("videoclip") or {}) if fmt == "cancion" else {}
+		video = sb.bajar(clip.get("video") or f["video"], tmp / "video.mp4")
 		ficha: dict = {}
 		clave_ficha = {"video": "ficha_video", "cancion": "ficha_musica", "libro": "ficha_libro"}.get(fmt)
 		if clave_ficha and f.get(clave_ficha):
@@ -1276,12 +1340,12 @@ def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 				ficha = {}
 		titulo = str(ficha.get("titulo") or f.get("titulo") or d.get("titulo") or "Mi creación")
 		if fmt == "cancion":
-			titulo = f"{titulo} (vídeo con letra)"
+			titulo = f"{titulo} (videoclip)" if clip.get("video") else f"{titulo} (vídeo con letra)"
 		elif fmt == "libro":
 			titulo = f"{titulo} - cuento narrado"
 		texto = str(ficha.get("descripcion") or ficha.get("sinopsis") or f.get("resumen") or "")
 		etiquetas = next(([str(t) for t in x][:12] for x in (ficha.get("hashtags"), ficha.get("palabras_clave")) if isinstance(x, list) and x), [])
-		vertical = f.get("orientacion") == "vertical"
+		vertical = f.get("orientacion") == "vertical" or clip.get("formato") == "vertical"
 		if vertical and float(f.get("duracion") or 999) <= 180:
 			titulo = f"{titulo} #Shorts"
 		descripcion = (texto + "\n\n" + ("Hecho con IA con Orquestador: imágenes, voz y música generadas con inteligencia artificial."
@@ -1354,6 +1418,8 @@ def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 		return atender_android(sb, trabajo, opciones)
 	if trabajo.get("kind") == "creacion_youtube":
 		return atender_youtube(sb, trabajo, opciones)
+	if trabajo.get("kind") == "creacion_videoclip":
+		return atender_videoclip(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "comic":
 		return atender_comic(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game_pc":
