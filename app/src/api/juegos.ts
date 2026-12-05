@@ -97,6 +97,12 @@ export interface Resultado {
   transparente?: string;
   sobre_blanco?: string;
   papel?: string;
+  /** Arte (5 dic): el diseño en el tamaño exacto de cada plataforma (youtube_miniatura, vertical, x_cabecera...). */
+  pack?: Record<string, string>;
+  /** Pódcast (5 dic): transcripción con tiempos, notas del episodio y capítulos. */
+  transcripcion?: string;
+  notas?: string;
+  capitulos?: { titulo: string; ini: number }[];
   vinetas?: number;
   duracion?: number;
   /** Web o app ya publicada: su dirección. */
@@ -104,7 +110,7 @@ export interface Resultado {
 }
 
 /** Lo que se puede crear además de juegos. */
-export type Formato = "web" | "app" | "flujo" | "cancion" | "video" | "libro" | "comic" | "obra" | "arte";
+export type Formato = "web" | "app" | "flujo" | "cancion" | "video" | "libro" | "comic" | "obra" | "arte" | "podcast";
 
 /** Una automatización instalada en la Nube: su estado, cómo se dispara y lo último que hizo. */
 export interface EstadoFlujo {

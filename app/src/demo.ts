@@ -227,7 +227,19 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [0.8, { paso: "arte", estado: "ok", mensaje: "Preparada para imprimir en A3" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "Fiesta del pan" }],
   ],
+  podcast: [
+    [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el guion del episodio" }],
+    [1.4, { paso: "diseno", estado: "info", mensaje: "«Pan y paciencia»: 3 capítulos y 34 intervenciones de Lucía y Andrés" }],
+    [1.2, { paso: "voz", estado: "inicio", mensaje: "Creo la voz de cada presentador y grabo la conversación" }],
+    [1.2, { paso: "voz", estado: "info", mensaje: "Grabadas 34 de 34 intervenciones" }],
+    [0.8, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende las voces (peor frase: 9 % de error)" }],
+    [0.8, { paso: "musica", estado: "ok", mensaje: "Sintonía compuesta" }],
+    [0.8, { paso: "arte", estado: "ok", mensaje: "Portada pintada" }],
+    [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "Pan y paciencia" }],
+  ],
 };
+// Capítulos del pódcast de la demo (los de verdad, de public/demo/podcast/notas.md).
+const DEMO_CAPITULOS = [{ titulo: "El gancho", ini: 8 }, { titulo: "La masa madre", ini: 40 }, { titulo: "En casa", ini: 110 }];
 const RESUMEN_CREACION: Record<Formato, string> = {
   web: "Web de una sola página para una panadería de masa madre: portada, horario, encargos por WhatsApp y cómo llegar.",
   app: "App de notas privadas: cada persona ve solo las suyas; el dueño tiene su panel de administración.",
@@ -238,6 +250,7 @@ const RESUMEN_CREACION: Record<Formato, string> = {
   flujo: "Cuando alguien rellena tu formulario, la IA le contesta al momento, te llega un aviso y se apunta en tu lista de contactos.",
   obra: "Una farera vive sola en una isla de niebla. Una noche aparece una barca vacía y, con ella, una pregunta que lleva veinte años sin respuesta.",
   arte: "Póster vertical para la fiesta del pan: espigas doradas y un horno de leña al atardecer.",
+  podcast: "Lucía y Andrés charlan sobre por qué el pan de masa madre tarda dos días: historia, ciencia y trucos para hacerlo en casa.",
 };
 
 const GUION: [number, Evento][] = [
@@ -605,7 +618,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 90, creacion_app: 180, creacion_cancion: 30, creacion_video: 60, creacion_libro: 50, creacion_comic: 60, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 60, creacion_obra: 80, creacion_arte: 20, creacion_video_largo: 140 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 90, creacion_app: 180, creacion_cancion: 30, creacion_video: 60, creacion_libro: 50, creacion_comic: 60, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 60, creacion_obra: 80, creacion_arte: 20, creacion_video_largo: 140, creacion_podcast: 40 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
@@ -676,7 +689,7 @@ export class Demo implements Backend {
 
   async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
     const precio = formato === "video" && /min/i.test(String(entrevista?.duracion ?? "")) ? 140
-      : { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50, comic: 60, obra: 80, arte: 20 }[formato];
+      : { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50, comic: 60, obra: 80, arte: 20, podcast: 40 }[formato];
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= precio;
@@ -757,7 +770,10 @@ export class Demo implements Backend {
     }
     t.status = "done";
     this.enMarcha.delete(id);
-    t.result = formato === "obra"
+    t.result = formato === "podcast"
+      ? { formato, capturas: [], audio: "demo/podcast/episodio.mp3", video: "demo/podcast/episodio.mp4", portada: "demo/podcast/portada.jpg",
+        transcripcion: "demo/podcast/transcripcion.txt", notas: "demo/podcast/notas.md", capitulos: DEMO_CAPITULOS, resumen: RESUMEN_CREACION[formato] }
+      : formato === "obra"
       ? { formato, capturas: [], pdf: "demo/obra/libro.pdf", pdf_imprenta: "demo/obra/libro.pdf", cubierta_imprenta: "demo/obra/cubierta_imprenta.pdf",
         epub: "demo/obra/libro.epub", portada: "demo/obra/portada.jpg", texto: "demo/obra/texto.txt", paginas: 10, palabras: 1788, tipo_libro: "relato",
         resumen: RESUMEN_CREACION[formato] }
@@ -1902,7 +1918,7 @@ export class Demo implements Backend {
     if (/^demo\/pc\/juego-(windows|linux|web)\.zip$/.test(ruta)) return ruta;
     if (/^demo\/android\/app\.(aab|apk)$/.test(ruta)) return ruta;
     if (/^demo\/comic\/[a-z_0-9]+\.(jpg|pdf|epub)$/.test(ruta)) return ruta;
-    if (/^demo\/(obra|arte)\/[a-z_0-9]+\.(jpg|pdf|epub|txt)$/.test(ruta)) return ruta;
+    if (/^demo\/(obra|arte|podcast)\/[a-z_0-9]+\.(jpg|pdf|epub|txt|md|mp3|mp4)$/.test(ruta)) return ruta;
     if (ruta === "demo/videoclip.mp4") return ruta;
     if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|ficha_libro\.json|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];

@@ -27,6 +27,7 @@ export const FORMATOS: InfoFormato[] = [
   { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador" },
   { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", precio: 30 },
   { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 60 },
+  { id: "podcast", nombre: "Pódcast", que: "Dos voces que conversan, para Spotify y YouTube", precio: 40 },
   { id: "libro", nombre: "Cuento", que: "Ilustrado, para imprimir y escuchar", precio: 50 },
   { id: "comic", nombre: "Cómic", que: "Viñetas, bocadillos y onomatopeyas", precio: 60 },
   { id: "obra", nombre: "Libro", que: "Novela, relatos, poesía, guías o recetas", precio: 80 },
@@ -43,6 +44,7 @@ const LINEA: Record<FormatoMenu, string> = {
   cancion: ICONOS.musica,
   video: ICONOS.video,
   comic: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="1.5"/><path d="M3 11h18M12 11v10"/><path d="M7 6.2h6a1.6 1.6 0 0 1 0 3.2H9.5L8 10.6V9.4H7a1.6 1.6 0 0 1 0-3.2z"/></svg>`,
+  podcast: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>`,
   obra: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 7.5h6M9 10.5h4"/></svg>`,
   arte: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.1-1.8-.6-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>`,
   libro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5V20"/></svg>`,
@@ -143,7 +145,7 @@ interface Pregunta {
 
 type Definicion = { titulo: string; idea: string; ejemplo: string; chispa: string; preguntas: Pregunta[] };
 const PREGUNTAS_EXTRA: Partial<Record<Formato, Definicion>> = {};
-const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic" | "obra" | "arte">, Definicion> = {
+const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic" | "obra" | "arte" | "podcast">, Definicion> = {
   web: {
     titulo: "Tu web",
     idea: "¿De qué es la web?",
@@ -265,14 +267,35 @@ PREGUNTAS_EXTRA.obra = {
   ],
 };
 
+PREGUNTAS_EXTRA.podcast = {
+  titulo: "Tu pódcast",
+  idea: "¿De qué va el episodio?",
+  ejemplo: "Por qué el pan de masa madre tarda dos días: historia, ciencia de la fermentación y trucos para hacerlo en casa",
+  chispa: "Dime el tema. Escribo la conversación entre dos presentadores, les doy voz (siempre la misma a cada uno), le pongo sintonía y portada y te lo dejo listo para Spotify y YouTube.",
+  preguntas: [
+    { id: "tipo", texto: "¿Qué tipo de episodio?", opciones: ["Charla entre amigos", "Divulgación", "Entrevista", "Noticias y actualidad", "Historia", "Misterio y crímenes reales",
+      "Negocios y emprendimiento", "Tecnología", "Deporte", "Cine y series", "Salud y bienestar", "Cuentos para dormir", "Humor", "Aprender idiomas"] },
+    { id: "tono", texto: "Tono", opciones: ["Cercano", "Divertido", "Serio", "Inspirador", "Misterioso", "Relajado", "Enérgico"] },
+    { id: "voces", texto: "Voces", cerrada: true, opciones: ["Mujer y hombre", "Dos mujeres", "Dos hombres"] },
+    { id: "duracion", texto: "¿Cuánto dura?", cerrada: true, opciones: ["3-5 min", "5-10 min", "10-15 min"] },
+    { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Portugués", "Francés", "Italiano", "Alemán"] },
+    { id: "detalle", texto: "Datos, nombres o fuentes que tienen que salir", libre: true, opcional: true, ejemplo: "El programa se llama «Con las manos en la masa»; los presentadores son Lucía y Andrés" },
+  ],
+};
+
 PREGUNTAS_EXTRA.arte = {
   titulo: "Tu pieza de arte",
   idea: "¿Qué quieres?",
   ejemplo: "Un póster para la fiesta del pan de mi pueblo, el 12 de mayo, con espigas doradas y un horno de leña al atardecer",
   chispa: "Dime qué quieres y en qué estilo. Te hago cuatro versiones distintas, un crítico elige la mejor y te la preparo para imprimir.",
   preguntas: [
-    { id: "tipo", texto: "¿Qué es?", opciones: ["Lámina para enmarcar", "Póster o cartel", "Portada de libro", "Portada de disco", "Logo", "Pegatina",
-      "Ilustración", "Fondo de pantalla", "Invitación", "Tarjeta de felicitación", "Camiseta (diseño)", "Retrato ilustrado"] },
+    { id: "tipo", texto: "¿Qué es?", opciones: ["Miniatura de YouTube", "Lámina para enmarcar", "Póster o cartel", "Portada de libro", "Portada de disco",
+      "Portada de pódcast", "Cabecera de canal o perfil", "Post para redes", "Logo", "Pegatina", "Ilustración", "Fondo de pantalla", "Invitación",
+      "Tarjeta de felicitación", "Camiseta (diseño)", "Retrato ilustrado", "Flyer o folleto", "Menú de restaurante"] },
+    { id: "plataformas", texto: "¿Para qué plataformas? (te lo doy en su tamaño exacto)", varias: true, opcional: true, cerrada: true,
+      opciones: ["Pack para todas las redes", "Miniatura de YouTube", "Cabecera de canal de YouTube", "Historias, Reels, Shorts y TikTok", "Post de Instagram",
+        "Cuadrada (Instagram, Facebook, WhatsApp)", "Portada de Spotify o pódcast", "Cabecera de X", "Cabecera de LinkedIn", "Portada de Facebook",
+        "Banner de Twitch", "Pin de Pinterest", "Portada de libro electrónico"] },
     { id: "estilo", texto: "Estilo", opciones: ["Acuarela", "Óleo", "Ilustración digital", "Foto realista", "Anime", "Pixel art", "Minimalista", "Art déco",
       "Vintage", "Pop art", "Línea fina", "Tinta china", "Low poly", "Vaporwave", "Grabado", "Collage", "Infantil", "Cómic", "Fantasía épica", "Plano y geométrico"] },
     { id: "colores", texto: "Colores", opcional: true, opciones: ["Cálidos", "Fríos", "Pastel", "Blanco y negro", "Vivos", "Tierra", "Neón", "Dorado y negro"] },
@@ -287,7 +310,7 @@ const PASOS: Record<string, string> = {
 };
 
 // Cuánto suele tardar cada formato (minutos, de-a): para la barra de espera y el texto.
-const DURACION: Partial<Record<FormatoMenu, [number, number]>> = { obra: [10, 30], arte: [3, 8], cancion: [5, 15], video: [10, 25], libro: [10, 20], comic: [15, 30], web: [10, 30], app: [15, 40], flujo: [5, 15] };
+const DURACION: Partial<Record<FormatoMenu, [number, number]>> = { podcast: [10, 40], obra: [10, 30], arte: [3, 8], cancion: [5, 15], video: [10, 25], libro: [10, 20], comic: [15, 30], web: [10, 30], app: [15, 40], flujo: [5, 15] };
 
 /** Los fallos llegan como códigos del servidor: aquí, qué ha pasado en cristiano. */
 export function explicarFallo(error: string | null): string {
@@ -513,6 +536,7 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
   if (r?.formato === "video") caja.append(reproductorVideo(app, r));
   if (r?.formato === "libro" || r?.formato === "comic" || r?.formato === "obra") caja.append(tarjetaLibro(app, r));
   if (r?.formato === "arte") caja.append(tarjetaArte(app, r));
+  if (r?.formato === "podcast") caja.append(reproductorPodcast(app, r));
   const botones = h("div", { class: "btn-row crear-botones" });
   if (r?.vista) {
     botones.append(h("button", { class: "btn btn-brass", type: "button", onclick: () => void abrirVista(app, r.vista!, titulo) },
@@ -580,6 +604,32 @@ function reproductorCancion(app: App, r: Resultado): HTMLElement {
   return caja;
 }
 
+/** Pódcast (5 dic): portada, el episodio con sus capítulos (tocar uno salta a ese momento) y las descargas. */
+function reproductorPodcast(app: App, r: Resultado): HTMLElement {
+  const caja = h("div", { class: "cancion podcast" });
+  const tapa = h("img", { class: "cancion-tapa", alt: "Portada del episodio", decoding: "async" }) as HTMLImageElement;
+  const audio = h("audio", { controls: true, preload: "metadata", class: "cancion-audio" }) as HTMLAudioElement;
+  if (r.portada) void app.api.url(r.portada).then((u) => { tapa.src = u; }).catch(() => tapa.remove());
+  if (r.audio) void app.api.url(r.audio).then((u) => { audio.src = u; }).catch(() => audio.remove());
+  const abrirRuta = (ruta: string | undefined) => async () => {
+    if (!ruta) return aviso("No está disponible.");
+    try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir.")); }
+  };
+  const hms = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const caps = h("ol", { class: "podcast-caps" }, ...(r.capitulos ?? []).map((c) => h("li", {},
+    h("button", { type: "button", onclick: () => { audio.currentTime = c.ini; void audio.play().catch(() => undefined); } },
+      h("span", { class: "podcast-t" }, hms(c.ini)), c.titulo))));
+  caja.append(tapa, audio, (r.capitulos ?? []).length ? caps : "",
+    filaDescargas(
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.audio) }, "MP3"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.video) }, "Vídeo para YouTube"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.portada) }, "Portada 3000 px"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.transcripcion) }, "Transcripción"),
+      h("button", { class: "chip", type: "button", onclick: abrirRuta(r.notas) }, "Notas del episodio")),
+    h("p", { class: "muted small" }, "Listo para Spotify for Creators, Apple Podcasts o iVoox (sube el MP3, la portada y las notas) y para YouTube con sus capítulos. Al publicarlo, indica que las voces son de IA."));
+  return caja;
+}
+
 function tarjetaLibro(app: App, r: Resultado): HTMLElement {
   const caja = h("div", { class: "libro-caja" });
   const tapa = h("img", { class: "libro-tapa", alt: "Portada del cuento" }) as HTMLImageElement;
@@ -627,6 +677,11 @@ function tarjetaLibro(app: App, r: Resultado): HTMLElement {
   return caja;
 }
 
+const NOMBRE_PLATAFORMA: Record<string, string> = { youtube_miniatura: "Miniatura de YouTube", youtube_cabecera: "Cabecera de YouTube",
+  vertical: "Historias y Reels (9:16)", instagram_post: "Post de Instagram", cuadrada: "Cuadrada", portada_audio: "Spotify o pódcast",
+  x_cabecera: "Cabecera de X", linkedin_cabecera: "Cabecera de LinkedIn", facebook_portada: "Portada de Facebook", twitch_banner: "Banner de Twitch",
+  pinterest: "Pin de Pinterest", ebook: "Libro electrónico" };
+
 /** Arte (5 dic): las cuatro variantes (la mejor primero), para ver en grande y descargar. */
 function tarjetaArte(app: App, r: Resultado): HTMLElement {
   const caja = h("div", { class: "arte-caja" });
@@ -648,6 +703,7 @@ function tarjetaArte(app: App, r: Resultado): HTMLElement {
     ...(r.impresion ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.impresion) }, `Para imprimir ${r.papel ?? ""} (PNG)`)] : []),
     ...(r.pdf ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.pdf) }, `Para imprimir ${r.papel ?? ""} (PDF)`)] : []),
     ...(r.transparente ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.transparente) }, "PNG sin fondo")] : []),
+    ...Object.entries(r.pack ?? {}).map(([k, ruta]) => h("button", { class: "chip", type: "button", onclick: abrirRuta(ruta) }, NOMBRE_PLATAFORMA[k] ?? k)),
     ...(r.sobre_blanco ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.sobre_blanco) }, "Sobre blanco")] : []),
     ...(r.variantes ?? []).map((v, i) => h("button", { class: "chip", type: "button", onclick: abrirRuta(v) }, `Variante ${i + 1}`))),
     h("p", { class: "muted small" }, r.transparente ? "El PNG sin fondo sirve para camisetas, pegatinas y webs."
@@ -863,7 +919,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
   if (r?.formato === "cancion") hoja.append(panelVideoclip(app, p));
-  if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro")) hoja.append(panelYoutube(app, p));
+  if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro" || r.formato === "podcast")) hoja.append(panelYoutube(app, p));
   if (r?.formato === "app") hoja.append(panelAndroid(app, p));
   if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));
   return hoja;
@@ -1074,7 +1130,7 @@ function panelYoutube(app: App, p: Proyecto): HTMLElement {
 
 // ------------------------------------------------------------------ piloto de marketing (30 nov)
 
-const FORMATOS_PROMO: Formato[] = ["video", "cancion", "libro", "comic", "web", "app", "obra", "arte"];
+const FORMATOS_PROMO: Formato[] = ["video", "cancion", "libro", "comic", "web", "app", "obra", "arte", "podcast"];
 /** Dónde se publica cada red (se abre en otra pestaña; nunca publicamos por la persona). */
 const WEB_RED: Record<string, string> = {
   tiktok: "https://www.tiktok.com/upload", instagram: "https://www.instagram.com/", youtube_shorts: "https://studio.youtube.com/",

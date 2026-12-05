@@ -10,7 +10,7 @@ on:
     inputs:
       accion:
         type: choice
-        options: [animar, dibujar, musica, cancion, video, videoclip, libro, comic, escuchar, narrar, modelos, qwen_image, volumen, voces, limite_fabrica]
+        options: [animar, dibujar, musica, cancion, video, videoclip, podcast, arte, libro, comic, escuchar, narrar, modelos, qwen_image, volumen, voces, limite_fabrica]
         default: animar
       personaje:
         required: false
@@ -130,6 +130,27 @@ jobs:
           set -o pipefail
           ORQ_COMFY="runpod://$ep" ORQ_VOCES="runpod://$epv" python3 .github/scripts/video_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1500 dibujos/log.txt)"
+      ## Prueba real de un pódcast (guion fijo del lote) -> rama «dibujos».
+      - name: Podcast
+        if: inputs.accion == 'podcast'
+        run: |
+          sudo apt-get update -qq > /dev/null && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null
+          pip install -q faster-whisper
+          ep=$(python3 nube/animaciones.py endpoint)
+          epv=$(python3 nube/animaciones.py endpoint_voces)
+          mkdir -p dibujos/${{ inputs.personaje }}
+          set -o pipefail
+          ORQ_COMFY="runpod://$ep" ORQ_VOCES="runpod://$epv" python3 .github/scripts/podcast_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
+          echo "::notice::$(tail -c 1500 dibujos/log.txt)"
+      ## Prueba real del arte con su pack de plataformas (plan fijo del lote) -> rama «dibujos».
+      - name: Arte
+        if: inputs.accion == 'arte'
+        run: |
+          ep=$(python3 nube/animaciones.py endpoint)
+          mkdir -p dibujos/${{ inputs.personaje }}
+          set -o pipefail
+          ORQ_COMFY="runpod://$ep" python3 .github/scripts/arte_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
+          echo "::notice::$(tail -c 1500 dibujos/log.txt)"
       ## Prueba real de un videoclip (plan fijo del lote, sobre una canción del repo) -> rama «dibujos».
       - name: Videoclip
         if: inputs.accion == 'videoclip'
@@ -183,7 +204,7 @@ jobs:
           ORQ_VOCES="runpod://$ep" python3 .github/scripts/narrar.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1200 dibujos/log.txt)"
       - name: Subir a la rama dibujos
-        if: always() && (inputs.accion == 'dibujar' || inputs.accion == 'musica' || inputs.accion == 'cancion' || inputs.accion == 'video' || inputs.accion == 'videoclip' || inputs.accion == 'libro' || inputs.accion == 'comic' || inputs.accion == 'narrar')
+        if: always() && (inputs.accion == 'dibujar' || inputs.accion == 'musica' || inputs.accion == 'cancion' || inputs.accion == 'video' || inputs.accion == 'videoclip' || inputs.accion == 'podcast' || inputs.accion == 'arte' || inputs.accion == 'libro' || inputs.accion == 'comic' || inputs.accion == 'narrar')
         run: |
           [ -d dibujos ] || exit 0
           cd dibujos

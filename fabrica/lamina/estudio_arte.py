@@ -23,6 +23,57 @@ TAM = {"vertical": (928, 1664), "horizontal": (1664, 928), "cuadrada": (1328, 13
 IMPRESION = {"A4": (21.0, 29.7, 300), "A3": (29.7, 42.0, 300), "50x70": (50.0, 70.0, 200)}
 MAGENTA = (255, 0, 255)
 
+## Tamaños de cada plataforma (5 dic): nombre visible, ancho y alto finales en píxeles.
+PLATAFORMAS = {
+	"youtube_miniatura": ("Miniatura de YouTube", 1280, 720),
+	"youtube_cabecera": ("Cabecera de canal de YouTube", 2560, 1440),
+	"vertical": ("Historias, Reels, Shorts y TikTok", 1080, 1920),
+	"instagram_post": ("Post de Instagram", 1080, 1350),
+	"cuadrada": ("Cuadrada (Instagram, Facebook, WhatsApp)", 1080, 1080),
+	"portada_audio": ("Portada de Spotify o pódcast", 3000, 3000),
+	"x_cabecera": ("Cabecera de X", 1500, 500),
+	"linkedin_cabecera": ("Cabecera de LinkedIn", 1584, 396),
+	"facebook_portada": ("Portada de Facebook", 1640, 624),
+	"twitch_banner": ("Banner de Twitch", 1200, 480),
+	"pinterest": ("Pin de Pinterest", 1000, 1500),
+	"ebook": ("Portada de libro electrónico", 1600, 2560),
+}
+## Qué pide el cliente (texto de la entrevista) -> plataformas.
+PACK_REDES = ["youtube_miniatura", "youtube_cabecera", "vertical", "instagram_post", "cuadrada", "portada_audio", "x_cabecera",
+	"linkedin_cabecera", "facebook_portada", "twitch_banner", "pinterest"]
+PALABRAS_PLATAFORMA = {"miniatura": "youtube_miniatura", "cabecera de youtube": "youtube_cabecera", "canal de youtube": "youtube_cabecera",
+	"historia": "vertical", "reels": "vertical", "shorts": "vertical", "tiktok": "vertical", "post de instagram": "instagram_post",
+	"instagram": "instagram_post", "cuadrad": "cuadrada", "facebook": "facebook_portada", "spotify": "portada_audio", "pódcast": "portada_audio",
+	"podcast": "portada_audio", "disco": "portada_audio", "x (twitter)": "x_cabecera", "twitter": "x_cabecera", "cabecera de x": "x_cabecera",
+	"linkedin": "linkedin_cabecera", "twitch": "twitch_banner", "pinterest": "pinterest", "libro electrónico": "ebook", "ebook": "ebook"}
+
+
+def plataformas_de(entrevista: dict) -> list[str]:
+	t = " ".join(str(v).lower() for v in entrevista.values())
+	if "todas las redes" in t or "pack" in t:
+		return list(PACK_REDES)
+	out: list[str] = [k for k, (nombre, _, _) in PLATAFORMAS.items() if nombre.lower() in t]
+	if out:
+		return out
+	for palabra, clave in PALABRAS_PLATAFORMA.items():
+		if palabra in t and clave not in out:
+			out.append(clave)
+	return out
+
+
+def tam_generacion(w: int, h: int) -> tuple[int, int]:
+	"""El tamaño de Qwen-Image más parecido a la proporción pedida (~1,4 Mpx, múltiplos de 16, como mucho 3:1)."""
+	r = max(1 / 3.2, min(3.2, w / h))
+	alto = (1_400_000 / r) ** 0.5
+	return int(round(alto * r / 16) * 16), int(round(alto / 16) * 16)
+
+
+def adaptar(img, w: int, h: int):
+	"""Al tamaño exacto de la plataforma: encaja recortando lo justo (centrado) y amplía con Lanczos si hace falta."""
+	from PIL import Image, ImageFilter, ImageOps
+	out = ImageOps.fit(img.convert("RGB"), (w, h), Image.LANCZOS, centering=(0.5, 0.45))
+	return out.filter(ImageFilter.UnsharpMask(radius=1.5, percent=40, threshold=2)) if w * h > img.width * img.height else out
+
 
 class ArteError(Exception):
 	pass
@@ -30,8 +81,11 @@ class ArteError(Exception):
 
 SISTEMA_DIRECTOR_ARTE = """Eres director de arte y diseñador gráfico premiado. Con la petición del cliente decides la pieza:
 - «tipo»: lámina, póster, portada de libro, portada de disco, logo, pegatina, ilustración, fondo de pantalla, invitación...
-- «orientacion»: vertical, horizontal o cuadrada (logos, pegatinas y portadas de disco: cuadrada; fondos de móvil: vertical).
+- «orientacion»: vertical, horizontal o cuadrada (logos, pegatinas y portadas de disco: cuadrada; fondos de móvil e
+  historias: vertical; miniaturas de YouTube y cabeceras: horizontal). Las miniaturas de YouTube: un sujeto grande y
+  expresivo, mucho contraste y, si lleva texto, 2-4 palabras enormes que se lean en pequeño.
 - «texto»: el texto EXACTO que debe salir en la imagen (corto: un título, un nombre, una fecha) o cadena vacía si no lleva.
+- «solo_pantalla»: true si es para verse en pantalla (miniaturas, cabeceras, posts, fondos); false si se imprime.
 - «transparente»: true en logos y pegatinas (se pintan sobre magenta liso para quitar el fondo después).
 - «variantes»: 4 prompts en INGLÉS, cada uno una composición DISTINTA de verdad (encuadre, punto de vista, idea), todos en
   el estilo pedido, muy concretos (sujeto, composición, luz, paleta, técnica, detalle). Si lleva texto, di dónde va y
@@ -44,7 +98,7 @@ HERRAMIENTA_ARTE = {"name": "pieza", "description": "La pieza planeada.", "input
 	"required": ["titulo", "tipo", "orientacion", "texto", "transparente", "variantes"], "properties": {
 		"titulo": {"type": "string", "description": "nombre corto de la pieza, en el idioma del cliente"},
 		"tipo": {"type": "string"}, "orientacion": {"type": "string", "enum": ["vertical", "horizontal", "cuadrada"]},
-		"texto": {"type": "string"}, "transparente": {"type": "boolean"},
+		"texto": {"type": "string"}, "transparente": {"type": "boolean"}, "solo_pantalla": {"type": "boolean"},
 		"variantes": {"type": "array", "items": {"type": "string"}}}}}
 
 SISTEMA_OJO = """Eres un director de arte exigente. Puntúa de 0 a 10 esta imagen para lo que pidió el cliente: impacto y
@@ -120,6 +174,8 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	if plan is None:
 		avisar("diseno", "inicio", "Pienso la pieza y cuatro composiciones distintas")
 		plan = planear(idea, entrevista, gasto)
+	if "plataformas" not in plan:
+		plan = dict(plan, plataformas=plataformas_de(entrevista))
 	avisar("diseno", "info", f"«{plan['titulo']}»: {plan.get('tipo', 'pieza')}, {plan['orientacion']}" + (f", con el texto «{plan['texto']}»" if plan.get("texto") else ""))
 	w, h = TAM.get(plan["orientacion"], TAM["cuadrada"])
 	variantes = []
@@ -157,14 +213,40 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 		blanco.paste(cuadro, (0, 0), cuadro)
 		extra["sobre_blanco"] = carpeta / "sobre_blanco.png"
 		blanco.save(extra["sobre_blanco"])
+	## Pack de plataformas: el diseño ganador, repintado en la proporción de cada una (misma semilla y mismo prompt, para
+	## que se reconozca) y llevado a su tamaño exacto. Las cabeceras muy anchas piden el motivo en el centro.
+	plataformas = [k for k in (plan.get("plataformas") or []) if k in PLATAFORMAS]
+	if plataformas and not plan.get("transparente"):
+		pack_dir = carpeta / "pack"
+		pack_dir.mkdir(exist_ok=True)
+		hechas: dict[tuple[int, int], object] = {}
+		extra["pack"] = {}
+		ganador = variantes[0]["prompt"]
+		sem = semilla + 101 * plan["variantes"].index(ganador) if ganador in plan["variantes"] else semilla
+		for k in plataformas:
+			nombre, pw, ph = PLATAFORMAS[k]
+			gw, gh = tam_generacion(pw, ph)
+			if (gw, gh) not in hechas:
+				avisar("arte", "inicio", f"Adapto el diseño: {nombre}")
+				if abs(gw / gh - w / h) < 0.05:
+					hechas[(gw, gh)] = variantes[0]["img"]
+				else:
+					ancha = gw / gh > 2.2
+					hechas[(gw, gh)] = motores["dibujar"](ganador + (". Wide panoramic banner: main subject and any text in the CENTER, calm extended background on both sides"
+						if ancha else "") + ("" if plan.get("texto") else ". No text, no letters, no watermark."), gw, gh, sem)
+			ruta = pack_dir / f"{k}_{pw}x{ph}.jpg"
+			adaptar(hechas[(gw, gh)], pw, ph).save(ruta, "JPEG", quality=92)
+			extra["pack"][k] = ruta
+		avisar("arte", "ok", f"Pack listo: {len(extra['pack'])} tamaños")
 	ancho_cm, alto_cm, ppp = IMPRESION.get(papel, IMPRESION["A3"])
-	if not plan.get("transparente"):
+	if not plan.get("transparente") and not (plataformas and plan.get("solo_pantalla")):
 		avisar("arte", "inicio", f"Preparo la mejor para imprimir en {papel}")
 		grande = ampliar(variantes[0]["img"], ancho_cm, alto_cm, ppp)
 		extra["impresion"] = carpeta / f"impresion_{papel}.png"
 		grande.save(extra["impresion"], dpi=(ppp, ppp))
 		extra["pdf"] = pdf_impresion(extra["impresion"], ancho_cm, alto_cm, carpeta / f"impresion_{papel}.pdf")
 	ficha = {"titulo": plan["titulo"], "tipo": plan.get("tipo", ""), "orientacion": plan["orientacion"], "texto": plan.get("texto", ""),
+		"pack": {k: PLATAFORMAS[k][0] for k in (extra.get("pack") or {})},
 		"papel": papel, "notas": [v["nota"] for v in variantes], "prompts": [v["prompt"] for v in variantes], "hecho_con_ia": True}
 	(carpeta / "ficha.json").write_text(json.dumps(ficha, indent=1, ensure_ascii=False), encoding="utf-8")
 	avisar("fin", "ok", "Lista")

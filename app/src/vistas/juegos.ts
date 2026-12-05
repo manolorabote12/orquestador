@@ -248,7 +248,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
   }
 
   const PLURAL_FORMATO: Record<string, string> = { web: "Webs", app: "Apps", flujo: "Automatizaciones", cancion: "Canciones",
-    video: "Vídeos", libro: "Cuentos", comic: "Cómics", obra: "Libros", arte: "Arte" };
+    video: "Vídeos", libro: "Cuentos", comic: "Cómics", obra: "Libros", arte: "Arte", podcast: "Pódcasts" };
 
   /** 3 - Con muchos juegos: buscar por nombre o idea y filtrar por tipo de juego. */
   function buscador(tarjetas: HTMLElement): HTMLElement {

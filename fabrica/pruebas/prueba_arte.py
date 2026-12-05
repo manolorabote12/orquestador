@@ -53,6 +53,23 @@ def main() -> int:
 		mb = PdfReader(str(r["pdf"])).pages[0].mediabox
 		if abs(float(mb.width) - 29.7 / 2.54 * 72) > 1 or abs(float(mb.height) - 42 / 2.54 * 72) > 1:
 			fallos.append(f"PDF de tamaño {mb.width}x{mb.height}")
+		## Pack de plataformas: cada tamaño exacto, sin repintar lo que ya tiene la proporción del ganador.
+		hechas = []
+		def dib2(prompt, w, h, s):
+			hechas.append((w, h))
+			return dibujar(prompt, w, h, s)
+		p3 = dict(POSTER, orientacion="horizontal", solo_pantalla=True, plataformas=ea.plataformas_de({"para": "Pack para todas las redes"}))
+		r3 = ea.crear("miniatura", {}, d / "pack", {"dibujar": dib2}, llm.Gasto(), plan=p3)
+		for k, ruta in r3["pack"].items():
+			_, pw, ph = ea.PLATAFORMAS[k]
+			if Image.open(ruta).size != (pw, ph):
+				fallos.append(f"{k}: {Image.open(ruta).size} en vez de {pw}x{ph}")
+		if len(r3["pack"]) != 11 or "impresion" in r3:
+			fallos.append(f"pack: {len(r3['pack'])} tamaños, impresión {'impresion' in r3}")
+		if len(hechas) - 4 > 9:
+			fallos.append(f"repinta de más: {len(hechas) - 4} imágenes extra")
+		if ea.plataformas_de({"p": "Cuadrada (Instagram, Facebook, WhatsApp)"}) != ["cuadrada"]:
+			fallos.append(f"nombre exacto mal leído: {ea.plataformas_de({'p': 'Cuadrada (Instagram, Facebook, WhatsApp)'})}")
 		r2 = ea.crear("logo", {}, d / "logo", {"dibujar": dibujar}, llm.Gasto(), plan=LOGO)
 		t = Image.open(r2["transparente"])
 		if t.mode != "RGBA" or t.getpixel((5, 5))[3] != 0 or t.getpixel((1024, 1024))[3] != 255:

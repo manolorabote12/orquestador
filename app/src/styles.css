@@ -1642,3 +1642,11 @@ details.faq > p { margin: 0 2px 14px; }
   .fmt-txt small { display: none; }
 }
 @media (min-width: 1024px) { .fmt-desc { display: none; } }
+
+[data-fmt="podcast"] { --fa: #3fc8e0; --fa2: #9be7f2; --fa-ink: #032329; }
+[data-fmt="podcast"] { --patron: radial-gradient(circle at 80% 10%, rgba(155,231,242,.14), transparent 40%), repeating-radial-gradient(circle at 80% 10%, transparent 0 18px, rgba(155,231,242,.04) 18px 19px); }
+.podcast-caps { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; width: 100%; }
+.podcast-caps button { width: 100%; display: flex; gap: 10px; align-items: baseline; text-align: left; padding: 8px 6px; border: 0; border-radius: 8px;
+  background: transparent; color: var(--ink); font: inherit; cursor: pointer; }
+.podcast-caps button:hover, .podcast-caps button:focus-visible { background: rgba(255, 255, 255, 0.06); }
+.podcast-t { font-variant-numeric: tabular-nums; color: var(--fa2, var(--brass-hi)); min-width: 3.2em; }

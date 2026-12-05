@@ -1,0 +1,140 @@
+{
+ "titulo": "Pan y paciencia",
+ "idioma": "es",
+ "notas": "Lucía y Andrés charlan sobre por qué el buen pan de masa madre tarda dos días en hacerse: de dónde viene la fermentación, qué pasa dentro de la masa mientras reposa y tres trucos sencillos para hacerlo en casa sin complicarse.",
+ "musica": "warm acoustic guitar and soft piano podcast intro jingle, upbeat, friendly, light percussion, 100 BPM",
+ "portada": "two vintage microphones next to a rustic sourdough loaf on a wooden table, warm kitchen light, cozy podcast studio",
+ "presentadores": [
+  {
+   "nombre": "Lucía",
+   "rol": "guía",
+   "voz": "warm female voice, early 30s, bright, friendly and expressive, natural conversational pace"
+  },
+  {
+   "nombre": "Andrés",
+   "rol": "pregunta",
+   "voz": "deep male voice, mid 40s, calm, curious and slightly humorous, relaxed pace"
+  }
+ ],
+ "bloques": [
+  {
+   "titulo": "El gancho",
+   "lineas": [
+    {
+     "quien": "Lucía",
+     "texto": "Andrés, ¿cuánto crees que tarda en hacerse el pan que compras en la panadería de tu barrio?"
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Pues no sé, ¿una mañana? El panadero madruga, amasa, hornea y a las ocho ya está en el mostrador."
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Eso es lo que piensa casi todo el mundo. Pero el buen pan de masa madre tarda dos días."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "¿Dos días? ¿Y qué hace el pan durante dos días? ¿Descansar como yo los domingos?"
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Algo parecido, sí. Hoy te voy a contar por qué esa espera es justo el secreto."
+    }
+   ]
+  },
+  {
+   "titulo": "La masa madre",
+   "lineas": [
+    {
+     "quien": "Andrés",
+     "texto": "Vale, empecemos por lo básico. ¿Qué es exactamente la masa madre?"
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Es harina y agua que se dejan fermentar. En el aire y en la propia harina hay levaduras y bacterias que empiezan a comérsela."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "O sea, que es un bicho vivo que tengo en un tarro."
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Literalmente. Hay panaderías que cuidan la misma masa madre desde hace décadas y la alimentan todos los días como a una mascota."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Me encanta. ¿Y por qué no usar levadura de sobre, que es más rápida?"
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Porque la rapidez tiene un precio. La levadura de sobre hace subir el pan en una hora, pero apenas le da tiempo a desarrollar sabor."
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Con la masa madre, las bacterias producen ácidos poco a poco. De ahí sale ese sabor ligeramente ácido y profundo."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Y supongo que también cambia la textura."
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Mucho. La corteza queda más crujiente y la miga se llena de agujeros irregulares, que es lo que los panaderos llaman alveolos."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Alveolos. Lo voy a decir en la próxima cena para quedar bien."
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Y hay algo más: muchas personas digieren mejor el pan de fermentación larga, porque la masa ya ha hecho parte del trabajo."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Entonces los dos días no son un capricho, son la receta."
+    }
+   ]
+  },
+  {
+   "titulo": "En casa",
+   "lineas": [
+    {
+     "quien": "Andrés",
+     "texto": "Vale, me has convencido. ¿Puedo hacerlo yo en casa sin morir en el intento?"
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Claro. Tres trucos. El primero: paciencia de verdad. Si la masa no ha crecido, no la metas al horno, espera."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Paciencia. Mi punto débil. ¿El segundo?"
+    },
+    {
+     "quien": "Lucía",
+     "texto": "El frío es tu amigo. Deja la masa toda la noche en la nevera. Fermenta despacio y al día siguiente se maneja mucho mejor."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Eso sí lo puedo hacer: dejar algo en la nevera y olvidarme."
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Y el tercero: vapor en el horno. Pon una bandeja con agua caliente abajo los primeros minutos y tendrás una corteza dorada y brillante."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Pues ya tengo plan para el fin de semana. Si sale mal, te traigo el ladrillo para que lo pruebes."
+    },
+    {
+     "quien": "Lucía",
+     "texto": "Trato hecho. Y si sale bien, nos invitas a desayunar."
+    },
+    {
+     "quien": "Andrés",
+     "texto": "Esto ha sido Pan y paciencia. Gracias por escucharnos, y hasta el próximo episodio."
+    }
+   ]
+  }
+ ]
+}

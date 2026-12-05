@@ -1409,6 +1409,8 @@ def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 		for k in ("impresion", "pdf", "transparente", "sobre_blanco"):
 			if inf.get(k):
 				archivos[k] = sb.subir(f"{destino}/{Path(inf[k]).name}", inf[k])
+		if inf.get("pack"):
+			archivos["pack"] = {k: sb.subir(f"{destino}/pack/{Path(r).name}", r) for k, r in inf["pack"].items()}
 		from PIL import Image
 		ico = tmp / "icono.png"
 		Image.open(inf["variantes"][0]).convert("RGB").resize((512, 512)).save(ico)
@@ -1419,6 +1421,58 @@ def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
 		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está lista")
+	except Exception as e:  # noqa: BLE001
+		_cerrar_fallo(sb, job, e, gasto.usd)
+	finally:
+		cadena.oyentes.remove(avisar)
+		shutil.rmtree(tmp, ignore_errors=True)
+
+
+def atender_podcast(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	"""Pódcast (5 dic): guion de dos presentadores con productor crítico, voces diseñadas y clonadas (no cambian de una
+	frase a otra), sintonía, MP3 a -16 LUFS, portada 3000 px, vídeo para YouTube, transcripción y notas con capítulos."""
+	from arte.runpod import cliente as hacer_cliente
+	from podcast import estudio_podcast as ep
+	job = trabajo["job_id"]
+	usuario = trabajo["user_id"]
+	detalle = trabajo.get("detail") or {}
+	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
+	t0 = time.time()
+	gasto = llm.Gasto()
+	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	cadena.oyentes.append(avisar)
+	tmp = Path(tempfile.mkdtemp(prefix="orq_podcast_"))
+	cli = None
+	try:
+		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		if hasattr(cli, "timeout"):
+			cli.timeout = 900.0
+		ep_voz = os.environ.get("RUNPOD_VOZ_ENDPOINT", "")
+		if not ep_voz:
+			raise RuntimeError("Falta el endpoint de voces (RUNPOD_VOZ_ENDPOINT)")
+		cli_voz = hacer_cliente(f"runpod://{ep_voz}")
+		if hasattr(cli_voz, "timeout"):
+			cli_voz.timeout = 900.0
+		inf = ep.crear(idea, entrevista, tmp / "podcast", ep.motores_runpod(cli, cli_voz, gasto), gasto,
+			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000)
+		titulo = str(inf["titulo"])[:70]
+		destino = f"{usuario}/{job}/v1"
+		cadena.evento("subida", "inicio", "Guardando el episodio...")
+		archivos: dict = {"formato": "podcast", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+			"duracion": round(float(inf["duracion"]), 1), "orientacion": "horizontal", "capitulos": inf.get("capitulos", [])[:12],
+			"audio": sb.subir(f"{destino}/episodio.mp3", inf["audio"]), "video": sb.subir(f"{destino}/episodio.mp4", inf["video"]),
+			"portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]), "transcripcion": sb.subir(f"{destino}/transcripcion.txt", inf["transcripcion"]),
+			"notas": sb.subir(f"{destino}/notas.md", inf["notas"]), "ficha_podcast": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
+		from PIL import Image
+		ico = tmp / "icono.png"
+		Image.open(inf["portada"]).convert("RGB").resize((512, 512)).save(ico)
+		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)
+		cadena.evento("subida", "ok", "Guardado")
+		spec = {"titulo": titulo, "formato": "podcast", "resumen": inf.get("resumen", ""), "entrevista": entrevista}
+		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
+		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		cadena.evento("fin", "ok", f"«{titulo}» está listo")
 	except Exception as e:  # noqa: BLE001
 		_cerrar_fallo(sb, job, e, gasto.usd)
 	finally:
@@ -1450,7 +1504,7 @@ def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		clip = (f.get("videoclip") or {}) if fmt == "cancion" else {}
 		video = sb.bajar(clip.get("video") or f["video"], tmp / "video.mp4")
 		ficha: dict = {}
-		clave_ficha = {"video": "ficha_video", "cancion": "ficha_musica", "libro": "ficha_libro"}.get(fmt)
+		clave_ficha = {"video": "ficha_video", "cancion": "ficha_musica", "libro": "ficha_libro", "podcast": "ficha_podcast"}.get(fmt)
 		if clave_ficha and f.get(clave_ficha):
 			try:
 				ficha = json.loads(sb.bajar(f[clave_ficha], tmp / "ficha.json").read_text(encoding="utf-8"))
@@ -1461,7 +1515,11 @@ def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 			titulo = f"{titulo} (videoclip)" if clip.get("video") else f"{titulo} (vídeo con letra)"
 		elif fmt == "libro":
 			titulo = f"{titulo} - cuento narrado"
-		texto = str(ficha.get("descripcion") or ficha.get("sinopsis") or f.get("resumen") or "")
+		texto = str(ficha.get("descripcion") or ficha.get("sinopsis") or ficha.get("notas") or f.get("resumen") or "")
+		if fmt == "podcast" and ficha.get("capitulos"):
+			## Capítulos de YouTube: «0:00 Título» en la descripción (el primero tiene que ser 0:00).
+			caps = ficha["capitulos"]
+			texto += "\n\n" + "\n".join(f"{'0:00' if i == 0 else f'{int(c["ini"]) // 60}:{int(c["ini"]) % 60:02d}'} {c['titulo']}" for i, c in enumerate(caps))
 		etiquetas = next(([str(t) for t in x][:12] for x in (ficha.get("hashtags"), ficha.get("palabras_clave")) if isinstance(x, list) and x), [])
 		vertical = f.get("orientacion") == "vertical" or clip.get("formato") == "vertical"
 		if vertical and float(f.get("duracion") or 999) <= 180:
@@ -1471,7 +1529,7 @@ def atender_youtube(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		if fmt == "cancion" and ficha.get("letra"):
 			letra = re.sub(r"^\s*\[[^\]]*\]\s*$", "", str(ficha["letra"]), flags=re.M)
 			descripcion += "\n\nLetra:\n" + re.sub(r"\n{3,}", "\n\n", letra).strip()
-		categoria = {"cancion": "10", "libro": "1", "video": "24"}.get(fmt, "24")
+		categoria = {"cancion": "10", "libro": "1", "video": "24", "podcast": "22"}.get(fmt, "24")
 		cadena.evento("youtube", "inicio", "Subiendo a tu canal de YouTube...")
 		vid = youtube.subir(youtube.acceso(str(refresh)), video, titulo, descripcion, etiquetas, privacidad, categoria,
 			str(ficha.get("idioma") or "es"))
@@ -1542,6 +1600,8 @@ def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 		return atender_comic(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game_pc":
 		return atender_pc(sb, trabajo, opciones)
+	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "podcast":
+		return atender_podcast(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "obra":
 		return atender_obra(sb, trabajo, opciones)
 	if trabajo.get("kind") == "game" and (trabajo.get("detail") or {}).get("modo") == "arte":
