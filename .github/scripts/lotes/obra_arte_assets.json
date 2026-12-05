@@ -1,0 +1,145 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "fmt_obra_icono_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 48100,
+   "recorte": true,
+   "prompt": "a thick leather-bound hardcover book standing slightly open with a golden ribbon bookmark and a fountain pen beside it",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_arte_icono_0",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 48110,
+   "recorte": true,
+   "prompt": "a painter's wooden palette with bright blobs of paint and a paintbrush, next to a small framed canvas",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_obra_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 48120,
+   "recorte": false,
+   "prompt": "wide banner: a cozy writer's desk by a rainy window at night, an open manuscript, a stack of old books, a warm reading lamp and a steaming cup",
+   "estilo": "warm literary illustration, painterly 3D render, deep sepia and amber palette with soft cream highlights, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_arte_0",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 48130,
+   "recorte": false,
+   "prompt": "wide banner: an artist studio wall full of colorful framed posters and prints, an easel with a vivid painting, paint splashes and brushes in jars",
+   "estilo": "vibrant creative illustration, glossy 3D render, warm orange, magenta and electric blue accents on a dark background, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "demo_obra_portada_0",
+   "motor": "qwen",
+   "ancho": 1328,
+   "alto": 1328,
+   "semilla": 48140,
+   "recorte": false,
+   "prompt": "a solitary stone lighthouse on a rocky island wrapped in thick silver fog at dusk, its beam cutting through the mist, an empty wooden rowing boat drifting on dark calm water in the foreground, generous empty misty sky at the top",
+   "estilo": "moody atmospheric oil painting, muted blue-grey and warm amber palette, literary fiction book cover art, no text, no letters"
+  },
+  {
+   "id": "fmt_obra_icono_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 48101,
+   "recorte": true,
+   "prompt": "a thick leather-bound hardcover book standing slightly open with a golden ribbon bookmark and a fountain pen beside it",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_arte_icono_1",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 48111,
+   "recorte": true,
+   "prompt": "a painter's wooden palette with bright blobs of paint and a paintbrush, next to a small framed canvas",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "fmt_obra_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 48121,
+   "recorte": false,
+   "prompt": "wide banner: a cozy writer's desk by a rainy window at night, an open manuscript, a stack of old books, a warm reading lamp and a steaming cup",
+   "estilo": "warm literary illustration, painterly 3D render, deep sepia and amber palette with soft cream highlights, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "fmt_arte_1",
+   "motor": "qwen",
+   "ancho": 1280,
+   "alto": 720,
+   "semilla": 48131,
+   "recorte": false,
+   "prompt": "wide banner: an artist studio wall full of colorful framed posters and prints, an easel with a vivid painting, paint splashes and brushes in jars",
+   "estilo": "vibrant creative illustration, glossy 3D render, warm orange, magenta and electric blue accents on a dark background, rich detail on the right side and calm darker empty space on the left side for text, no characters, no people, no faces, no text, no letters, no logo, no watermark"
+  },
+  {
+   "id": "demo_obra_portada_1",
+   "motor": "qwen",
+   "ancho": 1328,
+   "alto": 1328,
+   "semilla": 48141,
+   "recorte": false,
+   "prompt": "a solitary stone lighthouse on a rocky island wrapped in thick silver fog at dusk, its beam cutting through the mist, an empty wooden rowing boat drifting on dark calm water in the foreground, generous empty misty sky at the top",
+   "estilo": "moody atmospheric oil painting, muted blue-grey and warm amber palette, literary fiction book cover art, no text, no letters"
+  },
+  {
+   "id": "demo_arte_1",
+   "motor": "qwen",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 48200,
+   "recorte": false,
+   "prompt": "vertical festival poster: golden wheat ears framing a rustic wood-fired bread oven glowing at sunset, round loaves on a wooden table in the foreground. Big bold elegant title text \"FIESTA DEL PAN\" at the top and smaller text \"12 DE MAYO\" at the bottom",
+   "estilo": "vintage screen-printed festival poster, warm golden, terracotta and cream palette, textured paper, clean typography"
+  },
+  {
+   "id": "demo_arte_2",
+   "motor": "qwen",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 48201,
+   "recorte": false,
+   "prompt": "vertical festival poster: a baker's hands lifting a big crusty round loaf toward a warm sunset sky over a white Andalusian village, wheat field below. Big bold elegant title text \"FIESTA DEL PAN\" at the top and smaller text \"12 DE MAYO\" at the bottom",
+   "estilo": "vintage screen-printed festival poster, warm golden, terracotta and cream palette, textured paper, clean typography"
+  },
+  {
+   "id": "demo_arte_3",
+   "motor": "qwen",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 48202,
+   "recorte": false,
+   "prompt": "vertical festival poster: a festive village square at dusk with string lights, long tables with bread baskets and people silhouettes dancing, wheat garlands. Big bold elegant title text \"FIESTA DEL PAN\" at the top and smaller text \"12 DE MAYO\" at the bottom",
+   "estilo": "vintage screen-printed festival poster, warm golden, terracotta and cream palette, textured paper, clean typography"
+  },
+  {
+   "id": "demo_arte_4",
+   "motor": "qwen",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 48203,
+   "recorte": false,
+   "prompt": "vertical festival poster: a single giant golden loaf of bread like a sun rising over rolling wheat hills, rays of light, festive bunting. Big bold elegant title text \"FIESTA DEL PAN\" at the top and smaller text \"12 DE MAYO\" at the bottom",
+   "estilo": "vintage screen-printed festival poster, warm golden, terracotta and cream palette, textured paper, clean typography"
+  }
+ ]
+}
