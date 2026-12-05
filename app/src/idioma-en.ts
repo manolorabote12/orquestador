@@ -5,6 +5,12 @@ export const EN: Record<string, string> = {
   // Cabecera, entrada y pestañas
   "taller de juegos": "game workshop",
   "crea con IA": "create with AI",
+  "Elige": "Pick", "qué crear": "what to make", "Cuéntalo": "Describe it", "con tus palabras": "in your own words",
+  "Mira": "Watch", "cómo se monta y úsalo": "it come together, then use it", "Cerrar la guía": "Close the guide",
+  "Escucha una canción hecha aquí": "Listen to a song made here", "Mira un vídeo hecho aquí": "Watch a video made here",
+  "Hojea un cuento hecho aquí": "Flip through a storybook made here", "Hojea un cómic hecho aquí": "Flip through a comic made here",
+  "Abrir el PDF completo": "Open the full PDF", "Hecho de punta a punta con Orquestador, sin tocar nada a mano.": "Made end to end with Orquestador, nothing touched by hand.",
+  "Flamenco pop con voz de mujer, palmas y guitarra": "Flamenco pop with female vocals, handclaps and guitar",
   "Acaba de empezar": "Just started", "¡Terminado!": "Done!", "Puedes cerrar la app: te avisamos cuando esté.": "You can close the app: we'll let you know when it's ready.",
   "Te hemos devuelto las tuercas. Tu idea y tus respuestas siguen guardadas: puedes repetirlo tal cual o cambiar algo antes.": "We've refunded your bolts. Your idea and answers are still saved: try again as is or change something first.",
   "Tu idea y tus respuestas siguen guardadas: puedes repetirlo tal cual o cambiar algo antes.": "Your idea and answers are still saved: try again as is or change something first.",

@@ -61,6 +61,31 @@ export function cabeceraFormato(id: FormatoMenu, titulo: string, sub?: string, e
     extra ?? "");
 }
 
+/** Un ejemplo de verdad hecho con la fábrica (public/demo), para ver qué sale antes de gastar nada. */
+function ejemploFormato(id: FormatoMenu): HTMLElement | "" {
+  const titulo: Partial<Record<FormatoMenu, string>> = { cancion: "Escucha una canción hecha aquí", video: "Mira un vídeo hecho aquí",
+    libro: "Hojea un cuento hecho aquí", comic: "Hojea un cómic hecho aquí" };
+  if (!titulo[id]) return "";
+  const caja = h("details", { class: "fmt-ejemplo" }, h("summary", {}, titulo[id]!, svg(ICONOS.abajo)));
+  caja.addEventListener("toggle", () => {
+    if (!caja.open || caja.childElementCount > 1) return;
+    if (id === "cancion") {
+      caja.append(h("div", { class: "fmt-ejemplo-cancion" }, h("img", { src: "demo/portada_cancion.jpg", alt: "Portada de «Masa Madre»", width: "96", height: "96" }),
+        h("div", {}, h("strong", {}, "«Masa Madre»"), h("small", { class: "muted" }, "Flamenco pop con voz de mujer, palmas y guitarra"),
+          h("audio", { controls: "", preload: "none", src: "demo/cancion.mp3" }))));
+    } else if (id === "video") {
+      caja.append(h("video", { class: "fmt-ejemplo-video", controls: "", preload: "none", playsinline: "", poster: "demo/miniatura_video.jpg", src: "demo/video.mp4" }));
+    } else {
+      const pags = id === "comic" ? ["comic/portada.jpg", "comic/pagina_1.jpg", "comic/pagina_2.jpg", "comic/pagina_3.jpg"] : ["portada_cuento.jpg"];
+      caja.append(h("div", { class: "fmt-ejemplo-paginas" }, ...pags.map((x) => h("img", { src: `demo/${x}`, alt: "", loading: "lazy" }))),
+        h("a", { class: "chip", href: id === "comic" ? "demo/comic/comic.pdf" : "demo/cuento.pdf", target: "_blank", rel: "noopener" }, "Abrir el PDF completo"));
+      if (id === "libro") caja.append(h("audio", { controls: "", preload: "none", src: "demo/audiolibro.mp3" }));
+    }
+    caja.append(h("p", { class: "muted small" }, "Hecho de punta a punta con Orquestador, sin tocar nada a mano."));
+  });
+  return caja;
+}
+
 /** La fila de formatos. alElegir recibe el formato; los «pronto» solo avisan. */
 export function selectorFormatos(alElegir: (f: FormatoMenu) => void, inicial: FormatoMenu = "juego"): { el: HTMLElement; marcar(f: FormatoMenu): void } {
   const botones: HTMLButtonElement[] = [];
@@ -278,7 +303,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
   const nota = h("p", { class: "muted small crear-nota" });
   const estado = h("p", { class: "status", role: "status" });
   const form = h("section", { class: "sheet plano composer crear-composer fmt-tema", "data-fmt": formato },
-    cabeceraFormato(formato, def.titulo, info.que, cuenta),
+    cabeceraFormato(formato, def.titulo, info.que, cuenta), ejemploFormato(formato),
     h("h3", { class: "composer-sub" }, def.idea), idea, caja,
     h("div", { class: "btn-row composer-acciones" }, crear), estado, nota);
   const vivo = h("section", { class: "sheet crear-vivo fmt-tema", "data-fmt": formato, hidden: true, "aria-live": "polite" });

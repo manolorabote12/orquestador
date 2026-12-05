@@ -1056,6 +1056,19 @@ export function vistaTaller(app: App): VistaHecha {
   // 2 - Primera vez (sin juegos): un juego de la comunidad para jugar ya, antes de la idea.
   void app.api.juegos().then(async (js) => {
     if (js.length) return;
+    // Primera vez: los tres pasos, en una tira que se cierra para siempre.
+    let visto = false;
+    try { visto = localStorage.getItem("orq_guia_vista") === "1"; } catch { /* sin almacenamiento: se enseña */ }
+    if (!visto) {
+      const guia = h("ol", { class: "guia-primera", "aria-label": "Cómo funciona" },
+        h("li", {}, h("span", {}, h("strong", {}, "Elige"), " ", "qué crear")), h("li", {}, h("span", {}, h("strong", {}, "Cuéntalo"), " ", "con tus palabras")),
+        h("li", {}, h("span", {}, h("strong", {}, "Mira"), " ", "cómo se monta y úsalo")),
+        h("button", { class: "guia-cerrar", type: "button", "aria-label": "Cerrar la guía", onclick: () => {
+          try { localStorage.setItem("orq_guia_vista", "1"); } catch { /* nada */ }
+          guia.remove();
+        } }, "✕"));
+      selector.el.querySelector(".fmt-titulo")?.after(guia);
+    }
     const b = await tarjetaBienvenida(app);
     // Después del compositor: la idea manda; el juego para probar queda justo debajo.
     if (b && form.isConnected) { b.classList.add("solo-sin-fabricar"); form.after(b); }

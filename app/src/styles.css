@@ -1574,3 +1574,31 @@ details.faq > p { margin: 0 2px 14px; }
 @media (prefers-reduced-motion: reduce) { .crear-barra-relleno::after { animation: none; } }
 .crear-tiempo { margin: 0 0 4px; }
 .crear-fallo { display: grid; gap: 6px; margin-top: 10px; }
+
+/* «Mira un ejemplo hecho aquí»: lo que sale de verdad, antes de gastar nada. */
+.fmt-ejemplo { margin: 0 0 12px; border: 1px solid color-mix(in srgb, var(--fa, var(--brass)) 40%, transparent); border-radius: 12px; padding: 0 12px;
+  background: rgba(0, 0, 0, 0.18); }
+.fmt-ejemplo > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 11px 0;
+  font-weight: 700; color: var(--fa2, var(--brass-hi)); }
+.fmt-ejemplo > summary::-webkit-details-marker { display: none; }
+.fmt-ejemplo > summary svg { width: 20px; height: 20px; transition: transform 0.15s; }
+.fmt-ejemplo[open] > summary svg { transform: rotate(180deg); }
+.fmt-ejemplo[open] { padding-bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.fmt-ejemplo { min-width: 0; }
+.fmt-ejemplo audio, .fmt-ejemplo-video { width: 100%; }
+.fmt-ejemplo-video { border-radius: 10px; max-height: 420px; background: #000; }
+.fmt-ejemplo-cancion { display: grid; grid-template-columns: 96px 1fr; gap: 12px; align-items: center; }
+.fmt-ejemplo-cancion img { width: 96px; height: 96px; border-radius: 10px; object-fit: cover; }
+.fmt-ejemplo-cancion > div { display: grid; gap: 4px; min-width: 0; }
+.fmt-ejemplo-paginas { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.fmt-ejemplo-paginas img { height: 220px; width: auto; border-radius: 8px; scroll-snap-align: start; flex: none; }
+.fmt-ejemplo .chip { justify-self: start; text-decoration: none; }
+
+/* Guía de primera vez: tres pasos en una tira, bajo «¿Qué creamos hoy?». */
+.guia-primera { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; padding: 10px 34px 10px 10px;
+  list-style: none; counter-reset: paso; border-radius: 12px; background: rgba(232, 176, 75, 0.1); border: 1px solid rgba(232, 176, 75, 0.35); font-size: 12.5px; line-height: 1.25; }
+.guia-primera li { counter-increment: paso; display: grid; grid-template-columns: 22px 1fr; column-gap: 6px; align-items: start; color: var(--ink-dim); }
+.guia-primera li::before { content: counter(paso); grid-row: span 2; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: var(--brass); color: var(--paper-deep); font-weight: 800; font-size: 12px; }
+.guia-primera li strong { color: var(--ink); display: block; }
+.guia-cerrar { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-dim); }
