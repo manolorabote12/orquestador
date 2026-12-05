@@ -22,7 +22,7 @@ export type Vista = "taller" | "galeria" | "juegos" | "lanzadera" | "tuercas" | 
 const CARTELES: Partial<Record<Vista, [string, string, Pose]>> = {
   galeria: ["Juega gratis", "Juegos que la comunidad ha fabricado. Toca uno y juega al momento.", "jugando"],
   juegos: ["Tu estudio", "Todo lo que has creado: juegos, apps, webs, canciones, vídeos, cuentos y más, listo para usar, cambiar y publicar.", "trabajando"],
-  lanzadera: ["Despega tu juego", "Probadores para tu juego: os ayudáis a cumplir lo que pide Google.", "cohete"],
+  lanzadera: ["Despega en Google Play", "Probadores para tu juego o tu app: os ayudáis a cumplir lo que pide Google.", "cohete"],
   tuercas: ["Tienda", "Tuercas para crear y cambiar lo que quieras, y planes para no pensar en el saldo.", "tuercas"],
   cuenta: ["Tu cuenta", "Tu perfil de creador, tus logros y tus ajustes.", "ganando"],
 };
