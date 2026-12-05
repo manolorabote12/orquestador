@@ -236,18 +236,19 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
   ],
   podcast: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el guion del episodio" }],
-    [1.4, { paso: "diseno", estado: "info", mensaje: "«Pan y paciencia»: 3 capítulos y 34 intervenciones de Lucía y Andrés" }],
+    [1.4, { paso: "diseno", estado: "info", mensaje: "«Pan y paciencia»: 3 capítulos y 26 intervenciones de Lucía y Andrés" }],
     [0.6, { paso: "espera", estado: "inicio", mensaje: "Míralo: si quieres cambiar algo, dímelo ahora. Si no, sigo sola en un momento", leer: "demo/podcast/guion.txt", leer_titulo: "Leer el guion", espera: PAUSA_DEMO }],
     [1.2, { paso: "voz", estado: "inicio", mensaje: "Creo la voz de cada presentador y grabo la conversación" }],
-    [1.2, { paso: "voz", estado: "info", mensaje: "Grabadas 34 de 34 intervenciones" }],
-    [0.8, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende las voces (peor frase: 9 % de error)" }],
+    [1.2, { paso: "voz", estado: "info", mensaje: "Grabadas 26 de 26 intervenciones" }],
+    [0.8, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende las voces (peor frase: 20 % de error)" }],
     [0.8, { paso: "musica", estado: "ok", mensaje: "Sintonía compuesta" }],
-    [0.8, { paso: "arte", estado: "ok", mensaje: "Portada pintada" }],
+    [0.8, { paso: "arte", estado: "ok", mensaje: "Portada pintada", foto: "demo/podcast/portada.jpg" }],
+    [0.6, { paso: "video", estado: "ok", mensaje: "Episodio de 3:04 listo, con vídeo para YouTube" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "Pan y paciencia" }],
   ],
 };
 // Capítulos del pódcast de la demo (los de verdad, de public/demo/podcast/notas.md).
-const DEMO_CAPITULOS = [{ titulo: "El gancho", ini: 8 }, { titulo: "La masa madre", ini: 40 }, { titulo: "En casa", ini: 110 }];
+const DEMO_CAPITULOS = [{ titulo: "El gancho", ini: 8 }, { titulo: "La masa madre", ini: 37.7 }, { titulo: "En casa", ini: 109.2 }];
 const RESUMEN_CREACION: Record<Formato, string> = {
   web: "Web de una sola página para una panadería de masa madre: portada, horario, encargos por WhatsApp y cómo llegar.",
   app: "App de notas privadas: cada persona ve solo las suyas; el dueño tiene su panel de administración.",

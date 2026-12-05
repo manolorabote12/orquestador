@@ -253,6 +253,19 @@ def video_youtube(portada: Path, audio: Path, titulo: str, destino: Path) -> Pat
 
 # ------------------------------------------------------------------ todo
 
+def filtro_volumen(wav: Path, objetivo: float = -16.0) -> str:
+	"""loudnorm en dos pasadas: una pasada sola se queda corta en voz hablada (salía a -18,6 LUFS en vez de -16)."""
+	base = f"loudnorm=I={objetivo:g}:TP=-1.5:LRA=11"
+	try:
+		r = subprocess.run([ec._ffmpeg(), "-hide_banner", "-i", str(wav), "-af", base + ":print_format=json", "-f", "null", "-"],
+			capture_output=True, text=True, timeout=900)
+		m = json.loads(r.stderr[r.stderr.rindex("{"):])
+		return (base + f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
+			+ f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
+	except (ValueError, KeyError, subprocess.SubprocessError, OSError):
+		return base
+
+
 def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje, **k: None,
 		semilla: int = 3131, guion: dict | None = None, preguntar=None) -> dict:
 	"""motores: disenar(texto, voz, idioma) -> wav; clonar(texto, ref_wav, idioma) -> wav; transcriptor(ruta, idioma);
@@ -290,7 +303,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 		audio, tiempos, capitulos = montar(lineas, musica, g["bloques"])
 		wav = ec.guardar_wav(audio, trabajo / "mezcla.wav")
 		mp3 = carpeta / "episodio.mp3"
-		subprocess.run([ec._ffmpeg(), "-hide_banner", "-loglevel", "error", "-y", "-i", str(wav), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+		subprocess.run([ec._ffmpeg(), "-hide_banner", "-loglevel", "error", "-y", "-i", str(wav), "-af", filtro_volumen(wav),
 			"-ar", "44100", "-b:a", "160k", "-id3v2_version", "3", "-metadata", f"title={g['titulo']}", str(mp3)], check=True, capture_output=True, timeout=1800)
 		dur = ec._duracion(mp3)
 		avisar("arte", "inicio", "Pinto la portada")
