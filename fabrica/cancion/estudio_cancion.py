@@ -359,13 +359,20 @@ def video_letra(audio: Path, tapa: Path, lineas: list[dict], titulo: str, destin
 # ------------------------------------------------------------------ todo
 
 def crear(idea: str, entrevista: dict, carpeta: Path, cliente_musica, flujo_musica: dict, dibujar, gasto: llm.Gasto,
-		avisar=lambda paso, estado, mensaje: None, transcriptor=transcribir, semilla: int = 4242) -> dict:
-	"""dibujar(prompt) -> PIL.Image. Devuelve el informe con las rutas de todo lo entregable."""
+		avisar=lambda paso, estado, mensaje, **k: None, transcriptor=transcribir, semilla: int = 4242, preguntar=None) -> dict:
+	"""dibujar(prompt) -> PIL.Image. Devuelve el informe con las rutas de todo lo entregable.
+	preguntar(resumen) -> cambios o None: en vivo, el cliente lee la letra y puede pedir un cambio antes de grabarla."""
+	from en_vivo import con_cambios, consultar, mostrar
 	carpeta.mkdir(parents=True, exist_ok=True)
 	avisar("diseno", "inicio", "Escribo la letra y elijo el estilo")
 	c = componer(idea, entrevista, gasto)
 	nota = (c.get("critica") or c.get("critica_previa") or {}).get("nota")
 	avisar("diseno", "info", f"«{c['titulo']}»: letra lista" + (f" (el productor le puso un {nota} y la he pulido)" if c.get("critica_previa") else f" (el productor le pone un {nota})"))
+	cambios = consultar(preguntar, f"{c['titulo']}\n\n{c['letra']}")
+	if cambios:
+		avisar("diseno", "inicio", "Rehago la letra con tus cambios")
+		c = componer(idea, con_cambios(entrevista, cambios), gasto)
+	mostrar(avisar, "diseno", "La letra", texto=f"{c['titulo']}\n\n{c['letra']}", titulo="Leer la letra")
 	(carpeta / "letra.txt").write_text(f"{c['titulo']}\n\n{c['letra']}\n", encoding="utf-8")
 	avisar("musica", "inicio", "Grabando la voz y la música (varias tomas)")
 	audio, oido, inf_tomas = cantar(c, cliente_musica, flujo_musica, carpeta, semilla, transcriptor)
@@ -375,7 +382,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, cliente_musica, flujo_musi
 	avisar("musica", "ok", "Máster listo a -14 LUFS (el volumen de Spotify y YouTube)")
 	avisar("arte", "inicio", "Pintando la portada")
 	tapa = portada(dibujar(c["portada"]), c["titulo"], carpeta / "portada_3000.jpg")
-	avisar("arte", "ok", "Portada lista", )
+	mostrar(avisar, "arte", "Portada lista", foto=tapa)
 	lineas = lineas_con_tiempos(c["letra"], oido["palabras"])
 	video = video_letra(master["mp3"], tapa, lineas, c["titulo"], carpeta / "video_letra.mp4")
 	avisar("video", "ok", "Vídeo con la letra sincronizada listo para YouTube")

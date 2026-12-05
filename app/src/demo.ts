@@ -10,7 +10,7 @@ import guiaPlay from "./demo/guia_play.json";
 import nivelesDemo from "./demo/niveles.json";
 import type { NivelesJuego } from "./editor";
 import type { FilaInforme } from "./aprendizaje";
-import { ErrorApp, mensajeEvento, mensajeInvitacion, validarAdmob, validarTiendaJuego, type TiendaJuego } from "./api";
+import { ErrorApp, SEGUIR_SIN_CAMBIOS, mensajeEvento, mensajeInvitacion, validarAdmob, validarTiendaJuego, type TiendaJuego } from "./api";
 import { codigoValido, limpiarCodigo, validarPremio, type Canje, type PremioReal } from "./premio";
 import { mensajeRegalo, validarRegalo, type RegaloJuego } from "./regalo";
 import { mensajeClase, type Clase } from "./clase";
@@ -139,6 +139,7 @@ const GUION_LIBRE: [number, Evento][] = [
   [0.8, { paso: "subida", estado: "ok", mensaje: "Juego guardado", titulo: "Bajo la Luna Roja" }],
 ];
 
+const PAUSA_DEMO = 12;
 // Creaciones que no son juegos (30 nov): lo que cuenta el estudio mientras hace una web, una app o una automatizacion.
 const GUION_CREACION: Record<Formato, [number, Evento][]> = {
   web: [
@@ -163,19 +164,21 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
   cancion: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo la letra y elijo el estilo" }],
     [2.0, { paso: "diseno", estado: "info", mensaje: "«Masa Madre»: letra lista (el productor le puso un 7 y la he pulido)" }],
+    [0.6, { paso: "espera", estado: "inicio", mensaje: "Míralo: si quieres cambiar algo, dímelo ahora. Si no, sigo sola en un momento", leer: "demo/letra.txt", leer_titulo: "Leer la letra", espera: PAUSA_DEMO }],
     [2.4, { paso: "musica", estado: "inicio", mensaje: "Grabando la voz y la música (varias tomas)" }],
     [2.2, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende la letra a la primera (error de palabras 12%)" }],
     [1.0, { paso: "musica", estado: "ok", mensaje: "Máster listo a -14 LUFS (el volumen de Spotify y YouTube)" }],
-    [1.4, { paso: "arte", estado: "ok", mensaje: "Portada lista" }],
+    [1.4, { paso: "arte", estado: "ok", mensaje: "Portada lista", foto: "demo/portada_cancion.jpg" }],
     [1.2, { paso: "video", estado: "ok", mensaje: "Vídeo con la letra sincronizada listo para YouTube" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Guardada", titulo: "Masa Madre" }],
   ],
   video: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el guion escena a escena" }],
     [2.0, { paso: "diseno", estado: "info", mensaje: "«El pan que despierta al barrio»: 5 escenas (el director le puso un 7 y lo he reescrito)" }],
+    [0.6, { paso: "espera", estado: "inicio", mensaje: "Míralo: si quieres cambiar algo, dímelo ahora. Si no, sigo sola en un momento", leer: "demo/guion.txt", leer_titulo: "Leer el guion", espera: PAUSA_DEMO }],
     [1.8, { paso: "voz", estado: "inicio", mensaje: "Grabando la voz del narrador" }],
     [1.6, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende la voz (peor escena: 8% de error de palabras)" }],
-    [2.2, { paso: "arte", estado: "inicio", mensaje: "Escena 3 de 5: imagen" }],
+    [2.2, { paso: "arte", estado: "info", mensaje: "Escena 1: «Son las cuatro de la mañana y el barrio duerme»", foto: "demo/miniatura_video.jpg" }],
     [1.8, { paso: "arte", estado: "ok", mensaje: "5 de 5 escenas con movimiento" }],
     [1.2, { paso: "musica", estado: "inicio", mensaje: "Componiendo la música de fondo" }],
     [1.4, { paso: "video", estado: "ok", mensaje: "Vídeo de 31 s listo" }],
@@ -186,7 +189,8 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [2.0, { paso: "diseno", estado: "info", mensaje: "«Lía y el Ladrón de Nubes»: 4 páginas, 15 viñetas (el editor le pone un 8)" }],
     [1.4, { paso: "arte", estado: "inicio", mensaje: "Dibujando a Lía" }],
     [1.2, { paso: "arte", estado: "inicio", mensaje: "Dibujando a Nimbo" }],
-    [1.8, { paso: "arte", estado: "inicio", mensaje: "Viñeta 8 de 15" }],
+    [1.8, { paso: "arte", estado: "info", mensaje: "Página 1 lista", foto: "demo/comic/pagina_1.jpg" }],
+    [1.2, { paso: "arte", estado: "info", mensaje: "Página 2 lista", foto: "demo/comic/pagina_2.jpg" }],
     [1.8, { paso: "arte", estado: "ok", mensaje: "18 imágenes, con los personajes iguales en todas" }],
     [1.2, { paso: "libro", estado: "inicio", mensaje: "Rotulando: bocadillos, cartelas y onomatopeyas" }],
     [1.0, { paso: "libro", estado: "ok", mensaje: "Cómic de 4 páginas" }],
@@ -197,6 +201,7 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [2.0, { paso: "diseno", estado: "info", mensaje: "«Lía y la nube que no quería llover»: 9 páginas, 2 personajes (el editor le pone un 8)" }],
     [1.6, { paso: "arte", estado: "inicio", mensaje: "Dibujando a Lía" }],
     [1.4, { paso: "arte", estado: "inicio", mensaje: "Dibujando a Nimbo" }],
+    [1.4, { paso: "arte", estado: "info", mensaje: "Portada", foto: "demo/portada_cuento.jpg" }],
     [2.2, { paso: "arte", estado: "ok", mensaje: "10 ilustraciones, con los personajes iguales en todas" }],
     [1.4, { paso: "libro", estado: "ok", mensaje: "Libro de 13 páginas (para imprenta: 24, con sangrado)" }],
     [1.6, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende la narración (peor página: 6% de error de palabras)" }],
@@ -212,10 +217,11 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
   obra: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Planeo el libro: tipo, tono y capítulos" }],
     [1.4, { paso: "diseno", estado: "info", mensaje: "«La farera de la niebla»: relato, 3 capítulos (el editor le pone un 8)" }],
-    [1.0, { paso: "diseno", estado: "info", mensaje: "Capítulo 1 de 3: «La niebla»" }],
+    [0.6, { paso: "espera", estado: "inicio", mensaje: "Míralo: si quieres cambiar algo, dímelo ahora. Si no, sigo sola en un momento", leer: "demo/obra/plan.txt", leer_titulo: "Ver el plan", espera: PAUSA_DEMO }],
+    [1.0, { paso: "diseno", estado: "info", mensaje: "Capítulo 1 de 3: «La niebla»", leer: "demo/obra/texto.txt", leer_titulo: "Leer lo escrito" }],
     [1.0, { paso: "diseno", estado: "info", mensaje: "Capítulo 2 de 3: «La barca»" }],
     [1.0, { paso: "diseno", estado: "info", mensaje: "Capítulo 3 de 3: «La luz»" }],
-    [1.0, { paso: "arte", estado: "ok", mensaje: "Portada pintada" }],
+    [1.0, { paso: "arte", estado: "ok", mensaje: "Portada pintada", foto: "demo/obra/portada.jpg" }],
     [1.0, { paso: "libro", estado: "ok", mensaje: "Maquetado: PDF 6 × 9 con índice, cubierta para imprenta y EPUB" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "La farera de la niebla" }],
   ],
@@ -223,6 +229,7 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Pienso la pieza y cuatro composiciones distintas" }],
     [1.2, { paso: "diseno", estado: "info", mensaje: "«Fiesta del pan»: póster vertical, con el texto «FIESTA DEL PAN»" }],
     [1.4, { paso: "arte", estado: "inicio", mensaje: "Pinto las cuatro variantes" }],
+    ...[1, 2, 3, 4].map((i): [number, Evento] => [0.9, { paso: "arte", estado: "info", mensaje: `Variante ${i} de 4`, foto: `demo/arte/variante_${i}.jpg` }]),
     [1.4, { paso: "arte", estado: "ok", mensaje: "Cuatro variantes; la mejor va primero (nota 9)" }],
     [0.8, { paso: "arte", estado: "ok", mensaje: "Preparada para imprimir en A3" }],
     [0.6, { paso: "subida", estado: "ok", mensaje: "Guardado", titulo: "Fiesta del pan" }],
@@ -230,6 +237,7 @@ const GUION_CREACION: Record<Formato, [number, Evento][]> = {
   podcast: [
     [0.4, { paso: "diseno", estado: "inicio", mensaje: "Escribo el guion del episodio" }],
     [1.4, { paso: "diseno", estado: "info", mensaje: "«Pan y paciencia»: 3 capítulos y 34 intervenciones de Lucía y Andrés" }],
+    [0.6, { paso: "espera", estado: "inicio", mensaje: "Míralo: si quieres cambiar algo, dímelo ahora. Si no, sigo sola en un momento", leer: "demo/podcast/guion.txt", leer_titulo: "Leer el guion", espera: PAUSA_DEMO }],
     [1.2, { paso: "voz", estado: "inicio", mensaje: "Creo la voz de cada presentador y grabo la conversación" }],
     [1.2, { paso: "voz", estado: "info", mensaje: "Grabadas 34 de 34 intervenciones" }],
     [0.8, { paso: "pruebas", estado: "ok", mensaje: "El bot oyente entiende las voces (peor frase: 9 % de error)" }],
@@ -436,6 +444,14 @@ export class Demo implements Backend {
   private s: Guardado = cargar();
   private oyentes = new Map<string, (t: Trabajo) => void>();
   private enMarcha = new Set<string>();
+  private respuestas = new Map<string, string>();
+
+  async responderTrabajo(id: string, texto: string) {
+    await espera(200);
+    const t = this.s.trabajos.find((x) => x.id === id);
+    if (!t || (t.status !== "running" && t.status !== "queued")) throw new ErrorApp("La creación ya siguió adelante; podrás pedir el cambio al terminar.");
+    this.respuestas.set(id, texto.slice(0, 600));
+  }
   private entrevistas = new Map<string, Record<string, string>>();
   private youtubePedido: ModoYoutube = "no";
 
@@ -762,11 +778,24 @@ export class Demo implements Backend {
     const t = this.s.trabajos.find((x) => x.id === id);
     if (!t) return;
     t.status = "running";
+    const empuja = (ev: Evento) => { t.progress = [...t.progress, { ...ev, t: Date.now() / 1000 }]; if (ev.titulo) t.titulo = ev.titulo; this.avisar(t); };
     for (const [seg, ev] of GUION_CREACION[formato]) {
       await espera(seg * 1000);
-      t.progress = [...t.progress, { ...ev, t: Date.now() / 1000 }];
-      if (ev.titulo) t.titulo = ev.titulo;
-      this.avisar(t);
+      empuja(ev);
+      if (ev.paso === "espera" && ev.espera) {
+        // La pausa en vivo: espera la respuesta del usuario o sigue sola al acabar el plazo.
+        this.respuestas.delete(id);
+        const fin = Date.now() + ev.espera * 1000;
+        while (Date.now() < fin && !this.respuestas.has(id)) await espera(300);
+        const r = this.respuestas.get(id);
+        this.respuestas.delete(id);
+        if (r && r !== SEGUIR_SIN_CAMBIOS) {
+          empuja({ paso: "espera", estado: "ok", mensaje: `Apunto tu cambio: «${r.slice(0, 120)}»` });
+          await espera(900);
+          empuja({ paso: "diseno", estado: "inicio", mensaje: "Lo rehago con tus cambios" });
+          await espera(1400);
+        } else empuja({ paso: "espera", estado: "ok", mensaje: r ? "Sigo adelante" : "Sigo adelante con lo que había" });
+      }
     }
     t.status = "done";
     this.enMarcha.delete(id);

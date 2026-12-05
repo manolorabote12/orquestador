@@ -200,6 +200,87 @@ def oyente_progreso(sb: "Supabase", job: str, campos: tuple):
 	return avisar
 
 
+## Creación en vivo (5 dic): lo que la receta va haciendo llega a la app al momento (miniaturas y textos para leer) y,
+## en el paso clave, el usuario puede pedir un cambio. Si no contesta en ESPERA_RESPUESTA_S, la fábrica sigue sola.
+CAMPOS_VIVO = ("paso", "estado", "mensaje", "t", "titulo", "foto", "leer", "leer_titulo", "espera")
+ESPERA_RESPUESTA_S = int(os.environ.get("ORQ_ESPERA_RESPUESTA_S") or "120")
+SEGUIR = "__seguir__"
+
+
+class EnVivo:
+	def __init__(self, sb: "Supabase", usuario: str, job: str, carpeta: Path) -> None:
+		self.sb, self.job = sb, job
+		self.destino = f"{usuario}/{job}/vivo"
+		self.carpeta = carpeta / "_vivo"
+		self.carpeta.mkdir(parents=True, exist_ok=True)
+		self.n = 0
+
+	def _subir(self, archivo: Path) -> str | None:
+		try:
+			return self.sb.subir(f"{self.destino}/{archivo.name}", archivo)
+		except Exception as e:  # noqa: BLE001 - una vista previa que no sube no para la creación
+			print(f"[trabajador] vista previa sin subir: {e}", flush=True)
+			return None
+
+	def _miniatura(self, ruta) -> str | None:
+		from PIL import Image
+		try:
+			img = Image.open(ruta).convert("RGBA")
+			fondo = Image.new("RGB", img.size, (24, 22, 30))
+			fondo.paste(img, (0, 0), img)
+			fondo.thumbnail((640, 640))
+			self.n += 1
+			dest = self.carpeta / f"{self.n:03d}.jpg"
+			fondo.save(dest, quality=80)
+			return self._subir(dest)
+		except Exception as e:  # noqa: BLE001
+			print(f"[trabajador] miniatura fallida: {e}", flush=True)
+			return None
+
+	def _texto(self, texto: str) -> str | None:
+		self.n += 1
+		dest = self.carpeta / f"{self.n:03d}.txt"
+		dest.write_text(texto[:60000], encoding="utf-8")
+		return self._subir(dest)
+
+	def avisar(self, paso: str, estado: str, mensaje: str, foto=None, texto: str | None = None, titulo_texto: str | None = None, **_: object) -> None:
+		extra: dict = {}
+		if foto is not None:
+			u = self._miniatura(foto)
+			if u:
+				extra["foto"] = u
+		if texto:
+			u = self._texto(texto)
+			if u:
+				extra["leer"] = u
+				extra["leer_titulo"] = titulo_texto or "Leer"
+		cadena.evento(paso, estado, mensaje, **extra)
+
+	def preguntar(self, resumen: str) -> str | None:
+		"""Enseña el borrador y espera un rato: devuelve los cambios pedidos o None (seguir tal cual)."""
+		u = self._texto(resumen)
+		if not u:
+			return None
+		cadena.evento("espera", "inicio", "Míralo: si quieres cambiar algo, dímelo ahora. Si no, sigo sola en un par de minutos",
+			leer=u, leer_titulo="Leer el borrador", espera=ESPERA_RESPUESTA_S)
+		fin = time.time() + ESPERA_RESPUESTA_S
+		while time.time() < fin:
+			time.sleep(4)
+			try:
+				r = self.sb.rpc("leer_respuesta", p_job=self.job)
+			except Exception as e:  # noqa: BLE001
+				print(f"[trabajador] leer_respuesta: {e}", flush=True)
+				r = None
+			if isinstance(r, str) and r.strip():
+				if r.strip() == SEGUIR:
+					cadena.evento("espera", "ok", "Sigo adelante")
+					return None
+				cadena.evento("espera", "ok", f"Apunto tu cambio: «{r.strip()[:120]}»")
+				return r.strip()
+		cadena.evento("espera", "ok", "Sigo adelante con lo que había")
+		return None
+
+
 ## Supabase gratis no admite archivos de mas de 50 MB.
 LIMITE_SUBIDA = int(os.environ.get("ORQ_LIMITE_SUBIDA_MB") or "49") * 1024 * 1024
 
@@ -948,16 +1029,17 @@ def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	t0 = time.time()
 	gasto = llm.Gasto()
-	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	avisar = oyente_progreso(sb, job, CAMPOS_VIVO)
 	cadena.oyentes.append(avisar)
 	tmp = Path(tempfile.mkdtemp(prefix="orq_cancion_"))
+	vivo = EnVivo(sb, usuario, job, tmp)
 	try:
 		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		flujo = json.loads((Path(__file__).resolve().parent / "plantillas" / "runpod" / "musica_acestep.json").read_text(encoding="utf-8"))
 		inf = ec.crear(idea, entrevista, tmp / "cancion", cli, flujo, lambda p: ec.dibujar_runpod(cli, p), gasto,
-			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000)
+			avisar=vivo.avisar, preguntar=vivo.preguntar, semilla=abs(hash(job)) % 90000)
 		titulo = str(inf["titulo"])[:60]
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu canción...")
@@ -1001,9 +1083,10 @@ def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	formato = "horizontal" if "horizontal" in donde or "youtube (" in donde else ("vertical" if "vertical" in donde else None)
 	t0 = time.time()
 	gasto = llm.Gasto()
-	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	avisar = oyente_progreso(sb, job, CAMPOS_VIVO)
 	cadena.oyentes.append(avisar)
 	tmp = Path(tempfile.mkdtemp(prefix="orq_video_"))
+	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = voz = None
 	try:
 		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
@@ -1015,7 +1098,7 @@ def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			if hasattr(c, "timeout"):
 				c.timeout = 900.0
 		inf = ev.crear(idea, entrevista, tmp / "video", ev.motores_runpod(cli, voz, gasto), gasto, formato,
-			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000)
+			avisar=vivo.avisar, preguntar=vivo.preguntar, semilla=abs(hash(job)) % 90000)
 		titulo = str(inf["titulo"])[:60]
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu vídeo...")
@@ -1062,9 +1145,10 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	autor = str(entrevista.get("autor", "")).strip()[:60]
 	t0 = time.time()
 	gasto = llm.Gasto()
-	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	avisar = oyente_progreso(sb, job, CAMPOS_VIVO)
 	cadena.oyentes.append(avisar)
 	tmp = Path(tempfile.mkdtemp(prefix="orq_libro_"))
+	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = voz = None
 	try:
 		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
@@ -1077,7 +1161,7 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		motores = el.motores_runpod(cli, voz, gasto)
 		if voz is None:
 			motores.pop("hablar", None)
-		inf = el.crear(idea, entrevista, tmp / "libro", motores, gasto, avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje),
+		inf = el.crear(idea, entrevista, tmp / "libro", motores, gasto, avisar=vivo.avisar,
 			semilla=abs(hash(job)) % 90000, con_voz=voz is not None, autor=autor)
 		titulo = str(inf["titulo"])[:60]
 		destino = f"{usuario}/{job}/v1"
@@ -1203,16 +1287,17 @@ def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	autor = str(entrevista.get("autor", "")).strip()[:60]
 	t0 = time.time()
 	gasto = llm.Gasto()
-	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	avisar = oyente_progreso(sb, job, CAMPOS_VIVO)
 	cadena.oyentes.append(avisar)
 	tmp = Path(tempfile.mkdtemp(prefix="orq_comic_"))
+	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = None
 	try:
 		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		inf = ec.crear(idea, entrevista, tmp / "comic", ec.motores_runpod(cli, gasto), gasto,
-			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000, autor=autor)
+			avisar=vivo.avisar, semilla=abs(hash(job)) % 90000, autor=autor)
 		titulo = str(inf["titulo"])[:60]
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu cómic...")
@@ -1274,6 +1359,7 @@ def atender_videoclip(sb: Supabase, trabajo: dict, opciones: argparse.Namespace)
 
 	cadena.oyentes.append(avisar)
 	tmp = Path(tempfile.mkdtemp(prefix="orq_videoclip_"))
+	vivo = EnVivo(sb, usuario, job, tmp)
 	try:
 		cadena.evento("preparar", "inicio", "Escucho tu canción para saber cuándo empieza cada frase")
 		audio = sb.bajar(f["audio"], tmp / "cancion.mp3")
@@ -1293,13 +1379,19 @@ def atender_videoclip(sb: Supabase, trabajo: dict, opciones: argparse.Namespace)
 			raise vc.ClipError("No he podido seguir la letra de la canción")
 		cadena.evento("diseno", "inicio", "Pienso el videoclip: concepto, estilo y planos")
 		plan = vc.planear(c, {}, gasto)
-		cadena.evento("diseno", "ok", f"Concepto: {plan.get('concepto', '')}"[:200])
+		resumen_plan = lambda q: f"Concepto: {q.get('concepto', '')}\nEstilo: {q.get('estilo', '')}\n\n" + "\n".join(  # noqa: E731
+			f"[{t}] {str(x).replace('PROTA', 'protagonista')[:240]}" for t, xs in (q.get("planos") or {}).items() for x in xs)
+		cambios = vivo.preguntar(resumen_plan(plan))
+		if cambios:
+			cadena.evento("diseno", "inicio", "Rehago el videoclip con tus cambios")
+			plan = vc.planear(c, {"Cambios que pide el cliente (obligatorio aplicarlos)": cambios}, gasto)
+		vivo.avisar("diseno", "ok", f"Concepto: {plan.get('concepto', '')}"[:200], texto=resumen_plan(plan), titulo_texto="Ver el plan")
 		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		total = ec._duracion(audio)
 		inf = vc.crear(c, lineas, audio, total, tmp / "clip", vc.motores_runpod(cli), plan, formato, d.get("letra") is not False,
-			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000)
+			avisar=vivo.avisar, semilla=abs(hash(job)) % 90000)
 		cadena.evento("subida", "inicio", "Guardando el videoclip...")
 		destino = f"{usuario}/{trabajo.get('project_id')}/videoclip_{job[:8]}"
 		archivos = {"video": sb.subir(f"{destino}/videoclip.mp4", inf["video"]), "formato": formato, "planos": inf["planos"],
@@ -1339,9 +1431,10 @@ def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 	autor = str(entrevista.get("autor", "")).strip()[:60]
 	t0 = time.time()
 	gasto = llm.Gasto()
-	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	avisar = oyente_progreso(sb, job, CAMPOS_VIVO)
 	cadena.oyentes.append(avisar)
 	tmp = Path(tempfile.mkdtemp(prefix="orq_obra_"))
+	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = None
 	try:
 		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
@@ -1349,7 +1442,7 @@ def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 			cli.timeout = 900.0
 		from video import estudio_video as ev
 		dibujar = ev.motores_runpod(cli, None, gasto)["dibujar"]
-		inf = eo.crear(idea, entrevista, tmp / "obra", {"dibujar": dibujar}, gasto, avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje),
+		inf = eo.crear(idea, entrevista, tmp / "obra", {"dibujar": dibujar}, gasto, avisar=vivo.avisar, preguntar=vivo.preguntar,
 			semilla=abs(hash(job)) % 90000, autor=autor)
 		titulo = str(inf["titulo"])[:70]
 		destino = f"{usuario}/{job}/v1"
@@ -1390,16 +1483,17 @@ def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 	papel = next((x for x in ("50x70", "A4", "A3") if x.lower() in str(entrevista.get("papel", "")).lower().replace(" ", "")), "A3")
 	t0 = time.time()
 	gasto = llm.Gasto()
-	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	avisar = oyente_progreso(sb, job, CAMPOS_VIVO)
 	cadena.oyentes.append(avisar)
 	tmp = Path(tempfile.mkdtemp(prefix="orq_arte_"))
+	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = None
 	try:
 		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		inf = ea.crear(idea, entrevista, tmp / "arte", ea.motores_runpod(cli, gasto), gasto,
-			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000, papel=papel)
+			avisar=vivo.avisar, semilla=abs(hash(job)) % 90000, papel=papel)
 		titulo = str(inf["titulo"])[:60]
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando...")
@@ -1440,9 +1534,10 @@ def atender_podcast(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	t0 = time.time()
 	gasto = llm.Gasto()
-	avisar = oyente_progreso(sb, job, ("paso", "estado", "mensaje", "t", "titulo"))
+	avisar = oyente_progreso(sb, job, CAMPOS_VIVO)
 	cadena.oyentes.append(avisar)
 	tmp = Path(tempfile.mkdtemp(prefix="orq_podcast_"))
+	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = None
 	try:
 		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
@@ -1455,7 +1550,7 @@ def atender_podcast(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		if hasattr(cli_voz, "timeout"):
 			cli_voz.timeout = 900.0
 		inf = ep.crear(idea, entrevista, tmp / "podcast", ep.motores_runpod(cli, cli_voz, gasto), gasto,
-			avisar=lambda paso, estado, mensaje: cadena.evento(paso, estado, mensaje), semilla=abs(hash(job)) % 90000)
+			avisar=vivo.avisar, preguntar=vivo.preguntar, semilla=abs(hash(job)) % 90000)
 		titulo = str(inf["titulo"])[:70]
 		destino = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando el episodio...")

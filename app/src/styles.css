@@ -1406,6 +1406,20 @@ details.faq > p { margin: 0 2px 14px; }
 .crear-ev-paso { font-family: var(--mono); font-size: 12px; color: var(--brass-hi); text-transform: uppercase; padding-top: 2px; }
 .crear-ev-foto { grid-column: 1 / -1; width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; margin-top: 6px; }
 @keyframes entrar-ev { from { opacity: 0; transform: translateY(6px); } }
+/* Creación en vivo (5 dic): la última imagen en grande, textos para leer y la pausa para pedir un cambio. */
+.vivo-vitrina { margin: 12px 0 0; border-radius: 12px; overflow: hidden; border: 1.5px solid var(--fa, var(--brass)); background: #000; position: relative; }
+.vivo-vitrina img { display: block; width: 100%; max-height: 46vh; object-fit: contain; }
+.vivo-vitrina figcaption { position: absolute; inset: auto 0 0 0; padding: 18px 12px 8px; font-size: 13px; color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.75)); }
+.crear-ev-leer { grid-column: 1 / -1; margin-top: 6px; }
+.crear-ev-leer summary { cursor: pointer; color: var(--brass-hi); font-weight: 600; min-height: 32px; display: flex; align-items: center; }
+.crear-ev-texto { white-space: pre-wrap; max-height: 40vh; overflow-y: auto; padding: 10px 12px; border-radius: 8px; background: rgba(0, 0, 0, 0.28);
+  font-size: 14px; line-height: 1.55; }
+.crear-ev.ev-espera { border-left-color: var(--fa, var(--brass)); background: rgba(232, 176, 75, 0.08); }
+.vivo-pausa { grid-column: 1 / -1; display: grid; gap: 8px; margin-top: 8px; }
+.vivo-pausa-tit { margin: 0; font-weight: 700; }
+.vivo-cuenta { display: block; font-weight: 400; color: var(--muted, #aab); font-size: 13px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.vivo-pausa.cerrada textarea, .vivo-pausa.cerrada .btn-row { display: none; }
 @media (prefers-reduced-motion: reduce) { .crear-ev { animation: none; } }
 .crear-resultado { margin-top: 14px; padding: 14px; border-radius: 12px; border: 1.5px solid var(--brass); background: rgba(232, 176, 75, 0.06); display: grid; gap: 10px; }
 .crear-resultado h3 { margin: 0; font-family: var(--display); font-size: 24px; letter-spacing: 0.04em; text-transform: uppercase; }

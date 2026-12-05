@@ -231,6 +231,8 @@ def crear(c: dict, lineas: list[dict], audio: Path, total: float, carpeta: Path,
 			desc = desc.replace("PROTA", "a person")
 			img = motores["dibujar"](prompt, *fmt["imagen"], semilla + 31 * i)
 			img.save(carpeta / f"plano_{i + 1:02d}.jpg", quality=90)
+			from en_vivo import mostrar
+			mostrar(avisar, "arte", f"Plano {i + 1} de {len(unicos)} ({tipo})", foto=carpeta / f"plano_{i + 1:02d}.jpg")
 			frames[clave] = motores["animar"](img, f"{desc}. Smooth cinematic camera motion, music video.", *fmt["clip"], semilla + 31 * i + 7)
 			avisar("arte", "info", f"Plano {i + 1} de {len(unicos)} listo ({tipo})")
 		avisar("video", "inicio", "Monto el videoclip al ritmo de la letra")

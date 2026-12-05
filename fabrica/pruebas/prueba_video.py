@@ -119,10 +119,14 @@ def main() -> int:
 		return ruido
 
 	pasos: list[str] = []
+	vivos: list[dict] = []
+	preguntas: list[str] = []
 	with tempfile.TemporaryDirectory() as d:
 		inf = ev.crear("vídeo para mi panadería de masa madre", {"Para qué red": "Reels"}, Path(d) / "video",
 			{"dibujar": dibujar, "animar": animar, "hablar": hablar, "transcriptor": transcriptor, "revisar": revisar, "musicar": musicar},
-			llm.Gasto(), avisar=lambda p, e, m: pasos.append(f"{p}:{e}:{m}"))
+			llm.Gasto(), avisar=lambda p, e, m, **k: (pasos.append(f"{p}:{e}:{m}"), vivos.append(k)), preguntar=lambda r: preguntas.append(r))
+		check("en vivo: pregunta con el guion y lo deja leer", len(preguntas) == 1 and any(k.get("texto") for k in vivos))
+		check("en vivo: una foto por escena", sum(1 for k in vivos if k.get("foto")) == len(inf["escenas"]), str(len(vivos)))
 		check("reescribe si el director no llega a 8", llamadas["router"] == 2)
 		check("repite la imagen que el revisor suspende", len(dibujos) == 5, str(dibujos))
 		check("otra toma de voz si no se entiende", len(hablados) == 5 and inf["escenas"][1]["toma_voz"] == 2, str(inf["escenas"]))

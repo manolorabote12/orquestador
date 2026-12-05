@@ -2,6 +2,7 @@
 // (bots de uso, revisor de pantallas, crítico) y las entrega; aquí se piden, se sigue el trabajo en vivo y se ven.
 
 import type { App } from "../main";
+import { SEGUIR_SIN_CAMBIOS } from "../api";
 import type { EstadoFlujo, Evento, Formato, PromoCreacion, Proyecto, PruebaFlujo, PublicacionPlan, Resultado, Trabajo } from "../api";
 import { ICONOS, abrir, aviso, h, svg } from "../ui";
 import { mensajeError } from "../errores";
@@ -207,7 +208,9 @@ PREGUNTAS_EXTRA.video = {
   chispa: "Cuéntame la idea. Escribo el guion, pinto y animo cada escena, le pongo voz y música, y compruebo que todo se entiende.",
   preguntas: [
     { id: "donde", texto: "¿Dónde lo vas a publicar?", cerrada: true, opciones: ["Reels, TikTok o Shorts (vertical)", "YouTube (horizontal)"] },
-    { id: "tipo", texto: "¿Qué tipo de vídeo?", opciones: ["Anuncio de mi negocio", "Explicar algo", "Cuento o historia", "Curiosidades", "Receta o tutorial", "Motivación", "Documental", "Historia real", "Terror", "Humor", "Para niños", "Viajes", "Reseña de un producto", "Noticia", "Deporte", "Presentar un evento", "Felicitación"] },
+    { id: "tipo", texto: "¿Qué tipo de vídeo?", opciones: ["Curiosidades", "Finanzas y dinero", "Ciencia", "Tecnología e IA", "Gaming", "Humor", "Historia", "Top 10", "Misterio y true crime", "Motivación", "Explicar algo",
+      "Receta o tutorial", "Salud y deporte", "Psicología", "Espacio y universo", "Naturaleza y animales", "Viajes", "Cine y series", "Música", "Noticia", "Documental",
+      "Cuento o historia", "Historia real", "Terror", "Para niños", "Anuncio de mi negocio", "Reseña de un producto", "Deporte", "Presentar un evento", "Felicitación"] },
     { id: "duracion", texto: "¿Cuánto dura?", cerrada: true, opcional: true, ayuda: "Si no eliges, hasta 90 s. Los de más de un minuto son para YouTube y cuestan 140 tuercas.",
       opciones: ["15-30 s", "30-60 s", "1-2 min", "2-3 min", "3-5 min"] },
     { id: "imagen", texto: "Aspecto", opciones: ["Foto realista", "Cine", "Ilustración", "Animación 3D", "Anime", "Acuarela", "Cómic", "Óleo", "Documental", "Pixel art", "Plastilina", "Recortes de papel", "Dibujo a lápiz", "Neón futurista", "Vintage", "Fantasía épica", "Minimalista"] },
@@ -307,7 +310,7 @@ PREGUNTAS_EXTRA.arte = {
 };
 
 const PASOS: Record<string, string> = {
-  diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo", voz: "Voz", libro: "Maquetación",
+  espera: "Tu turno", diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo", voz: "Voz", libro: "Maquetación",
   preparar: "Preparando", youtube: "YouTube", android: "Google Play", apk: "Android", pc: "PC", trailer: "Tráiler", ficha: "Ficha",
 };
 
@@ -446,22 +449,107 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     }
   });
 
-  function filaEvento(ev: Evento): HTMLElement {
-    const fila = h("li", { class: `crear-ev ev-${ev.estado}` },
+  /** Creación en vivo: cada paso puede traer una foto de lo que acaba de salir o un texto para leer (letra, guion, plan,
+   *  capítulo). En el paso clave llega una pausa: el usuario lee el borrador y pide un cambio, o deja que siga. */
+  let cerrarPausa: ((texto: string) => void) | null = null;
+
+  function bloqueLeer(ruta: string, titulo: string, abierto = false): HTMLElement {
+    const cuerpo = h("div", { class: "crear-ev-texto" }, "Cargando...");
+    const det = h("details", { class: "crear-ev-leer" }, h("summary", {}, titulo), cuerpo) as HTMLDetailsElement;
+    let cargado = false;
+    const cargar = async () => {
+      if (cargado) return;
+      cargado = true;
+      try {
+        const r = await fetch(await app.api.url(ruta));
+        if (!r.ok) throw new Error(String(r.status));
+        cuerpo.textContent = (await r.text()).trim();
+      } catch {
+        cargado = false;
+        cuerpo.textContent = "No se ha podido abrir. Vuelve a tocar para reintentarlo.";
+      }
+    };
+    det.addEventListener("toggle", () => { if (det.open) void cargar(); });
+    if (abierto) { det.open = true; void cargar(); }
+    return det;
+  }
+
+  function pausa(id: string, segundos: number): HTMLElement {
+    const fin = Date.now() + segundos * 1000;
+    const cuenta = h("span", { class: "vivo-cuenta" });
+    const caja = h("textarea", { class: "input", rows: "2", maxlength: "600", "aria-label": "Qué cambiarías",
+      placeholder: "Ej.: que el estribillo sea más alegre, quita la escena 3, el protagonista es una mujer..." }) as HTMLTextAreaElement;
+    const estado = h("p", { class: "muted small", role: "status" });
+    const pedir = h("button", { class: "btn btn-brass", type: "button" }, "Pedir este cambio") as HTMLButtonElement;
+    const seguirAsi = h("button", { class: "btn btn-line", type: "button" }, "Seguir así") as HTMLButtonElement;
+    const panel = h("div", { class: "vivo-pausa" },
+      h("p", { class: "vivo-pausa-tit" }, "¿Cambiarías algo antes de seguir? ", cuenta),
+      caja, h("div", { class: "btn-row" }, pedir, seguirAsi), estado);
+    const tic = () => {
+      const s = Math.max(0, Math.round((fin - Date.now()) / 1000));
+      cuenta.textContent = s > 0 ? `Si no, sigo sola en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : "Sigo sola...";
+    };
+    tic();
+    const reloj = window.setInterval(tic, 1000);
+    const cerrar = (texto: string) => {
+      window.clearInterval(reloj);
+      caja.disabled = pedir.disabled = seguirAsi.disabled = true;
+      panel.classList.add("cerrada");
+      cuenta.textContent = "";
+      estado.textContent = texto;
+      if (cerrarPausa === cerrar) cerrarPausa = null;
+    };
+    cerrarPausa?.("");
+    cerrarPausa = cerrar;
+    const enviar = async (texto: string, hecho: string) => {
+      pedir.disabled = seguirAsi.disabled = true;
+      try {
+        await app.api.responderTrabajo(id, texto);
+        cerrar(hecho);
+      } catch (e) {
+        pedir.disabled = seguirAsi.disabled = false;
+        estado.textContent = mensajeError(e, "No se pudo enviar.");
+      }
+    };
+    pedir.addEventListener("click", () => {
+      const t = caja.value.trim();
+      if (!t) { caja.focus(); estado.textContent = "Escribe qué quieres cambiar, o pulsa «Seguir así»."; return; }
+      void enviar(t, "Hecho: lo rehago con tu cambio.");
+    });
+    seguirAsi.addEventListener("click", () => void enviar(SEGUIR_SIN_CAMBIOS, "Sigo adelante."));
+    return panel;
+  }
+
+  function filaEvento(ev: Evento, id: string): HTMLElement {
+    if (ev.paso === "espera" && ev.estado !== "inicio") cerrarPausa?.("");
+    const fila = h("li", { class: `crear-ev ev-${ev.estado}${ev.paso === "espera" ? " ev-espera" : ""}` },
       h("span", { class: "crear-ev-paso" }, PASOS[ev.paso] ?? ev.paso), h("span", { class: "crear-ev-txt" }, ev.mensaje));
     if (ev.foto) {
-      const img = h("img", { class: "crear-ev-foto", alt: "" }) as HTMLImageElement;
-      void app.api.url(ev.foto).then((u) => { img.src = u; }).catch(() => img.remove());
+      const img = h("img", { class: "crear-ev-foto", alt: ev.mensaje, loading: "lazy" }) as HTMLImageElement;
+      void app.api.url(ev.foto).then((u) => {
+        img.src = u;
+        escaparate?.(u, ev.mensaje);
+      }).catch(() => img.remove());
       fila.append(img);
     }
+    const esPausa = ev.paso === "espera" && ev.estado === "inicio" && !!ev.espera;
+    if (ev.leer) fila.append(bloqueLeer(ev.leer, ev.leer_titulo ?? "Leer", esPausa));
+    if (esPausa) fila.append(pausa(id, ev.espera!));
     return fila;
   }
+  /** La última imagen que ha salido, en grande arriba: se ve avanzar sin bajar por la lista. */
+  let escaparate: ((url: string, pie: string) => void) | null = null;
 
   function seguir(id: string) {
     dejar?.();
     form.hidden = true;
     vivo.hidden = false;
-    const lista = h("ol", { class: "crear-eventos" });
+    const lista = h("ol", { class: "crear-eventos", "aria-live": "polite" });
+    const foto = h("img", { alt: "" }) as HTMLImageElement;
+    const pie = h("figcaption", {});
+    const vitrina = h("figure", { class: "vivo-vitrina", hidden: "" }, foto, pie);
+    escaparate = (u, texto) => { foto.src = u; foto.alt = texto; pie.textContent = texto; vitrina.hidden = false; };
+    cerrarPausa = null;
     const cab = h("div", { class: "sheet-head" }, h("h2", {}, `Creando tu ${info.nombre.toLowerCase()}`), h("span", { class: "pill running" }, "en marcha"));
     // Barra de espera: avanza con el tiempo frente a lo que suele tardar (nunca llega al final sola) y dice cuánto llevas.
     const [dMin, dMax] = formato === "video" && /min/i.test(valores.duracion ?? "") ? [30, 100] : DURACION[formato] ?? [10, 40];
@@ -478,7 +566,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
       tiempo.textContent = (min < 1 ? "Acaba de empezar" : `Llevas ${Math.floor(min)} min`) + ` · suele tardar entre ${dMin} y ${dMax} min.`
         + (min > dMax * 1.3 ? " Hoy va más lento de lo normal; sigue en marcha." : "");
     };
-    vivo.replaceChildren(cab, barra, tiempo, h("p", { class: "muted small" }, "Puedes cerrar la app: te avisamos cuando esté."), lista);
+    vivo.replaceChildren(cab, barra, tiempo, h("p", { class: "muted small" }, "Mira cómo va saliendo. Puedes cerrar la app: te avisamos cuando esté."), vitrina, lista);
     tic();
     reloj = window.setInterval(tic, 15000);
     const pararReloj = () => { window.clearInterval(reloj); };
@@ -490,7 +578,8 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     let vistos = 0;
     dejarSeguir = app.api.seguir(id, (t: Trabajo) => {
       if (vistos === 0 && t.created_at) { inicio = Math.min(Date.now(), Date.parse(t.created_at) || Date.now()); tic(); }
-      for (const ev of t.progress.slice(vistos)) lista.append(filaEvento(ev));
+      for (const ev of t.progress.slice(vistos)) lista.append(filaEvento(ev, id));
+      if (t.status === "done" || t.status === "failed") cerrarPausa?.("");
       vistos = t.progress.length;
       lista.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
       if (t.status === "done") {

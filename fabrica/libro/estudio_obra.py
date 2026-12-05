@@ -146,6 +146,7 @@ def es_poesia(p: dict) -> bool:
 
 
 def escribir_capitulos(p: dict, idea: str, gasto: llm.Gasto, avisar) -> list[str]:
+	from en_vivo import mostrar
 	_, _, minimo, maximo = EXTENSION[p.get("extension", "medio")]
 	poesia = es_poesia(p)
 	plan_txt = json.dumps({k: p.get(k) for k in ("titulo", "tipo", "publico", "tono", "idioma", "capitulos")}, ensure_ascii=False, indent=1)
@@ -159,7 +160,7 @@ def escribir_capitulos(p: dict, idea: str, gasto: llm.Gasto, avisar) -> list[str
 		t, _ = llm.con_router(SISTEMA_AUTOR, usuario, HERRAMIENTA_CAPITULO, lambda x: validar_capitulo(x, minimo, poesia), gasto,
 			primero_superior=True, max_tokens=9000)
 		textos.append(str(t["texto"]).strip())
-		avisar("diseno", "info", f"Capítulo {i + 1} de {len(p['capitulos'])}: «{cap['titulo']}»")
+		mostrar(avisar, "diseno", f"Capítulo {i + 1} de {len(p['capitulos'])}: «{cap['titulo']}»", texto=f"{cap['titulo']}\n\n{textos[-1]}", titulo="Leer el capítulo")
 	return textos
 
 
@@ -430,8 +431,8 @@ def epub(p: dict, textos: list[str], carpeta_img: Path, tapa: Path, destino: Pat
 
 # ------------------------------------------------------------------ todo
 
-def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje: None,
-		semilla: int = 919, autor: str = "", plan: dict | None = None, textos: list[str] | None = None) -> dict:
+def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje, **k: None,
+		semilla: int = 919, autor: str = "", plan: dict | None = None, textos: list[str] | None = None, preguntar=None) -> dict:
 	"""motores: dibujar(prompt, ancho, alto, semilla) -> PIL. plan/textos: para pruebas sin IA de texto."""
 	carpeta.mkdir(parents=True, exist_ok=True)
 	trabajo = carpeta / "trabajo"
@@ -439,6 +440,13 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	if plan is None:
 		avisar("diseno", "inicio", "Planeo el libro: tipo, tono y capítulos")
 		plan = planear(idea, entrevista, gasto)
+	from en_vivo import con_cambios, consultar, mostrar
+	resumen = lambda q: f"{q['titulo']} ({q.get('tipo', '')})\n\n{q.get('sinopsis', '')}\n\n" + "\n".join(f"{i + 1}. {c['titulo']}: {c['resumen']}" for i, c in enumerate(q["capitulos"]))  # noqa: E731
+	cambios = consultar(preguntar, resumen(plan)) if textos is None else None
+	if cambios:
+		avisar("diseno", "inicio", "Rehago el plan con tus cambios")
+		plan = planear(idea, con_cambios(entrevista, cambios), gasto)
+	mostrar(avisar, "diseno", "El plan del libro", texto=resumen(plan), titulo="Ver el plan")
 	p = dict(plan)
 	if autor:
 		p["autor"] = autor[:60]
@@ -450,6 +458,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	avisar("arte", "inicio", "Pinto la portada" + (" y una ilustración por capítulo" if p.get("ilustraciones") else ""))
 	img = motores["dibujar"](f"{p['portada']}. {p['estilo_visual']}. Book cover art, no text, no letters, no title.", el.LADO, el.LADO, semilla)
 	img.save(trabajo / "portada.png")
+	mostrar(avisar, "arte", "Portada pintada", foto=trabajo / "portada.png")
 	if p.get("ilustraciones"):
 		for i, cap in enumerate(p["capitulos"]):
 			if cap.get("ilustracion"):

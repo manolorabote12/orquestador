@@ -166,7 +166,7 @@ def pdf_impresion(img_ruta: Path, ancho_cm: float, alto_cm: float, destino: Path
 	return destino
 
 
-def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje: None,
+def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje, **k: None,
 		semilla: int = 5150, plan: dict | None = None, papel: str = "A3") -> dict:
 	"""motores: dibujar(prompt, ancho, alto, semilla) -> PIL; revisar(img, pedido) -> {"nota"} (opcional)."""
 	from PIL import Image
@@ -189,6 +189,10 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 			except Exception:  # noqa: BLE001 - sin crítico, el orden de pintado
 				nota = None
 		variantes.append({"img": img, "nota": nota, "prompt": prompt})
+		from en_vivo import mostrar
+		vista = carpeta / f"_vivo_{i}.jpg"
+		img.convert("RGB").save(vista, "JPEG", quality=85)
+		mostrar(avisar, "arte", f"Variante {i + 1} de 4" + (f" (nota {nota:.0f})" if nota is not None else ""), foto=vista)
 	variantes.sort(key=lambda v: -(v["nota"] if v["nota"] is not None else 0))
 	rutas = []
 	for i, v in enumerate(variantes):

@@ -134,6 +134,14 @@ def main() -> int:
 			for q in ("Rumba", "Mujer", "Alegre", "Español"):
 				pg.locator(".crear-composer button.chip", has_text=q).first.click()
 			pg.locator(".crear-composer .btn-brass").click()
+			## En vivo: la letra se lee al momento y se puede pedir un cambio antes de grabarla.
+			pg.locator(".vivo-pausa textarea").wait_for(timeout=20000)
+			pg.locator(".crear-ev-leer .crear-ev-texto", has_text="Masa").wait_for(timeout=5000)
+			pg.locator(".vivo-pausa textarea").fill("Que el estribillo sea más alegre")
+			pg.locator(".vivo-pausa button", has_text="Pedir este cambio").click()
+			pg.locator(".crear-ev-txt", has_text="Apunto tu cambio").wait_for(timeout=8000)
+			pg.locator(".vivo-vitrina img").wait_for(timeout=20000)
+			pg.screenshot(path=str(sal / "9a_cancion_en_vivo.png"))
 			pg.locator(".crear-resultado .cancion-audio").wait_for(timeout=30000)
 			pg.locator(".cancion-letra summary").click()
 			pg.locator(".cancion-letra pre").wait_for(timeout=5000)
@@ -146,9 +154,11 @@ def main() -> int:
 			pg.wait_for_timeout(1500)
 			pg.locator("button.fmt[data-fmt=video]").click()
 			pg.locator(".crear-composer textarea").first.fill("Un vídeo para mi panadería de masa madre: por qué nuestro pan tarda dos días y que vengan a probarlo")
-			for q in ("Reels, TikTok o Shorts (vertical)", "Anuncio de mi negocio", "Foto realista", "Mujer", "Cercano", "Español"):
+			for q in ("Reels, TikTok o Shorts (vertical)", "Curiosidades", "Foto realista", "Mujer", "Cercano", "Español"):
 				pg.locator(".crear-composer button.chip", has_text=q).first.click()
 			pg.locator(".crear-composer .btn-brass").click()
+			pg.locator(".vivo-pausa button", has_text="Seguir así").click(timeout=20000)
+			pg.locator(".crear-ev-txt", has_text="Sigo adelante").first.wait_for(timeout=8000)
 			pg.locator(".crear-resultado .video-reproductor").wait_for(timeout=30000)
 			pg.wait_for_timeout(800)
 			pg.locator(".crear-resultado").scroll_into_view_if_needed()

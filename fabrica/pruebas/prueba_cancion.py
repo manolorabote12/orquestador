@@ -106,11 +106,13 @@ def main() -> int:
 	def dibujar(prompt):
 		return Image.new("RGB", (1328, 1328), (200, 140, 70))
 
-	avisos = []
+	avisos, preguntas = [], []
 	with tempfile.TemporaryDirectory() as t:
 		ace = Ace()
 		inf = ec.crear("una canción para la panadería de mi abuela", {"genero": "flamenco pop"}, Path(t), ace, {}, dibujar, llm.Gasto(),
-			avisar=lambda p, e, m: avisos.append(m), transcriptor=oido)
+			avisar=lambda p, e, m, **k: avisos.append((m, k)), transcriptor=oido, preguntar=lambda r: preguntas.append(r))
+		check("en vivo: enseña la letra para leer y pregunta", len(preguntas) == 1 and any(k.get("texto") and "[verse]" in k["texto"] for _, k in avisos))
+		check("en vivo: enseña la portada", any(k.get("foto") for _, k in avisos))
 		check("descarta la toma en silencio y para en la buena", ace.n == 2 and inf["tomas"]["elegida"] == 2, json.dumps(inf["tomas"])[:300])
 		check("la letra y el idioma van al motor", ace.valores[0]["MUSICA"]["lyrics"].startswith("[verse]") and ace.valores[0]["MUSICA"]["language"] == "es")
 		check("semillas distintas por toma", ace.valores[0]["SEED"] != ace.valores[1]["SEED"])
@@ -126,7 +128,7 @@ def main() -> int:
 		check("vídeo 1920x1080 con audio", any(x.get("width") == 1920 and x.get("height") == 1080 for x in s) and any(x["codec_type"] == "audio" for x in s), pr.stdout[:200])
 		ficha = json.loads(Path(inf["ficha"]).read_text())
 		check("ficha con «hecho con IA»", ficha["hecho_con_ia"] and ficha["titulo"] == "Masa Madre")
-		check("cuenta los pasos a la app", any("bot oyente" in a for a in avisos), str(avisos))
+		check("cuenta los pasos a la app", any("bot oyente" in a for a, _ in avisos), str(avisos))
 	print("TODO BIEN" if not fallos else f"FALLOS: {fallos}")
 	return 0 if not fallos else 1
 

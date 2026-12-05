@@ -253,8 +253,8 @@ def video_youtube(portada: Path, audio: Path, titulo: str, destino: Path) -> Pat
 
 # ------------------------------------------------------------------ todo
 
-def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje: None,
-		semilla: int = 3131, guion: dict | None = None) -> dict:
+def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje, **k: None,
+		semilla: int = 3131, guion: dict | None = None, preguntar=None) -> dict:
 	"""motores: disenar(texto, voz, idioma) -> wav; clonar(texto, ref_wav, idioma) -> wav; transcriptor(ruta, idioma);
 	musicar(etiquetas, segundos, semilla) -> np.ndarray o None; dibujar(prompt, ancho, alto, semilla) -> PIL."""
 	from PIL import Image, ImageOps
@@ -265,6 +265,13 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 			avisar("diseno", "inicio", "Escribo el guion del episodio")
 			guion = guionizar(idea, entrevista, gasto)
 		g = guion
+		from en_vivo import con_cambios, consultar, mostrar
+		texto = lambda g: g["titulo"] + "\n\n" + "\n\n".join(f"— {b['titulo']} —\n" + "\n".join(f"{l['quien']}: {l['texto']}" for l in b["lineas"]) for b in g["bloques"])  # noqa: E731
+		cambios = consultar(preguntar, texto(g))
+		if cambios:
+			avisar("diseno", "inicio", "Rehago el guion con tus cambios")
+			g = guionizar(idea, con_cambios(entrevista, cambios), gasto)
+		mostrar(avisar, "diseno", "El guion del episodio", texto=texto(g), titulo="Leer el guion")
 		if str(g.get("idioma", "es"))[:2] not in IDIOMAS_VOZ:
 			raise PodcastError("Las voces del pódcast hablan español, inglés, portugués, francés, italiano y alemán")
 		n_lin = sum(len(b["lineas"]) for b in g["bloques"])
@@ -290,6 +297,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 		img = motores["dibujar"](f"{g['portada']}. Podcast cover art with the title \"{g['titulo']}\" in big bold clean letters. No other text.", 1328, 1328, semilla)
 		portada = carpeta / "portada.jpg"
 		ImageOps.fit(img.convert("RGB"), (3000, 3000), Image.LANCZOS).save(portada, "JPEG", quality=92)
+		mostrar(avisar, "arte", "Portada lista", foto=portada)
 		avisar("video", "inicio", "Preparo el vídeo para YouTube")
 		video = video_youtube(portada, mp3, g["titulo"], carpeta / "episodio.mp4")
 		trans = carpeta / "transcripcion.txt"

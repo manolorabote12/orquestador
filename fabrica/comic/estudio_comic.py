@@ -265,6 +265,14 @@ def hoja_pareja(izq, der):
 	return hoja
 
 
+def _vista(avisar, mensaje: str, ruta: Path) -> None:
+	"""En vivo (5 dic): la imagen recién hecha va a la app. Con un avisar antiguo (3 argumentos), no pasa nada."""
+	try:
+		avisar("arte", "info", mensaje, foto=ruta)
+	except TypeError:
+		pass
+
+
 def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) -> list[dict]:
 	"""Fichas, portada y una imagen por viñeta con la forma de su hueco. Devuelve el informe de cada una."""
 	from PIL import Image
@@ -313,6 +321,7 @@ def dibujar_todo(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) ->
 				break
 		assert img is not None
 		img.convert("RGB").save(carpeta / f"{nombre}.png")
+		_vista(avisar, "Portada" if nombre == "portada" else f"Viñeta {n} de {total}", carpeta / f"{nombre}.png")
 		informe.append({"nombre": nombre, "con_ficha": ref is not None, "nota": rev.get("nota"), "problema": rev.get("problema")})
 	return informe
 

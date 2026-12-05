@@ -199,6 +199,10 @@ def ilustrar(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) -> tup
 				break
 		assert img is not None
 		img.convert("RGB").save(carpeta / f"{nombre}.png")
+		try:
+			avisar("arte", "info", "Portada" if nombre == "portada" else f"Página {n} de {len(c['paginas'])}", foto=carpeta / f"{nombre}.png")
+		except TypeError:
+			pass
 		informe.append({"nombre": nombre, "con_ficha": bool(ref), "nota": rev.get("nota"), "problema": rev.get("problema")})
 	return {k: v[1] for k, v in fichas.items()}, informe
 

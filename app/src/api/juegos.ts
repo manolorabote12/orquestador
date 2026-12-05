@@ -7,6 +7,9 @@ import type { Conexion } from "./conexion";
 import type { AdmobIds, EstadoPlay, Marketing, Publicar } from "./publicar";
 import type { TiendaJuego } from "./compras-juego";
 
+/** Respuesta a la pausa de la creación en vivo: seguir sin cambios (la fábrica no espera más). */
+export const SEGUIR_SIN_CAMBIOS = "__seguir__";
+
 export interface Evento {
   paso: string;
   estado: string;
@@ -23,6 +26,11 @@ export interface Evento {
   foto?: string;
   /** Juego a medida: capturas de las pantallas tal como están ahora (rutas en la nube). */
   fotos?: string[];
+  /** Creación en vivo: texto para leer mientras se crea (letra, guion, plan, capítulo...), ruta en la nube. */
+  leer?: string;
+  leer_titulo?: string;
+  /** Pausa para pedir un cambio: segundos que la fábrica espera respuesta antes de seguir sola. */
+  espera?: number;
 }
 
 export interface Resultado {
@@ -280,6 +288,8 @@ export interface ApiJuegos {
   trabajos(): Promise<Trabajo[]>;
   /** Avisa de cada cambio del trabajo hasta que termina. Devuelve la función para dejar de seguirlo. */
   seguir(id: string, cb: (t: Trabajo) => void): () => void;
+  /** Creación en vivo: el cambio que pide el usuario al ver el borrador (o SEGUIR para no esperar). */
+  responderTrabajo(id: string, texto: string): Promise<void>;
   /** Carpeta pública del motor web de Godot (null si no está configurado). */
   motor(): string | null;
   /** URL temporal (1 hora) para ver o descargar un archivo del juego. */
@@ -435,6 +445,11 @@ export function supaJuegos(con: Conexion): ApiJuegos {
         .order("created_at", { ascending: false }).limit(30);
       if (error) throw new ErrorApp("No se pudieron cargar tus juegos.");
       return (data as unknown as FilaTrabajo[]).map(aTrabajo);
+    },
+
+    async responderTrabajo(id: string, texto: string) {
+      const { data, error } = await con.sb.rpc("responder_trabajo", { p_job: id, p_texto: texto });
+      if (error || data === false) throw new ErrorApp("La creación ya siguió adelante; podrás pedir el cambio al terminar.");
     },
 
     seguir(id: string, cb: (t: Trabajo) => void) {
