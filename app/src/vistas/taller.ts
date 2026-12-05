@@ -15,7 +15,7 @@ import { abrirSeccion } from "./juegos";
 import { fanfarria, musica, sonar } from "../sonido";
 import { chispas } from "../efectos";
 import { IDEAS_LISTAS, crearEntrevista } from "../entrevista";
-import { cabeceraFormato, compositorCreacion, selectorFormatos, type FormatoMenu } from "./crear";
+import { cabeceraFormato, compositorCreacion, explicarFallo, selectorFormatos, type FormatoMenu } from "./crear";
 import type { Formato } from "../api";
 
 /** Juego a medida (estudio, sin plantilla): precio orientativo; el de verdad lo pone el servidor (pricing.game_libre). */
@@ -955,8 +955,7 @@ export function vistaTaller(app: App): VistaHecha {
     sonar("error");
     void cancelarAvisoEspera(t.id);
     vibrar("error");
-    chispa.decir(t.refunded ? "Algo se ha roto en la fábrica. Te he devuelto las tuercas; prueba otra vez." :
-      "Algo se ha roto en la fábrica, lo siento. Prueba otra vez en un rato.", "error");
+    chispa.decir(`No ha salido: ${explicarFallo(t.error).replace(/\.$/, "").replace(/^./, (c) => c.toLowerCase())}. ` + (t.refunded ? "Te he devuelto las tuercas; prueba otra vez." : "Prueba otra vez en un rato."), "error");
     void app.refrescarTuercas();
     // Con su diseño guardado, el reintento fabrica el mismo juego y recupera el arte ya dibujado.
     const conDiseno = !!(t.result as unknown as { diseno?: unknown } | null)?.diseno && t.idea.trim().length >= 15;

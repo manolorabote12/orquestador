@@ -207,7 +207,25 @@ PREGUNTAS_EXTRA.comic = {
 
 const PASOS: Record<string, string> = {
   diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo", voz: "Voz", libro: "Maquetación",
+  preparar: "Preparando", youtube: "YouTube", android: "Google Play", apk: "Android", pc: "PC", trailer: "Tráiler", ficha: "Ficha",
 };
+
+// Cuánto suele tardar cada formato (minutos, de-a): para la barra de espera y el texto.
+const DURACION: Partial<Record<FormatoMenu, [number, number]>> = { cancion: [5, 15], video: [10, 25], libro: [10, 20], comic: [15, 30], web: [10, 30], app: [15, 40], flujo: [5, 15] };
+
+/** Los fallos llegan como códigos del servidor: aquí, qué ha pasado en cristiano. */
+export function explicarFallo(error: string | null): string {
+  const e = (error ?? "").trim();
+  const conocidos: Record<string, string> = {
+    timeout: "Tardó más de la cuenta y lo paramos para no dejarlo colgado.",
+    queue_timeout: "La fábrica estaba muy ocupada y no llegó a empezar.",
+    fabrica_pausada: "La fábrica está en mantenimiento un rato.",
+    cancelled: "Se canceló.",
+  };
+  if (conocidos[e]) return conocidos[e];
+  if (!e || /^[a-z_]+$/.test(e)) return "Algo falló por dentro de la fábrica.";
+  return e;
+}
 
 /** El compositor de una web, app o automatización y su seguimiento en vivo. */
 export function compositorCreacion(app: App, formato: Formato, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void } {
@@ -318,22 +336,41 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     vivo.hidden = false;
     const lista = h("ol", { class: "crear-eventos" });
     const cab = h("div", { class: "sheet-head" }, h("h2", {}, `Creando tu ${info.nombre.toLowerCase()}`), h("span", { class: "pill running" }, "en marcha"));
-    vivo.replaceChildren(cab, h("p", { class: "muted small" }, formato === "cancion" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 5 y 15 minutos."
-      : formato === "video" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 10 y 25 minutos."
-      : formato === "libro" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 10 y 20 minutos."
-      : formato === "comic" ? "Puedes cerrar la app: te avisamos cuando esté. Suele tardar entre 15 y 30 minutos."
-      : "Puedes cerrar la app: te avisamos cuando esté. Normalmente tarda entre 10 y 40 minutos."), lista);
+    // Barra de espera: avanza con el tiempo frente a lo que suele tardar (nunca llega al final sola) y dice cuánto llevas.
+    const [dMin, dMax] = DURACION[formato] ?? [10, 40];
+    const relleno = h("span", { class: "crear-barra-relleno" });
+    const barra = h("div", { class: "crear-barra", role: "progressbar", "aria-label": "Progreso", "aria-valuemin": "0", "aria-valuemax": "100" }, relleno);
+    const tiempo = h("p", { class: "muted small crear-tiempo" });
+    let inicio = Date.now();
+    let reloj = 0;
+    const tic = () => {
+      const min = (Date.now() - inicio) / 60000;
+      const pct = Math.round(92 * (1 - Math.exp(-min / (dMax * 0.55))));
+      relleno.style.width = `${pct}%`;
+      barra.setAttribute("aria-valuenow", String(pct));
+      tiempo.textContent = (min < 1 ? "Acaba de empezar" : `Llevas ${Math.floor(min)} min`) + ` · suele tardar entre ${dMin} y ${dMax} min.`
+        + (min > dMax * 1.3 ? " Hoy va más lento de lo normal; sigue en marcha." : "");
+    };
+    vivo.replaceChildren(cab, barra, tiempo, h("p", { class: "muted small" }, "Puedes cerrar la app: te avisamos cuando esté."), lista);
+    tic();
+    reloj = window.setInterval(tic, 15000);
+    const pararReloj = () => { window.clearInterval(reloj); };
+    let terminado = false;
+    let dejarSeguir: (() => void) | null = null;
+    const acabar = () => { terminado = true; pararReloj(); dejarSeguir?.(); dejar = null; };
     queueMicrotask(() => vivo.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }));
     opciones.decir(formato === "flujo" ? "Monto tu automatización y la pruebo con ejemplos." : formato === "cancion" ? "Escribo la letra y la grabo. Te cuento cada paso." : formato === "video" ? "Escribo el guion y lo produzco escena a escena. Te cuento cada paso." : formato === "libro" ? "Escribo el cuento y lo ilustro página a página. Te cuento cada paso." : formato === "comic" ? "Escribo el guion y dibujo viñeta a viñeta. Te cuento cada paso." : "Manos a la obra. Te cuento cada paso.");
     let vistos = 0;
-    dejar = app.api.seguir(id, (t: Trabajo) => {
+    dejarSeguir = app.api.seguir(id, (t: Trabajo) => {
+      if (vistos === 0 && t.created_at) { inicio = Math.min(Date.now(), Date.parse(t.created_at) || Date.now()); tic(); }
       for (const ev of t.progress.slice(vistos)) lista.append(filaEvento(ev));
       vistos = t.progress.length;
       lista.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
       if (t.status === "done") {
         cab.lastElementChild!.replaceWith(h("span", { class: "pill done" }, "listo"));
-        dejar?.();
-        dejar = null;
+        acabar();
+        relleno.style.width = "100%";
+        tiempo.textContent = "¡Terminado!";
         fanfarria();
         opciones.decir("¡Listo! Ábrelo y dime qué te parece.");
         const res = tarjetaResultado(app, t.titulo ?? info.nombre, t.result, t.project_id);
@@ -342,12 +379,17 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
         opciones.alTerminar?.();
       } else if (t.status === "failed") {
         cab.lastElementChild!.replaceWith(h("span", { class: "pill failed" }, "no salió"));
-        dejar?.();
-        dejar = null;
-        vivo.append(h("p", { class: "status err" }, (t.refunded ? "No ha salido bien y te hemos devuelto las tuercas. " : "No ha salido bien. ") + (t.error ?? "")),
-          h("button", { class: "btn btn-line", type: "button", onclick: () => { vivo.hidden = true; form.hidden = false; actualizar(); } }, "Probar otra vez"));
+        acabar();
+        barra.classList.add("fallo");
+        tiempo.textContent = "";
+        vivo.append(h("div", { class: "crear-fallo" },
+          h("p", { class: "status err" }, `No ha salido bien. ${explicarFallo(t.error)}`),
+          h("p", { class: "muted small" }, (t.refunded ? "Te hemos devuelto las tuercas. " : "") + "Tu idea y tus respuestas siguen guardadas: puedes repetirlo tal cual o cambiar algo antes."),
+          h("button", { class: "btn btn-brass", type: "button", onclick: () => { vivo.hidden = true; form.hidden = false; actualizar(); form.scrollIntoView({ block: "start" }); } }, "Probar otra vez")));
       }
     });
+    if (terminado) dejarSeguir?.();
+    else dejar = () => { dejarSeguir?.(); pararReloj(); };
   }
 
   actualizar();

@@ -1561,3 +1561,16 @@ details.faq > p { margin: 0 2px 14px; }
 /* Cada tarjeta de formato lleva un brillo de su color: se reconocen de un vistazo. */
 .fmt[data-fmt] { background-image: radial-gradient(120% 80% at 15% 0%, color-mix(in srgb, var(--fa) 16%, transparent), transparent 60%); }
 .fmt[data-fmt] small { color: color-mix(in srgb, var(--fa2) 55%, var(--ink-dim)); }
+
+/* Espera de una creación: barra con el color del formato y cuánto llevas. */
+.crear-barra { height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin: 2px 0 6px; }
+.crear-barra-relleno { display: block; height: 100%; width: 0; border-radius: inherit; transition: width 1.2s ease;
+  background: linear-gradient(90deg, var(--fa, var(--brass)), var(--fa2, var(--brass-hi))); position: relative; overflow: hidden; }
+.crear-barra-relleno::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: translateX(-100%); animation: barra-brillo 2.2s ease-in-out infinite; }
+.crear-barra.fallo .crear-barra-relleno { background: var(--err, #e5534b); }
+.crear-barra.fallo .crear-barra-relleno::after { display: none; }
+@keyframes barra-brillo { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .crear-barra-relleno::after { animation: none; } }
+.crear-tiempo { margin: 0 0 4px; }
+.crear-fallo { display: grid; gap: 6px; margin-top: 10px; }

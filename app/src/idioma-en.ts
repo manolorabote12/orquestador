@@ -5,6 +5,9 @@ export const EN: Record<string, string> = {
   // Cabecera, entrada y pestañas
   "taller de juegos": "game workshop",
   "crea con IA": "create with AI",
+  "Acaba de empezar": "Just started", "¡Terminado!": "Done!", "Puedes cerrar la app: te avisamos cuando esté.": "You can close the app: we'll let you know when it's ready.",
+  "Te hemos devuelto las tuercas. Tu idea y tus respuestas siguen guardadas: puedes repetirlo tal cual o cambiar algo antes.": "We've refunded your bolts. Your idea and answers are still saved: try again as is or change something first.",
+  "Tu idea y tus respuestas siguen guardadas: puedes repetirlo tal cual o cambiar algo antes.": "Your idea and answers are still saved: try again as is or change something first.",
   "¿Qué creamos hoy?": "What shall we create today?",
   "Juego": "Game", "Para móvil, listo para Google Play": "For phones, ready for Google Play",
   "App": "App", "Con cuentas, datos e IA": "With accounts, data and AI",
