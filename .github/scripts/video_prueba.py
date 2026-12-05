@@ -23,7 +23,7 @@ def main() -> int:
 	g = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
 	out = Path(sys.argv[2])
 	out.mkdir(parents=True, exist_ok=True)
-	errores = ev.validar_guion(g)
+	errores = ev.validar_guion(g, g.get("tramo", "medio"))
 	if errores:
 		print("Guion no valido:", errores)
 		return 1

@@ -1,0 +1,154 @@
+{
+ "titulo": "La historia del pan en tres minutos",
+ "resumen": "De las piedras calientes del Neolítico a la masa madre de tu barrio.",
+ "descripcion": "Catorce mil años de pan: Egipto, Roma, los gremios medievales, la revolución industrial y la vuelta de la masa madre.",
+ "hashtags": [
+  "pan",
+  "historia",
+  "masamadre",
+  "curiosidades"
+ ],
+ "formato": "horizontal",
+ "idioma": "es",
+ "tramo": "2-3",
+ "voz": "warm male voice, 40s, documentary narrator, calm and engaging, clear diction",
+ "estilo_visual": "cinematic documentary photography, rich warm colors, shallow depth of field, film grain",
+ "musica": "cinematic documentary score, soft strings, piano, light percussion, warm and curious, 85 BPM",
+ "escenas": [
+  {
+   "texto": "¿Sabías que el pan es más antiguo que la escritura? Hace catorce mil años ya se horneaba.",
+   "imagen": "prehistoric people around a campfire baking flat bread on hot stones, night, warm firelight",
+   "movimiento": "slow push in, sparks rising"
+  },
+  {
+   "texto": "En un rincón de Jordania, unos cazadores mezclaron cereales silvestres con agua y los pusieron sobre piedras calientes.",
+   "imagen": "ancient hands grinding wild grains on a flat stone, dusty earthen tones, close up",
+   "movimiento": "gentle pan across the hands"
+  },
+  {
+   "texto": "Aquel pan era plano, duro y ahumado. Pero cambió para siempre la manera de comer de los humanos.",
+   "imagen": "a rough flat ancient bread on a stone slab, smoke, dramatic side light",
+   "movimiento": "slow push in"
+  },
+  {
+   "texto": "Miles de años después, en el antiguo Egipto, ocurrió un accidente que lo cambió todo.",
+   "imagen": "ancient Egyptian bakery with clay ovens and workers in linen clothes, golden afternoon light",
+   "movimiento": "slow pan across the bakery"
+  },
+  {
+   "texto": "Una masa olvidada al sol empezó a burbujear. Las levaduras del aire la habían despertado.",
+   "imagen": "a clay bowl of bubbling dough in the sun on an ancient Egyptian table",
+   "movimiento": "bubbles slowly rising"
+  },
+  {
+   "texto": "Al hornearla, subió, se volvió esponjosa y dorada. Acababa de nacer el pan fermentado.",
+   "imagen": "golden puffy loaves coming out of a clay oven in ancient Egypt",
+   "movimiento": "steam rising, slow push in"
+  },
+  {
+   "texto": "Los egipcios llegaron a pagar a los trabajadores de las pirámides con pan y cerveza.",
+   "imagen": "workers near a pyramid under construction receiving bread loaves, desert sunset",
+   "movimiento": "slow pan to the pyramid"
+  },
+  {
+   "texto": "Después llegaron los griegos, que convirtieron el pan en un arte con decenas de recetas distintas.",
+   "imagen": "ancient Greek bakery with marble counters and many shapes of bread, Mediterranean light",
+   "movimiento": "gentle pan across the breads"
+  },
+  {
+   "texto": "Y en Roma hubo más de trescientas panaderías públicas. El pan era asunto de Estado.",
+   "imagen": "bustling ancient Roman street bakery with a stone mill and round loaves stamped with marks",
+   "movimiento": "slow push in"
+  },
+  {
+   "texto": "Los romanos inventaron molinos movidos por burros y hornos enormes para alimentar a una ciudad entera.",
+   "imagen": "a large stone mill turned by a donkey in an ancient Roman bakery courtyard",
+   "movimiento": "the mill slowly turning"
+  },
+  {
+   "texto": "Con la caída de Roma, el pan blanco se volvió un lujo. Los campesinos comían pan negro de centeno.",
+   "imagen": "medieval peasant family at a rough wooden table with dark rye bread, candlelight",
+   "movimiento": "slow push in, candle flicker"
+  },
+  {
+   "texto": "En los pueblos medievales, el horno era de todos. Cada familia marcaba su hogaza con un sello.",
+   "imagen": "medieval village communal oven with villagers waiting with marked loaves, morning mist",
+   "movimiento": "gentle pan along the queue"
+  },
+  {
+   "texto": "Los panaderos formaron gremios con reglas estrictas. Quien vendía pan de menos peso podía acabar en la picota.",
+   "imagen": "medieval baker guild workshop with scales weighing bread, warm interior light",
+   "movimiento": "slow push in on the scales"
+  },
+  {
+   "texto": "De ahí viene la costumbre de la docena del fraile: trece panes por si alguno salía pequeño.",
+   "imagen": "thirteen rustic loaves lined up on a wooden board in a medieval bakery",
+   "movimiento": "slow pan along the loaves"
+  },
+  {
+   "texto": "Con la llegada de América a Europa, llegaron también nuevas harinas, y el maíz dio panes nuevos.",
+   "imagen": "colorful corn cobs and golden cornbread on a rustic table, soft daylight",
+   "movimiento": "slow push in"
+  },
+  {
+   "texto": "Pero la gran revolución llegó en el siglo diecinueve, con las máquinas.",
+   "imagen": "industrial nineteenth century bakery with steam machines and large iron ovens",
+   "movimiento": "slow pan across the machines"
+  },
+  {
+   "texto": "Los molinos de rodillos sacaron una harina blanquísima, y el pan blanco llegó por fin a todas las mesas.",
+   "imagen": "a huge industrial roller mill with white flour pouring down, dramatic lighting",
+   "movimiento": "flour stream falling"
+  },
+  {
+   "texto": "En mil novecientos veintiocho apareció algo que hoy parece normal: el pan de molde ya cortado.",
+   "imagen": "vintage 1920s kitchen with sliced white bread in paper wrapping on the counter",
+   "movimiento": "slow push in"
+  },
+  {
+   "texto": "Fue tan revolucionario que todavía decimos que algo es lo mejor desde el pan de molde.",
+   "imagen": "a smiling 1930s family having breakfast with sliced bread and butter, warm vintage tones",
+   "movimiento": "gentle pan across the table"
+  },
+  {
+   "texto": "Durante el siglo veinte, el pan industrial ganó terreno y muchos hornos de barrio cerraron.",
+   "imagen": "an empty closed small bakery shop with dusty windows on a quiet street, overcast",
+   "movimiento": "slow push in on the window"
+  },
+  {
+   "texto": "Pero algo estaba a punto de cambiar. La gente empezó a echar de menos el sabor de antes.",
+   "imagen": "a person smelling a crusty rustic loaf with eyes closed in a cozy kitchen",
+   "movimiento": "slow push in"
+  },
+  {
+   "texto": "Volvió la masa madre: harina, agua y tiempo. La misma receta que nació por accidente en Egipto.",
+   "imagen": "a glass jar of bubbly sourdough starter on a kitchen counter, morning light",
+   "movimiento": "bubbles slowly rising"
+  },
+  {
+   "texto": "Hoy, los obradores artesanos esperan hasta dos días para que el pan fermente despacio.",
+   "imagen": "a modern artisan bakery with dough proofing in baskets, soft dawn light",
+   "movimiento": "slow pan along the baskets"
+  },
+  {
+   "texto": "Esa paciencia da una corteza crujiente, una miga con alveolos y un sabor que no se puede imitar.",
+   "imagen": "close up of a sourdough loaf cut open showing an open crumb, warm light",
+   "movimiento": "slow push in on the crumb"
+  },
+  {
+   "texto": "Y en muchos barrios, la panadería vuelve a ser lo que fue: el lugar donde empieza el día.",
+   "imagen": "neighbours chatting at the door of a small bakery at sunrise, warm street light",
+   "movimiento": "gentle pan across the street"
+  },
+  {
+   "texto": "Catorce mil años después, seguimos haciendo lo mismo que aquellos cazadores: compartir el pan.",
+   "imagen": "a family sharing bread around a big outdoor table at sunset, warm golden light",
+   "movimiento": "slow pull back"
+  },
+  {
+   "texto": "Y tú, ¿de qué panadería es tu pan? Cuéntanoslo en los comentarios.",
+   "imagen": "a basket of assorted breads on a windowsill overlooking rooftops at sunset",
+   "movimiento": "slow push in"
+  }
+ ]
+}

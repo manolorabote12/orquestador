@@ -5,6 +5,8 @@ export const EN: Record<string, string> = {
   // Cabecera, entrada y pestañas
   "taller de juegos": "game workshop",
   "crea con IA": "create with AI",
+  "¿Cuánto dura?": "How long?", "Los de más de un minuto son para YouTube y cuestan 140 tuercas.": "Videos over a minute are for YouTube and cost 140 bolts.",
+  "Un vídeo largo (1 a 5 min)": "A long video (1 to 5 min)",
   "Primera creación": "First creation",
   "Crea lo primero: un juego, una canción, un libro...": "Make your first thing: a game, a song, a book...",
   "Crea 5 cosas": "Create 5 things",

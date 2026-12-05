@@ -605,7 +605,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 90, creacion_app: 180, creacion_cancion: 30, creacion_video: 60, creacion_libro: 50, creacion_comic: 60, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 60, creacion_obra: 80, creacion_arte: 20 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 90, creacion_app: 180, creacion_cancion: 30, creacion_video: 60, creacion_libro: 50, creacion_comic: 60, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 60, creacion_obra: 80, creacion_arte: 20, creacion_video_largo: 140 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
@@ -675,7 +675,8 @@ export class Demo implements Backend {
   }
 
   async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
-    const precio = { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50, comic: 60, obra: 80, arte: 20 }[formato];
+    const precio = formato === "video" && /min/i.test(String(entrevista?.duracion ?? "")) ? 140
+      : { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50, comic: 60, obra: 80, arte: 20 }[formato];
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= precio;

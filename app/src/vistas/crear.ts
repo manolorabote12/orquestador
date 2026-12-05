@@ -204,6 +204,8 @@ PREGUNTAS_EXTRA.video = {
   preguntas: [
     { id: "donde", texto: "¿Dónde lo vas a publicar?", cerrada: true, opciones: ["Reels, TikTok o Shorts (vertical)", "YouTube (horizontal)"] },
     { id: "tipo", texto: "¿Qué tipo de vídeo?", opciones: ["Anuncio de mi negocio", "Explicar algo", "Cuento o historia", "Curiosidades", "Receta o tutorial", "Motivación", "Documental", "Historia real", "Terror", "Humor", "Para niños", "Viajes", "Reseña de un producto", "Noticia", "Deporte", "Presentar un evento", "Felicitación"] },
+    { id: "duracion", texto: "¿Cuánto dura?", cerrada: true, ayuda: "Los de más de un minuto son para YouTube y cuestan 140 tuercas.",
+      opciones: ["15-30 s", "30-60 s", "1-2 min", "2-3 min", "3-5 min"] },
     { id: "imagen", texto: "Aspecto", opciones: ["Foto realista", "Cine", "Ilustración", "Animación 3D", "Anime", "Acuarela", "Cómic", "Óleo", "Documental", "Pixel art", "Plastilina", "Recortes de papel", "Dibujo a lápiz", "Neón futurista", "Vintage", "Fantasía épica", "Minimalista"] },
     { id: "voz", texto: "Voz", cerrada: true, opciones: ["Mujer", "Hombre"] },
     { id: "tono", texto: "¿Cómo tiene que sonar?", opciones: ["Cercano", "Entusiasta", "Tranquilo", "Misterioso", "Divertido", "Serio", "Épico", "Emotivo", "Inspirador", "Informativo", "Terror"] },
@@ -305,7 +307,10 @@ export function explicarFallo(error: string | null): string {
 export function compositorCreacion(app: App, formato: Formato, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void } {
   const def = (PREGUNTAS as Record<string, Definicion>)[formato] ?? PREGUNTAS_EXTRA[formato]!;
   const info = FORMATOS.find((f) => f.id === formato)!;
-  const precio = info.precio ?? 0;
+  // El vídeo de más de un minuto cobra aparte (más escenas, más GPU): el precio sigue a la duración elegida.
+  const PRECIO_VIDEO_LARGO = 140;
+  let precio = info.precio ?? 0;
+  const precioAhora = () => (formato === "video" && /min/i.test(valores.duracion ?? "") ? PRECIO_VIDEO_LARGO : info.precio ?? 0);
   let dejar: (() => void) | null = null;
   const valores: Record<string, string> = {};
 
@@ -388,6 +393,9 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
 
   function actualizar() {
     cuenta.textContent = `${idea.value.length}/1500`;
+    precio = precioAhora();
+    const etiqueta = crear.querySelector(".price");
+    if (etiqueta?.lastChild) etiqueta.lastChild.textContent = String(precio);
     const f = falta();
     crear.disabled = !!f || app.tuercas < precio;
     nota.textContent = app.tuercas >= precio
@@ -431,7 +439,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     const lista = h("ol", { class: "crear-eventos" });
     const cab = h("div", { class: "sheet-head" }, h("h2", {}, `Creando tu ${info.nombre.toLowerCase()}`), h("span", { class: "pill running" }, "en marcha"));
     // Barra de espera: avanza con el tiempo frente a lo que suele tardar (nunca llega al final sola) y dice cuánto llevas.
-    const [dMin, dMax] = DURACION[formato] ?? [10, 40];
+    const [dMin, dMax] = formato === "video" && /min/i.test(valores.duracion ?? "") ? [30, 100] : DURACION[formato] ?? [10, 40];
     const relleno = h("span", { class: "crear-barra-relleno" });
     const barra = h("div", { class: "crear-barra", role: "progressbar", "aria-label": "Progreso", "aria-valuemin": "0", "aria-valuemax": "100" }, relleno);
     const tiempo = h("p", { class: "muted small crear-tiempo" });
