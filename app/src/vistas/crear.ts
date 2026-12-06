@@ -1034,6 +1034,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
   if (r?.formato === "cancion") hoja.append(panelVideoclip(app, p));
+  if (r?.formato === "web" || r?.formato === "app") hoja.append(panelCambio(app, p, r.formato));
   if (r) hoja.append(panelKitRedes(app, p, r));
   if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro" || r.formato === "podcast")) hoja.append(panelYoutube(app, p));
   if (r?.formato === "app") hoja.append(panelAndroid(app, p));
@@ -1116,6 +1117,50 @@ function panelAndroid(app: App, p: Proyecto): HTMLElement {
 // ------------------------------------------------------------------ YouTube (1 dic)
 
 /** Videoclip de una canción (5 dic): se encarga desde su ficha cuando ya te gusta cómo suena. */
+/** Pedir un cambio a una web o app ya entregada (6 dic): se parte de lo que hay y sale como versión nueva. */
+function panelCambio(app: App, p: Proyecto, formato: "web" | "app"): HTMLElement {
+  const panel = h("section", { class: "promo-panel cambio-panel", "aria-live": "polite" }, h("h3", {}, "Pedir un cambio"));
+  const caja = h("textarea", { class: "input", rows: "3", maxlength: "1200", "aria-label": "Qué quieres cambiar",
+    placeholder: formato === "web" ? "Ej.: añade una página de precios, pon el horario de verano, cambia el azul por verde..."
+      : "Ej.: añade un botón para compartir, que se pueda filtrar por fecha, pon el modo oscuro..." }) as HTMLTextAreaElement;
+  const estado = h("p", { class: "muted small", role: "status" });
+  const precio = h("span", { class: "price" }, svg(ICONOS.tuerca), "20");
+  void app.api.precios().then((pr) => { if (pr.creacion_cambio !== undefined) precio.lastChild!.textContent = String(pr.creacion_cambio); }).catch(() => undefined);
+  const hacer = h("button", { class: "btn btn-brass", type: "button" }, "Hacer el cambio", precio) as HTMLButtonElement;
+  hacer.addEventListener("click", async () => {
+    const texto = caja.value.trim();
+    if (texto.length < 5) { caja.focus(); estado.textContent = "Cuéntame el cambio en una frase o dos."; return; }
+    hacer.disabled = caja.disabled = true;
+    estado.textContent = "En la cola de la fábrica...";
+    try {
+      const r = await app.api.cambiarCreacion(p.id, texto);
+      app.ponerTuercas(r.credits);
+      const parar = app.api.seguir(r.job_id, async (t) => {
+        const ultimo = t.progress[t.progress.length - 1];
+        if (ultimo) estado.textContent = ultimo.mensaje;
+        if (t.status === "done") {
+          parar();
+          fanfarria();
+          estado.textContent = "Hecho: ya tienes la versión nueva. Vuelve a abrirla para verla.";
+          caja.value = "";
+          hacer.disabled = caja.disabled = false;
+        } else if (t.status === "failed") {
+          parar();
+          estado.textContent = `No ha salido bien. ${explicarFallo(t.error)}` + (t.refunded ? " Te hemos devuelto las tuercas." : "");
+          hacer.disabled = caja.disabled = false;
+        }
+      });
+    } catch (e) {
+      estado.textContent = "";
+      aviso(mensajeError(e, "No se pudo encargar el cambio."));
+      hacer.disabled = caja.disabled = false;
+    }
+  });
+  panel.append(h("p", { class: "muted small" }, "Parto de lo que ya tienes y toco solo lo que pidas; lo pruebo otra vez antes de dártelo. "
+    + "Si no te gusta, puedes volver a la versión anterior."), caja, hacer, estado);
+  return panel;
+}
+
 function panelVideoclip(app: App, p: Proyecto): HTMLElement {
   const panel = h("section", { class: "promo-panel clip-panel", "aria-live": "polite" }, h("h3", {}, "Videoclip"));
   const clip = (p.files as { videoclip?: Resultado["videoclip"] } | null)?.videoclip;

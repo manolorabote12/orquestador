@@ -966,24 +966,42 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		carpeta = tmp / "obra"
 		pro = bool(detalle.get("pro"))
 		tope = float(os.environ.get(f"ORQ_TOPE_{formato.upper()}_USD") or {"web": "4", "app": "8", "flujo": "1.5"}[formato])
+		## Cambio sobre una web o app ya entregada (6 dic): se parte de su fuente y sale como versión nueva del mismo proyecto.
+		cambio = str(detalle.get("cambio") or "").strip()
+		version = 1
+		if cambio:
+			if formato not in ("web", "app") or not trabajo.get("project_id"):
+				raise cadena.ErrorCadena("Solo se pueden pedir cambios a webs y apps ya entregadas")
+			previos = trabajo.get("project_files") or {}
+			version = int(trabajo.get("project_version") or previos.get("version") or 1) + 1
+			titulo = str(previos.get("titulo") or titulo)[:60]
+			cadena.evento("preparar", "inicio", "Abriendo lo que ya tienes...")
+			_restaurar_fuente(sb, previos, carpeta, tmp, formato)
+			tope = float(os.environ.get(f"ORQ_TOPE_CAMBIO_{formato.upper()}_USD") or {"web": "1.2", "app": "2"}[formato])
 		if formato == "flujo":
 			from flujos import estudio_flujo
 			estudio = estudio_flujo.EstudioFlujo(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro)
 		elif formato == "app":
 			from apps import estudio_app
-			estudio_app.preparar(carpeta, titulo)
-			estudio = estudio_app.EstudioApp(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro, barato=_barato(detalle))
+			if not cambio:
+				estudio_app.preparar(carpeta, titulo)
+			estudio = estudio_app.EstudioApp(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro, barato=_barato(detalle), cambio=cambio)
 		else:
 			from web import estudio_web
-			estudio_web.preparar(carpeta)
-			estudio = estudio_web.EstudioWeb(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro, barato=_barato(detalle))
+			if not cambio:
+				estudio_web.preparar(carpeta)
+			estudio = estudio_web.EstudioWeb(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro, barato=_barato(detalle), cambio=cambio)
+		if cambio:
+			estudio.max_turnos = min(estudio.max_turnos, 50)
+			estudio.max_criticas = 1
+			estudio.texto_inicio = "Leyendo lo que ya tienes para hacer tu cambio"
 		inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminarlo" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
 		titulo = str(inf.get("titulo") or titulo)[:60]
-		destino = f"{usuario}/{job}/v1"
+		destino = f"{usuario}/{trabajo['project_id']}/v{version}" if cambio else f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardándolo en la nube...")
-		archivos: dict = {"formato": formato, "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400]}
+		archivos: dict = {"formato": formato, "titulo": titulo, "capturas": [], "version": version, "resumen": str(inf.get("resumen", ""))[:400]}
 		if formato == "flujo":
 			archivos["flujo"] = sb.subir(f"{destino}/flujo.json", carpeta / "flujo.json")
 		else:
@@ -1001,6 +1019,14 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 				cfg_app = json.loads((carpeta / "libre" / "orq" / "config.json").read_text(encoding="utf-8"))
 				archivos["esquema"] = cfg_app.get("esquema", {})
 			archivos["sitio"] = sb.subir(f"{destino}/{re.sub(r'[^a-z0-9]+', '_', titulo.lower()).strip('_')[:30] or 'sitio'}.zip", zf)
+			## La fuente (libre/ y assets/, sin build): para poder pedirle cambios luego partiendo de lo que hay.
+			ff = tmp / "fuente.zip"
+			with zipfile.ZipFile(ff, "w", zipfile.ZIP_DEFLATED) as z:
+				for sub in ("libre", "assets"):
+					for f in sorted((carpeta / sub).rglob("*")) if (carpeta / sub).exists() else []:
+						if f.is_file():
+							z.write(f, f.relative_to(carpeta).as_posix())
+			archivos["fuente"] = sb.subir(f"{destino}/fuente.zip", ff)
 			for f in sorted((carpeta / "build" / "libre_fotos").glob("*_1.png"))[:6]:
 				archivos["capturas"].append(sb.subir(f"{destino}/capturas/{f.name}", f))
 		(tmp / "informe.json").write_text(json.dumps(inf, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
@@ -1008,7 +1034,11 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		cadena.evento("subida", "ok", "Guardado")
 		spec = {"titulo": titulo, "formato": formato, "resumen": inf.get("resumen", ""), "huella": inf.get("huella", {}), "entrevista": entrevista}
 		coste = round(float(inf.get("usd") or 0) + (time.time() - t0) * CPU_USD_SEG, 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		if cambio:
+			sb.rpc("complete_change_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec={**spec, "cambio": cambio[:300]},
+				p_files=archivos, p_version=version)
+		else:
+			sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está listo")
 		print(f"[trabajador] {formato} lista {job}: {titulo} ({coste} $)", flush=True)
 	except Exception as e:  # noqa: BLE001 - cualquier fallo se devuelve al usuario
@@ -1021,6 +1051,38 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 	finally:
 		cadena.oyentes.remove(avisar)
 		shutil.rmtree(tmp, ignore_errors=True)
+
+
+def _restaurar_fuente(sb: "Supabase", previos: dict, carpeta: Path, tmp: Path, formato: str) -> None:
+	"""Deja en carpeta la web o app entregada (libre/ y assets/) para cambiarla. Las anteriores al 6 dic no guardaban la
+	fuente: se rehace desde el sitio publicado (las imágenes vuelven a assets/ y las rutas a ../assets/)."""
+	import zipfile
+	carpeta.mkdir(parents=True, exist_ok=True)
+	if previos.get("fuente"):
+		with zipfile.ZipFile(sb.bajar(previos["fuente"], tmp / "fuente_previa.zip")) as z:
+			z.extractall(carpeta)
+	elif previos.get("sitio"):
+		sitio = tmp / "sitio_previo"
+		with zipfile.ZipFile(sb.bajar(previos["sitio"], tmp / "sitio_previo.zip")) as z:
+			z.extractall(sitio)
+		if (sitio / "assets").exists():
+			shutil.move(str(sitio / "assets"), str(carpeta / "assets"))
+		shutil.move(str(sitio), str(carpeta / "libre"))
+		for f in (carpeta / "libre").rglob("*"):
+			if f.suffix in (".html", ".css", ".js", ".json", ".webmanifest"):
+				t = f.read_text(encoding="utf-8", errors="replace")
+				f.write_text(re.sub(r'(?<![./\w])assets/', "../assets/", t), encoding="utf-8")
+	else:
+		raise cadena.ErrorCadena("No encuentro los archivos de lo que se entregó")
+	for d in ("libre", "assets", "build"):
+		(carpeta / d).mkdir(parents=True, exist_ok=True)
+	if formato == "app":
+		from apps import estudio_app
+		orq = carpeta / "libre" / "orq"
+		orq.mkdir(parents=True, exist_ok=True)
+		for f in estudio_app.ORQ.iterdir():
+			if f.is_file() and not (orq / f.name).exists():
+				shutil.copy(f, orq / f.name)
 
 
 def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:

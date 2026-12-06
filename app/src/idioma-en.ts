@@ -2,6 +2,17 @@
 // Lo que no está aquí se queda en español; idioma.ts traduce también algunos textos con números.
 
 export const EN: Record<string, string> = {
+  // Cambios en webs y apps (6 dic)
+  "Pedir un cambio": "Ask for a change", "Hacer el cambio": "Make the change", "Qué quieres cambiar": "What you want to change",
+  "Ej.: añade una página de precios, pon el horario de verano, cambia el azul por verde...": "E.g. add a pricing page, show the summer hours, swap the blue for green...",
+  "Ej.: añade un botón para compartir, que se pueda filtrar por fecha, pon el modo oscuro...": "E.g. add a share button, filter by date, turn on dark mode...",
+  "Cuéntame el cambio en una frase o dos.": "Tell me the change in a sentence or two.",
+  "Hecho: ya tienes la versión nueva. Vuelve a abrirla para verla.": "Done: the new version is ready. Open it again to see it.",
+  "No se pudo encargar el cambio.": "Couldn't order the change.", "Ya se está haciendo un cambio: espera a que termine.": "A change is already in progress: wait for it to finish.",
+  "Los cambios aún no están abiertos.": "Changes aren't open yet.", "Los cambios son para webs y apps.": "Changes are for websites and apps.",
+  "Parto de lo que ya tienes y toco solo lo que pidas; lo pruebo otra vez antes de dártelo. Si no te gusta, puedes volver a la versión anterior.":
+    "I start from what you have and only touch what you ask; I test it again before handing it over. If you don't like it, you can go back to the previous version.",
+  "Abriendo lo que ya tienes...": "Opening what you already have...", "Leyendo lo que ya tienes para hacer tu cambio": "Reading what you have to make your change",
   // Tipos de web y de app (5 dic)
   "¿Qué tipo de web?": "What kind of website?",
   "¿Qué tipo de app?": "What kind of app?",

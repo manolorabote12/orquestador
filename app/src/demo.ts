@@ -635,7 +635,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 90, creacion_app: 180, creacion_cancion: 30, creacion_video: 60, creacion_libro: 50, creacion_comic: 60, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 60, creacion_obra: 80, creacion_arte: 20, creacion_video_largo: 140, creacion_podcast: 40 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 90, creacion_app: 180, creacion_cancion: 30, creacion_video: 60, creacion_libro: 50, creacion_comic: 60, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 60, creacion_obra: 80, creacion_arte: 20, creacion_video_largo: 140, creacion_podcast: 40, creacion_cambio: 20 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
@@ -1769,6 +1769,34 @@ export class Demo implements Backend {
       if (v) v.files = p.files;
       t.status = "done";
       t.result = { capturas: [] };
+      this.guardar();
+      this.avisar(t);
+    })();
+    return { job_id: t.id, credits: this.s.tuercas };
+  }
+
+  async cambiarCreacion(proyectoId: string, instruccion: string) {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p || (p.files?.formato !== "web" && p.files?.formato !== "app")) throw new ErrorApp("Los cambios son para webs y apps.");
+    if (instruccion.trim().length < 5) throw new ErrorApp("Cuéntame el cambio en una frase o dos.");
+    if (this.s.tuercas < 20) throw new ErrorApp("No tienes tuercas suficientes.");
+    this.s.tuercas -= 20;
+    const t = this.nuevoCambio("game", proyectoId, instruccion.slice(0, 60));
+    void (async () => {
+      await espera(400);
+      t.status = "running";
+      for (const [paso, seg, msg] of [["preparar", 0.6, "Abriendo lo que ya tienes..."], ["diseno", 0.9, "Leo las páginas que tocan"],
+        ["diseno", 1.0, `Hago el cambio: «${instruccion.slice(0, 80)}»`], ["pruebas", 1.0, "Lo pruebo en el móvil y en el ordenador"],
+        ["subida", 0.5, "Guardado"]] as const) {
+        await espera(seg * 1000);
+        t.progress = [...t.progress, { paso, estado: "ok", mensaje: msg, t: Date.now() / 1000 }];
+        this.avisar(t);
+      }
+      p.version += 1;
+      p.files = { ...p.files! };
+      p.versiones.push({ version: p.version, prompt: instruccion, created_at: new Date().toISOString(), files: p.files, titulo: p.titulo });
+      t.status = "done";
+      t.result = p.files;
       this.guardar();
       this.avisar(t);
     })();

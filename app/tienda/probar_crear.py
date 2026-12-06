@@ -241,6 +241,12 @@ def main() -> int:
 			pg.wait_for_timeout(800)
 			pg.locator(".creacion-card", has_text="Notas Lua").first.click()
 			pg.wait_for_timeout(800)
+			## Pedir un cambio a la app ya entregada: sale como versión nueva.
+			pg.locator(".cambio-panel textarea").fill("Añade un botón para compartir la nota por WhatsApp")
+			pg.locator(".cambio-panel button", has_text="Hacer el cambio").click()
+			pg.locator(".cambio-panel", has_text="ya tienes la versión nueva").wait_for(timeout=15000)
+			pg.locator(".cambio-panel").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "13b_cambio_app.png"))
 			if "Primero publica la app" not in pg.locator(".android-panel").inner_text():
 				fallos.append("Google Play no pide publicar antes la app")
 			pg.locator(".crear-resultado button", has_text="Publicar").click()
