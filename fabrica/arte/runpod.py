@@ -174,11 +174,16 @@ class RunPodCliente:
 		## (y el apagado de la tanda anterior). En cola detras de otro juego tambien cuenta: mejor
 		## pasarse que quedarse corto con los topes.
 		retraso = float(e.get("delayTime", 0) or 0) / 1000.0
-		if retraso > ARRANQUE_MIN:
+		## Solo el primer arranque de cada encargo se cobra: las esperas siguientes son cola detrás de otros
+		## encargos (esa GPU ya la paga el otro). Antes, con dos encargos a la vez, cada imagen en cola sumaba
+		## hasta 4 minutos de GPU y una web llegaba al tope duro sin haber pintado nada (6 dic).
+		if retraso > ARRANQUE_MIN and self.arranques == 0:
 			extra = min(retraso, arranque_max()) + apagado_seg()
 			self.segundos_arranque += extra
 			self.arranques += 1
 			seg += extra
+		elif retraso > ARRANQUE_MIN:
+			self.esperas_cola = getattr(self, "esperas_cola", 0) + 1
 		self.usd += seg * self.usd_seg
 		GASTO["usd"] += seg * self.usd_seg
 

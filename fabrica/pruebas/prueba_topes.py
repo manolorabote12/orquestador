@@ -54,7 +54,11 @@ def main() -> int:
 		check("y entra en el coste", abs(c.usd - (2.3 * 2 + 40) * 0.001) < 1e-9 and abs(runpod.GASTO["usd"] - c.usd) < 1e-9, f"{c.usd}")
 		E["retraso_ms"] = 900000
 		c.generar(wf, valores)
-		check("una espera enorme cuenta como mucho el maximo de arranque", abs(c.segundos_arranque - (40 + 240 + 10)) < 1e-6, f"{c.segundos_arranque}")
+		check("las esperas siguientes son cola detrás de otro encargo: no suman", abs(c.segundos_arranque - 40.0) < 1e-6 and c.arranques == 1, f"{c.segundos_arranque}")
+		c2 = RunPodCliente("runpod://x")
+		c2.generar(wf, valores)
+		check("un primer arranque enorme cuenta como mucho el máximo de arranque", abs(c2.segundos_arranque - (240 + 10)) < 1e-6, f"{c2.segundos_arranque}")
+		runpod.reiniciar_gasto()
 		E["retraso_ms"] = 800
 
 		print("== Topes ==")
