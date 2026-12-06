@@ -1706,3 +1706,8 @@ details.faq > p { margin: 0 2px 14px; }
 .idea-inicio { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04);
   color: inherit; font: inherit; font-size: 14.5px; line-height: 1.4; cursor: pointer; }
 .idea-inicio:hover, .idea-inicio:focus-visible { border-color: var(--fa, var(--brass)); background: rgba(255, 255, 255, 0.07); }
+.btn-pulir { display: inline-flex; align-items: center; gap: 6px; }
+.btn-pulir img { width: 26px; height: 26px; margin-left: -4px; }
+h3.con-ico { display: flex; align-items: center; gap: 8px; }
+h3.con-ico img { width: 34px; height: 34px; }
+.stat-ico { width: 40px; height: 40px; display: block; margin: 0 auto 2px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)); }

@@ -51,9 +51,9 @@ export function vistaLanzadera(app: App): VistaHecha {
     const visible = panel.visible_si_pruebas;
     return h("section", { class: "sheet" },
       h("div", { class: "stats" },
-        h("div", { class: "stat" }, h("strong", {}, String(panel.puntos)), h("span", {}, "puntos")),
+        h("div", { class: "stat" }, h("img", { class: "stat-ico", src: "objetos/obj_puntos.webp", alt: "" }), h("strong", {}, String(panel.puntos)), h("span", {}, "puntos")),
         h("div", { class: "stat" }, h("strong", {}, String(panel.probando)), h("span", {}, "probando")),
-        h("div", { class: "stat" }, h("strong", {}, "12"), h("span", {}, "probadores que pide Google"))),
+        h("div", { class: "stat" }, h("img", { class: "stat-ico", src: "objetos/obj_probadores.webp", alt: "" }), h("strong", {}, "12"), h("span", {}, "probadores que pide Google"))),
       h("details", { class: "como" }, h("summary", {}, "¿Cómo funciona?"),
         h("p", { class: "muted" }, "Google pide a las cuentas nuevas 12 probadores jugando 14 días seguidos antes de publicar. " +
           "Aquí os ayudáis: pruebas juegos de otros y la comunidad prueba el tuyo.")),

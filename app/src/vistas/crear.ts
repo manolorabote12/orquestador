@@ -391,7 +391,8 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
   const barra = h("span", { class: "idea-fuerza-barra" });
   const fuerzaTxt = h("span", { class: "idea-fuerza-txt" });
   const fuerzaConsejo = h("span", { class: "idea-fuerza-consejo" });
-  const pulir = h("button", { class: "btn btn-line btn-pulir", type: "button" }, "Mejorar con IA") as HTMLButtonElement;
+  const pulirTxt = h("span", {}, "Mejorar con IA");
+  const pulir = h("button", { class: "btn btn-line btn-pulir", type: "button" }, h("img", { src: "objetos/obj_varita.webp", alt: "" }), pulirTxt) as HTMLButtonElement;
   const propuesta = h("div", { class: "idea-propuesta", hidden: true, "aria-live": "polite" });
   const medidor = h("div", { class: "idea-fuerza", role: "meter", "aria-label": "Lo completa que está tu idea", "aria-valuemin": "0", "aria-valuemax": "100" },
     h("span", { class: "idea-fuerza-pista" }, barra), fuerzaTxt);
@@ -408,7 +409,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
   pulir.addEventListener("click", async () => {
     pulir.disabled = true;
     pulir.dataset.ocupado = "1";
-    pulir.textContent = "Pensando…";
+    pulirTxt.textContent = "Pensando…";
     try {
       const r = await app.api.pulirIdea(formato, idea.value.trim(), { ...valores });
       const usar = h("button", { class: "btn btn-line btn-usar", type: "button" }, "Usar esta versión") as HTMLButtonElement;
@@ -447,7 +448,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
       aviso(mensajeError(e, "No he podido mejorar la idea ahora. Puedes crearla tal cual."));
     } finally {
       pulir.dataset.ocupado = "";
-      pulir.textContent = "Mejorar con IA";
+      pulirTxt.textContent = "Mejorar con IA";
       pintarFuerza();
     }
   });
@@ -1222,7 +1223,8 @@ const IDEAS_CAMBIO = {
  *  por el cambio. Sale como versión nueva: si no gusta, se vuelve a la anterior. */
 function panelCambio(app: App, p: Proyecto, formato: keyof typeof IDEAS_CAMBIO): HTMLElement {
   const tocaLoQueHay = formato === "web" || formato === "app";
-  const panel = h("section", { class: "promo-panel cambio-panel", "aria-live": "polite" }, h("h3", {}, "Pedir un cambio"));
+  const panel = h("section", { class: "promo-panel cambio-panel", "aria-live": "polite" },
+    h("h3", { class: "con-ico" }, h("img", { src: "objetos/obj_cambio.webp", alt: "" }), "Pedir un cambio"));
   const caja = h("textarea", { class: "input", rows: "3", maxlength: "1200", "aria-label": "Qué quieres cambiar",
     placeholder: formato === "web" ? "Ej.: añade una página de precios, pon el horario de verano, cambia el azul por verde..."
       : formato === "app" ? "Ej.: añade un botón para compartir, que se pueda filtrar por fecha, pon el modo oscuro..."
