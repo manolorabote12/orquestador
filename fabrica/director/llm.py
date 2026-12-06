@@ -101,7 +101,9 @@ def llamar_herramienta(modelo: str, sistema: str, mensajes: list[dict], herramie
 		})
 		t0 = time.time()
 		try:
-			with urllib.request.urlopen(req, timeout=120) as r:
+			## Las respuestas largas (el guion de un cómic, 8.000 tokens) tardan más de 2 minutos: el plazo crece con
+			## lo que se pide (6 dic: el cómic se cortaba con «The read operation timed out»).
+			with urllib.request.urlopen(req, timeout=max(120, 60 + max_tokens * 0.04)) as r:
 				resp = json.loads(r.read().decode("utf-8"))
 		except urllib.error.HTTPError as e:
 			ultimo = f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"

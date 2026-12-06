@@ -1800,7 +1800,29 @@ def atender_android(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+## Tope de GPU por formato (6 dic): el de los juegos (0,50 $) se quedaba corto para un vídeo con escenas animadas y
+## lo cortaba a mitad. Lo que se pase de aquí se para igual (nunca sustos), pero cada formato con su medida.
+TOPE_GPU_FORMATO = {"video": (1.2, 2.0), "video_largo": (3.0, 4.5), "cancion": (0.6, 1.0), "libro": (0.8, 1.2), "comic": (0.8, 1.2),
+	"obra": (0.4, 0.7), "podcast": (0.6, 1.0), "arte": (0.4, 0.7), "videoclip": (1.5, 2.5), "web": (0.3, 0.5), "app": (0.3, 0.5)}
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	detalle = trabajo.get("detail") or {}
+	modo = "videoclip" if trabajo.get("kind") == "creacion_videoclip" else str(detalle.get("modo") or "")
+	if modo == "video" and "min" in str((detalle.get("entrevista") or {}).get("duracion", "")).lower():
+		modo = "video_largo"
+	if modo not in TOPE_GPU_FORMATO or os.environ.get("ORQ_TOPE_GPU_DURO"):
+		return _atender(sb, trabajo, opciones)
+	suave, duro = TOPE_GPU_FORMATO[modo]
+	os.environ["ORQ_TOPE_GPU_SUAVE"], os.environ["ORQ_TOPE_GPU_DURO"] = str(suave), str(duro)
+	try:
+		return _atender(sb, trabajo, opciones)
+	finally:
+		os.environ.pop("ORQ_TOPE_GPU_SUAVE", None)
+		os.environ.pop("ORQ_TOPE_GPU_DURO", None)
+
+
+def _atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	if trabajo.get("kind") == "creacion_android":
 		return atender_android(sb, trabajo, opciones)
 	if trabajo.get("kind") == "creacion_youtube":
