@@ -1,0 +1,135 @@
+{
+ "chroma": "#FF00FF",
+ "piezas": [
+  {
+   "id": "insignia_primer",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61000,
+   "recorte": true,
+   "prompt": "a tiny glowing spark being born from a brass wrench, first creation",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "insignia_cinco",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61007,
+   "recorte": true,
+   "prompt": "a small busy workshop with five little gears turning together",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "insignia_compartido",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61014,
+   "recorte": true,
+   "prompt": "a brass globe with a small paper plane circling it",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "insignia_cien",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61021,
+   "recorte": true,
+   "prompt": "a game controller with a burst of tiny stars around it",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "insignia_querido",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61028,
+   "recorte": true,
+   "prompt": "a big glossy red heart with a small brass crown",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "insignia_remix",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61035,
+   "recorte": true,
+   "prompt": "two curved arrows forming a circle around a small star, remix",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "insignia_tienda",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61042,
+   "recorte": true,
+   "prompt": "a shopping bag shaped like a play button triangle, app store",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "insignia_podio",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61049,
+   "recorte": true,
+   "prompt": "a three step winner podium with a small star on top",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "insignia_campeon",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 61056,
+   "recorte": true,
+   "prompt": "a shining golden trophy cup with laurel leaves",
+   "estilo": "single round medal badge, premium polished 3D game achievement icon like a top mobile game, thick brushed brass gold rim, deep navy blue enamel center with glowing cyan details, soft studio lighting, rim light, bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters, no numbers"
+  },
+  {
+   "id": "obj_varita",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 62000,
+   "recorte": true,
+   "prompt": "a magic wand made of brass with cyan sparkles flying from its tip, improving an idea",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "obj_cambio",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 62005,
+   "recorte": true,
+   "prompt": "a brass wrench and a small paintbrush crossed together with cyan sparkles",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "obj_puntos",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 62010,
+   "recorte": true,
+   "prompt": "a stack of three shiny brass coins with a cyan star engraved",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  },
+  {
+   "id": "obj_probadores",
+   "motor": "qwen",
+   "ancho": 512,
+   "alto": 512,
+   "semilla": 62015,
+   "recorte": true,
+   "prompt": "a small group of three cute round robot heads side by side",
+   "estilo": "single chunky game icon object, premium polished 3D render like a top mobile game, shiny brass gold metal with glowing cyan accents, soft studio lighting, rim light, simple bold readable silhouette, centered, isolated on a plain solid flat magenta background (#FF00FF), no shadow, no floor, no text, no letters"
+  }
+ ]
+}
