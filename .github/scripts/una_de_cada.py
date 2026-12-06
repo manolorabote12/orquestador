@@ -85,7 +85,10 @@ def main() -> int:
 			except urllib.error.HTTPError as e:
 				print(f"::error::{f}: {e.read().decode()[:300]}")
 				return 1
-		despertar()
+		try:
+			despertar()
+		except Exception as e:  # noqa: BLE001 - el reloj de la base despierta la fábrica cada 15 minutos igualmente
+			print(f"::warning::No pude despertar la fábrica ahora ({e}); el reloj lo hará en menos de 15 minutos.")
 		print("::notice::Encargado. Vuelve a lanzarlo con «revisar» en una hora para ver cómo va cada uno.")
 		return 0
 	desde = os.environ.get("DESDE") or (dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=12)).isoformat()
