@@ -49,6 +49,16 @@ def main() -> int:
 			pg.locator("button.fmt[data-fmt=app]").click()
 			pg.wait_for_timeout(300)
 			pg.locator(".crear-composer textarea").first.fill("Una app para que los socios de mi club de pádel reserven pista y se apunten a torneos")
+			## Ayudante de la idea: medidor al momento y «Mejorar con IA».
+			if "Tu idea:" not in pg.locator(".idea-fuerza").inner_text():
+				fallos.append("no hay medidor de la idea")
+			pg.locator(".btn-pulir").click()
+			pg.locator(".idea-propuesta button", has_text="Usar esta versión").click(timeout=8000)
+			pg.locator(".idea-falta .chip").first.click()
+			pg.locator(".idea-propuesta").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "2a_mejorar_idea.png"))
+			if "Pantallas" not in pg.locator(".crear-composer textarea").first.input_value():
+				fallos.append("«Usar esta versión» no pone la idea mejorada")
 			for q in ("Reservas y citas", "Mi equipo o socios", "Mezcla: algo privado y algo público", "Limpio y sencillo"):
 				pg.locator(".crear-composer button.chip", has_text=q).first.click()
 			pg.locator(".crear-composer input").first.fill("Pádel Albuñán")

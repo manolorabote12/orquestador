@@ -1,6 +1,7 @@
 // «¿Qué creamos hoy?» (30 nov): además de juegos, webs, apps y automatizaciones. El estudio las crea, las prueba
 // (bots de uso, revisor de pantallas, crítico) y las entrega; aquí se piden, se sigue el trabajo en vivo y se ven.
 
+import { anadirRespuesta, fuerzaIdea } from "../ayudante-idea";
 import type { App } from "../main";
 import { SEGUIR_SIN_CAMBIOS } from "../api";
 import type { EstadoFlujo, Evento, Formato, PromoCreacion, Proyecto, PruebaFlujo, PublicacionPlan, Resultado, Trabajo } from "../api";
@@ -368,6 +369,70 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
 
   const idea = h("textarea", { maxlength: "1500", placeholder: `Ej.: ${def.ejemplo}`, "aria-label": def.idea }) as HTMLTextAreaElement;
   const cuenta = h("span", { class: "tag" }, "0/1500");
+  // Ayudante de la idea: medidor al momento y «Mejorar con IA» (reescribe y pregunta lo que falta).
+  const barra = h("span", { class: "idea-fuerza-barra" });
+  const fuerzaTxt = h("span", { class: "idea-fuerza-txt" });
+  const fuerzaConsejo = h("span", { class: "idea-fuerza-consejo" });
+  const pulir = h("button", { class: "btn btn-line btn-pulir", type: "button" }, "Mejorar con IA") as HTMLButtonElement;
+  const propuesta = h("div", { class: "idea-propuesta", hidden: true, "aria-live": "polite" });
+  const medidor = h("div", { class: "idea-fuerza", role: "meter", "aria-label": "Lo completa que está tu idea", "aria-valuemin": "0", "aria-valuemax": "100" },
+    h("span", { class: "idea-fuerza-pista" }, barra), fuerzaTxt);
+  const ayuda = h("div", { class: "idea-ayuda" }, medidor, h("div", { class: "idea-ayuda-fila" }, fuerzaConsejo, pulir), propuesta);
+  const pintarFuerza = () => {
+    const f = fuerzaIdea(formato, idea.value, valores);
+    barra.style.width = `${Math.max(4, f.nota)}%`;
+    barra.dataset.nivel = f.nota >= 80 ? "alta" : f.nota >= 55 ? "media" : "baja";
+    medidor.setAttribute("aria-valuenow", String(f.nota));
+    fuerzaTxt.textContent = `Tu idea: ${f.etiqueta}`;
+    fuerzaConsejo.textContent = f.consejo;
+    if (pulir.dataset.ocupado !== "1") pulir.disabled = idea.value.trim().length < 8;
+  };
+  pulir.addEventListener("click", async () => {
+    pulir.disabled = true;
+    pulir.dataset.ocupado = "1";
+    pulir.textContent = "Pensando…";
+    try {
+      const r = await app.api.pulirIdea(formato, idea.value.trim(), { ...valores });
+      const usar = h("button", { class: "btn btn-line btn-usar", type: "button" }, "Usar esta versión") as HTMLButtonElement;
+      const quedar = h("button", { class: "btn btn-line", type: "button" }, "Seguir con la mía") as HTMLButtonElement;
+      usar.addEventListener("click", () => {
+        idea.value = r.idea.slice(0, 1500);
+        idea.dispatchEvent(new Event("input"));
+        usar.disabled = true;
+        usar.textContent = "Puesta arriba";
+        sonar("exito");
+      });
+      quedar.addEventListener("click", () => { propuesta.hidden = true; });
+      const preguntas = r.faltan.map((f) => {
+        const fila = h("div", { class: "idea-falta" }, h("p", { class: "idea-falta-q" }, f.pregunta));
+        const chips = h("div", { class: "chips", role: "group", "aria-label": f.pregunta });
+        for (const o of f.opciones) {
+          const b = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, o) as HTMLButtonElement;
+          b.addEventListener("click", () => {
+            idea.value = anadirRespuesta(idea.value, f.pregunta, o).slice(0, 1500);
+            idea.dispatchEvent(new Event("input"));
+            for (const x of chips.querySelectorAll("button")) (x as HTMLButtonElement).disabled = true;
+            b.setAttribute("aria-pressed", "true");
+            fila.classList.add("hecha");
+          });
+          chips.append(b);
+        }
+        fila.append(chips);
+        return fila;
+      });
+      propuesta.replaceChildren(h("p", { class: "idea-propuesta-tit" }, "Así la escribiría yo:"), h("p", { class: "idea-propuesta-txt" }, r.idea),
+        h("div", { class: "btn-row" }, usar, quedar),
+        ...(preguntas.length ? [h("p", { class: "idea-propuesta-tit" }, "Y esto la mejoraría aún más (un toque y se añade):"), ...preguntas] : []),
+        ...(r.consejo ? [h("p", { class: "muted small" }, r.consejo)] : []));
+      propuesta.hidden = false;
+    } catch (e) {
+      aviso(mensajeError(e, "No he podido mejorar la idea ahora. Puedes crearla tal cual."));
+    } finally {
+      pulir.dataset.ocupado = "";
+      pulir.textContent = "Mejorar con IA";
+      pintarFuerza();
+    }
+  });
   const caja = h("div", { class: "crear-preguntas" });
   for (const p of def.preguntas) {
     const bloque = h("div", { class: "crear-pregunta" }, h("h3", { class: "composer-sub" }, p.texto + (p.opcional ? " (opcional)" : "")));
@@ -430,7 +495,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
   const estado = h("p", { class: "status", role: "status" });
   const form = h("section", { class: "sheet plano composer crear-composer fmt-tema", "data-fmt": formato },
     cabeceraFormato(formato, def.titulo, info.que, cuenta), ejemploFormato(formato),
-    h("h3", { class: "composer-sub" }, def.idea), idea, caja,
+    h("h3", { class: "composer-sub" }, def.idea), idea, ayuda, caja,
     h("div", { class: "btn-row composer-acciones" }, crear), estado, nota);
   const vivo = h("section", { class: "sheet crear-vivo fmt-tema", "data-fmt": formato, hidden: true, "aria-live": "polite" });
   const el = h("div", { class: "crear" }, form, vivo);
@@ -445,6 +510,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
 
   function actualizar() {
     cuenta.textContent = `${idea.value.length}/1500`;
+    pintarFuerza();
     precio = precioAhora();
     const etiqueta = crear.querySelector(".price");
     if (etiqueta?.lastChild) etiqueta.lastChild.textContent = String(precio);
@@ -1156,8 +1222,26 @@ function panelCambio(app: App, p: Proyecto, formato: "web" | "app"): HTMLElement
       hacer.disabled = caja.disabled = false;
     }
   });
+  // Ideas de un toque para seguir mejorándola (se pueden combinar y retocar antes de pedirlo).
+  const IDEAS_CAMBIO: Record<"web" | "app", string[]> = {
+    web: ["Haz la portada más llamativa", "Añade preguntas frecuentes", "Ponla también en inglés", "Botón de WhatsApp siempre visible",
+      "Añade una galería de fotos", "Mejora los textos para vender más", "Añade un mapa de cómo llegar"],
+    app: ["Añade modo oscuro", "Añade gráficas de resumen", "Añade logros y rachas", "Pon un buscador", "Que se pueda exportar a Excel",
+      "Hazla más rápida de usar con una mano", "Mejora la pantalla de inicio"],
+  };
+  const sugerencias = h("div", { class: "chips", role: "group", "aria-label": "Ideas de cambio" }, ...IDEAS_CAMBIO[formato].map((t) => {
+    const b = h("button", { class: "chip", type: "button" }, t) as HTMLButtonElement;
+    b.addEventListener("click", () => {
+      const actual = caja.value.trim().replace(/[.\s]+$/, "");
+      caja.value = (actual ? `${actual}. ${t}` : t).slice(0, 1200);
+      caja.focus();
+    });
+    return b;
+  }));
   panel.append(h("p", { class: "muted small" }, "Parto de lo que ya tienes y toco solo lo que pidas; lo pruebo otra vez antes de dártelo. "
-    + "Si no te gusta, puedes volver a la versión anterior."), caja, hacer, estado);
+    + "Si no te gusta, puedes volver a la versión anterior."), sugerencias, caja,
+    h("p", { class: "muted small" }, "Truco: di qué quieres y dónde («en la portada, el botón más grande y verde»). Mejor un cambio claro que muchos a la vez."),
+    hacer, estado);
   return panel;
 }
 

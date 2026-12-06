@@ -1665,3 +1665,24 @@ details.faq > p { margin: 0 2px 14px; }
 .podcast-caps button:hover, .podcast-caps button:focus-visible { background: rgba(255, 255, 255, 0.06); }
 .podcast-t { font-variant-numeric: tabular-nums; color: var(--fa2, var(--brass-hi)); min-width: 3.2em; }
 .kit-vista { width: 100%; max-height: 320px; object-fit: contain; border-radius: 10px; margin-top: 10px; background: rgba(0, 0, 0, 0.25); }
+
+/* Ayudante de la idea (6 dic): medidor de lo completa que está, consejo al momento y la propuesta de la IA. */
+.idea-ayuda { display: grid; gap: 8px; margin: 8px 0 4px; }
+.idea-fuerza { display: flex; align-items: center; gap: 10px; }
+.idea-fuerza-pista { flex: 1; height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.idea-fuerza-barra { display: block; height: 100%; width: 4%; border-radius: inherit; transition: width 0.35s ease, background-color 0.35s;
+  background: #d9775b; }
+.idea-fuerza-barra[data-nivel="media"] { background: var(--brass, #e8b04b); }
+.idea-fuerza-barra[data-nivel="alta"] { background: #5fcf8a; }
+.idea-fuerza-txt { font-size: 13px; font-weight: 700; white-space: nowrap; min-width: 9.5em; text-align: right; }
+.idea-ayuda-fila { display: flex; align-items: center; gap: 10px; justify-content: space-between; }
+.idea-fuerza-consejo { font-size: 13.5px; color: var(--muted, #aab3c5); line-height: 1.35; }
+.btn-pulir { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; border-color: var(--fa, var(--brass)); color: var(--fa, var(--brass-hi)); }
+.idea-propuesta { border: 1.5px solid var(--fa, var(--brass)); border-radius: 12px; padding: 12px 14px; background: rgba(0, 0, 0, 0.22); display: grid; gap: 8px; }
+.idea-propuesta-tit { margin: 4px 0 0; font-weight: 700; font-size: 14px; }
+.idea-propuesta-txt { margin: 0; line-height: 1.5; white-space: pre-wrap; }
+.idea-falta-q { margin: 2px 0 4px; font-size: 14px; }
+.idea-falta.hecha .idea-falta-q::after { content: " ✓"; color: #5fcf8a; }
+@media (prefers-reduced-motion: reduce) { .idea-fuerza-barra { transition: none; } }
+.btn-usar { border-color: var(--fa, var(--brass)); background: var(--fa, var(--brass)); color: var(--fa-ink, #1a1206); font-weight: 700; }
+.btn-usar:disabled { opacity: 0.6; }

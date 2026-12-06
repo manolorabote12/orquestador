@@ -2,6 +2,29 @@
 // Lo que no está aquí se queda en español; idioma.ts traduce también algunos textos con números.
 
 export const EN: Record<string, string> = {
+  // Ayudante de la idea (6 dic)
+  "Mejorar con IA": "Improve with AI", "Pensando…": "Thinking…", "Usar esta versión": "Use this version", "Seguir con la mía": "Keep mine",
+  "Puesta arriba": "Placed above", "Así la escribiría yo:": "Here's how I'd write it:",
+  "Y esto la mejoraría aún más (un toque y se añade):": "And this would make it even better (one tap adds it):",
+  "Lo completa que está tu idea": "How complete your idea is", "Tu idea: Muy completa": "Your idea: Very complete", "Tu idea: Buena": "Your idea: Good",
+  "Tu idea: Se puede mejorar": "Your idea: Could be better", "Tu idea: Muy corta": "Your idea: Too short",
+  "Di para quién es.": "Say who it's for.", "Cuenta qué tiene que pasar o qué tiene que conseguir.": "Say what has to happen or what it has to achieve.",
+  "Añade cómo tiene que sentirse: tono, estilo o colores.": "Add how it should feel: tone, style or colours.",
+  "Pon un detalle concreto: un nombre, un número, una frase que deba salir.": "Add a concrete detail: a name, a number, a line that must appear.",
+  "Di qué tiene que hacer quien entre: llamar, comprar, reservar...": "Say what visitors should do: call, buy, book...",
+  "Di qué hace la gente en ella cada día.": "Say what people do in it every day.", "Cuenta el momento o la historia que canta.": "Tell the moment or story it sings about.",
+  "Piensa el gancho: qué engancha en los 3 primeros segundos.": "Think of the hook: what grabs people in the first 3 seconds.",
+  "Dale al protagonista un problema o un deseo.": "Give the main character a problem or a wish.", "Añade el giro: qué cambia la historia de golpe.": "Add the twist: what suddenly changes the story.",
+  "Describe la escena: qué se ve delante y qué detrás.": "Describe the scene: what's in front and what's behind.",
+  "Cuéntalo en una o dos frases: qué es y para quién.": "Tell it in a sentence or two: what it is and who it's for.",
+  "¡Así sale genial! Si quieres, pídele a la IA que la pula.": "That will turn out great! If you like, ask the AI to polish it.",
+  "No he podido mejorar la idea ahora. Puedes crearla tal cual.": "I couldn't improve the idea right now. You can create it as it is.",
+  "Ideas de cambio": "Change ideas", "Haz la portada más llamativa": "Make the home page more eye-catching", "Añade preguntas frecuentes": "Add an FAQ",
+  "Ponla también en inglés": "Add an English version", "Botón de WhatsApp siempre visible": "Always-visible WhatsApp button", "Añade una galería de fotos": "Add a photo gallery",
+  "Mejora los textos para vender más": "Improve the copy to sell more", "Añade un mapa de cómo llegar": "Add a directions map", "Añade modo oscuro": "Add dark mode",
+  "Añade gráficas de resumen": "Add summary charts", "Añade logros y rachas": "Add achievements and streaks", "Pon un buscador": "Add a search box",
+  "Que se pueda exportar a Excel": "Allow exporting to Excel", "Hazla más rápida de usar con una mano": "Make it quicker to use one-handed", "Mejora la pantalla de inicio": "Improve the home screen",
+  "Truco: di qué quieres y dónde («en la portada, el botón más grande y verde»). Mejor un cambio claro que muchos a la vez.": "Tip: say what you want and where («on the home page, a bigger green button»). One clear change beats many at once.",
   // Cambios en webs y apps (6 dic)
   "Pedir un cambio": "Ask for a change", "Hacer el cambio": "Make the change", "Qué quieres cambiar": "What you want to change",
   "Ej.: añade una página de precios, pon el horario de verano, cambia el azul por verde...": "E.g. add a pricing page, show the summer hours, swap the blue for green...",

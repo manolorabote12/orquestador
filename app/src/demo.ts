@@ -1,6 +1,7 @@
 // Modo demostración: sin servidor. Reproduce los pasos reales de la fábrica con sus tiempos
 // y termina con un juego de ejemplo fabricado de verdad por la cadena (sus capturas e icono).
 
+import type { Pulido } from "./ayudante-idea";
 import type { MovimientoTuercas, PuestoReto, RetoSemana } from "./api";
 import type { PerfilCreador } from "./creador";
 import type { Opiniones } from "./api";
@@ -1335,6 +1336,25 @@ export class Demo implements Backend {
         por_que: "Lo que no ves da tensión y el espejo convierte lo fácil en un reto." },
     ];
     return gs.map((g) => ({ ...g, marca: `[gancho:${g.genero}:${g.giros.join(",")}] ${g.idea}` }));
+  }
+
+  /** Demo: el editor de encargos completa la idea con lo que se deduce y deja huecos para los datos reales. */
+  async pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido> {
+    await espera(900);
+    const t = idea.trim().replace(/[.\s]+$/, "");
+    const extra: Record<string, string> = {
+      web: "Quiero que quien entre entienda en un vistazo qué ofrezco y pueda escribirme por WhatsApp al [tu teléfono] con un toque. Secciones: lo que hago con fotos, cómo trabajo en 3 pasos, preguntas frecuentes y dónde estoy. Tono cercano y cuidado, que dé confianza.",
+      app: "La uso a diario para apuntar en segundos lo importante y ver de un vistazo cómo voy. Pantallas: inicio con el resumen, añadir, historial con filtros y ajustes. Que sea muy rápida con una mano y con mensajes claros cuando algo se guarda.",
+      cancion: "Que cuente un momento concreto que se pueda ver (un olor, un sitio, una frase que decía), con un estribillo fácil de cantar y que deje una sonrisa con un poco de nostalgia.",
+      video: "Que empiece con una pregunta que enganche en los 3 primeros segundos, explique con ejemplos de la vida diaria y acabe con una idea que apetezca compartir.",
+    };
+    return {
+      idea: `${t}. ${extra[formato] ?? "Que tenga un protagonista claro, un problema que resolver y un final que deje buen sabor."}`.slice(0, 900),
+      nota: Math.min(70, 20 + Math.round(t.length / 5) + Object.keys(respuestas).length * 3),
+      faltan: [{ pregunta: "¿Para quién es sobre todo?", opciones: ["Gente de mi zona", "Familias", "Gente joven"] },
+        { pregunta: "¿Qué tiene que sentir quien lo vea?", opciones: ["Confianza", "Ganas de probarlo", "Alegría"] }],
+      consejo: "Los detalles concretos (un nombre, un sitio, una frase) son lo que más mejora el resultado.",
+    };
   }
 
   /** Demo: un código fijo con dos amigos invitados (uno ya ha fabricado su primer juego). */

@@ -44,6 +44,7 @@ const REGLAS: [RegExp, (m: RegExpMatchArray) => string][] = [
   [/^O elige un tipo de juego$/, () => "Or pick a game type"],
   [/^Al superar el nivel (\d+)$/, (m) => `After beating level ${m[1]}`],
   [/^Día (\d+)$/, (m) => `Day ${m[1]}`],
+  [/^(.+)\. (.+): (.+)\.$/, (m) => m[0]],
   [/^Si no, sigo sola en (\d+:\d\d)$/, (m) => `Otherwise I'll carry on in ${m[1]}`],
   [/^Apunto tu cambio: «(.+)»$/, (m) => `Noted your change: «${m[1]}»`],
   [/^Variante (\d+) de (\d+)(.*)$/, (m) => `Variant ${m[1]} of ${m[2]}${m[3].replace("nota", "score")}`],

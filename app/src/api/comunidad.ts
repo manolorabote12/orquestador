@@ -1,5 +1,6 @@
 // Comunidad: escaparate, me gusta, remix, reto de la semana, ideas de Chispa y denuncias.
 
+import type { Pulido } from "../ayudante-idea";
 import { ErrorApp } from "../errores";
 import type { Conexion } from "./conexion";
 
@@ -63,6 +64,8 @@ export interface ApiComunidad {
   pedirCobro(paypal: string, nombre: string, mayor: boolean): Promise<{ cent: number }>;
   /** 3 propuestas de juego originales (género + giros) para una idea. */
   ganchos(idea: string): Promise<Gancho[]>;
+  /** El editor de encargos pule una idea de cualquier formato y pregunta lo que falta (gratis, con cupo diario). */
+  pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido>;
   /** Reto de la semana (tema, premios, si ya participas) y su clasificación. */
   retoSemana(): Promise<RetoSemana>;
   rankingReto(): Promise<PuestoReto[]>;
@@ -93,6 +96,10 @@ export function supaComunidad(con: Conexion): ApiComunidad {
     async ganchos(idea: string) {
       const r = await con.invocar<{ ganchos: Gancho[] }>("ganchos", { idea }, "Chispa no ha podido proponer ideas ahora.");
       return r.ganchos;
+    },
+
+    async pulirIdea(formato: string, idea: string, respuestas: Record<string, string>) {
+      return con.invocar<Pulido>("pulir-idea", { formato, idea, respuestas }, "No he podido mejorar la idea ahora. Puedes crearla tal cual.");
     },
 
     async retoSemana() {
