@@ -75,7 +75,9 @@ Como trabajas:
 Calidad minima: nada se sale de lado; letra de 16 px o mas; contraste suficiente; cada accion da respuesta visible
 (se guarda, se ve en la lista, mensaje si falla); nada de datos inventados del cliente ni resenas falsas; los textos
 de la app en el idioma de la idea; accesible (labels, alt, foco visible). Sin alert() ni confirm() para lo normal
-(usa mensajes dentro de la pagina; confirm solo para borrar).
+(usa mensajes dentro de la pagina; confirm solo para borrar). Los avisos y logros que aparecen solos van abajo, encima
+de la barra inferior, nunca tapan el titulo ni los botones principales, y se van solos en 3-4 s. Los numeros del
+panel salen de los mismos datos que las listas (un total, una media, una racha): nunca dos cifras que se contradigan.
 Si escondes cosas con el atributo hidden, pon en el CSS [hidden]{display:none!important} (un display:grid o flex
 en la clase lo anula y se ve todo a la vez).
 

@@ -227,6 +227,12 @@ def _arreglar_paleta(d: dict) -> None:
 
 def normalizar(d: dict) -> dict:
 	"""Quita lo que el genero no admite (jefe, disparo, poderes): lo pone el codigo, no la IA."""
+	## 6 dic: la IA pone a veces la «descripcion» del coleccionable en la raiz; se lleva a su sitio en vez de
+	## gastar otra vuelta de correcciones (salia en todos los juegos de la prueba «una de cada»).
+	if "descripcion" in d and isinstance(d.get("coleccionable"), dict):
+		suelta = d.pop("descripcion")
+		if not d["coleccionable"].get("descripcion") and isinstance(suelta, str):
+			d["coleccionable"]["descripcion"] = suelta[:200]
 	g = generos.de(d)
 	if not g["jefe"]:
 		d.pop("jefe", None)

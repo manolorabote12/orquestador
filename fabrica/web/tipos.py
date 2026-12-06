@@ -18,8 +18,10 @@ TIPOS_WEB: dict[str, str] = {
 	"Tienda online": "Catálogo con fichas (foto grande, nombre, precio, variantes como talla o color), filtros por "
 		"categoría y buscador. Carrito de verdad en app.js (guardado en localStorage, sumar/restar, total, vaciar) y un "
 		"botón de pedido: manda el pedido completo por WhatsApp o correo con productos, cantidades y total, o va al enlace "
-		"de pago de Stripe si el cliente lo dio. Envíos, devoluciones y contacto visibles. Nunca precios inventados: si no "
-		"los dio, «Consultar precio».",
+		"de pago de Stripe si el cliente lo dio. Envíos, devoluciones y contacto visibles. Nunca precios inventados. Si NO "
+		"dio precios, no hay carrito con total (sería incoherente): cada ficha lleva «Pedir por WhatsApp» con el producto "
+		"ya escrito en el mensaje, y una lista de deseos opcional que manda todos los elegidos de una vez. Fotos de "
+		"producto pintadas enteras sobre un fondo limpio del mismo estilo (nada de recortes con restos de fondo).",
 	"Portfolio": "El trabajo manda: galería grande con proyectos (portada, título, una línea de qué se hizo) y página o "
 		"vista de cada proyecto. Poca palabra, mucha imagen, una tipografía con personalidad. Contacto claro al final.",
 	"Blog o revista": "Portada con el artículo destacado y lista de los últimos; página de artículo cómoda de leer (65-75 "

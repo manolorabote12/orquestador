@@ -171,7 +171,7 @@ def grabar(g: dict, motores: dict, carpeta: Path, avisar) -> list[dict]:
 	for bi, b in enumerate(g["bloques"]):
 		for li, l in enumerate(b["lineas"]):
 			mejor = None
-			for toma in (1, 2):
+			for toma in (1, 2, 3):  ## 6 dic: con 2 tomas quedaban frases al 50 % de error
 				ruta = _a_mono(motores["clonar"](l["texto"], refs[l["quien"]], idioma), carpeta / f"l_{bi:02d}_{li:03d}_{toma}.wav")
 				w = ec.wer(l["texto"], motores["transcriptor"](ruta, idioma).get("texto", ""))
 				r = {"ruta": ruta, "wer": round(w, 3), "quien": l["quien"], "texto": l["texto"], "bloque": bi, "dur": ec._duracion(ruta)}

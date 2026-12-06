@@ -1292,21 +1292,30 @@ def _criticar_llamada(fotos: list[Path], contexto: str, gasto: llm.Gasto, sistem
 		contenido.append({"type": "text", "text": f.name})
 		contenido.append(_imagen_archivo(f, lado))
 	cuerpo = {"model": MODELO_CRITICO, "max_tokens": 3000, "system": sistema or CRITICO, "messages": [{"role": "user", "content": contenido}]}
-	req = urllib.request.Request(llm.API_URL, data=json.dumps(cuerpo).encode("utf-8"), method="POST", headers={
-		"x-api-key": llm.clave(), "anthropic-version": "2023-06-01", "content-type": "application/json"})
-	t0 = time.time()
-	try:
-		with urllib.request.urlopen(req, timeout=300) as r:
-			resp = json.loads(r.read().decode("utf-8"))
-	except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
-		raise llm.ErrorIA(str(e)[:200]) from e
-	gasto.anotar(MODELO_CRITICO, resp.get("usage", {}), time.time() - t0, "critico")
-	txt = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
-	m = re.search(r"\{.*\}", txt, re.S)
-	try:
-		datos = json.loads(m.group(0)) if m else {}
-	except ValueError:
-		datos = {}
+	datos: dict = {}
+	## 6 dic: a veces el crítico respondía sin JSON valido («le pone un ?») y la revisión se perdía: se repite una vez
+	## pidiéndole solo el JSON.
+	for intento in range(2):
+		req = urllib.request.Request(llm.API_URL, data=json.dumps(cuerpo).encode("utf-8"), method="POST", headers={
+			"x-api-key": llm.clave(), "anthropic-version": "2023-06-01", "content-type": "application/json"})
+		t0 = time.time()
+		try:
+			with urllib.request.urlopen(req, timeout=300) as r:
+				resp = json.loads(r.read().decode("utf-8"))
+		except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+			raise llm.ErrorIA(str(e)[:200]) from e
+		gasto.anotar(MODELO_CRITICO, resp.get("usage", {}), time.time() - t0, "critico")
+		txt = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
+		m = re.search(r"\{.*\}", txt, re.S)
+		try:
+			datos = json.loads(m.group(0)) if m else {}
+		except ValueError:
+			datos = {}
+		if isinstance(datos, dict) and "nota" in datos:
+			break
+		if intento == 0:
+			cuerpo = {**cuerpo, "messages": cuerpo["messages"] + [{"role": "assistant", "content": txt.strip() or "..."},
+				{"role": "user", "content": "Responde SOLO con el JSON pedido (con nota y problemas), sin texto aparte."}]}
 	if not isinstance(datos, dict):
 		datos = {}
 	datos.setdefault("problemas", [])
