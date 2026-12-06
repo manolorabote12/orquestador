@@ -995,7 +995,28 @@ function enlacePublicado(url: string, esApp: boolean): HTMLElement {
     h("div", { class: "chips" }, h("button", { class: "chip", type: "button", onclick: () => void abrir(url) }, "Abrir"), copiar),
     h("p", { class: "muted small" }, esApp
       ? "Entra en ella con el correo de tu cuenta del Orquestador: al confirmar el correo serás la dueña o el dueño y verás su panel. Tarda un par de minutos en estar en línea la primera vez."
-      : "Tarda un par de minutos en estar en línea la primera vez. Compártela donde quieras."));
+      : "Tarda un par de minutos en estar en línea la primera vez. Compártela donde quieras."),
+    guiaDominio(url, esApp));
+}
+
+/** Usar un dominio propio (tunegocio.com): la redirección vale para todo; alojarla aparte, solo para webs. */
+function guiaDominio(url: string, esApp: boolean): HTMLElement {
+  const paso = (t: string) => h("li", {}, t);
+  return h("details", { class: "faq dominio" }, h("summary", {}, "Usar mi propio dominio (tunegocio.com)"),
+    h("p", { class: "small" }, h("strong", {}, "La forma fácil (5 minutos): redirigir tu dominio.")),
+    h("ol", { class: "small" },
+      paso("Entra en la web donde compraste el dominio (IONOS, GoDaddy, Dondominio, Hostinger...)."),
+      paso("Busca «Redirección» o «Reenvío de dominio» en los ajustes del dominio."),
+      paso(`Pon que redirija a: ${url}`),
+      paso("Guarda. En unos minutos, quien escriba tu dominio llegará aquí.")),
+    ...(esApp ? [h("p", { class: "muted small" }, "En las apps usa la redirección: así las cuentas de tus usuarios y sus datos siguen funcionando igual.")]
+      : [h("p", { class: "small" }, h("strong", {}, "Con tu dominio en la barra (gratis, 15 minutos): alojarla tú.")),
+        h("ol", { class: "small" },
+          paso("Descarga la carpeta lista para subir (botón «Descargar» de arriba) y descomprímela."),
+          paso("Entra en app.netlify.com/drop y arrastra la carpeta: en un minuto está en internet."),
+          paso("En Netlify: «Domain settings» → «Add a domain» y escribe tu dominio."),
+          paso("Copia los datos que te da Netlify en la web de tu dominio (apartado DNS). En unas horas, listo.")),
+        h("p", { class: "muted small" }, "Si cambias la web aquí, vuelve a descargarla y arrástrala otra vez en Netlify.")]));
 }
 
 function botonPublicar(app: App, proyectoId: string, r: Resultado, caja: HTMLElement): HTMLButtonElement {

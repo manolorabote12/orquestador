@@ -107,6 +107,9 @@ def main() -> int:
 			pg.screenshot(path=str(sal / "5b_web_publicada.png"))
 			if "github.io/orquestador-web/s/" not in pg.locator(".crear-publicada a").inner_text():
 				fallos.append("la web publicada no enseña su direccion")
+			pg.locator(".dominio summary").click()
+			if "Redirección" not in pg.locator(".dominio").inner_text():
+				fallos.append("no explica cómo usar un dominio propio")
 			pg.locator(".crear-resultado .btn-brass").click()
 			pg.frame_locator(".vista-marco").locator("h1").wait_for(timeout=5000)
 			pg.locator(".vista-anchos button", has_text="Ordenador").click()

@@ -2,6 +2,19 @@
 // Lo que no está aquí se queda en español; idioma.ts traduce también algunos textos con números.
 
 export const EN: Record<string, string> = {
+  // Dominio propio (6 dic)
+  "Usar mi propio dominio (tunegocio.com)": "Use my own domain (yourbusiness.com)",
+  "La forma fácil (5 minutos): redirigir tu dominio.": "The easy way (5 minutes): redirect your domain.",
+  "Entra en la web donde compraste el dominio (IONOS, GoDaddy, Dondominio, Hostinger...).": "Log in where you bought the domain (IONOS, GoDaddy, Namecheap, Hostinger...).",
+  "Busca «Redirección» o «Reenvío de dominio» en los ajustes del dominio.": "Look for «Redirect» or «Domain forwarding» in the domain settings.",
+  "Guarda. En unos minutos, quien escriba tu dominio llegará aquí.": "Save. In a few minutes, anyone typing your domain will land here.",
+  "En las apps usa la redirección: así las cuentas de tus usuarios y sus datos siguen funcionando igual.": "For apps, use the redirect: that way your users' accounts and data keep working the same.",
+  "Con tu dominio en la barra (gratis, 15 minutos): alojarla tú.": "With your domain in the address bar (free, 15 minutes): host it yourself.",
+  "Descarga la carpeta lista para subir (botón «Descargar» de arriba) y descomprímela.": "Download the ready-to-upload folder («Download» button above) and unzip it.",
+  "Entra en app.netlify.com/drop y arrastra la carpeta: en un minuto está en internet.": "Go to app.netlify.com/drop and drag the folder in: it's online in a minute.",
+  "En Netlify: «Domain settings» → «Add a domain» y escribe tu dominio.": "In Netlify: «Domain settings» → «Add a domain» and type your domain.",
+  "Copia los datos que te da Netlify en la web de tu dominio (apartado DNS). En unas horas, listo.": "Copy the details Netlify gives you into your domain's DNS settings. Ready in a few hours.",
+  "Si cambias la web aquí, vuelve a descargarla y arrástrala otra vez en Netlify.": "If you change the website here, download it again and drag it into Netlify again.",
   // Ideas para empezar (6 dic)
   "¿Sin ideas? Empieza con una": "No ideas? Start with one",
   "Web para mi taller de reformas en Granada: trabajos hechos con fotos, cómo trabajo en 3 pasos y pedir presupuesto por WhatsApp": "Website for my renovation business in Granada: past jobs with photos, how I work in 3 steps and quote requests by WhatsApp",
