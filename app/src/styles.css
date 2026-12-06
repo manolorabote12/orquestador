@@ -1686,3 +1686,23 @@ details.faq > p { margin: 0 2px 14px; }
 @media (prefers-reduced-motion: reduce) { .idea-fuerza-barra { transition: none; } }
 .btn-usar { border-color: var(--fa, var(--brass)); background: var(--fa, var(--brass)); color: var(--fa-ink, #1a1206); font-weight: 700; }
 .btn-usar:disabled { opacity: 0.6; }
+
+/* Insignias ilustradas (6 dic): medalla de RunPod; sin conseguir, apagada y con candado. */
+.medalla.medalla-arte { width: 56px; height: 56px; background: none; position: relative; flex: none; }
+.medalla.medalla-arte img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
+.insignia:not(.tiene) .medalla-arte img { filter: grayscale(1) brightness(0.55); opacity: 0.75; }
+.medalla-candado { position: absolute; right: -2px; bottom: -2px; font-size: 14px; }
+.insignia.tiene .medalla-arte { animation: brillo-medalla 3.2s ease-in-out infinite; }
+@keyframes brillo-medalla { 50% { filter: drop-shadow(0 0 10px rgba(232, 176, 75, 0.55)); } }
+@media (prefers-reduced-motion: reduce) { .insignia.tiene .medalla-arte { animation: none; } }
+
+/* Ideas para empezar (6 dic). */
+.ideas-inicio { margin: 0 0 8px; }
+.ideas-inicio > summary { cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; font-weight: 700; color: var(--fa, var(--brass-hi)); list-style: none; }
+.ideas-inicio > summary::-webkit-details-marker { display: none; }
+.ideas-inicio > summary svg { width: 16px; height: 16px; transition: transform 0.2s; }
+.ideas-inicio[open] > summary svg { transform: rotate(180deg); }
+.ideas-inicio-lista { display: grid; gap: 8px; margin-top: 6px; }
+.idea-inicio { text-align: left; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04);
+  color: inherit; font: inherit; font-size: 14.5px; line-height: 1.4; cursor: pointer; }
+.idea-inicio:hover, .idea-inicio:focus-visible { border-color: var(--fa, var(--brass)); background: rgba(255, 255, 255, 0.07); }

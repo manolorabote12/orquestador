@@ -1,6 +1,7 @@
 // «¿Qué creamos hoy?» (30 nov): además de juegos, webs, apps y automatizaciones. El estudio las crea, las prueba
 // (bots de uso, revisor de pantallas, crítico) y las entrega; aquí se piden, se sigue el trabajo en vivo y se ven.
 
+import { ideasPara } from "../ideas-inicio";
 import { anadirRespuesta, fuerzaIdea } from "../ayudante-idea";
 import type { App } from "../main";
 import { SEGUIR_SIN_CAMBIOS } from "../api";
@@ -369,6 +370,23 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
 
   const idea = h("textarea", { maxlength: "1500", placeholder: `Ej.: ${def.ejemplo}`, "aria-label": def.idea }) as HTMLTextAreaElement;
   const cuenta = h("span", { class: "tag" }, "0/1500");
+  // Ideas para empezar: un toque y la idea queda escrita para retocarla (en webs y apps cambian con el tipo elegido).
+  const ideasInicio = h("details", { class: "ideas-inicio" }, h("summary", {}, "¿Sin ideas? Empieza con una", svg(ICONOS.abajo)));
+  const ideasLista = h("div", { class: "ideas-inicio-lista" });
+  ideasInicio.append(ideasLista);
+  const pintarIdeas = (tipo?: string) => {
+    ideasLista.replaceChildren(...ideasPara(formato, tipo).map((t) => {
+      const b = h("button", { class: "idea-inicio", type: "button" }, t) as HTMLButtonElement;
+      b.addEventListener("click", () => {
+        idea.value = (b.textContent || t).slice(0, 1500);
+        idea.dispatchEvent(new Event("input"));
+        ideasInicio.open = false;
+        idea.focus();
+      });
+      return b;
+    }));
+    ideasInicio.hidden = !ideasLista.childElementCount;
+  };
   // Ayudante de la idea: medidor al momento y «Mejorar con IA» (reescribe y pregunta lo que falta).
   const barra = h("span", { class: "idea-fuerza-barra" });
   const fuerzaTxt = h("span", { class: "idea-fuerza-txt" });
@@ -449,6 +467,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
         for (const x of chips.querySelectorAll<HTMLButtonElement>("button[data-valor]")) x.setAttribute("aria-pressed", String(elegidos.has(x.dataset.valor!)));
         const todo = [...elegidos, ...(propio ? [propio] : [])];
         if (todo.length) valores[p.id] = todo.join(", "); else delete valores[p.id];
+        if (p.id === "tipo") pintarIdeas(valores.tipo);
         actualizar();
       };
       p.opciones.forEach((o, i) => {
@@ -495,11 +514,12 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
   const estado = h("p", { class: "status", role: "status" });
   const form = h("section", { class: "sheet plano composer crear-composer fmt-tema", "data-fmt": formato },
     cabeceraFormato(formato, def.titulo, info.que, cuenta), ejemploFormato(formato),
-    h("h3", { class: "composer-sub" }, def.idea), idea, ayuda, caja,
+    h("h3", { class: "composer-sub" }, def.idea), ideasInicio, idea, ayuda, caja,
     h("div", { class: "btn-row composer-acciones" }, crear), estado, nota);
   const vivo = h("section", { class: "sheet crear-vivo fmt-tema", "data-fmt": formato, hidden: true, "aria-live": "polite" });
   const el = h("div", { class: "crear" }, form, vivo);
 
+  pintarIdeas();
   idea.addEventListener("input", () => actualizar());
 
   function falta(): string | null {

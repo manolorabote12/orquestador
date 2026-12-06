@@ -85,6 +85,11 @@ def main() -> int:
 			pg.goto(pg.url)
 			pg.wait_for_timeout(1500)
 			pg.locator("button.fmt[data-fmt=web]").click()
+			## Ideas para empezar: un toque escribe la idea.
+			pg.locator(".ideas-inicio summary").click()
+			pg.locator(".idea-inicio").first.click()
+			if "taller de reformas" not in pg.locator(".crear-composer textarea").first.input_value():
+				fallos.append("las ideas para empezar no escriben la idea")
 			pg.locator(".crear-composer textarea").first.fill("Web para mi panadería de masa madre: que vean el pan, el horario y que encarguen")
 			pg.locator(".crear-composer input").first.fill("Panadería Lua")
 			for q in ("Negocio local", "Llamar o escribir", "Cálido y artesano"):

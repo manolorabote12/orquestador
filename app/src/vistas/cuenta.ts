@@ -112,7 +112,7 @@ export function vistaCuenta(app: App): VistaHecha {
       h("p", { class: "small" }, `${p.juegos} juegos · ${p.jugadas} partidas · ${p.megusta} me gusta`),
       h("div", { class: "insignias", role: "list", "aria-label": "Insignias" },
         ...ins.map((x) => h("div", { class: "insignia" + (x.tiene ? " tiene" : ""), role: "listitem", title: x.como },
-          h("span", { class: "medalla", "aria-hidden": "true" }, x.tiene ? "★" : "?"),
+          medallaInsignia(x.id, x.tiene),
           h("div", {}, h("strong", {}, x.nombre), h("span", { class: "muted small" }, x.tiene ? "Conseguida" : x.como))))));
   }).catch(() => perfil.remove());
 
@@ -168,4 +168,14 @@ export function vistaCuenta(app: App): VistaHecha {
         h("p", { class: "muted small" }, "Tus ideas se procesan con Claude (Anthropic) y el arte, la música y las voces en servidores de RunPod. No vendemos tus datos."),
         privacidad, h("div", { style: "height:16px" }), zona)),
   };
+}
+
+/** Medalla ilustrada de cada insignia (arte de RunPod); sin conseguir, en gris con candado. Sin imagen, la estrella. */
+function medallaInsignia(id: string, tiene: boolean): HTMLElement {
+  const caja = h("span", { class: "medalla medalla-arte", "aria-hidden": "true" });
+  const img = h("img", { src: `objetos/insignia_${id}.webp`, alt: "", loading: "lazy", decoding: "async" }) as HTMLImageElement;
+  img.addEventListener("error", () => { caja.classList.remove("medalla-arte"); caja.textContent = tiene ? "★" : "?"; });
+  caja.append(img);
+  if (!tiene) caja.append(h("span", { class: "medalla-candado" }, "🔒"));
+  return caja;
 }
