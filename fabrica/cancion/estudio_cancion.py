@@ -189,8 +189,18 @@ def cantar(c: dict, cliente, flujo: dict, carpeta: Path, semilla: int, transcrip
 	"""Varias tomas; devuelve (audio, oido, informe) de la que mejor se entiende entre las que suenan bien."""
 	informe: dict = {"tomas": []}
 	mejor = None
+	fallos_red = 0
 	for i in range(tomas):
-		datos = cliente.generar(flujo, valores_cancion(c, semilla + 7919 * i))[0]
+		try:
+			datos = cliente.generar(flujo, valores_cancion(c, semilla + 7919 * i))[0]
+		except Exception as e:  # noqa: BLE001 - una toma que falla no tumba la canción: se prueba la siguiente
+			if type(e).__name__ in ("TopeGPU", "TrabajoCancelado"):
+				raise
+			fallos_red += 1
+			informe["tomas"].append({"toma": i + 1, "problemas": [f"sin audio: {str(e)[:120]}"]})
+			if fallos_red >= 2 and mejor is None and i == tomas - 1:
+				raise
+			continue
 		a = musica_ia.decodificar(datos)
 		problemas = musica_ia.revisar(a, float(c.get("segundos", 180)) * 0.85)
 		toma: dict = {"toma": i + 1, "segundos": round(len(a) / SR, 1), "problemas": problemas}

@@ -129,6 +129,10 @@ class RunPodCliente:
 		if refs:
 			entrada["images"] = refs
 		salida = self.trabajo(entrada)
+		if isinstance(salida, dict) and not salida:
+			## Una máquina que acaba «bien» pero sin nada (se le fue la memoria con otro encargo en la misma GPU,
+			## 6 dic): se repite una vez antes de dar el paso por fallido.
+			salida = self.trabajo(entrada)
 		if isinstance(salida, dict) and salida.get("error"):
 			raise ComfyError(f"Error en ComfyUI (RunPod): {salida['error']}")
 		imgs = [base64.b64decode(i["data"].split(",", 1)[-1]) for i in (salida.get("images") or [])
