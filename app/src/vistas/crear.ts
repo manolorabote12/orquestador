@@ -9,7 +9,7 @@ import type { EstadoFlujo, Evento, Formato, PromoCreacion, Proyecto, PruebaFlujo
 import { ICONOS, abrir, aviso, h, svg } from "../ui";
 import { mensajeError } from "../errores";
 import { fanfarria, sonar } from "../sonido";
-import { vibrar } from "../comodidad";
+import { avisarJuegoListo, cancelarAvisoEspera, prepararAvisos, programarAvisoEspera, vibrar } from "../comodidad";
 import { compartir } from "../compartir";
 import { PLATAFORMAS as KIT_PLATAFORMAS, componer as componerKit } from "../kit-redes";
 
@@ -552,6 +552,10 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
       app.ponerTuercas(r.credits);
       sonar("exito");
       vibrar("exito");
+      // Aviso al móvil: al terminar (si la app está cerrada o en segundo plano) y uno de respaldo por si el sistema la cierra.
+      void prepararAvisos();
+      const dur = formato === "video" && /min/i.test(valores.duracion ?? "") ? 100 : (DURACION[formato] ?? [10, 40])[1];
+      void programarAvisoEspera(r.job_id, dur + 5, info.nombre.toLowerCase());
       seguir(r.job_id);
     } catch (e) {
       estado.className = "status err";
@@ -693,7 +697,9 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
       if (t.status === "done" || t.status === "failed") cerrarPausa?.("");
       vistos = t.progress.length;
       lista.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      if (t.status === "done" || t.status === "failed") void cancelarAvisoEspera(id);
       if (t.status === "done") {
+        void avisarJuegoListo(t.titulo ?? info.nombre, info.nombre.toLowerCase(), "ya está terminado: entra a verlo y compartirlo.");
         cab.lastElementChild!.replaceWith(h("span", { class: "pill done" }, "listo"));
         acabar();
         relleno.style.width = "100%";

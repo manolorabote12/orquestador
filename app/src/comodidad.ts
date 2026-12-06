@@ -77,15 +77,16 @@ export async function prepararAvisos(): Promise<void> {
   }
 }
 
-/** Si la app esta en segundo plano, avisa en el movil de que el juego esta listo. */
-export async function avisarJuegoListo(titulo: string): Promise<void> {
+/** Si la app esta en segundo plano, avisa en el movil de que el juego (o cualquier creación) esta listo. */
+export async function avisarJuegoListo(titulo: string, que = "juego", cuerpo = "ya se puede jugar y publicar."): Promise<void> {
   if (!esNativo() || !document.hidden) return;
   try {
     const { LocalNotifications } = await import("@capacitor/local-notifications");
+    const genero = /^(canción|web|app|automatización|obra|lámina)$/.test(que) ? "a" : "o";
     await LocalNotifications.schedule({ notifications: [{
       id: Math.floor(Date.now() / 1000) % 2147483647,
-      title: "¡Tu juego está listo!",
-      body: `«${titulo}» ya se puede jugar y publicar.`,
+      title: `¡Tu ${que} está list${genero}!`,
+      body: `«${titulo}» ${cuerpo}`,
     }] });
   } catch {
     /* permiso negado */
@@ -100,13 +101,13 @@ function idEspera(jobId: string): number {
   return 8000000 + n;
 }
 
-export async function programarAvisoEspera(jobId: string, minutos = 35): Promise<void> {
+export async function programarAvisoEspera(jobId: string, minutos = 35, que = "juego"): Promise<void> {
   if (!esNativo()) return;
   try {
     const { LocalNotifications } = await import("@capacitor/local-notifications");
     await LocalNotifications.schedule({ notifications: [{
       id: idEspera(jobId),
-      title: "Tu juego ya debería estar listo",
+      title: `Tu ${que} ya debería estar listo`,
       body: "Entra a verlo: si algo hubiera fallado, ya tienes tus tuercas de vuelta.",
       schedule: { at: new Date(Date.now() + minutos * 60000), allowWhileIdle: true },
     }] });
