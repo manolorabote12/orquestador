@@ -300,6 +300,9 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 		mostrar(avisar, "diseno", "El guion del episodio", texto=texto(g), titulo="Leer el guion")
 		g["idioma"] = codigo_idioma(g.get("idioma", "es"))
 		if g["idioma"] not in IDIOMAS_VOZ:
+			## Lo que eligió el cliente manda sobre lo que escribió la IA en el guion.
+			g["idioma"] = codigo_idioma(next((v for k, v in entrevista.items() if "idioma" in str(k).lower()), "es"))
+		if g["idioma"] not in IDIOMAS_VOZ:
 			raise PodcastError("Las voces del pódcast hablan español, inglés, portugués, francés, italiano y alemán")
 		n_lin = sum(len(b["lineas"]) for b in g["bloques"])
 		avisar("diseno", "info", f"«{g['titulo']}»: {len(g['bloques'])} capítulos y {n_lin} intervenciones de "
