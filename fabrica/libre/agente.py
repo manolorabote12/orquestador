@@ -1020,6 +1020,16 @@ class Estudio:
 			if graves and not self.ultima_critica.get("revisada"):
 				return ("Todavia no: la ultima critica tiene problemas graves sin revisar (" + "; ".join(str(g.get("que", ""))[:80] for g in graves[:3])
 					+ "). Arreglalos, pasa probar('todo') y vuelve a criticar().")
+			## 7 dic: subir el listón. Con nota por debajo de 8 y presupuesto de sobra, otra vuelta de mejora (la prueba
+			## «una de cada» entregaba webs y apps con 6 cuando quedaba la mitad del presupuesto).
+			try:
+				nota = float(self.ultima_critica.get("nota"))
+			except (TypeError, ValueError):
+				nota = 10.0
+			if nota < 8 and self.usd() < 0.6 * self.tope and not getattr(self, "_otra_vuelta", False):
+				self._otra_vuelta = True
+				return (f"Todavia no: el critico le pone un {nota:g}. Te queda presupuesto: mejora lo que dice (lo que si puedas "
+					"arreglar sin inventar datos del cliente), pasa probar('todo') y vuelve a criticar(). Despues ya puedes terminar.")
 		for zz in (self.p / "libre").glob("zz_*"):
 			zz.unlink(missing_ok=True)
 		self.fin = {"resumen": resumen, "huella": huella, **({"titulo": titulo.strip()[:40]} if titulo.strip() else {}),

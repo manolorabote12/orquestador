@@ -95,7 +95,7 @@ def main() -> int:
 		inf = el.crear("cuento de una nube que no quiere llover", {"Edad": "3-6 años"}, Path(d) / "cuento",
 			{"dibujar": dibujar, "editar": editar, "revisar": revisar, "hablar": lambda t, v, i: tono(len(t.split()) / 2.6),
 			"transcriptor": transcriptor, "musicar": None}, llm.Gasto(), avisar=lambda p, e, m: pasos.append(f"{p}:{m}"), autor="Daniel")
-		check("reescribe si el editor no llega a 8", llamadas["router"] == 2)
+		check("reescribe mientras el editor no llega al objetivo", llamadas["router"] >= 2)
 		check("una ficha por personaje (y la página sin personajes, de cero)", len(hechos["dibujar"]) == 3, str(len(hechos["dibujar"])))
 		check("páginas con personaje salen de su ficha", len(hechos["editar"]) == 10 and all(n.endswith("personaje_0.png") or n.endswith("personaje_1.png") for n, _ in hechos["editar"]),
 			str([n for n, _ in hechos["editar"]]))

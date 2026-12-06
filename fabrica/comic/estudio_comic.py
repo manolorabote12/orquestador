@@ -204,17 +204,13 @@ def escribir(idea: str, entrevista: dict, gasto: llm.Gasto) -> dict:
 		+ ("Respuestas del cliente:\n" + "\n".join(f"- {k}: {v}" for k, v in entrevista.items()) + "\n" if entrevista else "")
 		+ "Escribe el guion completo.")
 	c, _ = llm.con_router(SISTEMA_GUIONISTA, usuario, HERRAMIENTA_COMIC, validar_comic, gasto, primero_superior=True, max_tokens=9000)
-	crit = llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_EDITOR, [{"role": "user", "content": f"Idea: {idea}\n\n<comic>\n"
-		+ json.dumps({k: c[k] for k in ("titulo", "personajes", "paginas")}, ensure_ascii=False, indent=1) + "\n</comic>"}],
+	criticar = lambda x: llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_EDITOR, [{"role": "user", "content": f"Idea: {idea}\n\n<comic>\n"  # noqa: E731
+		+ json.dumps({k: x[k] for k in ("titulo", "personajes", "paginas")}, ensure_ascii=False, indent=1) + "\n</comic>"}],
 		HERRAMIENTA_EDITOR, gasto, "critica_comic", max_tokens=1500)
-	c["critica"] = crit
-	if float(crit.get("nota", 0)) < 8 and crit.get("problemas"):
-		usuario2 = usuario + ("\n\nUn editor leyó una primera versión y dijo esto; reescríbelo entero arreglándolo:\n- "
-			+ "\n- ".join(str(p) for p in crit["problemas"][:10]) + "\n\nPrimera versión:\n" + json.dumps(c["paginas"], ensure_ascii=False))
-		c2, _ = llm.con_router(SISTEMA_GUIONISTA, usuario2, HERRAMIENTA_COMIC, validar_comic, gasto, primero_superior=True, max_tokens=9000)
-		c2["critica_previa"] = crit
-		c = c2
-	return c
+	reescribir = lambda x, crit: llm.con_router(SISTEMA_GUIONISTA, usuario + ("\n\nUn editor leyó la versión anterior y dijo esto; "  # noqa: E731
+		"reescríbelo entero arreglándolo:\n- " + "\n- ".join(str(p) for p in crit["problemas"][:10]) + "\n\nVersión anterior:\n"
+		+ json.dumps(x["paginas"], ensure_ascii=False)), HERRAMIENTA_COMIC, validar_comic, gasto, primero_superior=True, max_tokens=9000)[0]
+	return llm.pulir(c, criticar, reescribir)
 
 
 # ------------------------------------------------------------------ geometría de página

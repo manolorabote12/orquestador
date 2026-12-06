@@ -223,3 +223,36 @@ def con_router(sistema: str, usuario: str, herramienta: dict, validar, gasto: Ga
 		ULTIMOS_ERRORES.extend(f"{modelo} (corregido): {e}" for e in errores[:4])
 		errores_previos = errores
 	raise ErrorIA("El diseno sigue sin ser valido: " + "; ".join(errores_previos[:5]))
+
+
+## Pulir con crítica (7 dic): antes se reescribía UNA vez si la crítica bajaba de 8 y la reescritura no se volvía a
+## mirar. Ahora se critica cada versión, se reescribe hasta «rondas» veces mientras no llegue al objetivo y se entrega
+## la que mejor nota sacó (la reescritura no siempre mejora).
+OBJETIVO_CRITICA = float(os.environ.get("ORQ_OBJETIVO_CRITICA", "8.5"))
+RONDAS_CRITICA = int(os.environ.get("ORQ_RONDAS_CRITICA", "2"))
+
+
+def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, rondas: int | None = None) -> dict:
+	"""criticar(x) -> {"nota", "problemas"}; reescribir(x, critica) -> x2. Devuelve la mejor versión, con «critica» (la
+	suya) y «critica_previa» (la primera) si es una reescritura."""
+	objetivo = OBJETIVO_CRITICA if objetivo is None else objetivo
+	rondas = RONDAS_CRITICA if rondas is None else rondas
+	x = primera
+	crit = criticar(x) or {}
+	primera_crit = crit
+	mejor, nota_mejor = x, float(crit.get("nota", 0) or 0)
+	x["critica"] = crit
+	for _ in range(max(0, rondas)):
+		if float(crit.get("nota", 0) or 0) >= objetivo or not crit.get("problemas"):
+			break
+		try:
+			x = reescribir(x, crit)
+		except ErrorIA:
+			break
+		crit = criticar(x) or {}
+		x["critica"] = crit
+		x["critica_previa"] = primera_crit
+		nota = float(crit.get("nota", 0) or 0)
+		if nota >= nota_mejor:
+			mejor, nota_mejor = x, nota
+	return mejor

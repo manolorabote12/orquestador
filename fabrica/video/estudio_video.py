@@ -172,16 +172,13 @@ def guionizar(idea: str, entrevista: dict, gasto: llm.Gasto, formato: str | None
 	validar = lambda x: validar_guion(x, tramo)  # noqa: E731
 	tokens = 5000 if DURACIONES[tramo][3] <= 14 else 14000
 	g, _ = llm.con_router(SISTEMA_GUIONISTA, usuario, HERRAMIENTA_GUION, validar, gasto, primero_superior=True, max_tokens=tokens)
-	crit = llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_DIRECTOR, [{"role": "user", "content": f"Idea: {idea}\n\n<guion>\n"
-		+ json.dumps({k: g[k] for k in ("titulo", "escenas")}, ensure_ascii=False, indent=1) + "\n</guion>"}], HERRAMIENTA_DIRECCION, gasto,
+	criticar = lambda x: llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_DIRECTOR, [{"role": "user", "content": f"Idea: {idea}\n\n<guion>\n"  # noqa: E731
+		+ json.dumps({k: x[k] for k in ("titulo", "escenas")}, ensure_ascii=False, indent=1) + "\n</guion>"}], HERRAMIENTA_DIRECCION, gasto,
 		"critica_video", max_tokens=1500)
-	g["critica"] = crit
-	if float(crit.get("nota", 0)) < 8 and crit.get("problemas"):
-		usuario2 = usuario + ("\n\nUn director revisó una primera versión y dijo esto; reescríbelo entero arreglándolo:\n- "
-			+ "\n- ".join(str(p) for p in crit["problemas"][:10]) + "\n\nPrimera versión:\n" + json.dumps(g["escenas"], ensure_ascii=False))
-		g2, _ = llm.con_router(SISTEMA_GUIONISTA, usuario2, HERRAMIENTA_GUION, validar, gasto, primero_superior=True, max_tokens=tokens)
-		g2["critica_previa"] = crit
-		g = g2
+	reescribir = lambda x, crit: llm.con_router(SISTEMA_GUIONISTA, usuario + ("\n\nUn director revisó la versión anterior y dijo esto; "  # noqa: E731
+		"reescríbelo entero arreglándolo:\n- " + "\n- ".join(str(p) for p in crit["problemas"][:10]) + "\n\nVersión anterior:\n"
+		+ json.dumps(x["escenas"], ensure_ascii=False)), HERRAMIENTA_GUION, validar, gasto, primero_superior=True, max_tokens=tokens)[0]
+	g = llm.pulir(g, criticar, reescribir)
 	if formato in FORMATOS:
 		g["formato"] = formato
 	g["tramo"] = tramo

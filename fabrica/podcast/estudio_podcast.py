@@ -127,16 +127,11 @@ def guionizar(idea: str, entrevista: dict, gasto: llm.Gasto) -> dict:
 		+ f"Duración: entre {DURACIONES[dur][0]} y {DURACIONES[dur][1]} minutos. Escribe el episodio completo.")
 	validar = lambda x: validar_guion(x, dur)  # noqa: E731
 	g, _ = llm.con_router(SISTEMA_GUION, usuario, HERRAMIENTA_GUION, validar, gasto, primero_superior=True, max_tokens=16000)
-	crit = llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_PRODUCTOR, [{"role": "user", "content": "<guion>\n"
-		+ json.dumps(g["bloques"], ensure_ascii=False)[:30000] + "\n</guion>"}], HERRAMIENTA_PRODUCTOR, gasto, "critica_podcast", max_tokens=1500)
-	if float(crit.get("nota", 0)) < 8 and crit.get("problemas"):
-		g2, _ = llm.con_router(SISTEMA_GUION, usuario + "\n\nUn productor leyó una primera versión y dijo esto; reescríbelo arreglándolo:\n- "
-			+ "\n- ".join(str(x) for x in crit["problemas"][:10]), HERRAMIENTA_GUION, validar, gasto, primero_superior=True, max_tokens=16000)
-		g2["critica_previa"] = crit
-		g = g2
-	else:
-		g["critica"] = crit
-	return g
+	criticar = lambda x: llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_PRODUCTOR, [{"role": "user", "content": "<guion>\n"  # noqa: E731
+		+ json.dumps(x["bloques"], ensure_ascii=False)[:30000] + "\n</guion>"}], HERRAMIENTA_PRODUCTOR, gasto, "critica_podcast", max_tokens=1500)
+	reescribir = lambda x, crit: llm.con_router(SISTEMA_GUION, usuario + "\n\nUn productor leyó la versión anterior y dijo esto; reescríbelo "  # noqa: E731
+		"arreglándolo:\n- " + "\n- ".join(str(p) for p in crit["problemas"][:10]), HERRAMIENTA_GUION, validar, gasto, primero_superior=True, max_tokens=16000)[0]
+	return llm.pulir(g, criticar, reescribir)
 
 
 # ------------------------------------------------------------------ 2: voces

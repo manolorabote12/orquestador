@@ -73,7 +73,7 @@ def main() -> int:
 		return {"nota": 6, "problemas": ["el segundo verso es corto"]}
 	llm.con_router, llm.llamar_herramienta = router, herramienta
 	c = ec.componer("una canción para la panadería de mi abuela", {}, llm.Gasto())
-	check("reescribe si la crítica no llega a 8", llamadas["router"] == 2 and c.get("critica_previa", {}).get("nota") == 6)
+	check("reescribe mientras la crítica no llega al objetivo", llamadas["router"] >= 2 and c.get("critica_previa", {}).get("nota") == 6)
 
 	## Motor de música falso: toma 1 en silencio, toma 2 con «voz», toma 3 nunca llega (la 2 se entiende muy bien).
 	class Ace:

@@ -128,7 +128,7 @@ def main() -> int:
 		d = Path(t)
 		inf = ec.crear("un cómic de misterio con Lía y una nube", {"Público": "niños de 7 a 12 años"}, d / "comic",
 			{"dibujar": dibujar, "editar": editar, "revisar": revisar}, llm.Gasto(), autor="Daniel")
-		check("reescribe si el editor no llega a 8", llamadas["router"] == 2)
+		check("reescribe mientras el editor no llega al objetivo", llamadas["router"] >= 2)
 		n_vin = sum(len(p["vinetas"]) for p in COMIC["paginas"])
 		con_pj = sum(1 for p in COMIC["paginas"] for x in p["vinetas"] if x["personajes"])
 		## Fichas (2) + viñetas sin personaje; con personaje (y la portada) salen de la ficha.

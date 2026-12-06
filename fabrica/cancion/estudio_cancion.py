@@ -112,16 +112,12 @@ def componer(idea: str, entrevista: dict, gasto: llm.Gasto) -> dict:
 		+ ("Respuestas del cliente:\n" + "\n".join(f"- {k}: {v}" for k, v in entrevista.items()) + "\n" if entrevista else "")
 		+ "Compón la canción completa.")
 	c, _ = llm.con_router(SISTEMA_COMPOSITOR, usuario, HERRAMIENTA_CANCION, validar_cancion, gasto, primero_superior=True, max_tokens=4000)
-	crit = llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_CRITICO, [{"role": "user", "content":
-		f"Idea: {idea}\n\nTítulo: {c['titulo']}\nEtiquetas: {c['etiquetas']}\n\nLetra:\n{c['letra']}"}], HERRAMIENTA_CRITICA, gasto, "critica", max_tokens=1500)
-	c["critica"] = crit
-	if float(crit.get("nota", 0)) < 8 and crit.get("problemas"):
-		usuario2 = usuario + ("\n\nUn productor revisó una primera versión y dijo esto; reescríbela entera arreglándolo:\n- "
-			+ "\n- ".join(str(p) for p in crit["problemas"][:10]) + f"\n\nPrimera versión:\n{c['letra']}")
-		c2, _ = llm.con_router(SISTEMA_COMPOSITOR, usuario2, HERRAMIENTA_CANCION, validar_cancion, gasto, primero_superior=True, max_tokens=4000)
-		c2["critica_previa"] = crit
-		c = c2
-	return c
+	criticar = lambda x: llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_CRITICO, [{"role": "user", "content":  # noqa: E731
+		f"Idea: {idea}\n\nTítulo: {x['titulo']}\nEtiquetas: {x['etiquetas']}\n\nLetra:\n{x['letra']}"}], HERRAMIENTA_CRITICA, gasto, "critica", max_tokens=1500)
+	reescribir = lambda x, crit: llm.con_router(SISTEMA_COMPOSITOR, usuario + ("\n\nUn productor revisó la versión anterior y dijo esto; "  # noqa: E731
+		"reescríbela entera arreglándolo:\n- " + "\n- ".join(str(p) for p in crit["problemas"][:10]) + f"\n\nVersión anterior:\n{x['letra']}"),
+		HERRAMIENTA_CANCION, validar_cancion, gasto, primero_superior=True, max_tokens=4000)[0]
+	return llm.pulir(c, criticar, reescribir)
 
 
 # ------------------------------------------------------------------ 3-4: cantar y escuchar

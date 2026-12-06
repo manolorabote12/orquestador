@@ -102,16 +102,12 @@ def planear(idea: str, entrevista: dict, gasto: llm.Gasto) -> dict:
 		+ ("Respuestas del cliente:\n" + "\n".join(f"- {k}: {v}" for k, v in entrevista.items()) + "\n" if entrevista else "")
 		+ f"Extensión: entre {EXTENSION[ext][0]} y {EXTENSION[ext][1]} capítulos. Planea el libro.")
 	p, _ = llm.con_router(SISTEMA_PLAN, usuario, HERRAMIENTA_PLAN, lambda x: validar_plan(x, ext), gasto, primero_superior=True, max_tokens=5000)
-	crit = llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_EDITOR, [{"role": "user", "content": f"Idea: {idea}\n\n<plan>\n"
-		+ json.dumps({k: p.get(k) for k in ("titulo", "tipo", "publico", "tono", "capitulos")}, ensure_ascii=False, indent=1) + "\n</plan>"}],
+	criticar = lambda q: llm.llamar_herramienta(llm.MODELOS[-1], SISTEMA_EDITOR, [{"role": "user", "content": f"Idea: {idea}\n\n<plan>\n"  # noqa: E731
+		+ json.dumps({k: q.get(k) for k in ("titulo", "tipo", "publico", "tono", "capitulos")}, ensure_ascii=False, indent=1) + "\n</plan>"}],
 		HERRAMIENTA_EDITOR, gasto, "critica_libro", max_tokens=1500)
-	if float(crit.get("nota", 0)) < 8 and crit.get("problemas"):
-		usuario2 = usuario + "\n\nUn editor leyó un primer plan y dijo esto; rehazlo arreglándolo:\n- " + "\n- ".join(str(x) for x in crit["problemas"][:10])
-		p2, _ = llm.con_router(SISTEMA_PLAN, usuario2, HERRAMIENTA_PLAN, lambda x: validar_plan(x, ext), gasto, primero_superior=True, max_tokens=5000)
-		p2["critica_previa"] = crit
-		p = p2
-	else:
-		p["critica"] = crit
+	reescribir = lambda q, crit: llm.con_router(SISTEMA_PLAN, usuario + "\n\nUn editor leyó el plan anterior y dijo esto; rehazlo arreglándolo:\n- "  # noqa: E731
+		+ "\n- ".join(str(x) for x in crit["problemas"][:10]), HERRAMIENTA_PLAN, lambda x: validar_plan(x, ext), gasto, primero_superior=True, max_tokens=5000)[0]
+	p = llm.pulir(p, criticar, reescribir)
 	p["extension"] = ext
 	return p
 
