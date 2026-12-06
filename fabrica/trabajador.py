@@ -1053,6 +1053,36 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		shutil.rmtree(tmp, ignore_errors=True)
 
 
+## Cambios en canciones, vídeos, libros, cómics, pódcast y arte (6 dic): el encargo lleva detail.cambio y el proyecto.
+## La receta se rehace guiada por el cambio (sin olvidar el encargo de origen) y sale como versión nueva del mismo.
+def _con_cambio(trabajo: dict, entrevista: dict) -> dict:
+	cambio = str((trabajo.get("detail") or {}).get("cambio") or "").strip()
+	if not cambio:
+		return entrevista
+	from en_vivo import con_cambios
+	return con_cambios(entrevista, cambio)
+
+
+def _version(trabajo: dict) -> int:
+	if (trabajo.get("detail") or {}).get("cambio") and trabajo.get("project_id"):
+		return int(trabajo.get("project_version") or (trabajo.get("project_files") or {}).get("version") or 1) + 1
+	return 1
+
+
+def _destino(trabajo: dict) -> str:
+	if (trabajo.get("detail") or {}).get("cambio") and trabajo.get("project_id"):
+		return f"{trabajo['user_id']}/{trabajo['project_id']}/v{_version(trabajo)}"
+	return f"{trabajo['user_id']}/{trabajo['job_id']}/v1"
+
+
+def _completar(sb: "Supabase", trabajo: dict, coste: float, titulo: str, spec: dict, archivos: dict) -> None:
+	detalle = trabajo.get("detail") or {}
+	if detalle.get("cambio") and trabajo.get("project_id"):
+		sb.rpc("complete_change_job", p_job=trabajo["job_id"], p_cost_usd=coste, p_units=0, p_title=titulo,
+			p_spec={**spec, "cambio": str(detalle["cambio"])[:300]}, p_files=archivos, p_version=_version(trabajo))
+	else:
+		sb.rpc("complete_game_job", p_job=trabajo["job_id"], p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+
 def _restaurar_fuente(sb: "Supabase", previos: dict, carpeta: Path, tmp: Path, formato: str) -> None:
 	"""Deja en carpeta la web o app entregada (libre/ y assets/) para cambiarla. Las anteriores al 6 dic no guardaban la
 	fuente: se rehace desde el sitio publicado (las imágenes vuelven a assets/ y las rutas a ../assets/)."""
@@ -1094,6 +1124,7 @@ def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	entrevista = _con_cambio(trabajo, entrevista)
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	t0 = time.time()
 	gasto = llm.Gasto()
@@ -1109,10 +1140,10 @@ def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		inf = ec.crear(idea, entrevista, tmp / "cancion", cli, flujo, lambda p: ec.dibujar_runpod(cli, p), gasto,
 			avisar=vivo.avisar, preguntar=vivo.preguntar, semilla=abs(hash(job)) % 90000)
 		titulo = str(inf["titulo"])[:60]
-		destino = f"{usuario}/{job}/v1"
+		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu canción...")
 		nombre = re.sub(r"[^a-z0-9]+", "_", titulo.lower()).strip("_")[:30] or "cancion"
-		archivos: dict = {"formato": "cancion", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+		archivos: dict = {"formato": "cancion", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:400],
 			"audio": sb.subir(f"{destino}/{nombre}.mp3", inf["mp3"]), "wav": sb.subir(f"{destino}/{nombre}.wav", inf["wav"]),
 			"portada": sb.subir(f"{destino}/portada_3000.jpg", inf["portada"]), "video": sb.subir(f"{destino}/video_letra.mp4", inf["video"]),
 			"letra": sb.subir(f"{destino}/letra.txt", inf["letra"]), "ficha_musica": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
@@ -1123,7 +1154,7 @@ def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		cadena.evento("subida", "ok", "Guardada")
 		spec = {"titulo": titulo, "formato": "cancion", "resumen": inf.get("resumen", ""), "entrevista": entrevista, "tomas": inf.get("tomas")}
 		coste = round(gasto.usd + (time.time() - t0) * CPU_USD_SEG + 0.05 * len((inf.get("tomas") or {}).get("tomas", [])), 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		_completar(sb, trabajo, coste, titulo, spec, archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está lista")
 		print(f"[trabajador] cancion lista {job}: {titulo} ({coste} $)", flush=True)
 	except Exception as e:  # noqa: BLE001
@@ -1146,6 +1177,7 @@ def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	entrevista = _con_cambio(trabajo, entrevista)
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	donde = " ".join(entrevista.values()).lower()
 	formato = "horizontal" if "horizontal" in donde or "youtube (" in donde else ("vertical" if "vertical" in donde else None)
@@ -1168,9 +1200,9 @@ def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		inf = ev.crear(idea, entrevista, tmp / "video", ev.motores_runpod(cli, voz, gasto), gasto, formato,
 			avisar=vivo.avisar, preguntar=vivo.preguntar, semilla=abs(hash(job)) % 90000)
 		titulo = str(inf["titulo"])[:60]
-		destino = f"{usuario}/{job}/v1"
+		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu vídeo...")
-		archivos: dict = {"formato": "video", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+		archivos: dict = {"formato": "video", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:400],
 			"video": sb.subir(f"{destino}/video.mp4", inf["video"]), "miniatura": sb.subir(f"{destino}/miniatura.jpg", inf["miniatura"]),
 			"ficha_video": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "guion": sb.subir(f"{destino}/guion.txt", inf["guion"]),
 			"subtitulos": sb.subir(f"{destino}/subtitulos.ass", inf["subtitulos"]), "orientacion": inf["formato"], "duracion": inf["duracion"]}
@@ -1184,7 +1216,7 @@ def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		spec = {"titulo": titulo, "formato": "video", "resumen": inf.get("resumen", ""), "entrevista": entrevista, "escenas": inf.get("escenas")}
 		gpu = float(getattr(cli, "usd", 0.0)) + float(getattr(voz, "usd", 0.0))
 		coste = round(gasto.usd + gpu + (time.time() - t0) * CPU_USD_SEG, 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		_completar(sb, trabajo, coste, titulo, spec, archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está listo")
 		print(f"[trabajador] video listo {job}: {titulo} ({coste} $)", flush=True)
 	except Exception as e:  # noqa: BLE001
@@ -1208,6 +1240,7 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	entrevista = _con_cambio(trabajo, entrevista)
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	con_voz = "sin narración" not in " ".join(entrevista.values()).lower()
 	autor = str(entrevista.get("autor", "")).strip()[:60]
@@ -1232,9 +1265,9 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		inf = el.crear(idea, entrevista, tmp / "libro", motores, gasto, avisar=vivo.avisar,
 			semilla=abs(hash(job)) % 90000, con_voz=voz is not None, autor=autor)
 		titulo = str(inf["titulo"])[:60]
-		destino = f"{usuario}/{job}/v1"
+		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu libro...")
-		archivos: dict = {"formato": "libro", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400], "paginas": inf["paginas"],
+		archivos: dict = {"formato": "libro", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:400], "paginas": inf["paginas"],
 			"pdf": sb.subir(f"{destino}/cuento.pdf", inf["pdf"]), "pdf_imprenta": sb.subir(f"{destino}/cuento_imprenta.pdf", inf["pdf_imprenta"]),
 			"cubierta_imprenta": sb.subir(f"{destino}/cubierta_imprenta.pdf", inf["cubierta_imprenta"]),
 			"epub": sb.subir(f"{destino}/cuento.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
@@ -1260,7 +1293,7 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		spec = {"titulo": titulo, "formato": "libro", "resumen": inf.get("resumen", ""), "entrevista": entrevista, "ilustraciones": inf.get("ilustraciones")}
 		gpu = float(getattr(cli, "usd", 0.0)) + float(getattr(voz, "usd", 0.0) if voz else 0.0)
 		coste = round(gasto.usd + gpu + (time.time() - t0) * CPU_USD_SEG, 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		_completar(sb, trabajo, coste, titulo, spec, archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está listo")
 		print(f"[trabajador] libro listo {job}: {titulo} ({coste} $)", flush=True)
 	except Exception as e:  # noqa: BLE001
@@ -1351,6 +1384,7 @@ def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	entrevista = _con_cambio(trabajo, entrevista)
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	autor = str(entrevista.get("autor", "")).strip()[:60]
 	t0 = time.time()
@@ -1367,9 +1401,9 @@ def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		inf = ec.crear(idea, entrevista, tmp / "comic", ec.motores_runpod(cli, gasto), gasto,
 			avisar=vivo.avisar, semilla=abs(hash(job)) % 90000, autor=autor)
 		titulo = str(inf["titulo"])[:60]
-		destino = f"{usuario}/{job}/v1"
+		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu cómic...")
-		archivos: dict = {"formato": "comic", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+		archivos: dict = {"formato": "comic", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:400],
 			"paginas": inf["paginas"], "vinetas": inf["vinetas"],
 			"pdf": sb.subir(f"{destino}/comic.pdf", inf["pdf"]), "cbz": sb.subir(f"{destino}/comic.cbz", inf["cbz"]),
 			"epub": sb.subir(f"{destino}/comic.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
@@ -1393,7 +1427,7 @@ def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		cadena.evento("subida", "ok", "Guardado")
 		spec = {"titulo": titulo, "formato": "comic", "resumen": inf.get("resumen", ""), "entrevista": entrevista, "imagenes": inf.get("imagenes")}
 		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		_completar(sb, trabajo, coste, titulo, spec, archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está listo")
 		print(f"[trabajador] comic listo {job}: {titulo} ({coste} $)", flush=True)
 	except Exception as e:  # noqa: BLE001
@@ -1495,6 +1529,7 @@ def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	entrevista = _con_cambio(trabajo, entrevista)
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	autor = str(entrevista.get("autor", "")).strip()[:60]
 	t0 = time.time()
@@ -1513,9 +1548,9 @@ def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 		inf = eo.crear(idea, entrevista, tmp / "obra", {"dibujar": dibujar}, gasto, avisar=vivo.avisar, preguntar=vivo.preguntar,
 			semilla=abs(hash(job)) % 90000, autor=autor)
 		titulo = str(inf["titulo"])[:70]
-		destino = f"{usuario}/{job}/v1"
+		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu libro...")
-		archivos: dict = {"formato": "obra", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+		archivos: dict = {"formato": "obra", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:400],
 			"paginas": inf["paginas"], "palabras": inf["palabras"], "tipo_libro": str(inf.get("tipo", ""))[:40],
 			"pdf": sb.subir(f"{destino}/libro.pdf", inf["pdf"]), "pdf_imprenta": sb.subir(f"{destino}/libro.pdf", inf["pdf_imprenta"]),
 			"cubierta_imprenta": sb.subir(f"{destino}/cubierta_imprenta.pdf", inf["cubierta_imprenta"]),
@@ -1529,7 +1564,7 @@ def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 		cadena.evento("subida", "ok", "Guardado")
 		spec = {"titulo": titulo, "formato": "obra", "resumen": inf.get("resumen", ""), "entrevista": entrevista}
 		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		_completar(sb, trabajo, coste, titulo, spec, archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está listo")
 	except Exception as e:  # noqa: BLE001
 		_cerrar_fallo(sb, job, e, gasto.usd)
@@ -1547,6 +1582,7 @@ def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	entrevista = _con_cambio(trabajo, entrevista)
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	papel = next((x for x in ("50x70", "A4", "A3") if x.lower() in str(entrevista.get("papel", "")).lower().replace(" ", "")), "A3")
 	t0 = time.time()
@@ -1563,9 +1599,9 @@ def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 		inf = ea.crear(idea, entrevista, tmp / "arte", ea.motores_runpod(cli, gasto), gasto,
 			avisar=vivo.avisar, semilla=abs(hash(job)) % 90000, papel=papel)
 		titulo = str(inf["titulo"])[:60]
-		destino = f"{usuario}/{job}/v1"
+		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando...")
-		archivos: dict = {"formato": "arte", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:200], "papel": papel,
+		archivos: dict = {"formato": "arte", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:200], "papel": papel,
 			"variantes": [sb.subir(f"{destino}/variante_{k + 1}.png", r) for k, r in enumerate(inf["variantes"])],
 			"ficha_arte": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
 		for k in ("impresion", "pdf", "transparente", "sobre_blanco"):
@@ -1581,7 +1617,7 @@ def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 		cadena.evento("subida", "ok", "Guardado")
 		spec = {"titulo": titulo, "formato": "arte", "resumen": inf.get("resumen", ""), "entrevista": entrevista}
 		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		_completar(sb, trabajo, coste, titulo, spec, archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está lista")
 	except Exception as e:  # noqa: BLE001
 		_cerrar_fallo(sb, job, e, gasto.usd)
@@ -1599,6 +1635,7 @@ def atender_podcast(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
+	entrevista = _con_cambio(trabajo, entrevista)
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
 	t0 = time.time()
 	gasto = llm.Gasto()
@@ -1620,9 +1657,9 @@ def atender_podcast(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		inf = ep.crear(idea, entrevista, tmp / "podcast", ep.motores_runpod(cli, cli_voz, gasto), gasto,
 			avisar=vivo.avisar, preguntar=vivo.preguntar, semilla=abs(hash(job)) % 90000)
 		titulo = str(inf["titulo"])[:70]
-		destino = f"{usuario}/{job}/v1"
+		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando el episodio...")
-		archivos: dict = {"formato": "podcast", "titulo": titulo, "capturas": [], "version": 1, "resumen": str(inf.get("resumen", ""))[:400],
+		archivos: dict = {"formato": "podcast", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:400],
 			"duracion": round(float(inf["duracion"]), 1), "orientacion": "horizontal", "capitulos": inf.get("capitulos", [])[:12],
 			"audio": sb.subir(f"{destino}/episodio.mp3", inf["audio"]), "video": sb.subir(f"{destino}/episodio.mp4", inf["video"]),
 			"portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]), "transcripcion": sb.subir(f"{destino}/transcripcion.txt", inf["transcripcion"]),
@@ -1634,7 +1671,7 @@ def atender_podcast(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		cadena.evento("subida", "ok", "Guardado")
 		spec = {"titulo": titulo, "formato": "podcast", "resumen": inf.get("resumen", ""), "entrevista": entrevista}
 		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		_completar(sb, trabajo, coste, titulo, spec, archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está listo")
 	except Exception as e:  # noqa: BLE001
 		_cerrar_fallo(sb, job, e, gasto.usd)

@@ -1797,10 +1797,11 @@ export class Demo implements Backend {
 
   async cambiarCreacion(proyectoId: string, instruccion: string) {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
-    if (!p || (p.files?.formato !== "web" && p.files?.formato !== "app")) throw new ErrorApp("Los cambios son para webs y apps.");
+    if (!p?.files?.formato || p.files.formato === "flujo") throw new ErrorApp("Esta creación no admite cambios.");
     if (instruccion.trim().length < 5) throw new ErrorApp("Cuéntame el cambio en una frase o dos.");
-    if (this.s.tuercas < 20) throw new ErrorApp("No tienes tuercas suficientes.");
-    this.s.tuercas -= 20;
+    const coste = ["web", "app"].includes(p.files.formato) ? 20 : ((await this.precios())[`creacion_${p.files.formato}`] ?? 30);
+    if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
+    this.s.tuercas -= coste;
     const t = this.nuevoCambio("game", proyectoId, instruccion.slice(0, 60));
     void (async () => {
       await espera(400);

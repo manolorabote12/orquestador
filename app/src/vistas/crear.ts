@@ -1100,7 +1100,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
   if (r?.formato === "cancion") hoja.append(panelVideoclip(app, p));
-  if (r?.formato === "web" || r?.formato === "app") hoja.append(panelCambio(app, p, r.formato));
+  if (r?.formato && r.formato in IDEAS_CAMBIO) hoja.append(panelCambio(app, p, r.formato as keyof typeof IDEAS_CAMBIO));
   if (r) hoja.append(panelKitRedes(app, p, r));
   if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro" || r.formato === "podcast")) hoja.append(panelYoutube(app, p));
   if (r?.formato === "app") hoja.append(panelAndroid(app, p));
@@ -1183,15 +1183,34 @@ function panelAndroid(app: App, p: Proyecto): HTMLElement {
 // ------------------------------------------------------------------ YouTube (1 dic)
 
 /** Videoclip de una canción (5 dic): se encarga desde su ficha cuando ya te gusta cómo suena. */
-/** Pedir un cambio a una web o app ya entregada (6 dic): se parte de lo que hay y sale como versión nueva. */
-function panelCambio(app: App, p: Proyecto, formato: "web" | "app"): HTMLElement {
+/** Ideas de un toque para seguir mejorando cada creación (se pueden combinar y retocar antes de pedirlo). */
+const IDEAS_CAMBIO = {
+  web: ["Haz la portada más llamativa", "Añade preguntas frecuentes", "Ponla también en inglés", "Botón de WhatsApp siempre visible",
+    "Añade una galería de fotos", "Mejora los textos para vender más", "Añade un mapa de cómo llegar"],
+  app: ["Añade modo oscuro", "Añade gráficas de resumen", "Añade logros y rachas", "Pon un buscador", "Que se pueda exportar a Excel",
+    "Hazla más rápida de usar con una mano", "Mejora la pantalla de inicio"],
+  cancion: ["Estribillo más pegadizo", "Más alegre y bailable", "Más lenta y emotiva", "Voz de hombre", "Cambia una frase de la letra", "Más corta"],
+  video: ["Un gancho más fuerte al empezar", "Más corto y directo", "Tono más divertido", "Otra voz", "Imágenes más realistas", "Final con llamada a la acción"],
+  libro: ["Final más emocionante", "Más humor", "Ilustraciones más tiernas", "Que el protagonista sea una niña", "Frases más cortas para leer solos"],
+  comic: ["Giro más sorprendente", "Más acción", "Más humor", "Colores más vivos", "Final abierto para seguir"],
+  obra: ["Más ejemplos prácticos", "Tono más cercano", "Un capítulo más", "Más corto y directo", "Título más llamativo"],
+  podcast: ["Más divertido", "Más corto", "Más datos curiosos", "Otras voces", "Pregunta final a los oyentes"],
+  arte: ["Colores más vivos", "Otro estilo", "Texto más grande", "Fondo más simple", "Más detalle en el centro"],
+} as const;
+
+/** Pedir un cambio a una creación ya entregada (6 dic). Webs y apps: se toca lo que hay. Lo demás se rehace guiado
+ *  por el cambio. Sale como versión nueva: si no gusta, se vuelve a la anterior. */
+function panelCambio(app: App, p: Proyecto, formato: keyof typeof IDEAS_CAMBIO): HTMLElement {
+  const tocaLoQueHay = formato === "web" || formato === "app";
   const panel = h("section", { class: "promo-panel cambio-panel", "aria-live": "polite" }, h("h3", {}, "Pedir un cambio"));
   const caja = h("textarea", { class: "input", rows: "3", maxlength: "1200", "aria-label": "Qué quieres cambiar",
     placeholder: formato === "web" ? "Ej.: añade una página de precios, pon el horario de verano, cambia el azul por verde..."
-      : "Ej.: añade un botón para compartir, que se pueda filtrar por fecha, pon el modo oscuro..." }) as HTMLTextAreaElement;
+      : formato === "app" ? "Ej.: añade un botón para compartir, que se pueda filtrar por fecha, pon el modo oscuro..."
+      : `Ej.: ${IDEAS_CAMBIO[formato][0].toLowerCase()}, ${IDEAS_CAMBIO[formato][1].toLowerCase()}...` }) as HTMLTextAreaElement;
   const estado = h("p", { class: "muted small", role: "status" });
-  const precio = h("span", { class: "price" }, svg(ICONOS.tuerca), "20");
-  void app.api.precios().then((pr) => { if (pr.creacion_cambio !== undefined) precio.lastChild!.textContent = String(pr.creacion_cambio); }).catch(() => undefined);
+  const clavePrecio = tocaLoQueHay ? "creacion_cambio" : `creacion_${formato}`;
+  const precio = h("span", { class: "price" }, svg(ICONOS.tuerca), tocaLoQueHay ? "20" : String(FORMATOS.find((f) => f.id === formato)?.precio ?? ""));
+  void app.api.precios().then((pr) => { if (pr[clavePrecio] !== undefined) precio.lastChild!.textContent = String(pr[clavePrecio]); }).catch(() => undefined);
   const hacer = h("button", { class: "btn btn-brass", type: "button" }, "Hacer el cambio", precio) as HTMLButtonElement;
   hacer.addEventListener("click", async () => {
     const texto = caja.value.trim();
@@ -1222,13 +1241,6 @@ function panelCambio(app: App, p: Proyecto, formato: "web" | "app"): HTMLElement
       hacer.disabled = caja.disabled = false;
     }
   });
-  // Ideas de un toque para seguir mejorándola (se pueden combinar y retocar antes de pedirlo).
-  const IDEAS_CAMBIO: Record<"web" | "app", string[]> = {
-    web: ["Haz la portada más llamativa", "Añade preguntas frecuentes", "Ponla también en inglés", "Botón de WhatsApp siempre visible",
-      "Añade una galería de fotos", "Mejora los textos para vender más", "Añade un mapa de cómo llegar"],
-    app: ["Añade modo oscuro", "Añade gráficas de resumen", "Añade logros y rachas", "Pon un buscador", "Que se pueda exportar a Excel",
-      "Hazla más rápida de usar con una mano", "Mejora la pantalla de inicio"],
-  };
   const sugerencias = h("div", { class: "chips", role: "group", "aria-label": "Ideas de cambio" }, ...IDEAS_CAMBIO[formato].map((t) => {
     const b = h("button", { class: "chip", type: "button" }, t) as HTMLButtonElement;
     b.addEventListener("click", () => {
@@ -1238,8 +1250,10 @@ function panelCambio(app: App, p: Proyecto, formato: "web" | "app"): HTMLElement
     });
     return b;
   }));
-  panel.append(h("p", { class: "muted small" }, "Parto de lo que ya tienes y toco solo lo que pidas; lo pruebo otra vez antes de dártelo. "
-    + "Si no te gusta, puedes volver a la versión anterior."), sugerencias, caja,
+  panel.append(h("p", { class: "muted small" }, tocaLoQueHay
+    ? "Parto de lo que ya tienes y toco solo lo que pidas; lo pruebo otra vez antes de dártelo. Si no te gusta, puedes volver a la versión anterior."
+    : "Lo vuelvo a hacer entero siguiendo tu cambio, con tu idea de siempre. Sale como versión nueva: si no te gusta, vuelves a la anterior."),
+    sugerencias, caja,
     h("p", { class: "muted small" }, "Truco: di qué quieres y dónde («en la portada, el botón más grande y verde»). Mejor un cambio claro que muchos a la vez."),
     hacer, estado);
   return panel;

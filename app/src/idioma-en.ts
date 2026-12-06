@@ -2,6 +2,20 @@
 // Lo que no está aquí se queda en español; idioma.ts traduce también algunos textos con números.
 
 export const EN: Record<string, string> = {
+  // Cambios en cualquier creación (6 dic)
+  "Estribillo más pegadizo": "Catchier chorus", "Más alegre y bailable": "Happier and more danceable", "Más lenta y emotiva": "Slower and more emotional",
+  "Voz de hombre": "Male voice", "Cambia una frase de la letra": "Change a line of the lyrics", "Más corta": "Shorter",
+  "Un gancho más fuerte al empezar": "A stronger hook at the start", "Más corto y directo": "Shorter and more direct", "Tono más divertido": "Funnier tone",
+  "Otra voz": "Another voice", "Imágenes más realistas": "More realistic images", "Final con llamada a la acción": "End with a call to action",
+  "Final más emocionante": "More exciting ending", "Más humor": "More humour", "Ilustraciones más tiernas": "Cuter illustrations",
+  "Que el protagonista sea una niña": "Make the main character a girl", "Frases más cortas para leer solos": "Shorter sentences for reading alone",
+  "Giro más sorprendente": "More surprising twist", "Más acción": "More action", "Colores más vivos": "Brighter colours", "Final abierto para seguir": "Open ending for a sequel",
+  "Más ejemplos prácticos": "More practical examples", "Tono más cercano": "Friendlier tone", "Un capítulo más": "One more chapter", "Título más llamativo": "Catchier title",
+  "Más divertido": "Funnier", "Más datos curiosos": "More fun facts", "Otras voces": "Other voices", "Pregunta final a los oyentes": "A closing question for listeners",
+  "Otro estilo": "Another style", "Texto más grande": "Bigger text", "Fondo más simple": "Simpler background", "Más detalle en el centro": "More detail in the centre",
+  "Lo vuelvo a hacer entero siguiendo tu cambio, con tu idea de siempre. Sale como versión nueva: si no te gusta, vuelves a la anterior.":
+    "I'll redo it entirely following your change, keeping your original idea. It comes out as a new version: if you don't like it, go back to the previous one.",
+  "Esta creación no admite cambios.": "This creation can't be changed.",
   // Ayudante de la idea (6 dic)
   "Mejorar con IA": "Improve with AI", "Pensando…": "Thinking…", "Usar esta versión": "Use this version", "Seguir con la mía": "Keep mine",
   "Puesta arriba": "Placed above", "Así la escribiría yo:": "Here's how I'd write it:",

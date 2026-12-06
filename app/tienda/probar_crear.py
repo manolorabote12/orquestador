@@ -238,6 +238,10 @@ def main() -> int:
 			pg.wait_for_timeout(800)
 			pg.locator(".creacion-card", has_text="El pan").first.click()
 			pg.wait_for_timeout(800)
+			## Cambio en el vídeo: se rehace guiado por el cambio.
+			pg.locator(".cambio-panel .chip", has_text="Más corto y directo").click()
+			pg.locator(".cambio-panel button", has_text="Hacer el cambio").click()
+			pg.locator(".cambio-panel", has_text="ya tienes la versión nueva").wait_for(timeout=15000)
 			yt = pg.locator(".yt-panel")
 			yt.locator("button", has_text="Conectar mi canal").click()
 			pg.locator(".yt-panel button", has_text="Subir público").click()
