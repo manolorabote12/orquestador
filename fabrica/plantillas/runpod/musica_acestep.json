@@ -138,13 +138,14 @@
 		}
 	},
 	"10": {
-		"class_type": "SaveAudio",
+		"class_type": "SaveAudioMP3",
 		"inputs": {
 			"audio": [
 				"9",
 				0
 			],
-			"filename_prefix": "orq/musica"
+			"filename_prefix": "orq/musica",
+			"quality": "320k"
 		},
 		"_meta": {
 			"title": "SALIDA"
