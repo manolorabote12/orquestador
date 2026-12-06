@@ -192,7 +192,7 @@ func _build_camera() -> void:
 	elif runner:
 		## Corredor: algo mas cerca tambien (heroe diminuto y media pantalla de cielo, 12 nov); sigue
 		## viendo de sobra lo que viene porque la camara va adelantada.
-		camera.zoom = Vector2(1.4, 1.4) * tz  ## 12 nov: a 1,2 el pinguino seguia siendo pequeno (critica 6/10)
+		camera.zoom = Vector2(1.6, 1.6) * tz  ## 12 nov: a 1,2 el pinguino seguia siendo pequeno; 6 dic: a 1,4 el heroe aun media ~30 px (critica 5/10)
 	else:
 		## Volador: tan cerca como deje la altura del nivel (todo el hueco a la vista). A 1,0 el pajaro
 		## era una mota en un cielo enorme (13 nov).

@@ -76,7 +76,9 @@ que hacer; la llamada a la accion no se ve; textos con faltas, de relleno o inve
 Responde SOLO con JSON, sin nada mas:
 {"nota": 0-10, "resumen": "una frase", "problemas": [{"pantalla": "<nombre de la captura>", "gravedad": "grave|medio|leve",
 "que": "lo que se ve mal", "arreglo": "como arreglarlo"}]}
-grave = el cliente pensaria que esta roto o es de baja calidad; medio = se nota; leve = detalle. Como mucho 12 problemas,
+grave = el cliente pensaria que esta roto o es de baja calidad; medio = se nota; leve = detalle.
+Lo que el cliente NO dio (precios, telefonos, fotos de su local) NO es un fallo si la web lo resuelve con honradez
+(«Precio a consultar», boton de contacto, imagenes ilustrativas): no lo pidas inventado. Como mucho 12 problemas,
 los mas importantes primero. No inventes: si no se ve en la captura, no lo pongas."""
 
 _DE_JUEGO = {"listar", "leer", "escribir", "anadir", "editar", "dibujar", "variar", "retocar", "mirar", "criticar", "hito", "terminar"}
