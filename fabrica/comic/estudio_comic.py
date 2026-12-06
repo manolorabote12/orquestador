@@ -103,7 +103,53 @@ def palabras(t: str) -> int:
 	return len(re.findall(r"\w+", str(t)))
 
 
+def _recortar(t: str, maximo: int) -> str:
+	"""Deja un texto en «maximo» palabras cortando por el final de frase o coma más cercano (o con puntos suspensivos)."""
+	trozos = re.findall(r"\S+", str(t))
+	if len(re.findall(r"\w+", str(t))) <= maximo:
+		return str(t)
+	corto = " ".join(trozos[:maximo])
+	for sep in (". ", "! ", "? ", "; ", ", "):
+		i = corto.rfind(sep)
+		if i > len(corto) * 0.5:
+			return corto[:i + 1].rstrip(",;") if sep in (", ", "; ") else corto[:i + 1]
+	return corto.rstrip(",;:") + "…"
+
+
+def ajustar_textos(c: dict) -> None:
+	"""Antes de validar (6 dic): los textos un poco largos se arreglan solos en vez de tumbar el cómic entero. Un
+	bocadillo largo se parte en dos si cabe otro en la viñeta; si no, se recorta por el final de frase."""
+	for pag in c.get("paginas") or []:
+		for v in pag.get("vinetas") or []:
+			if v.get("cartela"):
+				v["cartela"] = _recortar(v["cartela"], 18)
+			ds = v.get("dialogos") or []
+			nuevos = []
+			for d in ds:
+				texto = str(d.get("texto", ""))
+				if palabras(texto) > 18 and len(ds) + (len(nuevos) - len(ds)) < 3 and len(ds) < 3:
+					frases = re.split(r"(?<=[.!?…])\s+", texto)
+					if len(frases) > 1:
+						mitad = max(1, len(frases) // 2)
+						a, b = " ".join(frases[:mitad]), " ".join(frases[mitad:])
+						if palabras(a) <= 18 and palabras(b) <= 18:
+							nuevos += [{**d, "texto": a}, {**d, "texto": b}]
+							continue
+				nuevos.append({**d, "texto": _recortar(texto, 18)})
+			v["dialogos"] = nuevos[:3]
+			total = palabras(v.get("cartela", "")) + sum(palabras(d.get("texto", "")) for d in v["dialogos"])
+			while total > 35 and v["dialogos"]:
+				largo = max(v["dialogos"], key=lambda d: palabras(d.get("texto", "")))
+				n = palabras(largo["texto"])
+				largo["texto"] = _recortar(largo["texto"], max(4, n - (total - 35)))
+				nuevo_total = palabras(v.get("cartela", "")) + sum(palabras(d.get("texto", "")) for d in v["dialogos"])
+				if nuevo_total >= total:
+					break
+				total = nuevo_total
+
+
 def validar_comic(c: dict) -> list[str]:
+	ajustar_textos(c)
 	e = []
 	pags = c.get("paginas") or []
 	pers = {str(p.get("nombre", "")).strip().lower() for p in c.get("personajes") or []}

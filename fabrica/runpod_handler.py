@@ -50,6 +50,9 @@ def opciones():
 	a.arte_simulado = os.environ.get("ORQ_ARTE_SIMULADO") == "1"
 	if not os.environ.get("ORQ_COMFY") and os.environ.get("RUNPOD_IMAGEN_ENDPOINT"):
 		a.comfy = "runpod://" + os.environ["RUNPOD_IMAGEN_ENDPOINT"]
+		## Las recetas nuevas (canción, vídeo, libro, arte, el estudio de webs y apps...) leen ORQ_COMFY del entorno:
+		## sin esto, en la fábrica de RunPod fallaban con «unknown url type: '/prompt'» (prueba «una de cada», 6 dic).
+		os.environ["ORQ_COMFY"] = a.comfy
 	return a
 
 

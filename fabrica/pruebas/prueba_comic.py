@@ -77,8 +77,11 @@ def main() -> int:
 	malo["paginas"][1]["vinetas"] = malo["paginas"][1]["vinetas"][:2]
 	malo["paginas"][1]["vinetas"][0]["dialogos"] *= 2
 	e = ec.validar_comic(malo)
-	for frag in ("entre 4 y 8 páginas", "como mucho 18", "que no sale en la viñeta", "de 3 a 6 viñetas", "como mucho 3 bocadillos"):
+	for frag in ("entre 4 y 8 páginas", "que no sale en la viñeta", "de 3 a 6 viñetas"):
 		check(f"rechaza: {frag}", any(frag in x for x in e), str(e))
+	## Los textos largos se arreglan solos (no tumban el cómic): bocadillo recortado y como mucho 3 por viñeta.
+	check("arregla un bocadillo largo", ec.palabras(malo["paginas"][0]["vinetas"][1]["dialogos"][0]["texto"]) <= 18 and not any("como mucho 18" in x for x in e))
+	check("deja como mucho 3 bocadillos", len(malo["paginas"][1]["vinetas"][0]["dialogos"]) <= 3 and not any("como mucho 3 bocadillos" in x for x in e))
 	hs = ec.huecos(5)
 	check("rejilla de 5: dentro de la página y sin solaparse", all(0 < x0 < x1 <= ec.tam_pagina(False)[0] and 0 < y0 < y1 for x0, y0, x1, y1 in hs)
 		and not any(a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1] for k, a in enumerate(hs) for b in hs[k + 1:]))

@@ -32,6 +32,19 @@ SR = 48000
 MAX_WER = 0.25
 DURACIONES = {"corto": (3, 5), "medio": (5, 10), "largo": (10, 15)}
 IDIOMAS_VOZ = {"es", "en", "pt", "fr", "it", "de"}
+_NOMBRES_IDIOMA = {"esp": "es", "spa": "es", "cast": "es", "ing": "en", "eng": "en", "por": "pt", "fra": "fr", "fre": "fr",
+	"fran": "fr", "ita": "it", "ale": "de", "ger": "de", "deu": "de"}
+
+
+def codigo_idioma(v) -> str:
+	"""«Español», «es-ES», «spanish» o «es» -> «es» (la IA no siempre devuelve el código; 6 dic)."""
+	t = str(v or "es").strip().lower()
+	if t[:2] in IDIOMAS_VOZ and (len(t) == 2 or not t[2].isalpha()):
+		return t[:2]
+	for k, c in _NOMBRES_IDIOMA.items():
+		if t.startswith(k):
+			return c
+	return t[:2]
 
 
 class PodcastError(Exception):
@@ -148,7 +161,7 @@ def _a_mono(wav: bytes, destino: Path) -> Path:
 
 def grabar(g: dict, motores: dict, carpeta: Path, avisar) -> list[dict]:
 	"""Una muestra por presentador (voz diseñada) y cada línea clonada desde su muestra, con dos tomas como mucho."""
-	idioma = str(g.get("idioma", "es"))[:2]
+	idioma = codigo_idioma(g.get("idioma", "es"))
 	refs = {}
 	for p in g["presentadores"]:
 		refs[p["nombre"]] = motores["disenar"](muestra_de(idioma) or g["titulo"], p["voz"], idioma)
@@ -285,7 +298,8 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 			avisar("diseno", "inicio", "Rehago el guion con tus cambios")
 			g = guionizar(idea, con_cambios(entrevista, cambios), gasto)
 		mostrar(avisar, "diseno", "El guion del episodio", texto=texto(g), titulo="Leer el guion")
-		if str(g.get("idioma", "es"))[:2] not in IDIOMAS_VOZ:
+		g["idioma"] = codigo_idioma(g.get("idioma", "es"))
+		if g["idioma"] not in IDIOMAS_VOZ:
 			raise PodcastError("Las voces del pódcast hablan español, inglés, portugués, francés, italiano y alemán")
 		n_lin = sum(len(b["lineas"]) for b in g["bloques"])
 		avisar("diseno", "info", f"«{g['titulo']}»: {len(g['bloques'])} capítulos y {n_lin} intervenciones de "
