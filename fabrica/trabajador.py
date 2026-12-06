@@ -832,6 +832,7 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	job = trabajo["job_id"]
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
+	_comfy(opciones)
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:700]
 	horizontal = "horizontal" in entrevista.get("orientacion", "").lower()
@@ -953,6 +954,7 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 	job = trabajo["job_id"]
 	usuario = trabajo["user_id"]
 	detalle = trabajo.get("detail") or {}
+	_comfy(opciones)
 	formato = str(detalle.get("modo"))
 	entrevista = {k: str(v)[:300] for k, v in (detalle.get("entrevista") or {}).items() if isinstance(v, str)}
 	idea = str(trabajo.get("idea") or detalle.get("idea") or "")[:1500]
@@ -1083,6 +1085,15 @@ def _completar(sb: "Supabase", trabajo: dict, coste: float, titulo: str, spec: d
 	else:
 		sb.rpc("complete_game_job", p_job=trabajo["job_id"], p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
 
+
+def _comfy(opciones: argparse.Namespace) -> str:
+	"""Dónde se pinta: ORQ_COMFY o, en la fábrica de RunPod, el endpoint de imágenes de las opciones (6 dic: sin esto las
+	recetas nuevas pedían a «/prompt» sin servidor)."""
+	c = os.environ.get("ORQ_COMFY") or getattr(opciones, "comfy", "") or ""
+	if c and not os.environ.get("ORQ_COMFY"):
+		os.environ["ORQ_COMFY"] = c
+	return c
+
 def _restaurar_fuente(sb: "Supabase", previos: dict, carpeta: Path, tmp: Path, formato: str) -> None:
 	"""Deja en carpeta la web o app entregada (libre/ y assets/) para cambiarla. Las anteriores al 6 dic no guardaban la
 	fuente: se rehace desde el sitio publicado (las imágenes vuelven a assets/ y las rutas a ../assets/)."""
@@ -1133,7 +1144,7 @@ def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 	tmp = Path(tempfile.mkdtemp(prefix="orq_cancion_"))
 	vivo = EnVivo(sb, usuario, job, tmp)
 	try:
-		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		cli = hacer_cliente(_comfy(opciones))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		flujo = json.loads((Path(__file__).resolve().parent / "plantillas" / "runpod" / "musica_acestep.json").read_text(encoding="utf-8"))
@@ -1189,7 +1200,7 @@ def atender_video(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = voz = None
 	try:
-		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		cli = hacer_cliente(_comfy(opciones))
 		ep_voz = os.environ.get("RUNPOD_VOZ_ENDPOINT", "")
 		if not ep_voz:
 			raise RuntimeError("Falta el endpoint de voces (RUNPOD_VOZ_ENDPOINT)")
@@ -1252,7 +1263,7 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = voz = None
 	try:
-		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		cli = hacer_cliente(_comfy(opciones))
 		ep_voz = os.environ.get("RUNPOD_VOZ_ENDPOINT", "")
 		if con_voz and ep_voz:
 			voz = hacer_cliente(f"runpod://{ep_voz}")
@@ -1395,7 +1406,7 @@ def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = None
 	try:
-		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		cli = hacer_cliente(_comfy(opciones))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		inf = ec.crear(idea, entrevista, tmp / "comic", ec.motores_runpod(cli, gasto), gasto,
@@ -1488,7 +1499,7 @@ def atender_videoclip(sb: Supabase, trabajo: dict, opciones: argparse.Namespace)
 			cadena.evento("diseno", "inicio", "Rehago el videoclip con tus cambios")
 			plan = vc.planear(c, {"Cambios que pide el cliente (obligatorio aplicarlos)": cambios}, gasto)
 		vivo.avisar("diseno", "ok", f"Concepto: {plan.get('concepto', '')}"[:200], texto=resumen_plan(plan), titulo_texto="Ver el plan")
-		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		cli = hacer_cliente(_comfy(opciones))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		total = ec._duracion(audio)
@@ -1540,7 +1551,7 @@ def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = None
 	try:
-		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		cli = hacer_cliente(_comfy(opciones))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		from video import estudio_video as ev
@@ -1593,7 +1604,7 @@ def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = None
 	try:
-		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		cli = hacer_cliente(_comfy(opciones))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		inf = ea.crear(idea, entrevista, tmp / "arte", ea.motores_runpod(cli, gasto), gasto,
@@ -1645,7 +1656,7 @@ def atender_podcast(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 	vivo = EnVivo(sb, usuario, job, tmp)
 	cli = None
 	try:
-		cli = hacer_cliente(os.environ.get("ORQ_COMFY", ""))
+		cli = hacer_cliente(_comfy(opciones))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		ep_voz = os.environ.get("RUNPOD_VOZ_ENDPOINT", "")
