@@ -137,8 +137,8 @@ def publicar(carpeta: Path) -> Path:
 
 class EstudioWeb(agente.Estudio):
 	def __init__(self, carpeta: Path, idea: str, titulo: str, tope_usd: float, salida: Path, entrevista: dict | None = None,
-			subir=None, pro: bool | None = None, huellas: list[dict] | None = None):
-		super().__init__(carpeta, idea, titulo, tope_usd, huellas or [], salida, entrevista=entrevista, subir=subir, pro=pro)
+			subir=None, pro: bool | None = None, huellas: list[dict] | None = None, barato: bool | None = None):
+		super().__init__(carpeta, idea, titulo, tope_usd, huellas or [], salida, entrevista=entrevista, subir=subir, pro=pro, barato=barato)
 		self.sistema = SISTEMA_WEB
 		self.herramientas = HERRAMIENTAS_WEB
 		self.critico = CRITICO_WEB

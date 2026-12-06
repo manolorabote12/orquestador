@@ -21,6 +21,11 @@ on:
         description: "JSON con las respuestas (tipo, extras, idiomas, estilo...)"
         required: false
         default: "{}"
+      estudio:
+        description: "normal (Sonnet construye) o barato (Opus planifica y Haiku construye)"
+        type: choice
+        options: [normal, barato]
+        default: normal
       tope:
         description: "Tope de gasto en dólares"
         required: false
@@ -62,6 +67,7 @@ jobs:
           set -o pipefail
           cd fabrica
           sudo --preserve-env=ANTHROPIC_API_KEY,RUNPOD_API_KEY env PATH="$PATH" HOME=/root ORQ_COMFY="runpod://$ep" \
+            ORQ_MODO_ESTUDIO="${{ inputs.estudio }}" \
             python3 -m $modulo "$IDEA" /tmp/obra --titulo "$TITULO" --tope "$TOPE" --entrevista "$ENTREVISTA" \
             --salida ../salida/$NOMBRE 2>&1 | tee ../salida/$NOMBRE/log.txt || true
       - name: Guardar en la rama creaciones

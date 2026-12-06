@@ -56,6 +56,26 @@ CONTEXTO_MAX = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO", "110000"))
 ## mediano. Calidad del grande donde hace falta, precio del mediano en lo demas.
 MODELO_EXPERTO = os.environ.get("ORQ_MODELO_EXPERTO", "claude-opus-5-5")
 TURNOS_EXPERTO = int(os.environ.get("ORQ_TURNOS_EXPERTO", "8"))
+## Modo barato (6 dic): el modelo grande hace un plan maestro muy detallado al empezar (pocas páginas: céntimos) y lo
+## construye el pequeño (unas 20 veces más barato), con el experto de guardia si se atasca. La conversación se resume
+## antes de 100.000 tokens: por encima, el pequeño cobra cinco veces más.
+MODO_BARATO = os.environ.get("ORQ_MODO_ESTUDIO", "") == "barato"
+MODELO_BARATO = os.environ.get("ORQ_MODELO_BARATO", "claude-haiku-5-5")
+CONTEXTO_MAX_BARATO = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO_BARATO", "85000"))
+PLAN_MAESTRO = """Eres el director técnico del estudio. NO construyes: escribes el plan maestro que seguirá al pie de la letra
+un constructor rápido pero menos experto, que trabajará con las herramientas descritas abajo. Cuanto más concreto, mejor
+le saldrá: decide tú todo lo que requiera criterio para que él solo ejecute.
+Escribe, en este orden y sin rodeos:
+1. Qué es y para quién (2 frases) y el trabajo principal que resuelve.
+2. Identidad visual cerrada: paleta con hex, tipografías (Google Fonts) con tamaños, el detalle memorable, y lo que NO hacer.
+3. Estructura: cada pantalla o página con sus bloques en orden, los textos clave escritos ya (titular, botones, mensajes
+   de vacío y de error) y los ids estables de lo que se pulsa.
+4. Datos (si aplica): colecciones con campos, tipos y permisos exactos.
+5. Lógica delicada explicada paso a paso (cálculos, fechas, carrito, rachas...): fórmulas y casos raros.
+6. Imágenes a pintar: lista con el prompt de cada una y su tamaño.
+7. Orden de trabajo en hitos y cómo comprobar cada uno (qué tiene que salir en probar y en los bots).
+8. Trampas típicas de este tipo de encargo que debe evitar.
+Máximo 1.800 palabras. Responde solo con el plan."""
 USD_IMAGEN = 0.006
 USD_ANIMACION = 0.03
 USD_VOZ = 0.008
@@ -353,7 +373,8 @@ FASE = {"escribir": "programar", "anadir": "programar", "editar": "programar", "
 
 class Estudio:
 	def __init__(self, proyecto: Path, idea: str, titulo: str, tope_usd: float, huellas: list[dict], salida: Path,
-			entrevista: dict | None = None, subir=None, boceto: bool = False, horizontal: bool = False, pro: bool | None = None):
+			entrevista: dict | None = None, subir=None, boceto: bool = False, horizontal: bool = False, pro: bool | None = None,
+			barato: bool | None = None):
 		"""subir(local, nombre) -> ruta en la nube (o None): fotos de la bitacora y bocetos para la app.
 		boceto: exporta un paquete web jugable cada vez que el juego pasa las pruebas (la app lo abre al momento)."""
 		self.entrevista = entrevista or {}
@@ -366,6 +387,12 @@ class Estudio:
 		self.max_turnos = int(os.environ.get("ORQ_ESTUDIO_TURNOS", "260" if self.pro else "90"))
 		self.max_criticas = int(os.environ.get("ORQ_MAX_CRITICAS", "6" if self.pro else "3"))
 		self.max_experto = 6 if self.pro else 3
+		self.barato = (MODO_BARATO if barato is None else bool(barato)) and not self.pro
+		self.contexto_max = CONTEXTO_MAX
+		if self.barato:
+			self.modelo = MODELO_BARATO
+			self.contexto_max = CONTEXTO_MAX_BARATO
+			self.max_experto += 2
 		self.turnos_experto = 0
 		self.llamadas_experto = 0
 		self.fallos_bot = 0
@@ -1033,9 +1060,29 @@ class Estudio:
 			return _llamar(mensajes, self.gasto, modelo) if modelo else _llamar(mensajes, self.gasto)
 		return _llamar(mensajes, self.gasto, modelo, sistema=self.sistema, herramientas=self.herramientas)
 
+	def _plan_maestro(self, intro: list[dict]) -> str:
+		"""Modo barato: el modelo grande piensa el encargo entero una vez; el pequeño lo construye."""
+		textos = "\n\n".join(b["text"] for b in intro if b.get("type") == "text")
+		herramientas = ", ".join(f"{h['name']} ({h.get('description', '')[:90]})" for h in (self.herramientas or HERRAMIENTAS))
+		sistema = PLAN_MAESTRO + "\n\nLas reglas del estudio que seguirá el constructor:\n" + (self.sistema or SISTEMA)[:14000] + "\n\nSus herramientas: " + herramientas
+		try:
+			resp = _llamar_texto(sistema, textos, self.gasto, MODELO_EXPERTO, 7000)
+		except llm.ErrorIA as e:
+			self.log.append(f"plan maestro sin hacer: {str(e)[:200]}")
+			return ""
+		plan = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text").strip()
+		self.diario.append("Plan maestro del director: " + plan[:600])
+		return plan
+
 	def ejecutar(self) -> dict:
-		mensajes: list[dict] = [{"role": "user", "content": self._intro()}]
+		intro = self._intro()
 		self._evento("diseno", "inicio", self.texto_inicio)
+		if self.barato:
+			plan = self._plan_maestro(intro)
+			if plan:
+				intro = intro + [{"type": "text", "text": "PLAN MAESTRO del director técnico (síguelo; si algo no encaja con "
+					"lo que ves al probar, arréglalo con criterio y apúntalo en un hito):\n" + plan}]
+		mensajes: list[dict] = [{"role": "user", "content": intro}]
 		for turno in range(self.max_turnos):
 			if self.usd() > self.tope:
 				self.log.append("tope de gasto")
@@ -1084,12 +1131,12 @@ class Estudio:
 			mensajes.append({"role": "user", "content": resultados})
 			uso = resp.get("usage", {}) or {}
 			contexto = int(uso.get("input_tokens", 0)) + int(uso.get("cache_read_input_tokens", 0)) + int(uso.get("cache_creation_input_tokens", 0))
-			if contexto > CONTEXTO_MAX:
+			if contexto > self.contexto_max:
 				self._compactar(mensajes)
 			if self.fin:
 				break
 		informe = {"ok": bool(self.fin), "titulo": (self.fin or {}).get("titulo") or self.titulo, "idea": self.idea, "usd": self.usd(), "usd_ia": self.gasto.usd,
-			"pro": self.pro, "modelo": self.modelo, "experto": self.llamadas_experto, "criticas": self.criticas, "nota_critico": (self.ultima_critica or {}).get("nota"), "resumenes": self.resumenes,
+			"pro": self.pro, "barato": self.barato, "modelo": self.modelo, "experto": self.llamadas_experto, "criticas": self.criticas, "nota_critico": (self.ultima_critica or {}).get("nota"), "resumenes": self.resumenes,
 			"hitos": self.diario,
 			"usd_imagenes": round(self.usd_img, 3), "llamadas": len(self.gasto.llamadas), "prueba": self.ultimo_todo, **({"error": self.error} if self.error else {}), **(self.fin or {})}
 		self.salida.mkdir(parents=True, exist_ok=True)
@@ -1290,6 +1337,34 @@ def _podar(mensajes: list[dict]) -> None:
 			r["content"] = nuevo
 		if tiene or any(r.get("type") == "tool_result" for r in m["content"]):
 			vistos += 1
+
+
+def _llamar_texto(sistema: str, texto: str, gasto: llm.Gasto, modelo: str, max_tokens: int = 4000) -> dict:
+	"""Una llamada sin herramientas (el plan maestro)."""
+	if not llm.clave():
+		raise llm.ErrorIA("Falta ANTHROPIC_API_KEY")
+	cuerpo = {"model": modelo, "max_tokens": max_tokens, "system": sistema, "messages": [{"role": "user", "content": texto}]}
+	for intento in range(4):
+		req = urllib.request.Request(llm.API_URL, data=json.dumps(cuerpo).encode("utf-8"), method="POST", headers={
+			"x-api-key": llm.clave(), "anthropic-version": "2023-06-01", "content-type": "application/json"})
+		t0 = time.time()
+		try:
+			with urllib.request.urlopen(req, timeout=300) as r:
+				resp = json.loads(r.read().decode("utf-8"))
+		except urllib.error.HTTPError as e:
+			txt = e.read().decode("utf-8", "replace")[:300]
+			if e.code in (429, 500, 502, 503, 529) and intento < 3:
+				time.sleep(5.0 * (intento + 1))
+				continue
+			raise llm.ErrorIA(f"HTTP {e.code}: {txt}") from e
+		except (urllib.error.URLError, TimeoutError) as e:
+			if intento < 3:
+				time.sleep(5.0 * (intento + 1))
+				continue
+			raise llm.ErrorIA(str(e)) from e
+		gasto.anotar(modelo, resp.get("usage", {}), time.time() - t0, "plan_maestro")
+		return resp
+	raise llm.ErrorIA("sin respuesta")
 
 
 def _llamar(mensajes: list[dict], gasto: llm.Gasto, modelo: str | None = None, sistema: str | None = None,

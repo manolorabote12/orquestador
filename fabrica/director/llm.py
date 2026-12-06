@@ -23,11 +23,29 @@ PRECIOS = {
 	"claude-haiku-5-5": (0.10, 0.50),        ## hasta 100K tokens de entrada (los prompts de la fabrica no llegan)
 	"claude-haiku-4-5-20251001": (1.0, 5.0),
 	"claude-sonnet-5-5": (2.0, 10.0),
-	"claude-opus-5-5": (5.0, 25.0),          ## estimado: revisar en la web de precios antes de fijar el precio del Estudio Pro
+	"claude-opus-5-5": (4.0, 20.0),          ## precios oficiales (platform.claude.com/docs/en/about-claude/pricing, dic 2026)
 }
 PRECIO_DESCONOCIDO = (5.0, 25.0)
 ## Modelos que rechazan tool_choice forzado (se descubren solos al primer error 400).
 SIN_FORZAR: set[str] = set()
+
+
+## Leer de la caché cuesta 0,05x en Opus y Sonnet 5.5 (0,1x en los demás). Haiku 5.5 cobra 5 veces más si la
+## petición pasa de 100.000 tokens de entrada (contando la caché): el estudio barato resume antes de llegar.
+CACHE_LECTURA = {"claude-opus-5-5": 0.05, "claude-sonnet-5-5": 0.05}
+TRAMOS_LARGOS = {"claude-haiku-5-5": (100_000, 5.0)}
+
+
+def coste(modelo: str, uso: dict) -> float:
+	pi, po = PRECIOS.get(modelo, PRECIO_DESCONOCIDO)
+	ent = int(uso.get("input_tokens", 0))
+	cache_w = int(uso.get("cache_creation_input_tokens", 0))
+	cache_r = int(uso.get("cache_read_input_tokens", 0))
+	sal = int(uso.get("output_tokens", 0))
+	umbral, mult = TRAMOS_LARGOS.get(modelo, (0, 1.0))
+	if umbral and ent + cache_w + cache_r > umbral:
+		pi, po = pi * mult, po * mult
+	return (ent * pi + cache_w * pi * 1.25 + cache_r * pi * CACHE_LECTURA.get(modelo, 0.1) + sal * po) / 1e6
 
 
 class ErrorIA(Exception):
@@ -43,12 +61,11 @@ class Gasto:
 		return round(sum(c["usd"] for c in self.llamadas), 5)
 
 	def anotar(self, modelo: str, uso: dict, segundos: float, nota: str) -> None:
-		pi, po = PRECIOS.get(modelo, PRECIO_DESCONOCIDO)
+		usd = coste(modelo, uso)
 		ent = int(uso.get("input_tokens", 0))
 		cache_w = int(uso.get("cache_creation_input_tokens", 0))
 		cache_r = int(uso.get("cache_read_input_tokens", 0))
 		sal = int(uso.get("output_tokens", 0))
-		usd = (ent * pi + cache_w * pi * 1.25 + cache_r * pi * 0.1 + sal * po) / 1e6
 		self.llamadas.append({"modelo": modelo, "entrada": ent + cache_w + cache_r, "salida": sal,
 			"usd": round(usd, 5), "segundos": round(segundos, 1), "nota": nota})
 

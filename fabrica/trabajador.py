@@ -207,6 +207,12 @@ ESPERA_RESPUESTA_S = int(os.environ.get("ORQ_ESPERA_RESPUESTA_S") or "120")
 SEGUIR = "__seguir__"
 
 
+
+def _barato(detalle: dict) -> bool | None:
+	"""Modo de estudio por encargo («barato»: plan del grande y construye el pequeño); si no lo dice, la variable."""
+	m = str(detalle.get("estudio") or "")
+	return True if m == "barato" else (False if m == "normal" else None)
+
 class EnVivo:
 	def __init__(self, sb: "Supabase", usuario: str, job: str, carpeta: Path) -> None:
 		self.sb, self.job = sb, job
@@ -849,7 +855,7 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		pro = bool(detalle.get("pro"))
 		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "6"))
 		estudio = agente.Estudio(proyecto, idea, titulo, tope, huellas, tmp / "estudio", entrevista=entrevista, subir=subir,
-			boceto=bool(opciones.web), horizontal=horizontal, pro=pro)
+			boceto=bool(opciones.web), horizontal=horizontal, pro=pro, barato=_barato(detalle))
 		inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminar el juego" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
@@ -966,11 +972,11 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		elif formato == "app":
 			from apps import estudio_app
 			estudio_app.preparar(carpeta, titulo)
-			estudio = estudio_app.EstudioApp(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro)
+			estudio = estudio_app.EstudioApp(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro, barato=_barato(detalle))
 		else:
 			from web import estudio_web
 			estudio_web.preparar(carpeta)
-			estudio = estudio_web.EstudioWeb(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro)
+			estudio = estudio_web.EstudioWeb(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro, barato=_barato(detalle))
 		inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminarlo" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))

@@ -1,0 +1,46 @@
+# Una de cada (6 dic): encarga a tu cuenta, sin cobrarte, un ejemplo de cada cosa que crea la app (juego, web, app,
+# automatización, canción, vídeo, cuento, cómic, libro, pódcast y arte) por la fábrica de verdad. Salen en tu app
+# como cualquier creación. Con «revisar» te dice cómo va cada una: estado, minutos, coste real y lo último que dijo.
+# Coste aproximado de la tanda entera: 12-20 $ de IA (Anthropic) + 3-5 $ de RunPod (en modo barato, bastante menos).
+name: una_de_cada
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        type: choice
+        options: [encargar, revisar]
+        default: encargar
+      correo:
+        description: "Correo de tu cuenta de la app (recibe las creaciones)"
+        required: true
+      estudio:
+        description: "Webs, apps y juegos: normal (Sonnet construye) o barato (Opus planifica, Haiku construye)"
+        type: choice
+        options: [normal, barato]
+        default: normal
+      formatos:
+        description: "Qué encargar, separado por comas (vacío = todo)"
+        required: false
+        default: ""
+      desde:
+        description: "revisar: desde cuándo (vacío = últimas 12 h)"
+        required: false
+        default: ""
+jobs:
+  una:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+      ACCION: ${{ inputs.accion }}
+      CORREO: ${{ inputs.correo }}
+      ESTUDIO: ${{ inputs.estudio }}
+      FORMATOS: ${{ inputs.formatos }}
+      DESDE: ${{ inputs.desde }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - run: python3 .github/scripts/una_de_cada.py
