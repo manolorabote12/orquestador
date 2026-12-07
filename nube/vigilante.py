@@ -6,7 +6,7 @@ Mira en una sola llamada (vigilancia() en Supabase) y en RunPod:
 	3 - Un trabajo que costo mas de ORQ_ALARMA_JUEGO_USD -> avisa.
 	4 - Dos juegos o mas fallidos en los ultimos minutos -> avisa.
 	5 - RunPod gastando sin ningun trabajo en marcha (tarjetas encendidas de mas) -> avisa.
-	6 - Saldo de RunPod bajo -> aviso amarillo (sin correo).
+	6 - Saldo de RunPod bajo -> aviso amarillo (sin correo); a 0,50 $ o menos -> alarma (con correo).
 	7 - Correos de acceso cerca del limite de Gmail (~500 al dia): aviso amarillo desde 350 y correo desde 450.
 	8 - Fallos de la app en los moviles (tabla app_errors): aviso amarillo desde 30 en 24 h y correo desde 200.
 
@@ -65,7 +65,10 @@ def decidir(v: dict, rp: dict | None, u: dict) -> dict:
 			f"{x.get('kind')}: {str(x.get('error'))[:90]}" for x in fallos[:3]))
 	if gasto_rp > u["fuga_hora"] and not int(v.get("en_marcha") or 0) and not int(v.get("en_cola") or 0):
 		alarmas.append(f"RunPod gasta {gasto_rp:.2f} $/h sin ningun trabajo en marcha: mira Serverless -> Workers y apaga lo que siga encendido")
-	if saldo is not None and float(saldo) < u["saldo_min"]:
+	if saldo is not None and float(saldo) <= 0.5:
+		## 7 dic: con saldo 0 RunPod no arranca ni un servidor y los encargos se quedan en cola sin fallar.
+		alarmas.append(f"RunPod SIN SALDO ({float(saldo):.2f} $): no se fabrica nada y los encargos esperan en cola. Recarga en runpod.io/console/user/billing")
+	elif saldo is not None and float(saldo) < u["saldo_min"]:
 		avisos.append(f"Saldo de RunPod bajo: {float(saldo):.2f} $ (los juegos fallaran sin saldo)")
 	correos = int(v.get("correos_24h") or 0)
 	if correos >= u["correos_alarma"]:
