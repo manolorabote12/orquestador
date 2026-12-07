@@ -196,6 +196,7 @@ async function arrancar(): Promise<void> {
       const orden = PESTANAS.map(([id]) => id);
       const dir = Math.sign(orden.indexOf(vista) - orden.indexOf(actual));
       actual = vista;
+      document.body.dataset.vista = vista;
       recordarVista(vista);
       limpiar?.();
       limpiar = null;
