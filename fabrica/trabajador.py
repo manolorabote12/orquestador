@@ -980,7 +980,27 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 			cadena.evento("preparar", "inicio", "Abriendo lo que ya tienes...")
 			_restaurar_fuente(sb, previos, carpeta, tmp, formato)
 			tope = float(os.environ.get(f"ORQ_TOPE_CAMBIO_{formato.upper()}_USD") or {"web": "1.2", "app": "2"}[formato])
-		if formato == "flujo":
+		## Retoques a mano (7 dic): textos, contacto y fotos que cambio el dueno, sin IA y gratis.
+		retoque = detalle.get("retoque") if cambio else None
+		inf: dict = {}
+		if isinstance(retoque, dict):
+			from web import retoque as retocar
+			from web import estudio_web
+			from apps import estudio_app
+			fotos = []
+			for i, fd in enumerate((retoque.get("fotos") or [])[:8]):
+				if isinstance(fd, dict) and fd.get("subida") and fd.get("ruta"):
+					local = tmp / f"subida_{i}"
+					sb.bajar(str(fd["subida"]), local, bucket="referencias")
+					fotos.append((str(fd["ruta"]), local))
+			cadena.evento("diseno", "inicio", "Poniendo tus retoques...")
+			r = retocar.aplicar(carpeta, list(retoque.get("textos") or []), fotos)
+			if not r["hechos"] and not r["fotos"]:
+				raise cadena.ErrorCadena("No he encontrado en tu web los textos que cambiaste (puede que ya fueran distintos)")
+			cadena.evento("diseno", "ok", f"Cambiados {len(r['hechos'])} textos y {len(r['fotos'])} fotos"
+				+ (f"; no encontré {len(r['no_encontrados'])}" if r["no_encontrados"] else ""))
+			inf = {"ok": True, "titulo": titulo, "resumen": str(previos.get("resumen") or ""), "usd": 0.0, "retoque": r}
+		elif formato == "flujo":
 			from flujos import estudio_flujo
 			estudio = estudio_flujo.EstudioFlujo(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro)
 		elif formato == "app":
@@ -993,7 +1013,7 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 			if not cambio:
 				estudio_web.preparar(carpeta)
 			estudio = estudio_web.EstudioWeb(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro, barato=_barato(detalle), cambio=cambio)
-		if formato in ("web", "app") and not cambio:
+		if formato in ("web", "app") and not cambio and estudio is not None:
 			plan = detalle.get("plan")
 			if isinstance(plan, dict) and plan:
 				estudio.plan_aprobado = (json.dumps(plan, ensure_ascii=False)[:5000]
@@ -1005,11 +1025,12 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 				estudio.tope = min(estudio.tope, float(os.environ.get(f"ORQ_TOPE_{formato.upper()}_ESENCIAL_USD") or {"web": "1.0", "app": "1.6"}[formato]))
 				estudio.max_turnos = min(estudio.max_turnos, 70 if formato == "web" else 100)
 				estudio.max_criticas = min(estudio.max_criticas, 2)
-		if cambio:
+		if cambio and estudio is not None:
 			estudio.max_turnos = min(estudio.max_turnos, 50)
 			estudio.max_criticas = 1
 			estudio.texto_inicio = "Leyendo lo que ya tienes para hacer tu cambio"
-		inf = estudio.ejecutar()
+		if estudio is not None:
+			inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminarlo" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
 		titulo = str(inf.get("titulo") or titulo)[:60]
@@ -1043,6 +1064,8 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 			archivos["fuente"] = sb.subir(f"{destino}/fuente.zip", ff)
 			for f in sorted((carpeta / "build" / "libre_fotos").glob("*_1.png"))[:6]:
 				archivos["capturas"].append(sb.subir(f"{destino}/capturas/{f.name}", f))
+			if not archivos["capturas"] and cambio:
+				archivos["capturas"] = list((trabajo.get("project_files") or {}).get("capturas") or [])
 		(tmp / "informe.json").write_text(json.dumps(inf, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
 		archivos["informe"] = sb.subir(f"{destino}/informe.json", tmp / "informe.json")
 		cadena.evento("subida", "ok", "Guardado")
@@ -1874,7 +1897,7 @@ def gpu_lista(opciones: argparse.Namespace) -> str:
 def _atender_con_topes(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	detalle = trabajo.get("detail") or {}
 	modo = "videoclip" if trabajo.get("kind") == "creacion_videoclip" else str(detalle.get("modo") or "")
-	if modo in CON_GPU and not os.environ.get("ORQ_SIN_COMPROBAR_GPU"):
+	if modo in CON_GPU and not detalle.get("retoque") and not os.environ.get("ORQ_SIN_COMPROBAR_GPU"):
 		problema = gpu_lista(opciones)
 		if problema:
 			print(f"[trabajador] {trabajo['job_id']}: no se empieza, {problema}", flush=True)

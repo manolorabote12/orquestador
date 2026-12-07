@@ -269,6 +269,17 @@ def main() -> int:
 			pg.locator(".cambio-panel", has_text="ya tienes la versión nueva").wait_for(timeout=15000)
 			pg.locator(".cambio-panel").scroll_into_view_if_needed()
 			pg.screenshot(path=str(sal / "13b_cambio_app.png"))
+			## Retoques a mano (gratis): cambiar un texto y guardar; sale versión nueva sin gastar tuercas.
+			antes = pg.locator(".tuercas, .saldo").first.inner_text() if pg.locator(".tuercas, .saldo").count() else ""
+			pg.locator(".panel-retoques summary").click()
+			pg.locator(".retoque-campo").first.wait_for(timeout=8000)
+			pg.locator(".retoque-campo").first.fill("Texto retocado a mano")
+			pg.locator(".panel-retoques button", has_text="Guardar 1 retoque").click()
+			pg.locator(".panel-retoques", has_text="Hecho").wait_for(timeout=15000)
+			pg.locator(".panel-retoques").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "13c_retoques.png"))
+			if antes and pg.locator(".tuercas, .saldo").first.inner_text() != antes:
+				fallos.append("los retoques han cobrado tuercas")
 			if "Primero publica la app" not in pg.locator(".android-panel").inner_text():
 				fallos.append("Google Play no pide publicar antes la app")
 			pg.locator(".crear-resultado button", has_text="Publicar").click()

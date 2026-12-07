@@ -1237,6 +1237,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   hoja.append(tarjeta);
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
   if (r?.formato === "cancion") hoja.append(panelVideoclip(app, p));
+  if ((r?.formato === "web" || r?.formato === "app") && r.vista && r.fuente) hoja.append(panelRetoques(app, p));
   if (r?.formato && r.formato in IDEAS_CAMBIO) hoja.append(panelCambio(app, p, r.formato as keyof typeof IDEAS_CAMBIO));
   if (r) hoja.append(panelKitRedes(app, p, r));
   if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro" || r.formato === "podcast")) hoja.append(panelYoutube(app, p));
@@ -1337,6 +1338,158 @@ const IDEAS_CAMBIO = {
 
 /** Pedir un cambio a una creación ya entregada (6 dic). Webs y apps: se toca lo que hay. Lo demás se rehace guiado
  *  por el cambio. Sale como versión nueva: si no gusta, se vuelve a la anterior. */
+/** Lo que el dueño puede cambiar a mano en su web o app (7 dic): los textos que se ven, el contacto y las fotos. */
+export function editablesDeVista(paginas: Record<string, string>): { textos: { pagina: string; texto: string }[]; contacto: { tipo: string; valor: string }[]; fotos: { pagina: string; ruta: string; src: string }[] } {
+  const textos: { pagina: string; texto: string }[] = [];
+  const contacto: { tipo: string; valor: string }[] = [];
+  const fotos: { pagina: string; ruta: string; src: string }[] = [];
+  const vistos = new Set<string>();
+  for (const [pagina, html] of Object.entries(paginas)) {
+    if (pagina.startsWith("orq/")) continue;
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const w = doc.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      const padre = n.parentElement;
+      if (!padre || padre.closest("script,style,noscript,template,svg")) continue;
+      const t = (n.textContent ?? "").replace(/\s+/g, " ").trim();
+      if (t.length < 2 || t.length > 400 || !/\p{L}|\d{3}/u.test(t) || vistos.has(t)) continue;
+      vistos.add(t);
+      textos.push({ pagina, texto: t });
+    }
+    for (const a of doc.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+      const href = a.getAttribute("href") ?? "";
+      const m = /^tel:([+\d\s-]{6,20})$/i.exec(href) ? ["Teléfono", href.slice(4)] : /^mailto:([^?]+)/i.exec(href) ? ["Correo", href.slice(7).split("?")[0]]
+        : /wa\.me\/(\d{6,15})/i.exec(href) ? ["WhatsApp", /wa\.me\/(\d{6,15})/i.exec(href)![1]] : null;
+      if (m && !contacto.some((c) => c.tipo === m[0] && c.valor === m[1])) contacto.push({ tipo: m[0], valor: m[1] });
+    }
+    for (const im of doc.querySelectorAll<HTMLImageElement>("img[data-orq-src]")) {
+      const ruta = im.getAttribute("data-orq-src") ?? "";
+      if (/^assets\//.test(ruta) && !fotos.some((f) => f.ruta === ruta)) fotos.push({ pagina, ruta, src: im.getAttribute("src") ?? "" });
+    }
+  }
+  return { textos: textos.slice(0, 150), contacto, fotos: fotos.slice(0, 24) };
+}
+
+/** Foto del móvil a JPEG de 1600 px como mucho (pesa poco y sube rápido). */
+async function fotoLigera(f: File): Promise<Blob> {
+  const bm = await createImageBitmap(f);
+  const k = Math.min(1, 1600 / Math.max(bm.width, bm.height));
+  const c = document.createElement("canvas");
+  c.width = Math.round(bm.width * k);
+  c.height = Math.round(bm.height * k);
+  c.getContext("2d")!.drawImage(bm, 0, 0, c.width, c.height);
+  return await new Promise<Blob>((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error("foto"))), "image/jpeg", 0.86));
+}
+
+function panelRetoques(app: App, p: Proyecto): HTMLElement {
+  const cuerpo = h("div", { class: "retoques-cuerpo" }, h("p", { class: "muted small" }, "Cargando lo que se puede cambiar…"));
+  const panel = h("details", { class: "plegable panel-retoques" },
+    h("summary", {}, h("span", {}, "Retocar tú mismo"), h("span", { class: "tag tag-ok" }, "Gratis")), cuerpo);
+  let cargado = false;
+  panel.addEventListener("toggle", async () => {
+    if (!panel.open || cargado) return;
+    cargado = true;
+    try {
+      const vista = await (await fetch(await app.api.url(p.files!.vista!))).json() as { paginas: Record<string, string> };
+      pintar(editablesDeVista(vista.paginas));
+    } catch (e) {
+      cargado = false;
+      cuerpo.replaceChildren(h("p", { class: "status err" }, mensajeError(e, "No se pudo abrir para retocar.")));
+    }
+  });
+  function pintar(ed: ReturnType<typeof editablesDeVista>) {
+    const cambios = new Map<string, string>();
+    const fotosNuevas = new Map<string, File>();
+    const estado = h("p", { class: "status", role: "status" });
+    const guardar = h("button", { class: "btn btn-brass", type: "button", disabled: true }, "Guardar retoques") as HTMLButtonElement;
+    const contar = () => {
+      const n = cambios.size + fotosNuevas.size;
+      guardar.disabled = n === 0;
+      guardar.textContent = n ? `Guardar ${n} ${n === 1 ? "retoque" : "retoques"}` : "Guardar retoques";
+    };
+    const campo = (original: string, etiqueta: string) => {
+      const largo = original.length > 70;
+      const c = h(largo ? "textarea" : "input", { class: "retoque-campo", maxlength: "600", "aria-label": etiqueta, ...(largo ? { rows: "3" } : { type: "text" }) }) as HTMLInputElement;
+      c.value = original;
+      c.addEventListener("input", () => {
+        const v = c.value.trim();
+        if (v && v !== original) cambios.set(original, v); else cambios.delete(original);
+        c.classList.toggle("cambiado", cambios.has(original));
+        contar();
+      });
+      return c;
+    };
+    const buscar = h("input", { type: "search", class: "retoque-buscar", placeholder: "Busca un texto (precio, horario…)", "aria-label": "Buscar texto" }) as HTMLInputElement;
+    const lista = h("div", { class: "retoque-lista" }, ...ed.textos.map((t) => h("label", { class: "retoque-fila", "data-q": t.texto.toLowerCase() },
+      h("span", { class: "retoque-pag" }, t.pagina.replace(/\.html$/, "").replace(/^index$/, "Inicio")), campo(t.texto, t.texto.slice(0, 60)))));
+    buscar.addEventListener("input", () => {
+      const q = buscar.value.trim().toLowerCase();
+      for (const f of lista.children as HTMLCollectionOf<HTMLElement>) f.hidden = !!q && !(f.dataset.q ?? "").includes(q);
+    });
+    const contacto = ed.contacto.length ? h("div", { class: "retoque-bloque" }, h("h4", {}, "Contacto"),
+      ...ed.contacto.map((c) => h("label", { class: "retoque-fila" }, h("span", { class: "retoque-pag" }, c.tipo), campo(c.valor, c.tipo)))) : "";
+    const fotos = ed.fotos.length ? h("div", { class: "retoque-bloque" }, h("h4", {}, "Fotos"),
+      h("div", { class: "retoque-fotos" }, ...ed.fotos.map((f) => {
+        const im = h("img", { src: f.src, alt: "", loading: "lazy" }) as HTMLImageElement;
+        const sel = h("input", { type: "file", accept: "image/jpeg,image/png,image/webp", hidden: true }) as HTMLInputElement;
+        const b = h("button", { class: "retoque-foto", type: "button", "aria-label": `Cambiar la foto ${f.ruta.split("/").pop()}` }, im, h("span", {}, "Cambiar"), sel) as HTMLButtonElement;
+        b.addEventListener("click", (ev) => { if (ev.target !== sel) sel.click(); });
+        sel.addEventListener("change", () => {
+          const a = sel.files?.[0];
+          if (!a) return;
+          fotosNuevas.set(f.ruta, a);
+          im.src = URL.createObjectURL(a);
+          b.classList.add("cambiado");
+          contar();
+        });
+        return b;
+      }))) : "";
+    guardar.addEventListener("click", async () => {
+      guardar.disabled = true;
+      estado.className = "status";
+      estado.textContent = fotosNuevas.size ? "Subiendo y revisando tus fotos…" : "Guardando…";
+      try {
+        const subir = await Promise.all([...fotosNuevas].map(async ([ruta, f]) => ({ ruta, archivo: await fotoLigera(f) })));
+        const r = await app.api.retocar(p.id, [...cambios].map(([de, a]) => ({ de, a })), subir);
+        estado.textContent = "En la fábrica: tarda un minuto…";
+        const parar = app.api.seguir(r.job_id, (t) => {
+          const u = t.progress[t.progress.length - 1];
+          if (u) estado.textContent = u.mensaje;
+          if (t.status === "done") {
+            parar();
+            sonar("exito");
+            estado.className = "status ok";
+            const hecho = p.files?.publicada ? "Hecho: versión nueva guardada. Pulsa «Publicar» para que se vea en tu dirección." : "Hecho: ya tienes la versión nueva. Ábrela para verla.";
+            // Se vuelve a leer lo que hay ahora, para que los siguientes retoques partan de los textos nuevos.
+            void app.api.proyecto(p.id).then(async (np) => {
+              p.files = np.files;
+              const v = await (await fetch(await app.api.url(p.files!.vista!))).json() as { paginas: Record<string, string> };
+              pintar(editablesDeVista(v.paginas));
+            }).catch(() => undefined).finally(() => {
+              const s2 = cuerpo.querySelector<HTMLElement>(".status");
+              if (s2) { s2.className = "status ok"; s2.textContent = hecho; }
+            });
+          } else if (t.status === "failed") {
+            parar();
+            estado.className = "status err";
+            estado.textContent = `No ha salido bien. ${explicarFallo(t.error)}`;
+            contar();
+          }
+        });
+      } catch (e) {
+        estado.className = "status err";
+        estado.textContent = mensajeError(e, "No se pudieron guardar los retoques.");
+        contar();
+      }
+    });
+    cuerpo.replaceChildren(
+      h("p", { class: "muted small" }, "Cambia textos, precios, horario, teléfono o fotos al momento. Sin tuercas: solo lo que pidas a la IA cuesta."),
+      ed.textos.length > 8 ? buscar : "", lista, contacto, fotos,
+      h("div", { class: "btn-row" }, guardar), estado);
+  }
+  return panel;
+}
+
 function panelCambio(app: App, p: Proyecto, formato: keyof typeof IDEAS_CAMBIO): HTMLElement {
   const tocaLoQueHay = formato === "web" || formato === "app";
   const panel = h("section", { class: "promo-panel cambio-panel", "aria-live": "polite" },

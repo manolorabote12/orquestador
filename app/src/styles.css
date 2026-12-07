@@ -161,7 +161,7 @@ button { cursor: pointer; }
 .small { font-size: 13px; }
 p { margin: 0; }
 
-textarea, input[type="email"], input[type="text"] {
+textarea, input[type="email"], input[type="text"], input[type="search"] {
   width: 100%;
   padding: 12px;
   background: var(--paper-deep);
@@ -1744,3 +1744,22 @@ h3.con-ico img { width: 34px; height: 34px; }
 .previa-cambio { display: flex; gap: 8px; flex-wrap: wrap; }
 .previa-cambio input { flex: 1 1 200px; min-width: 0; }
 .linklike { background: none; border: 0; padding: 0; color: var(--brass-hi); text-decoration: underline; font: inherit; cursor: pointer; }
+
+/* Retoques a mano (7 dic): textos, contacto y fotos de una web o app, gratis. */
+.panel-retoques { margin-top: 14px; }
+.panel-retoques .tag-ok { color: var(--ok); border: 1px solid currentColor; background: transparent; }
+.retoques-cuerpo { display: grid; gap: 12px; padding-top: 8px; }
+.retoque-buscar { width: 100%; }
+.retoque-lista { display: grid; gap: 8px; max-height: 52vh; overflow-y: auto; padding-right: 4px; overscroll-behavior: contain; }
+.retoque-fila { display: grid; gap: 4px; }
+.retoque-pag { font-family: var(--mono); font-size: 11px; color: var(--ink-faint); }
+.retoque-campo { width: 100%; }
+.retoque-campo.cambiado, .retoque-foto.cambiado { border-color: var(--brass) !important; box-shadow: inset 0 0 0 1px var(--brass); }
+.retoque-bloque { display: grid; gap: 8px; }
+.retoque-bloque h4 { margin: 4px 0 0; font-size: 1em; color: var(--brass-hi); }
+.retoque-fotos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.retoque-foto { position: relative; padding: 0; border: 1.5px solid var(--grid-strong); border-radius: var(--radius); overflow: hidden;
+  background: var(--paper-lift); aspect-ratio: 1; cursor: pointer; color: var(--ink); }
+.retoque-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.retoque-foto span { position: absolute; inset: auto 0 0 0; padding: 4px; font-size: 12px; background: rgba(5, 16, 30, 0.75); }
+.retoque-foto:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }

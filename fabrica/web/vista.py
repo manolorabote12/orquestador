@@ -108,7 +108,9 @@ def empaquetar(raiz: Path) -> dict:
 				return m.group(0)
 			if g not in cache:
 				cache[g] = _data_uri(g)
-			return f"{m.group(1)}{cache[g]}{m.group(3)}"
+			## La ruta original, para que el dueno pueda cambiar la foto desde la app (retoques, 7 dic).
+			rel = g.resolve().relative_to(raiz.resolve()).as_posix()
+			return f"{m.group(1)}{cache[g]}{m.group(3)} data-orq-src=\"{rel}\""
 		html = re.sub(r"(<(?:img|source|video|audio)\b[^>]*\bsrc=[\"'])([^\"']+)([\"'])", img, html, flags=re.I)
 		nav = NAVEGAR % (json.dumps(paginas), json.dumps(nombre))
 		html = html.replace("</body>", nav + "</body>") if "</body>" in html else html + nav

@@ -827,7 +827,7 @@ export class Demo implements Backend {
       ? { formato, capturas: [], audio: "demo/cancion.mp3", portada: "demo/portada_cancion.jpg", letra: "demo/letra.txt", resumen: RESUMEN_CREACION[formato] }
       : formato === "flujo"
       ? { formato, capturas: [], flujo: "demo/flujo.json", resumen: RESUMEN_CREACION[formato] }
-      : { formato, capturas: [], vista: `demo/vista_${formato}.json`, sitio: `demo/sitio_${formato}.zip`, resumen: RESUMEN_CREACION[formato] };
+      : { formato, capturas: [], vista: `demo/vista_${formato}.json`, fuente: `demo/fuente_${formato}.zip`, sitio: `demo/sitio_${formato}.zip`, resumen: RESUMEN_CREACION[formato] };
     const ahora = new Date().toISOString();
     const titulo = t.titulo ?? "Mi creación";
     const p: ProyectoDemo = { id: "p-" + t.id, titulo, version: 1, files: t.result, updated_at: ahora,
@@ -1824,6 +1824,31 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
       if (v) v.files = p.files;
       t.status = "done";
       t.result = { capturas: [] };
+      this.guardar();
+      this.avisar(t);
+    })();
+    return { job_id: t.id, credits: this.s.tuercas };
+  }
+
+  async retocar(proyectoId: string, textos: { de: string; a: string }[], fotos: { ruta: string; archivo: Blob }[]) {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p?.files?.formato || !["web", "app"].includes(p.files.formato)) throw new ErrorApp("Esta creación no se puede retocar.");
+    if (!textos.length && !fotos.length) throw new ErrorApp("No has cambiado nada todavía.");
+    const t = this.nuevoCambio("game", proyectoId, "Retoques a mano");
+    void (async () => {
+      await espera(300);
+      t.status = "running";
+      for (const [paso, seg, msg] of [["preparar", 0.5, "Abriendo lo que ya tienes..."],
+        ["diseno", 0.8, `Cambiados ${textos.length} textos y ${fotos.length} fotos`], ["subida", 0.5, "Guardado"]] as const) {
+        await espera(seg * 1000);
+        t.progress = [...t.progress, { paso, estado: "ok", mensaje: msg, t: Date.now() / 1000 }];
+        this.avisar(t);
+      }
+      p.version += 1;
+      p.files = { ...p.files! };
+      p.versiones.push({ version: p.version, prompt: "Retoques a mano", created_at: new Date().toISOString(), files: p.files, titulo: p.titulo });
+      t.status = "done";
+      t.result = p.files;
       this.guardar();
       this.avisar(t);
     })();

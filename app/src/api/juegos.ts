@@ -60,6 +60,8 @@ export interface Resultado {
   formato?: Formato;
   /** Web o app: vista previa en un archivo (vista.json) para verla dentro de la app. */
   vista?: string;
+  /** Fuente de una web o app (libre/ y assets/) para cambiarla o retocarla. */
+  fuente?: string;
   /** Web o app: la carpeta lista para subir a cualquier alojamiento (.zip). */
   sitio?: string;
   /** Automatización: el flujo (JSON) probado en seco. */

@@ -136,6 +136,8 @@ export interface ApiPublicar {
   videoclip(proyectoId: string, formato: "horizontal" | "vertical", letra: boolean): Promise<{ job_id: string; credits: number }>;
   /** Cambio en una web o app ya entregada: la fábrica parte de lo que hay y deja una versión nueva. */
   cambiarCreacion(proyectoId: string, instruccion: string): Promise<{ job_id: string; credits: number }>;
+  /** Retoques a mano de una web o app (gratis, sin IA): textos cambiados y fotos nuevas. Sale una versión nueva. */
+  retocar(proyectoId: string, textos: { de: string; a: string }[], fotos: { ruta: string; archivo: Blob }[]): Promise<{ job_id: string; credits: number }>;
   /** App para Google Play (TWA): encarga el .aab a la fábrica. */
   appAndroid(proyectoId: string): Promise<{ job_id: string; credits: number }>;
   /** Guarda la huella SHA-256 de la llave de firma de Play (Play Console → Integridad de la app). */
@@ -226,6 +228,23 @@ export function supaPublicar(con: Conexion): ApiPublicar {
 
     videoclip(proyectoId: string, formato: "horizontal" | "vertical", letra: boolean) {
       return con.invocar<{ job_id: string; credits: number }>("videoclip", { project_id: proyectoId, formato, letra }, "No se pudo encargar el videoclip.");
+    },
+
+    async retocar(proyectoId: string, textos: { de: string; a: string }[], fotos: { ruta: string; archivo: Blob }[]) {
+      const { data } = await con.sb.auth.getSession();
+      const uid = data.session?.user.id;
+      if (!uid) throw new ErrorApp("Vuelve a iniciar sesión.");
+      const subidas: { ruta: string; subida: string }[] = [];
+      for (const [i, f] of fotos.slice(0, 8).entries()) {
+        const tipo = f.archivo.type === "image/png" ? "png" : f.archivo.type === "image/webp" ? "webp" : "jpg";
+        const subida = `${uid}/${proyectoId}/retoque_${Date.now()}_${i}.${tipo}`;
+        const { error } = await con.sb.storage.from("referencias").upload(subida, f.archivo, { upsert: true, contentType: f.archivo.type || "image/jpeg" });
+        if (error) throw new ErrorApp("No se pudo subir una foto. Usa JPG o PNG de menos de 4 MB.");
+        subidas.push({ ruta: f.ruta, subida });
+      }
+      const r = await con.invocar<{ job_id: string; credits: number }>("retoque", { project_id: proyectoId, textos, fotos: subidas },
+        "No se pudieron guardar los retoques.");
+      return { job_id: r.job_id, credits: r.credits };
     },
 
     async cambiarCreacion(proyectoId: string, instruccion: string) {
