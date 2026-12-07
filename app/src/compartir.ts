@@ -72,8 +72,9 @@ export async function enlaceConTarjeta(web: string, proyectoId: string, directo:
   }
 }
 
-export async function compartirEnlace(url: string, titulo: string): Promise<"compartido" | "copiado"> {
-  const texto = `¡Juega a «${titulo}»! Lo he creado con Orquestador:`;
+/** Comparte un enlace. Sin «texto», el de siempre para un juego («¡Juega a «título»!...»); con él, ese texto tal cual
+ *  (invitaciones, regalos, probadores: antes salía «¡Juega a «Un regalo para Ana»!»). */
+export async function compartirEnlace(url: string, titulo: string, texto = `¡Juega a «${titulo}»! Lo he creado con Orquestador:`): Promise<"compartido" | "copiado"> {
   try {
     if (Capacitor.isNativePlatform()) {
       const { Share } = await import("@capacitor/share");

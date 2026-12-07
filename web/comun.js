@@ -13,6 +13,13 @@
     '<a href="borrar-cuenta.html">Borrar mi cuenta</a>' + (correo ? '<a href="mailto:' + correo + '">' + correo + "</a>" : "") +
     "<span>© " + new Date().getFullYear() + " Orquestador</span>";
   document.body.append(pie);
+  // Invitación (?invita=CODIGO): se lleva a todos los enlaces a la app para que el regalo no se pierda por el camino.
+  var inv = new URLSearchParams(location.search).get("invita");
+  try { if (inv && /^[A-Za-z2-9]{7}$/.test(inv)) sessionStorage.setItem("orq-invita", inv); else inv = sessionStorage.getItem("orq-invita"); } catch (e) {}
+  if (inv) document.querySelectorAll('a[href*="app/"]').forEach(function (a) {
+    var h = a.getAttribute("href");
+    a.setAttribute("href", h + (h.indexOf("?") >= 0 ? "&" : "?") + "invita=" + encodeURIComponent(inv));
+  });
   var resp = c.responsable && c.responsable.indexOf("__") !== 0 ? c.responsable : "";
   document.querySelectorAll("[data-responsable]").forEach(function (el) { if (resp) el.textContent = resp; });
   document.querySelectorAll("[data-correo]").forEach(function (el) {

@@ -1460,7 +1460,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     enlace.addEventListener("click", () => {
       enlace.disabled = true;
       void app.api.enlaceRegalo(p.id).then(async (r) => {
-        if (r.url) aviso((await compartirEnlace(r.url, `Un regalo para ${para.value.trim()}`)) === "copiado" ? "Enlace copiado: mándaselo" : "¡Enviado!");
+        if (r.url) aviso((await compartirEnlace(r.url, p.titulo, `Te he hecho un juego de regalo, ${para.value.trim()}: «${p.titulo}». Ábrelo aquí:`)) === "copiado" ? "Enlace copiado: mándaselo" : "¡Enviado!");
         else aviso("Enlace listo");
       }).catch((e) => aviso(mensajeError(e, "No se pudo crear el enlace.")))
         .finally(() => { enlace.disabled = !p.files?.web; });
@@ -1841,7 +1841,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       if (valido()) { try { localStorage.setItem(clave, enlace.value.trim()); } catch { /* sin almacenamiento */ } }
     });
     compartirBtn.addEventListener("click", async () => {
-      const r = await compartirEnlace(enlace.value.trim(), `Prueba «${p.titulo}» antes que nadie`);
+      const r = await compartirEnlace(enlace.value.trim(), p.titulo, `¿Me ayudas a probar «${p.titulo}» antes que nadie? Entra aquí:`);
       if (r === "copiado") aviso("Enlace copiado: pégalo en WhatsApp o donde quieras");
     });
     refrescar();

@@ -73,11 +73,11 @@ export function vistaTuercas(app: App): VistaHecha {
     const sec = h("section", { class: "sheet" }, h("div", { class: "sheet-head" }, h("h2", {}, "Invita a tus amigos")), cuerpo);
     void app.api.miInvitacion().then((inv: Invitacion) => {
       const web = (import.meta.env.VITE_WEB as string | undefined)?.replace(/\/$/, "");
-      const texto = `Crea tus propios juegos con Orquestador. Entra con mi código ${inv.codigo} y ganamos ${inv.por_amigo} tuercas cada uno.`;
+      const texto = `Crea webs, apps, juegos, canciones y vídeos con IA en Orquestador. Entra con mi código ${inv.codigo} y ganamos ${inv.por_amigo} tuercas cada uno:`;
       const compartirB = h("button", { class: "btn btn-line btn-small", type: "button" }, "Compartir mi código");
       compartirB.addEventListener("click", async () => {
         const url = web ? `${web}/?invita=${inv.codigo}` : "";
-        if (url) aviso((await compartirEnlace(url, texto)) === "copiado" ? "Enlace copiado" : "¡Compartido!");
+        if (url) aviso((await compartirEnlace(url, "Orquestador", texto)) === "copiado" ? "Enlace copiado" : "¡Compartido!");
         else {
           try { await navigator.clipboard.writeText(texto); aviso("Texto copiado"); } catch { aviso(inv.codigo); }
         }
