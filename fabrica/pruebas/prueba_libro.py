@@ -129,6 +129,18 @@ def main() -> int:
 		check("vídeo-cuento 1920x1080", r.stdout.strip().startswith("1920,1080"), r.stdout)
 		ficha = json.loads(Path(inf["ficha"]).read_text(encoding="utf-8"))
 		check("ficha con autor, palabras clave y aviso de IA", ficha["autor"] == "Daniel" and len(ficha["palabras_clave"]) == 7 and ficha["hecho_con_ia"])
+		## Cambios (7 dic): fuente -> texto de una página a mano y otra ilustración; se vuelve a montar (con narración).
+		otro = Path(d) / "otro"
+		c2 = el.cargar_fuente(inf["fuente"], otro / "trabajo")
+		check("fuente del cuento con imágenes", c2["titulo"] == CUENTO["titulo"] and (otro / "trabajo" / "pagina_00.png").exists()
+			and (otro / "trabajo" / "personaje_0.png").exists())
+		c3, hecho = el.ajustar(c2, otro / "trabajo", {"textos": [{"i": 0, "texto": "Había una vez una nube nueva."}],
+			"ilustracion": {"i": 1, "instruccion": "al atardecer"}}, {"dibujar": dibujar, "editar": editar}, llm.Gasto())
+		check("ajustar: texto y otra ilustración", c3["paginas"][0]["texto"] == "Había una vez una nube nueva." and len(hecho) == 2, str(hecho))
+		transcriptor_nuevo = lambda ruta, idioma: {"texto": c3["paginas"][int(ruta.stem.split("_")[1])]["texto"]}  # noqa: E731
+		inf2 = el.montar(c3, otro / "trabajo", otro, {"hablar": lambda t, v, i: tono(len(t.split()) / 2.6), "transcriptor": transcriptor_nuevo, "musicar": None})
+		check("cuento rehecho con el texto nuevo y narración", "Había una vez una nube nueva." in Path(inf2["texto"]).read_text(encoding="utf-8")
+			and inf2.get("audio") is not None)
 		import shutil
 		for k in ("pdf", "pdf_imprenta", "portada", "epub", "cubierta_imprenta"):
 			shutil.copy(inf[k], f"/tmp/claude-0/prueba_{Path(inf[k]).name}")

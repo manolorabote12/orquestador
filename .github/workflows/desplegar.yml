@@ -60,6 +60,17 @@ jobs:
         run: |
           pip install -q jsonschema
           python fabrica/pruebas/prueba_esquemas.py
+      # 7 dic: un archivo del libro acabó subiéndose en el cuento (lo habría roto). Antes de desplegar, libro, cuento y
+      # cómic pasan por el trabajador de punta a punta (sin IA ni GPU), también sus cambios desde la app.
+      - name: Creaciones de punta a punta (libro, cuento y cómic)
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          pip install -q pillow numpy reportlab pypdf
+          cd fabrica
+          python pruebas/prueba_obra.py
+          python pruebas/prueba_comic.py
+          python pruebas/prueba_comic_largo.py
+          python pruebas/prueba_atender_creaciones.py
 
   imagenes:
     needs: comprobar

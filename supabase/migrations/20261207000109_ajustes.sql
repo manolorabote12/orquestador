@@ -26,8 +26,8 @@ begin
   select * into v_proj from public.projects where id = p_project and user_id = v_user for update;
   if not found then raise exception 'project_not_found'; end if;
   v_formato := coalesce(v_proj.spec ->> 'formato', v_proj.files ->> 'formato');
-  -- Formatos con cambios en la fábrica (se añaden según se hacen): libro y cómic.
-  if v_formato not in ('obra', 'comic') then raise exception 'unknown_kind'; end if;
+  -- Formatos con cambios en la fábrica (se añaden según se hacen): libro, cómic y cuento.
+  if v_formato not in ('obra', 'comic', 'libro') then raise exception 'unknown_kind'; end if;
   if exists (select 1 from public.jobs where project_id = p_project and status in ('queued', 'running')) then
     raise exception 'project_busy';
   end if;

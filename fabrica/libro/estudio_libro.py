@@ -596,6 +596,17 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	_, informe = ilustrar(c, trabajo, motores, avisar, semilla)
 	repetidas = sum(1 for x in informe if x.get("nota") is not None and float(x["nota"]) < NOTA_IMAGEN)
 	avisar("arte", "ok", f"{len(informe)} ilustraciones" + (f" ({repetidas} no convencen del todo al revisor)" if repetidas else ""))
+	inf = montar(c, trabajo, carpeta, motores, avisar, semilla, con_voz)
+	inf.update(ilustraciones=informe, usd=gasto.usd, critica=c.get("critica"))
+	return inf
+
+
+# ------------------------------------------------------------------ montaje y cambios (7 dic)
+
+def montar(c: dict, trabajo: Path, carpeta: Path, motores: dict, avisar=lambda paso, estado, mensaje, **k: None, semilla: int = 777,
+		con_voz: bool = True) -> dict:
+	"""Con el cuento y sus ilustraciones (trabajo/portada.png, pagina_NN.png): PDF, imprenta, EPUB, narración y ficha."""
+	(carpeta / "cuento.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
 	avisar("libro", "inicio", "Maquetando: PDF, versión para imprenta y EPUB")
 	pdf = carpeta / "cuento.pdf"
 	n_pdf = maquetar_pdf(c, trabajo, pdf, imprimir=False)
@@ -620,8 +631,82 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	(carpeta / "texto.txt").write_text(c["titulo"] + "\n\n" + "\n\n".join(str(p["texto"]) for p in c["paginas"]) + "\n", encoding="utf-8")
 	avisar("libro", "ok", "Cuento listo")
 	return {"ok": True, "titulo": c["titulo"], "resumen": c.get("sinopsis", ""), "pdf": pdf, "pdf_imprenta": pdf_imp, "cubierta_imprenta": cubierta["pdf"], "epub": libro_epub,
-		"portada": tapa, "ficha": carpeta / "ficha.json", "texto": carpeta / "texto.txt", "paginas": n_pdf, "ilustraciones": informe,
-		"video": extra.get("video"), "audio": extra.get("audio"), "usd": gasto.usd, "critica": c.get("critica")}
+		"portada": tapa, "ficha": carpeta / "ficha.json", "texto": carpeta / "texto.txt", "paginas": n_pdf,
+		"video": extra.get("video"), "audio": extra.get("audio"), "cuento": carpeta / "cuento.json",
+		"fuente": guardar_fuente(c, trabajo, carpeta / "fuente.zip")}
+
+
+_IMAGEN = re.compile(r"^(portada|pagina_\d\d|personaje_\d+)\.(png|webp)$")
+
+
+def guardar_fuente(c: dict, trabajo: Path, destino: Path) -> Path:
+	"""El cuento y sus ilustraciones sin texto (en WEBP): para cambiarlo después sin volver a hacerlo entero."""
+	from PIL import Image
+	with zipfile.ZipFile(destino, "w", zipfile.ZIP_STORED) as z:
+		z.writestr("cuento.json", json.dumps(c, ensure_ascii=False))
+		for f in sorted(trabajo.glob("*.png")):
+			if _IMAGEN.match(f.name):
+				b = io.BytesIO()
+				Image.open(f).convert("RGB").save(b, "WEBP", quality=90, method=4)
+				z.writestr(f"trabajo/{f.stem}.webp", b.getvalue())
+	return destino
+
+
+def cargar_fuente(zip_: Path, trabajo: Path) -> dict:
+	from PIL import Image
+	trabajo.mkdir(parents=True, exist_ok=True)
+	with zipfile.ZipFile(zip_) as z:
+		c = json.loads(z.read("cuento.json"))
+		for n in z.namelist():
+			m = _IMAGEN.match(n[8:]) if n.startswith("trabajo/") else None
+			if m:
+				Image.open(io.BytesIO(z.read(n))).convert("RGB").save(trabajo / f"{m.group(1)}.png")
+	return c
+
+
+def ajustar(c: dict, trabajo: Path, ajuste: dict, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje, **k: None,
+		semilla: int = 777) -> tuple[dict, list[str]]:
+	"""Un cambio sobre un cuento hecho. ajuste = {"datos": {titulo, sinopsis, autor}, "textos": [{"i", "texto"}]  <- a mano;
+	"ilustracion": {"i" (o -1 para la portada), "instruccion"}  <- otra ilustración con IA, con el mismo personaje}."""
+	c = json.loads(json.dumps(c))
+	hecho: list[str] = []
+	for k, v in (ajuste.get("datos") or {}).items():
+		if k in ("titulo", "sinopsis", "autor") and isinstance(v, str) and v.strip() and v.strip() != c.get(k):
+			c[k] = v.strip()[:60 if k != "sinopsis" else 1500]
+			hecho.append({"titulo": "Título cambiado", "sinopsis": "Sinopsis cambiada", "autor": "Autor cambiado"}[k])
+	for t in ajuste.get("textos") or []:
+		i = int(t.get("i", -1))
+		if 0 <= i < len(c["paginas"]) and isinstance(t.get("texto"), str) and t["texto"].strip():
+			c["paginas"][i]["texto"] = t["texto"].strip()[:600]
+			hecho.append(f"Texto de la página {i + 1}")
+	il = ajuste.get("ilustracion") or {}
+	if il.get("instruccion"):
+		i = int(il.get("i", -1))
+		if i >= len(c["paginas"]):
+			raise ValueError("esa página no existe")
+		pedido = str(il["instruccion"])[:400]
+		if i < 0:
+			nombre, base, quienes = "portada", c["portada"], [c["personajes"][0]["nombre"]]
+		else:
+			nombre, base, quienes = f"pagina_{i:02d}", c["paginas"][i]["ilustracion"], list(c["paginas"][i].get("personajes") or [])
+		avisar("arte", "inicio", "Vuelvo a pintar la portada" if i < 0 else f"Vuelvo a pintar la página {i + 1}")
+		ilustracion = f"{base}. Change requested by the author (follow it): {pedido}"
+		if i >= 0:
+			c["paginas"][i]["ilustracion"] = ilustracion
+		from PIL import Image
+		k = next((n for n, p in enumerate(c["personajes"]) if quienes and p["nombre"].strip().lower() == str(quienes[0]).strip().lower()), None)
+		ficha = trabajo / f"personaje_{k}.png" if k is not None else None
+		prompt = prompt_pagina(c, ilustracion, quienes)
+		s = semilla + 4241 + max(i, 0)
+		img = (motores["editar"](Image.open(ficha), f"cuento_ajuste_{s}_{ficha.name}", prompt, s) if ficha and ficha.exists()
+			else motores["dibujar"](prompt, LADO, LADO, s))
+		img.convert("RGB").save(trabajo / f"{nombre}.png")
+		try:
+			avisar("arte", "info", "Portada nueva" if i < 0 else f"Página {i + 1}, nueva", foto=trabajo / f"{nombre}.png")
+		except TypeError:
+			pass
+		hecho.append("Portada nueva" if i < 0 else f"Ilustración de la página {i + 1} nueva")
+	return c, hecho
 
 
 # ------------------------------------------------------------------ motores de verdad (RunPod)

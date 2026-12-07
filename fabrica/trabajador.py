@@ -1319,8 +1319,21 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		motores = el.motores_runpod(cli, voz, gasto)
 		if voz is None:
 			motores.pop("hablar", None)
-		inf = el.crear(idea, entrevista, tmp / "libro", motores, gasto, avisar=vivo.avisar,
-			semilla=abs(hash(job)) % 90000, con_voz=voz is not None, autor=autor)
+		previos = trabajo.get("project_files") or {}
+		if detalle.get("ajuste") and trabajo.get("project_id"):
+			## Cambios sobre un cuento hecho (7 dic): textos a mano u otra ilustración con IA; se vuelve a narrar y montar.
+			if not previos.get("fuente"):
+				raise ValueError("Este cuento es de antes de poder cambiarlo por partes: pide un cambio completo")
+			trabajo_dir = tmp / "libro" / "trabajo"
+			c = el.cargar_fuente(sb.bajar(previos["fuente"], tmp / "fuente.zip"), trabajo_dir)
+			c, hecho = el.ajustar(c, trabajo_dir, detalle["ajuste"], motores, gasto, avisar=vivo.avisar, semilla=abs(hash(job)) % 90000)
+			if not hecho:
+				raise ValueError("No había nada que cambiar")
+			cadena.evento("diseno", "ok", " · ".join(hecho)[:200])
+			inf = el.montar(c, trabajo_dir, tmp / "libro", motores, vivo.avisar, abs(hash(job)) % 90000, con_voz=voz is not None and bool(previos.get("audio")))
+		else:
+			inf = el.crear(idea, entrevista, tmp / "libro", motores, gasto, avisar=vivo.avisar,
+				semilla=abs(hash(job)) % 90000, con_voz=voz is not None, autor=autor)
 		titulo = str(inf["titulo"])[:60]
 		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu libro...")
@@ -1329,7 +1342,7 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			"cubierta_imprenta": sb.subir(f"{destino}/cubierta_imprenta.pdf", inf["cubierta_imprenta"]),
 			"epub": sb.subir(f"{destino}/cuento.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
 			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"]),
-			"fuente": sb.subir(f"{destino}/fuente.zip", inf["fuente"]), "capitulos_libro": sb.subir(f"{destino}/capitulos.json", inf["capitulos"])}
+			"fuente": sb.subir(f"{destino}/fuente.zip", inf["fuente"]), "cuento_json": sb.subir(f"{destino}/cuento.json", inf["cuento"])}
 		if inf.get("audio"):
 			archivos["audio"] = sb.subir(f"{destino}/audiolibro.mp3", inf["audio"])
 		if inf.get("video"):
@@ -1675,7 +1688,8 @@ def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 			"pdf": sb.subir(f"{destino}/libro.pdf", inf["pdf"]), "pdf_imprenta": sb.subir(f"{destino}/libro.pdf", inf["pdf_imprenta"]),
 			"cubierta_imprenta": sb.subir(f"{destino}/cubierta_imprenta.pdf", inf["cubierta_imprenta"]),
 			"epub": sb.subir(f"{destino}/libro.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
-			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"])}
+			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"]),
+			"fuente": sb.subir(f"{destino}/fuente.zip", inf["fuente"]), "capitulos_libro": sb.subir(f"{destino}/capitulos.json", inf["capitulos"])}
 		from PIL import Image
 		ico = tmp / "icono.png"
 		Image.open(tmp / "obra" / "trabajo" / "portada.png").convert("RGB").resize((512, 512)).save(ico)
