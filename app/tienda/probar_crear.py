@@ -243,12 +243,51 @@ def main() -> int:
 				fallos.append(f"el cómic enseña {pg.locator('.comic-pagina').count()} páginas (esperaba 4)")
 			if not pg.locator(".crear-resultado button", has_text="CBZ").count():
 				fallos.append("el cómic no ofrece el CBZ")
+			## Libro largo: el precio sube con la extensión (7 dic)
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(0).click()
+			pg.wait_for_timeout(1200)
+			pg.locator("button.fmt[data-fmt=obra]").click()
+			pg.locator(".crear-composer textarea").first.fill("Una novela corta de misterio en un pueblo de la Alpujarra con una farmacéutica que recibe cartas")
+			for q in ("Novela", "Adultos", "Emocionante", "Corto (3-6 capítulos)", "Español"):
+				pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			corto = pg.locator(".crear-composer .btn-brass .price").first.inner_text().strip()
+			pg.locator(".crear-composer button.chip", has_text="Largo (10-16 capítulos)").first.click()
+			pg.wait_for_timeout(200)
+			largo = pg.locator(".crear-composer .btn-brass .price").first.inner_text().strip()
+			if (corto, largo) != ("120", "450"):
+				fallos.append(f"el libro no cambia de precio con la extensión: corto {corto}, largo {largo}")
+			antes = pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas")
+			pg.locator(".crear-composer .btn-brass").click()
+			pg.locator(".crear-resultado .libro-caja").wait_for(timeout=30000)
+			despues = pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas")
+			if antes - despues != 450:
+				fallos.append(f"el libro largo cobró {antes - despues} tuercas (esperaba 450)")
 			## Mis creaciones
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
 			pg.wait_for_timeout(1200)
 			pg.screenshot(path=str(sal / "8_creaciones.png"), full_page=True)
-			if pg.locator(".creacion-card").count() < 7:
-				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 7)")
+			if pg.locator(".creacion-card").count() < 8:
+				fallos.append(f"Mis creaciones enseña {pg.locator('.creacion-card').count()} creaciones (esperaba 8)")
+			## Cambiar el libro: un capítulo a mano (gratis) y otro con IA
+			pg.locator(".creacion-card", has_text="farera").first.click()
+			pg.locator(".editar-libro .editar-texto").wait_for(timeout=10000)
+			pg.locator(".editar-libro .editar-texto").fill("Texto nuevo del primer capítulo, escrito a mano por la autora. " * 20)
+			t0 = pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas")
+			pg.locator(".editar-libro button", has_text="Guardar").click()
+			pg.locator(".editar-libro .status.ok").wait_for(timeout=15000)
+			pg.locator(".editar-libro .editar-cap").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "13_editar_libro.png"))
+			if pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas") != t0:
+				fallos.append("editar un capítulo a mano ha cobrado tuercas")
+			pg.locator(".editar-libro .com-pestana", has_text="Pídelo").click()
+			pg.locator(".editar-libro textarea[maxlength='800']").fill("Más diálogo entre Marta y su hermano")
+			pg.locator(".editar-libro button", has_text="Reescribir").click()
+			pg.wait_for_timeout(3500)
+			pg.screenshot(path=str(sal / "14_reescribir.png"))
+			if t0 - pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas") != 25:
+				fallos.append("reescribir un capítulo no cobró 25 tuercas")
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
+			pg.wait_for_timeout(1200)
 			## Piloto de marketing del cuento: plan de 14 días
 			pg.locator(".creacion-card", has_text="Lía").first.click()
 			pg.wait_for_timeout(800)

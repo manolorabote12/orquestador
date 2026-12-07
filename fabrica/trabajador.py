@@ -1328,7 +1328,8 @@ def atender_libro(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			"pdf": sb.subir(f"{destino}/cuento.pdf", inf["pdf"]), "pdf_imprenta": sb.subir(f"{destino}/cuento_imprenta.pdf", inf["pdf_imprenta"]),
 			"cubierta_imprenta": sb.subir(f"{destino}/cubierta_imprenta.pdf", inf["cubierta_imprenta"]),
 			"epub": sb.subir(f"{destino}/cuento.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
-			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"])}
+			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]), "texto": sb.subir(f"{destino}/texto.txt", inf["texto"]),
+			"fuente": sb.subir(f"{destino}/fuente.zip", inf["fuente"]), "capitulos_libro": sb.subir(f"{destino}/capitulos.json", inf["capitulos"])}
 		if inf.get("audio"):
 			archivos["audio"] = sb.subir(f"{destino}/audiolibro.mp3", inf["audio"])
 		if inf.get("video"):
@@ -1577,6 +1578,40 @@ def _cerrar_fallo(sb: Supabase, job: str, e: Exception, usd: float) -> None:
 		print(f"[trabajador] no se pudo cerrar el trabajo {job}: {e2}", flush=True)
 
 
+def _fuente_obra(sb: "Supabase", trabajo: dict, trabajo_dir: Path, tmp: Path, eo) -> tuple[dict, list[str]]:
+	"""Plan, textos e imágenes de un libro ya entregado. Los de antes del 7 dic no guardaban la fuente: se rehace del
+	texto completo, con los títulos de los capítulos que la fábrica enseñó en vivo, y la portada de su miniatura."""
+	from PIL import Image
+	f = trabajo.get("project_files") or {}
+	if f.get("fuente"):
+		return eo.cargar_fuente(sb.bajar(f["fuente"], tmp / "fuente.zip"), trabajo_dir)
+	if not f.get("texto"):
+		raise ValueError("Este libro no se puede cambiar: falta su texto")
+	texto = sb.bajar(f["texto"], tmp / "texto.txt").read_text(encoding="utf-8")
+	ficha = json.loads(sb.bajar(f["ficha_libro"], tmp / "ficha.json").read_text(encoding="utf-8")) if f.get("ficha_libro") else {}
+	base = "/".join(str(f.get("pdf") or f["texto"]).split("/")[:2])
+	titulos: list[str] = []
+	portada = None
+	for o in sb.listar(f"{base}/vivo/"):
+		nombre = str(o.get("name") or "")
+		if nombre.endswith(".jpg") and portada is None:
+			portada = sb.bajar(f"{base}/vivo/{nombre}", tmp / "portada_vivo.jpg")
+		if not nombre.endswith(".txt"):
+			continue
+		t = sb.bajar(f"{base}/vivo/{nombre}", tmp / f"vivo_{nombre}").read_text(encoding="utf-8")
+		primera = t.split("\n", 1)[0].strip()
+		if primera and len(t) > 400 and f"\n{primera}\n" in texto and primera not in titulos:
+			titulos.append(primera)
+	titulos.sort(key=lambda x: texto.find(f"\n{x}\n"))
+	if not titulos:
+		raise ValueError("Este libro no se puede cambiar: no encuentro sus capítulos")
+	p, textos = eo.fuente_de_texto(texto, titulos, ficha)
+	trabajo_dir.mkdir(parents=True, exist_ok=True)
+	img = Image.open(portada) if portada else Image.open(sb.bajar(f["icono"], tmp / "icono.png"))
+	img.convert("RGB").resize((eo.el.LADO, eo.el.LADO), Image.LANCZOS).save(trabajo_dir / "portada.png")
+	return p, textos
+
+
 def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	"""Libro de cualquier tipo (5 dic): novela, relato, poesía, guía, recetas, memorias... plan con editor, capítulo a
 	capítulo, portada (y una ilustración por capítulo si conviene), PDF 6 x 9" con índice, cubierta de imprenta y EPUB."""
@@ -1602,8 +1637,21 @@ def atender_obra(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 			cli.timeout = 900.0
 		from video import estudio_video as ev
 		dibujar = ev.motores_runpod(cli, None, gasto)["dibujar"]
-		inf = eo.crear(idea, entrevista, tmp / "obra", {"dibujar": dibujar}, gasto, avisar=vivo.avisar, preguntar=vivo.preguntar,
-			semilla=abs(hash(job)) % 90000, autor=autor)
+		if detalle.get("ajuste") and trabajo.get("project_id"):
+			## Cambios sobre un libro hecho (7 dic): a mano (sin IA) o una parte con IA; sale como versión nueva.
+			trabajo_dir = tmp / "obra" / "trabajo"
+			p, textos = _fuente_obra(sb, trabajo, trabajo_dir, tmp, eo)
+			p, textos, hecho = eo.ajustar(p, textos, trabajo_dir, detalle["ajuste"], {"dibujar": dibujar}, gasto, avisar=vivo.avisar,
+				semilla=abs(hash(job)) % 90000)
+			if not hecho:
+				raise ValueError("No había nada que cambiar")
+			cadena.evento("diseno", "ok", " · ".join(hecho)[:200])
+			inf = eo.montar(p, textos, trabajo_dir, tmp / "obra", vivo.avisar)
+		else:
+			inf = None
+		if inf is None:
+			inf = eo.crear(idea, entrevista, tmp / "obra", {"dibujar": dibujar}, gasto, avisar=vivo.avisar, preguntar=vivo.preguntar,
+				semilla=abs(hash(job)) % 90000, autor=autor)
 		titulo = str(inf["titulo"])[:70]
 		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu libro...")
@@ -1946,7 +1994,10 @@ def gpu_lista(opciones: argparse.Namespace) -> str:
 def _atender_con_topes(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	detalle = trabajo.get("detail") or {}
 	modo = "videoclip" if trabajo.get("kind") == "creacion_videoclip" else str(detalle.get("modo") or "")
-	if modo in CON_GPU and not detalle.get("retoque") and not os.environ.get("ORQ_SIN_COMPROBAR_GPU"):
+	## Retoques y cambios a mano no dibujan: no hace falta el servidor de imágenes.
+	sin_gpu = bool(detalle.get("retoque")) or (isinstance(detalle.get("ajuste"), dict) and not any(
+		(detalle["ajuste"].get(k) or {}).get("instruccion") for k in ("portada", "imagen", "ilustracion")))
+	if modo in CON_GPU and not sin_gpu and not os.environ.get("ORQ_SIN_COMPROBAR_GPU"):
 		problema = gpu_lista(opciones)
 		if problema:
 			print(f"[trabajador] {trabajo['job_id']}: no se empieza, {problema}", flush=True)

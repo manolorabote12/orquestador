@@ -7,7 +7,7 @@ import type { ItemGaleria, MiGaleria } from "./galeria";
 import type { MovimientoTuercas, PuestoReto, RetoSemana } from "./api";
 import type { PerfilCreador } from "./creador";
 import type { Opiniones } from "./api";
-import type { EstadoFlujo, Formato, PruebaFlujo } from "./api";
+import type { Ajuste, EstadoFlujo, Formato, PruebaFlujo } from "./api";
 import type { AdmobIds, EstadoCharla, EventoJuego, Gancho, InformeAb, Invitacion, Resena, FilaLiga, Ingresos, FilaMarcador, JuegoEscaparate, MisGanancias, Backend, CuentaApple, EstadoTienda, ModoYoutube, CampanaLz, CuentaPlay, Entrada, MiCampanaLz, PromoCreacion, PanelLz, PruebaLz, EstadoPlay, Evento, Marketing, Propuesta, Proyecto, Publicar, Resultado, Trabajo } from "./api";
 import guiaPlay from "./demo/guia_play.json";
 import nivelesDemo from "./demo/niveles.json";
@@ -638,7 +638,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220, creacion_carrusel: 60, creacion_marca: 60, creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320, creacion_podcast_medio: 150, creacion_podcast_largo: 220 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220, creacion_carrusel: 60, creacion_marca: 60, creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320, creacion_podcast_medio: 150, creacion_podcast_largo: 220, creacion_ajuste: 0, creacion_ajuste_texto: 25, creacion_ajuste_imagen: 10 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
@@ -814,7 +814,7 @@ export class Demo implements Backend {
         transcripcion: "demo/podcast/transcripcion.txt", notas: "demo/podcast/notas.md", capitulos: DEMO_CAPITULOS, resumen: RESUMEN_CREACION[formato] }
       : formato === "obra"
       ? { formato, capturas: [], pdf: "demo/obra/libro.pdf", pdf_imprenta: "demo/obra/libro.pdf", cubierta_imprenta: "demo/obra/cubierta_imprenta.pdf",
-        epub: "demo/obra/libro.epub", portada: "demo/obra/portada.jpg", texto: "demo/obra/texto.txt", paginas: 10, palabras: 1788, tipo_libro: "relato",
+        epub: "demo/obra/libro.epub", portada: "demo/obra/portada.jpg", texto: "demo/obra/texto.txt", capitulos_libro: "demo/obra/capitulos.json", paginas: 10, palabras: 1788, tipo_libro: "relato",
         resumen: RESUMEN_CREACION[formato] }
       : formato === "arte"
       ? { formato, capturas: [], variantes: [1, 2, 3, 4].map((i) => `demo/arte/variante_${i}.jpg`), impresion: "demo/arte/variante_1.jpg", papel: "A3",
@@ -1925,6 +1925,36 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
     return { job_id: t.id, credits: this.s.tuercas };
   }
 
+  async ajustar(proyectoId: string, ajuste: Ajuste) {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (p?.files?.formato !== "obra") throw new ErrorApp("Esta creación aún no se puede cambiar así.");
+    const pr = await this.precios();
+    const coste = ajuste.reescribir?.instruccion ? pr.creacion_ajuste_texto ?? 25 : ajuste.portada?.instruccion ? pr.creacion_ajuste_imagen ?? 10 : 0;
+    if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
+    this.s.tuercas -= coste;
+    const hecho = [...(ajuste.textos ?? []).map((c) => `Capítulo ${c.i + 1} editado a mano`),
+      ...(ajuste.reescribir ? [`Capítulo ${ajuste.reescribir.i + 1} reescrito`] : []), ...(ajuste.portada ? ["Portada nueva"] : []),
+      ...(ajuste.datos && Object.keys(ajuste.datos).length ? ["Datos del libro cambiados"] : [])];
+    const t = this.nuevoCambio("game", proyectoId, "Cambios en la app");
+    void (async () => {
+      await espera(300);
+      t.status = "running";
+      for (const [paso, seg, msg] of [["diseno", 0.8, hecho.join(" · ") || "Listo para cambiarlo desde la app"], ["libro", 0.8, "Maquetando: PDF, cubierta para imprenta y EPUB"], ["subida", 0.5, "Guardado"]] as const) {
+        await espera(seg * 1000);
+        t.progress = [...t.progress, { paso, estado: "ok", mensaje: msg, t: Date.now() / 1000 }];
+        this.avisar(t);
+      }
+      p.version += 1;
+      p.files = { ...p.files! };
+      p.versiones.push({ version: p.version, prompt: "Cambios en la app", created_at: new Date().toISOString(), files: p.files, titulo: p.titulo });
+      t.status = "done";
+      t.result = p.files;
+      this.guardar();
+      this.avisar(t);
+    })();
+    return { job_id: t.id, credits: this.s.tuercas };
+  }
+
   async cambiarCreacion(proyectoId: string, instruccion: string) {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
     if (!p?.files?.formato || p.files.formato === "flujo") throw new ErrorApp("Esta creación no admite cambios.");
@@ -2127,7 +2157,7 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
     if (/^demo\/pc\/juego-(windows|linux|web)\.zip$/.test(ruta)) return ruta;
     if (/^demo\/android\/app\.(aab|apk)$/.test(ruta)) return ruta;
     if (/^demo\/comic\/[a-z_0-9]+\.(jpg|pdf|epub)$/.test(ruta)) return ruta;
-    if (/^demo\/(obra|arte|podcast)\/[a-z_0-9]+\.(jpg|pdf|epub|txt|md|mp3|mp4)$/.test(ruta)) return ruta;
+    if (/^demo\/(obra|arte|podcast)\/[a-z_0-9]+\.(jpg|pdf|epub|txt|md|mp3|mp4|json)$/.test(ruta)) return ruta;
     if (ruta === "demo/videoclip.mp4") return ruta;
     if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|ficha_libro\.json|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];

@@ -102,6 +102,23 @@ def main() -> int:
 				ver.mkdir(parents=True, exist_ok=True)
 				for k in ("pdf", "cubierta_imprenta", "epub"):
 					(ver / f"{nombre}_{Path(r[k]).name}").write_bytes(Path(r[k]).read_bytes())
+		## Cambios (7 dic): fuente guardada -> editar un capítulo a mano, otra portada y volver a maquetar.
+		r = eo.crear("prueba", {}, d / "base", {"dibujar": dibujar}, llm.Gasto(), plan=dict(RELATO, extension="corto"), textos=[PARRAFO * 30] * 3)
+		p2, t2 = eo.cargar_fuente(r["fuente"], d / "otra" / "trabajo")
+		if len(t2) != 3 or p2["titulo"] != RELATO["titulo"] or not (d / "otra" / "trabajo" / "portada.png").exists():
+			fallos.append("la fuente no guarda plan, textos o portada")
+		p3, t3, hecho = eo.ajustar(p2, t2, d / "otra" / "trabajo", {"textos": [{"i": 1, "titulo": "Capítulo nuevo", "texto": "Texto cambiado a mano. " * 200}],
+			"datos": {"titulo": "Otro título"}, "portada": {"instruccion": "más oscura"}}, {"dibujar": dibujar}, llm.Gasto())
+		if t3[1].split(".")[0] != "Texto cambiado a mano" or p3["capitulos"][1]["titulo"] != "Capítulo nuevo" or p3["titulo"] != "Otro título" or len(hecho) != 3:
+			fallos.append(f"ajustar no aplicó los cambios: {hecho}")
+		r2 = eo.montar(p3, t3, d / "otra" / "trabajo", d / "otra")
+		if "Capítulo nuevo" not in Path(r2["texto"]).read_text(encoding="utf-8"):
+			fallos.append("el libro rehecho no lleva el capítulo editado")
+		## Libros de antes de guardar la fuente: del texto completo y los títulos.
+		txt = Path(r["texto"]).read_text(encoding="utf-8")
+		p4, t4 = eo.fuente_de_texto(txt, [c["titulo"] for c in RELATO["capitulos"]], {"titulo": RELATO["titulo"]})
+		if len(t4) != 3 or t4[0].strip()[:40] != (PARRAFO * 30).strip()[:40]:
+			fallos.append("no se reconstruye un libro viejo desde su texto")
 	print("\n".join(fallos) or "TODO BIEN")
 	return 1 if fallos else 0
 

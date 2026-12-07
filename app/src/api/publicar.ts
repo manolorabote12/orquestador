@@ -5,6 +5,15 @@ import type { Conexion } from "./conexion";
 import { errorTienda, validarTiendaJuego, type TiendaJuego } from "./compras-juego";
 
 /** Texto para publicar en un idioma (lo escribe la IA). */
+/** Cambios sobre una creación (queue_ajuste, migración 109). */
+export interface Ajuste {
+  preparar?: boolean;
+  datos?: { titulo?: string; subtitulo?: string; autor?: string; sinopsis?: string };
+  textos?: { i: number; titulo?: string; texto?: string }[];
+  reescribir?: { i: number; instruccion: string };
+  portada?: { instruccion: string };
+}
+
 export interface Publicacion {
   titulo: string;
   texto: string;
@@ -138,6 +147,8 @@ export interface ApiPublicar {
   cambiarCreacion(proyectoId: string, instruccion: string): Promise<{ job_id: string; credits: number }>;
   /** Retoques a mano de una web o app (gratis, sin IA): textos cambiados y fotos nuevas. Sale una versión nueva. */
   retocar(proyectoId: string, textos: { de: string; a: string }[], fotos: { ruta: string; archivo: Blob }[]): Promise<{ job_id: string; credits: number }>;
+  /** Cambios sobre una creación hecha (7 dic): a mano (gratis) o una parte con IA (reescribir, otra portada). Versión nueva. */
+  ajustar(proyectoId: string, ajuste: Ajuste): Promise<{ job_id: string; credits: number }>;
   /** App para Google Play (TWA): encarga el .aab a la fábrica. */
   appAndroid(proyectoId: string): Promise<{ job_id: string; credits: number }>;
   /** Guarda la huella SHA-256 de la llave de firma de Play (Play Console → Integridad de la app). */
@@ -245,6 +256,19 @@ export function supaPublicar(con: Conexion): ApiPublicar {
       const r = await con.invocar<{ job_id: string; credits: number }>("retoque", { project_id: proyectoId, textos, fotos: subidas },
         "No se pudieron guardar los retoques.");
       return { job_id: r.job_id, credits: r.credits };
+    },
+
+    async ajustar(proyectoId: string, ajuste: Ajuste) {
+      const { data, error } = await con.sb.rpc("queue_ajuste", { p_project: proyectoId, p_ajuste: ajuste });
+      if (error) {
+        const m = error.message;
+        throw new ErrorApp(m.includes("insufficient_credits") ? "No tienes tuercas suficientes."
+          : m.includes("project_busy") ? "Ya se está haciendo un cambio: espera a que termine."
+          : m.includes("daily_limit") ? "Has llegado al máximo de cambios de hoy. Mañana más."
+          : m.includes("bad_idea") ? "No has cambiado nada todavía." : "No se pudo guardar el cambio.");
+      }
+      const fila = (Array.isArray(data) ? data[0] : data) as { job_id: string; credits_left: number };
+      return { job_id: fila.job_id, credits: fila.credits_left };
     },
 
     async cambiarCreacion(proyectoId: string, instruccion: string) {

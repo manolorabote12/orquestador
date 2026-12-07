@@ -96,6 +96,8 @@ export interface Resultado {
   epub?: string;
   ficha_libro?: string;
   texto?: string;
+  /** Libro (7 dic): capítulos en JSON para editarlos en la app ({titulo, subtitulo, autor, sinopsis, capitulos: [{titulo, texto}]}). */
+  capitulos_libro?: string;
   paginas?: number;
   /** Cómic: archivo para lectores de cómic (.cbz), páginas pequeñas para leer en la app y número de viñetas. */
   cbz?: string;
