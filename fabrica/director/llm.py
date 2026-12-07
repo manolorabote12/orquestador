@@ -79,7 +79,10 @@ class Gasto:
 		orden = lambda d: {k: round(v, 4) for k, v in sorted(d.items(), key=lambda kv: -kv[1])}
 		return {"modelos": orden(por_modelo), "tareas": dict(list(orden(por_nota).items())[:12]),
 			"llamadas": len(self.llamadas), "tokens_entrada": sum(c["entrada"] for c in self.llamadas),
-			"tokens_salida": sum(c["salida"] for c in self.llamadas)}
+			"tokens_salida": sum(c["salida"] for c in self.llamadas),
+			## Las 5 llamadas que mas escribieron (para ver si algo escribe de mas o se repite).
+			"mas_salida": [{k: c.get(k) for k in ("nota", "modelo", "entrada", "salida", "usd")}
+				for c in sorted(self.llamadas, key=lambda c: -c["salida"])[:5]]}
 
 	def anotar(self, modelo: str, uso: dict, segundos: float, nota: str) -> None:
 		usd = coste(modelo, uso)
