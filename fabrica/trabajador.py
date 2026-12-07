@@ -1079,6 +1079,8 @@ def _destino(trabajo: dict) -> str:
 
 def _completar(sb: "Supabase", trabajo: dict, coste: float, titulo: str, spec: dict, archivos: dict) -> None:
 	detalle = trabajo.get("detail") or {}
+	if llm.CRITICAS:
+		spec = {**spec, "criticas": llm.CRITICAS[-4:]}
 	if detalle.get("cambio") and trabajo.get("project_id"):
 		sb.rpc("complete_change_job", p_job=trabajo["job_id"], p_cost_usd=coste, p_units=0, p_title=titulo,
 			p_spec={**spec, "cambio": str(detalle["cambio"])[:300]}, p_files=archivos, p_version=_version(trabajo))
@@ -1807,6 +1809,7 @@ TOPE_GPU_FORMATO = {"video": (1.2, 2.0), "video_largo": (3.0, 4.5), "cancion": (
 
 
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
+	llm.CRITICAS.clear()
 	detalle = trabajo.get("detail") or {}
 	modo = "videoclip" if trabajo.get("kind") == "creacion_videoclip" else str(detalle.get("modo") or "")
 	if modo == "video" and "min" in str((detalle.get("entrevista") or {}).get("duracion", "")).lower():

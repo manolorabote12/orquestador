@@ -232,6 +232,11 @@ OBJETIVO_CRITICA = float(os.environ.get("ORQ_OBJETIVO_CRITICA", "8.5"))
 RONDAS_CRITICA = int(os.environ.get("ORQ_RONDAS_CRITICA", "2"))
 
 
+## Lo que dijeron los críticos en este encargo (el trabajador lo guarda en el proyecto: con datos reales se mejoran
+## los prompts de los generadores). Un proceso hace un encargo cada vez.
+CRITICAS: list[dict] = []
+
+
 def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, rondas: int | None = None) -> dict:
 	"""criticar(x) -> {"nota", "problemas"}; reescribir(x, critica) -> x2. Devuelve la mejor versión, con «critica» (la
 	suya) y «critica_previa» (la primera) si es una reescritura."""
@@ -242,6 +247,7 @@ def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, ro
 	primera_crit = crit
 	mejor, nota_mejor = x, float(crit.get("nota", 0) or 0)
 	x["critica"] = crit
+	CRITICAS.append({"nota": crit.get("nota"), "problemas": [str(p)[:200] for p in (crit.get("problemas") or [])[:8]]})
 	for _ in range(max(0, rondas)):
 		if float(crit.get("nota", 0) or 0) >= objetivo or not crit.get("problemas"):
 			break
@@ -250,6 +256,7 @@ def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, ro
 		except ErrorIA:
 			break
 		crit = criticar(x) or {}
+		CRITICAS.append({"nota": crit.get("nota"), "problemas": [str(p)[:200] for p in (crit.get("problemas") or [])[:8]]})
 		x["critica"] = crit
 		x["critica_previa"] = primera_crit
 		nota = float(crit.get("nota", 0) or 0)
