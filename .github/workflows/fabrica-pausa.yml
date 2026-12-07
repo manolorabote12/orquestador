@@ -38,8 +38,11 @@ jobs:
         run: |
           cd nube && python3 - <<'PY'
           import json, urllib.request, os
-          from desplegar import renovar_trabajadores, lista
-          fab = next((e for e in lista("/endpoints") if e.get("name") == "orq-fabrica"), None)
+          from desplegar import renovar_trabajadores
+          h = {"Authorization": "Bearer " + os.environ["RUNPOD_API_KEY"], "Content-Type": "application/json", "User-Agent": "Orquestador/1.0 (+https://github.com)"}
+          q = json.dumps({"query": "query { myself { endpoints { id name } } }"}).encode()
+          eps = ((json.loads(urllib.request.urlopen(urllib.request.Request("https://api.runpod.io/graphql", data=q, method="POST", headers=h), timeout=60).read() or b"{}").get("data") or {}).get("myself") or {}).get("endpoints") or []
+          fab = next((e for e in eps if str(e.get("name", "")).startswith("orq-fabrica")), None)
           if not fab:
               raise SystemExit("::error::No encuentro orq-fabrica")
           ok = renovar_trabajadores(fab["id"], int(os.environ.get("ORQ_FABRICA_MAX") or "2"))
