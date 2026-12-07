@@ -1068,6 +1068,10 @@ export function vistaTaller(app: App): VistaHecha {
     if (f) {
       localStorage.removeItem("orq-crear");
       if (FORMATOS.some((x) => x.id === f)) { selector.marcar(f as FormatoMenu); elegirFormato(f as FormatoMenu); }
+      // Desde Comunidad («Haz uno como este»): la idea de partida ya viene escrita.
+      const idea = localStorage.getItem("orq-idea");
+      localStorage.removeItem("orq-idea");
+      if (idea) queueMicrotask(() => creacion?.ponerIdea(idea));
     }
     const g = localStorage.getItem("orq-inspirar");
     if (g) {
@@ -1104,7 +1108,10 @@ export function vistaTaller(app: App): VistaHecha {
   // Si hay un juego a medias (la app se cerró mientras se fabricaba), lo retomamos.
   void app.api.trabajos().then((lista) => {
     const enCurso = lista.find((t) => t.kind === "game" && (t.status === "queued" || t.status === "running"));
-    if (enCurso && ["web", "app", "flujo", "cancion", "video", "libro", "comic"].includes(enCurso.modo ?? "")) {
+    // Cualquier creación que no sea un juego (también libro, pódcast, arte, posts...) vuelve a su propio progreso;
+    // antes solo algunas y el resto salía como «Diseño del juego».
+    const modo = enCurso?.modo ?? "";
+    if (enCurso && modo && modo !== "libre" && modo !== "juego" && modo !== "pc" && FORMATOS.some((x) => x.id === modo)) {
       selector.marcar(enCurso.modo as FormatoMenu);
       elegirFormato(enCurso.modo as FormatoMenu);
       creacion?.seguir(enCurso.id);

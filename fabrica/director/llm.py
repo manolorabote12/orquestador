@@ -270,6 +270,24 @@ RONDAS_CRITICA = int(os.environ.get("ORQ_RONDAS_CRITICA", "2"))
 CRITICAS: list[dict] = []
 
 
+## Creación en vivo (7 dic): quien quiera enterarse de las revisiones (el trabajador las enseña en la app mientras crea).
+VIVO: dict = {"oir": None}
+
+
+def _contar(mensaje: str) -> None:
+	f = VIVO.get("oir")
+	if f:
+		try:
+			f(mensaje)
+		except Exception:  # noqa: BLE001 - contarlo nunca para la creación
+			pass
+
+
+def _problema(crit: dict) -> str:
+	ps = [str(p).strip() for p in (crit.get("problemas") or []) if str(p).strip()]
+	return (ps[0][:140] + ("…" if len(ps[0]) > 140 else "")) if ps else ""
+
+
 def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, rondas: int | None = None) -> dict:
 	"""criticar(x) -> {"nota", "problemas"}; reescribir(x, critica) -> x2. Devuelve la mejor versión, con «critica» (la
 	suya) y «critica_previa» (la primera) si es una reescritura."""
@@ -281,6 +299,9 @@ def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, ro
 	mejor, nota_mejor = x, float(crit.get("nota", 0) or 0)
 	x["critica"] = crit
 	CRITICAS.append({"nota": crit.get("nota"), "problemas": [str(p)[:200] for p in (crit.get("problemas") or [])[:8]]})
+	if crit.get("nota") is not None:
+		pr = _problema(crit)
+		_contar(f"Un crítico lo revisa: {nota_mejor:.1f}/10" + (f". Lo mejoro: {pr}" if nota_mejor < objetivo and pr and rondas else ". Listo para seguir"))
 	for _ in range(max(0, rondas)):
 		if float(crit.get("nota", 0) or 0) >= objetivo or not crit.get("problemas"):
 			break
@@ -294,6 +315,7 @@ def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, ro
 		x["critica_previa"] = primera_crit
 		nota = float(crit.get("nota", 0) or 0)
 		mejoro = nota > nota_mejor
+		_contar(f"Versión mejorada: {nota:.1f}/10" if mejoro else f"La nueva versión no mejora ({nota:.1f}/10): me quedo con la mejor")
 		if nota >= nota_mejor:
 			mejor, nota_mejor = x, nota
 		## Si la reescritura no subio la nota, otra ronda igual no la sube: se para y se ahorra (7 dic).

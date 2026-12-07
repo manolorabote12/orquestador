@@ -103,6 +103,21 @@ jobs:
             echo "url=$B" >> "$GITHUB_OUTPUT"
             echo "::warning::No se pudo copiar el motor: la app sigue usando el de Supabase"
           fi
+      # Juegos de la casa (Luna Roja, Farero...): su paquete .pck sale de la versión web de las ramas pc-<id> y se juega
+      # con el mismo motor. casa/casa.json dice cuáles hay y cuántos MB pesan (la app lo enseña).
+      - name: Juegos de la casa
+        run: |
+          mkdir -p web/casa && echo "{" > /tmp/casa.json && primero=1
+          for n in luna farero roseton posada reflejo remolino; do
+            git fetch -q --depth 1 origin "pc-$n" 2>/dev/null || { echo "::warning::sin rama pc-$n"; continue; }
+            git show "FETCH_HEAD:$n-web.zip" > /tmp/$n.zip 2>/dev/null && unzip -p /tmp/$n.zip index.pck > "web/casa/$n.pck" || { rm -f "web/casa/$n.pck"; continue; }
+            b=$(stat -c %s "web/casa/$n.pck")
+            if [ "$b" -lt 1000 ] || [ "$b" -gt 95000000 ]; then rm -f "web/casa/$n.pck"; echo "::warning::$n.pck no cabe ($b)"; continue; fi
+            [ $primero = 1 ] || echo "," >> /tmp/casa.json; primero=0
+            echo "\"$n\": $(( (b + 524288) / 1048576 ))" >> /tmp/casa.json
+            rm -f /tmp/$n.zip
+          done
+          echo "}" >> /tmp/casa.json && mv /tmp/casa.json web/casa/casa.json && cat web/casa/casa.json
       - name: App web
         working-directory: app
         env:

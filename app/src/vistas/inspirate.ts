@@ -32,56 +32,58 @@ export function seccionInspirate(app: App, alInspirar: (formato: string, idea: s
       g.imagen ? h("img", { src: g.imagen, alt: "", loading: "lazy" }) : h("span", { class: "galeria-sin-img", "aria-hidden": "true" }, g.titulo.slice(0, 1)),
       h("span", { class: "galeria-tit" }, g.titulo),
       h("span", { class: "galeria-meta" }, `♥ ${g.megusta}` + (g.ejemplo ? " · ejemplo" : g.autor ? ` · ${g.autor}` : "")));
-    b.addEventListener("click", () => ficha(g));
+    b.addEventListener("click", () => fichaGaleria(app, g, alInspirar));
     return b;
   }
-  function ficha(g: ItemGaleria) {
-    const megusta = h("button", { class: "chip", type: "button", "aria-pressed": String(g.me_gusta) }, `♥ ${g.megusta}`) as HTMLButtonElement;
-    megusta.addEventListener("click", async () => {
-      try {
-        g.megusta = await app.api.meGustaGaleria(g.project_id);
-        g.me_gusta = !g.me_gusta;
-        megusta.setAttribute("aria-pressed", String(g.me_gusta));
-        megusta.textContent = `♥ ${g.megusta}`;
-      } catch (e) { aviso(mensajeError(e, "No se pudo guardar el me gusta.")); }
-    });
-    const hacer = h("button", { class: "btn btn-brass", type: "button" }, "Haz uno como este") as HTMLButtonElement;
-    const cerrar = h("button", { class: "btn btn-line", type: "button" }, "Cerrar") as HTMLButtonElement;
-    const denunciar = h("button", { class: "linklike small", type: "button" }, "Denunciar") as HTMLButtonElement;
-    const capa = h("div", { class: "galeria-capa", role: "dialog", "aria-modal": "true", "aria-label": g.titulo },
-      h("div", { class: "galeria-ficha sheet" },
-        g.imagen ? h("img", { class: "galeria-grande", src: g.imagen, alt: "" }) : "",
-        h("h3", {}, g.titulo),
-        h("p", { class: "muted small" }, `${nombreFormato(g.formato)}${g.autor ? ` · de ${g.autor}` : ""}${g.inspiraciones ? ` · ${g.inspiraciones} lo han usado de inspiración` : ""}`),
-        g.resumen ? h("p", {}, g.resumen) : "",
-        g.idea ? h("details", { class: "plegable" }, h("summary", {}, "La idea de la que salió"), h("p", { class: "galeria-idea" }, g.idea)) : "",
-        h("div", { class: "btn-row galeria-acciones" }, megusta,
-          g.enlace ? h("button", { class: "chip", type: "button", onclick: () => void abrir(g.enlace) }, "Verla en vivo") : ""),
-        h("div", { class: "btn-row" }, hacer, cerrar),
-        g.mio ? "" : denunciar));
-    const salir = () => { capa.remove(); document.removeEventListener("keydown", tecla); };
-    const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") salir(); };
-    cerrar.addEventListener("click", salir);
-    capa.addEventListener("click", (e) => { if (e.target === capa) salir(); });
-    hacer.addEventListener("click", async () => {
-      try {
-        const r = await app.api.inspirarGaleria(g.project_id);
-        salir();
-        sonar("exito");
-        alInspirar(r.formato, r.idea);
-      } catch (e) { aviso(mensajeError(e, "Esa creación ya no está en la galería.")); }
-    });
-    denunciar.addEventListener("click", async () => {
-      const motivo = window.prompt("¿Qué tiene de malo? (lo revisamos)");
-      if (!motivo || motivo.trim().length < 3) return;
-      try { await app.api.denunciarGaleria(g.project_id, motivo.trim()); aviso("Gracias: lo revisamos."); }
-      catch (e) { aviso(mensajeError(e, "No se pudo enviar la denuncia.")); }
-    });
-    document.addEventListener("keydown", tecla);
-    document.body.append(capa);
-    hacer.focus();
-  }
   return { el, poner: (f) => void poner(f) };
+}
+
+/** Ficha de una creación de la galería: me gusta, verla en vivo, «Haz uno como este» y denunciar. */
+export function fichaGaleria(app: App, g: ItemGaleria, alInspirar: (formato: string, idea: string) => void): void {
+  const megusta = h("button", { class: "chip", type: "button", "aria-pressed": String(g.me_gusta) }, `♥ ${g.megusta}`) as HTMLButtonElement;
+  megusta.addEventListener("click", async () => {
+    try {
+      g.megusta = await app.api.meGustaGaleria(g.project_id);
+      g.me_gusta = !g.me_gusta;
+      megusta.setAttribute("aria-pressed", String(g.me_gusta));
+      megusta.textContent = `♥ ${g.megusta}`;
+    } catch (e) { aviso(mensajeError(e, "No se pudo guardar el me gusta.")); }
+  });
+  const hacer = h("button", { class: "btn btn-brass", type: "button" }, "Haz uno como este") as HTMLButtonElement;
+  const cerrar = h("button", { class: "btn btn-line", type: "button" }, "Cerrar") as HTMLButtonElement;
+  const denunciar = h("button", { class: "linklike small", type: "button" }, "Denunciar") as HTMLButtonElement;
+  const capa = h("div", { class: "galeria-capa", role: "dialog", "aria-modal": "true", "aria-label": g.titulo },
+    h("div", { class: "galeria-ficha sheet" },
+      g.imagen ? h("img", { class: "galeria-grande", src: g.imagen, alt: "" }) : "",
+      h("h3", {}, g.titulo),
+      h("p", { class: "muted small" }, `${nombreFormato(g.formato)}${g.autor ? ` · de ${g.autor}` : ""}${g.inspiraciones ? ` · ${g.inspiraciones} lo han usado de inspiración` : ""}`),
+      g.resumen ? h("p", {}, g.resumen) : "",
+      g.idea ? h("details", { class: "plegable" }, h("summary", {}, "La idea de la que salió"), h("p", { class: "galeria-idea" }, g.idea)) : "",
+      h("div", { class: "btn-row galeria-acciones" }, megusta,
+        g.enlace ? h("button", { class: "chip", type: "button", onclick: () => void abrir(g.enlace) }, "Verla en vivo") : ""),
+      h("div", { class: "btn-row" }, hacer, cerrar),
+      g.mio ? "" : denunciar));
+  const salir = () => { capa.remove(); document.removeEventListener("keydown", tecla); };
+  const tecla = (e: KeyboardEvent) => { if (e.key === "Escape") salir(); };
+  cerrar.addEventListener("click", salir);
+  capa.addEventListener("click", (e) => { if (e.target === capa) salir(); });
+  hacer.addEventListener("click", async () => {
+    try {
+      const r = await app.api.inspirarGaleria(g.project_id);
+      salir();
+      sonar("exito");
+      alInspirar(r.formato, r.idea);
+    } catch (e) { aviso(mensajeError(e, "Esa creación ya no está en la galería.")); }
+  });
+  denunciar.addEventListener("click", async () => {
+    const motivo = window.prompt("¿Qué tiene de malo? (lo revisamos)");
+    if (!motivo || motivo.trim().length < 3) return;
+    try { await app.api.denunciarGaleria(g.project_id, motivo.trim()); aviso("Gracias: lo revisamos."); }
+    catch (e) { aviso(mensajeError(e, "No se pudo enviar la denuncia.")); }
+  });
+  document.addEventListener("keydown", tecla);
+  document.body.append(capa);
+  hacer.focus();
 }
 
 /** En la ficha de una creación: compartirla en la galería (o quitarla). */

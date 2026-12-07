@@ -20,7 +20,7 @@ import { activarToques, deslizarPestanas, entrarPantalla } from "./efectos";
 export type Vista = "taller" | "galeria" | "juegos" | "lanzadera" | "tuercas" | "cuenta";
 
 const CARTELES: Partial<Record<Vista, [string, string, Pose]>> = {
-  galeria: ["Juega gratis", "Juegos que la comunidad ha fabricado. Toca uno y juega al momento.", "jugando"],
+  galeria: ["Comunidad", "Todo lo que se ha hecho con Orquestador: juegos para jugar al momento, apps, webs, canciones, vídeos y cuentos para inspirarte.", "jugando"],
   juegos: ["Tu estudio", "Todo lo que has creado: juegos, apps, webs, canciones, vídeos, cuentos y más, listo para usar, cambiar y publicar.", "trabajando"],
   lanzadera: ["Despega en Google Play", "Probadores para tu juego o tu app: os ayudáis a cumplir lo que pide Google.", "cohete"],
   tuercas: ["Tienda", "Tuercas para crear y cambiar lo que quieras, y planes para no pensar en el saldo.", "tuercas"],
@@ -65,7 +65,7 @@ export interface App {
 
 const PESTANAS: [Vista, string, string][] = [
   ["taller", "Taller", ICONOS.taller],
-  ["galeria", "Jugar", ICONOS.galeria],
+  ["galeria", "Comunidad", ICONOS.galeria],
   ["juegos", "Creaciones", ICONOS.juegos],
   ["lanzadera", "Lanzadera", ICONOS.cohete],
   ["tuercas", "Tuercas", ICONOS.monedero],

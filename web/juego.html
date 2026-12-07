@@ -32,7 +32,10 @@
   try { d = JSON.parse(decodeURIComponent(location.hash.slice(1))); } catch (e) { d = {}; }
   var pck = String(d.p || "");
   var permitido = String(c.supabase || "").replace(/\/$/, "") + "/storage/v1/object/";
-  if (!c.supabase || pck.indexOf(permitido) !== 0) { fallo("Enlace de juego no válido."); return; }
+  // Los juegos de la casa se sirven desde esta misma web (casa/<id>.pck).
+  var casa = /^casa\/[a-z]{3,20}\.pck$/.test(pck);
+  if (casa) pck = new URL(pck, location.href).href;
+  else if (!c.supabase || pck.indexOf(permitido) !== 0) { fallo("Enlace de juego no válido."); return; }
   if (d.t) document.title = String(d.t).slice(0, 60) + " · Orquestador";
   var motor = new URL("motor/" + (c.motor || "godot/4.6.3"), location.href).href.replace(/\/$/, "");
   var s = document.createElement("script");

@@ -1789,3 +1789,35 @@ h3.con-ico img { width: 34px; height: 34px; }
 .marca-puntos i { width: 12px; height: 12px; border-radius: 50%; margin-right: -4px; box-shadow: 0 0 0 1.5px var(--paper); }
 .no-salieron { margin-top: 14px; }
 .lista-fallidos { margin: 6px 0 10px; padding-left: 1.1em; display: grid; gap: 4px; }
+
+/* Comunidad (7 dic): pestañas Juegos / Creaciones, juegos de la casa y rejilla de creaciones */
+.com-pestanas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 14px 0 12px; border-radius: 14px;
+  background: rgba(8, 20, 40, 0.6); border: 1px solid var(--grid-strong); }
+.com-pestana { min-height: 44px; border: 0; border-radius: 10px; background: transparent; color: var(--ink-dim); cursor: pointer;
+  font: 700 15px/1.15 var(--body, inherit); padding: 6px 8px; }
+.com-pestana.on { background: linear-gradient(180deg, var(--brass-hi), var(--brass)); color: var(--paper-deep); }
+.com-panel { display: grid; gap: 10px; }
+.com-panel[hidden] { display: none; }
+.casa { margin-bottom: 8px; }
+.casa-fila { display: grid; grid-auto-flow: column; grid-auto-columns: min(86%, 380px); gap: 12px; overflow-x: auto;
+  scroll-snap-type: x mandatory; padding: 4px 2px 10px; }
+.casa-tarjeta { position: relative; scroll-snap-align: start; border-radius: 16px; overflow: hidden; background: var(--plate-b);
+  border: 1px solid rgba(246, 207, 122, 0.45); box-shadow: var(--sombra); }
+.casa-tocar { all: unset; display: block; width: 100%; cursor: pointer; }
+.casa-tocar:focus-visible { outline: 3px solid var(--brass-hi); outline-offset: -3px; border-radius: 16px; }
+.casa-tocar img { display: block; width: 100%; height: auto; aspect-ratio: 1024 / 500; object-fit: cover; }
+.casa-pie { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px 12px; }
+.casa-pie strong { font: 700 22px/1.05 var(--display); color: #fff; }
+.casa-pie .small { color: var(--ink-dim); }
+.casa-texto { color: var(--ink) !important; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.casa-tarjeta .gal-play { position: absolute; top: 8px; right: 8px; }
+.com-rejilla { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+@media (min-width: 480px) { .com-rejilla { grid-template-columns: repeat(3, 1fr); } }
+.com-tarjeta { position: relative; display: grid; gap: 4px; align-content: start; text-align: left; padding: 0 0 10px; cursor: pointer;
+  border: 1px solid var(--grid-strong); border-radius: 14px; overflow: hidden; background: var(--plate-b); color: var(--ink); font: inherit; }
+.com-tarjeta:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }
+.com-tarjeta img, .com-tarjeta .galeria-sin-img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: var(--paper-hi); }
+.com-formato { position: absolute; top: 8px; left: 8px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  background: rgba(5, 12, 26, 0.75); color: var(--brass-hi); }
+.com-vacio { grid-column: 1 / -1; display: grid; gap: 12px; justify-items: center; text-align: center; padding: 24px 8px; }
+.com-nota { margin-top: 4px; }

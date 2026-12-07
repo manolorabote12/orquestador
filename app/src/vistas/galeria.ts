@@ -1,4 +1,8 @@
-// Jugar: la galería de juegos de la comunidad, al estilo de los portales de juegos.
+// Comunidad (7 dic): todo lo que se ha hecho con Orquestador. Dos pestañas: «Juegos» (los juegos de la casa, hechos con el
+// Estudio libre, y la galería de juegos de la comunidad) y «Creaciones» (apps, webs, canciones, vídeos, cuentos... de la
+// galería, con «Haz uno como este»).
+//
+// Juegos: al estilo de los portales de juegos.
 // Se juega al momento dentro de la app; «Siguiente» encadena partidas sin salir. Entre partidas sale
 // un anuncio de Orquestador (solo en la app instalada, como mucho uno cada 2 juegos y 90 s) y cada
 // anuncio cuenta para el reparto mensual a quien creó ese juego.
@@ -10,6 +14,100 @@ import { intersticialDisponible, mostrarIntersticial } from "../nativo";
 import { abrir, aviso, bloqueError, h, type VistaHecha } from "../ui";
 import { mensajeError } from "../errores";
 import { GENERO } from "./escaparate";
+import { CASA, disponiblesCasa, pckCasa, portadaCasa, type JuegoCasa } from "../casa";
+import type { ItemGaleria } from "../galeria";
+import { fichaGaleria } from "./inspirate";
+import { nombreFormato } from "./crear";
+
+type Pestana = "juegos" | "creaciones";
+const FORMATOS_COMUNIDAD = ["", "app", "web", "cancion", "video", "libro", "comic", "obra", "arte", "podcast"];
+
+/** Fila de los juegos de la casa: grandes, con su arte, para jugar al momento. */
+function filaCasa(app: App): HTMLElement {
+  const fila = h("div", { class: "casa-fila", role: "list" });
+  const pesos: Record<string, number> = {};
+  function jugarCasa(j: JuegoCasa): void {
+    const pck = pckCasa(j.id);
+    const motor = app.api.motor();
+    if (!pck && motor) { aviso("Este juego se puede jugar en la versión publicada de la app."); return; }
+    abrirJugador({ motor, pck: motor ? pck : null, titulo: j.titulo, portada: portadaCasa(j.id) });
+  }
+  function pintar(): void {
+    fila.replaceChildren(...CASA.map((j) => {
+      const mb = pesos[j.id];
+      return h("article", { class: "casa-tarjeta", role: "listitem" },
+        h("button", { class: "casa-tocar", type: "button", "aria-label": `Jugar a ${j.titulo}`, onclick: () => jugarCasa(j) },
+          h("img", { src: portadaCasa(j.id), alt: "", loading: "lazy", width: "1024", height: "500" }),
+          h("span", { class: "casa-pie" },
+            h("strong", {}, j.titulo),
+            h("span", { class: "small" }, j.genero + (mb ? ` · ${mb} MB` : "")),
+            h("span", { class: "casa-texto small" }, j.texto),
+            h("span", { class: "gal-jugar" }, "▶ Jugar gratis"))),
+        j.play ? h("button", { class: "gal-play", type: "button", "aria-label": `${j.titulo} en Google Play`,
+          onclick: () => void abrir(`https://play.google.com/store/apps/details?id=${encodeURIComponent(j.play!)}`) }, "Google Play") : null);
+    }));
+  }
+  pintar();
+  void disponiblesCasa().then((d) => { Object.assign(pesos, d); if (Object.keys(d).length) pintar(); });
+  return h("section", { class: "casa", "aria-label": "Juegos de la casa" },
+    h("h2", { class: "galeria-titulo" }, "Hechos con Orquestador"),
+    h("p", { class: "muted small" }, "Juegos grandes creados con la fábrica: decenas de niveles, música propia y su historia. Gratis y sin instalar."),
+    fila);
+}
+
+/** Pestaña «Creaciones»: lo que la gente ha creado y compartido, por formato. */
+function panelCreaciones(app: App): { el: HTMLElement; cargar(): void } {
+  let formato = "";
+  let orden: "top" | "nuevos" = "top";
+  let pedido = 0;
+  const chips = h("div", { class: "chips desliza", role: "tablist", "aria-label": "Qué tipo de creación" });
+  const ordenes = h("div", { class: "chips", role: "tablist", "aria-label": "Orden" });
+  const rejilla = h("div", { class: "com-rejilla", role: "list" }, h("p", { class: "muted small" }, "Cargando..."));
+  function marcar(cont: HTMLElement, b: Element): void {
+    for (const x of cont.children) { x.classList.toggle("activo", x === b); x.setAttribute("aria-selected", String(x === b)); }
+  }
+  for (const f of FORMATOS_COMUNIDAD) {
+    const b = h("button", { class: "chip" + (f === formato ? " activo" : ""), type: "button", role: "tab", "aria-selected": String(f === formato) },
+      f ? nombreFormato(f) : "Todo");
+    b.addEventListener("click", () => { formato = f; marcar(chips, b); void cargar(); });
+    chips.append(b);
+  }
+  for (const [k, txt] of [["top", "Lo que más gusta"], ["nuevos", "Lo nuevo"]] as ["top" | "nuevos", string][]) {
+    const b = h("button", { class: "chip" + (k === orden ? " activo" : ""), type: "button", role: "tab", "aria-selected": String(k === orden) }, txt);
+    b.addEventListener("click", () => { orden = k; marcar(ordenes, b); void cargar(); });
+    ordenes.append(b);
+  }
+  const inspirar = (g: ItemGaleria) => (f: string, idea: string) => {
+    void g;
+    try { localStorage.setItem("orq-crear", f); localStorage.setItem("orq-idea", idea); } catch { /* sin almacenamiento */ }
+    app.ir("taller");
+  };
+  function tarjeta(g: ItemGaleria): HTMLElement {
+    const b = h("button", { class: "com-tarjeta", type: "button", role: "listitem", "aria-label": `${g.titulo}, ${nombreFormato(g.formato)}` },
+      g.imagen ? h("img", { src: g.imagen, alt: "", loading: "lazy" }) : h("span", { class: "galeria-sin-img", "aria-hidden": "true" }, g.titulo.slice(0, 1)),
+      h("span", { class: "com-formato" }, nombreFormato(g.formato)),
+      h("span", { class: "galeria-tit" }, g.titulo),
+      h("span", { class: "galeria-meta" }, `♥ ${g.megusta}` + (g.autor ? ` · ${g.autor}` : "")));
+    b.addEventListener("click", () => fichaGaleria(app, g, inspirar(g)));
+    return b;
+  }
+  async function cargar(): Promise<void> {
+    const yo = ++pedido;
+    rejilla.replaceChildren(h("p", { class: "muted small" }, "Cargando..."));
+    try {
+      const items = await app.api.galeria(formato || undefined, orden);
+      if (yo !== pedido) return;
+      rejilla.replaceChildren(...(items.length ? items.map(tarjeta) : [h("div", { class: "com-vacio" },
+        h("p", { class: "muted" }, formato ? `Aún nadie ha compartido ${nombreFormato(formato).toLowerCase()}. Crea la primera y compártela desde su ficha.` : "Aún no hay nada compartido. Crea algo y compártelo desde su ficha."),
+        h("button", { class: "btn btn-brass", type: "button", onclick: () => { try { if (formato) localStorage.setItem("orq-crear", formato); } catch { /* */ } app.ir("taller"); } }, "Crear algo"))]));
+    } catch (e) {
+      if (yo === pedido) rejilla.replaceChildren(bloqueError(e, "No se pudo cargar la galería.", () => void cargar()));
+    }
+  }
+  const el = h("div", { class: "com-panel" }, chips, ordenes, rejilla,
+    h("p", { class: "muted small com-nota" }, "¿Quieres salir aquí? En Creaciones, abre lo que has hecho y toca «Compartir en la galería»."));
+  return { el, cargar: () => void cargar() };
+}
 
 type Orden = "top" | "semana" | "nuevos";
 
@@ -161,8 +259,27 @@ export function vistaGaleria(app: App): VistaHecha {
   }
 
   void cargar();
+  const creaciones = panelCreaciones(app);
+  let creacionesCargadas = false;
+  const panelJuegos = h("div", { class: "com-panel" }, filaCasa(app), h("h2", { class: "galeria-titulo" }, "De la comunidad"),
+    cabeza, ordenes, generos, destacado, rejilla, creadores);
+  const pestanas = h("div", { class: "com-pestanas", role: "tablist", "aria-label": "Comunidad" });
+  let pestana: Pestana = "juegos";
+  try { if (localStorage.getItem("orq-comunidad") === "creaciones") pestana = "creaciones"; } catch { /* */ }
+  function ponerPestana(p: Pestana): void {
+    pestana = p;
+    try { localStorage.setItem("orq-comunidad", p); } catch { /* */ }
+    for (const b of pestanas.children) { const on = (b as HTMLElement).dataset.p === p; b.classList.toggle("on", on); b.setAttribute("aria-selected", String(on)); }
+    panelJuegos.hidden = p !== "juegos";
+    creaciones.el.hidden = p !== "creaciones";
+    if (p === "creaciones" && !creacionesCargadas) { creacionesCargadas = true; creaciones.cargar(); }
+  }
+  for (const [p, txt] of [["juegos", "Juegos"], ["creaciones", "Apps, webs, canciones y más"]] as [Pestana, string][]) {
+    pestanas.append(h("button", { class: "com-pestana", type: "button", role: "tab", "data-p": p, onclick: () => ponerPestana(p) }, txt));
+  }
+  ponerPestana(pestana);
   return {
-    el: h("div", { class: "galeria" }, cabeza, ordenes, generos, destacado, rejilla, creadores),
+    el: h("div", { class: "galeria" }, pestanas, panelJuegos, creaciones.el),
     limpiar: () => { vivo = false; },
   };
 }

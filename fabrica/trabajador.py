@@ -220,6 +220,9 @@ class EnVivo:
 		self.carpeta = carpeta / "_vivo"
 		self.carpeta.mkdir(parents=True, exist_ok=True)
 		self.n = 0
+		## Lo que dicen los críticos al revisar sale en la app, en el paso en el que se está (7 dic).
+		self.paso = "diseno"
+		llm.VIVO["oir"] = lambda m: cadena.evento(self.paso, "info", m[:220])
 
 	def _subir(self, archivo: Path) -> str | None:
 		try:
@@ -250,6 +253,8 @@ class EnVivo:
 		return self._subir(dest)
 
 	def avisar(self, paso: str, estado: str, mensaje: str, foto=None, texto: str | None = None, titulo_texto: str | None = None, **_: object) -> None:
+		if paso not in ("espera", "fin"):
+			self.paso = paso
 		extra: dict = {}
 		if foto is not None:
 			u = self._miniatura(foto)
@@ -1884,10 +1889,12 @@ def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	llm.CRITICAS.clear()
 	llm.TODOS.clear()
 	llm.SIN_SALDO["ahora"] = False
+	llm.VIVO["oir"] = None
 	t0 = time.time()
 	try:
 		return _atender_con_topes(sb, trabajo, opciones)
 	finally:
+		llm.VIVO["oir"] = None
 		if llm.SIN_SALDO["ahora"]:
 			## Sin saldo en Anthropic: se pausa la fábrica para que lo que llegue espere en cola en vez de fallar.
 			try:
