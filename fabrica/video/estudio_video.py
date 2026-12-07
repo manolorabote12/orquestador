@@ -458,7 +458,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	g = guionizar(idea, entrevista, gasto, formato)
 	fmt = FORMATOS[g["formato"]]
 	nota = (g.get("critica") or {}).get("nota")
-	avisar("diseno", "info", f"«{g['titulo']}»: {len(g['escenas'])} escenas" + (f" (el director le puso un {g['critica_previa'].get('nota')} y lo he reescrito)"
+	avisar("diseno", "info", f"«{g['titulo']}»: {len(g['escenas'])} escenas" + (f" (el director le puso un {g['critica_previa'].get('nota')}; reescrito: {(g.get('critica') or {}).get('nota', '?')})"
 		if g.get("critica_previa") else (f" (el director le pone un {nota:g})" if isinstance(nota, (int, float)) else "")))
 	from en_vivo import con_cambios, consultar, mostrar
 	texto_guion = lambda g: g["titulo"] + "\n\n" + "\n\n".join(f"{i + 1}. {s['texto']}" for i, s in enumerate(g["escenas"]))  # noqa: E731

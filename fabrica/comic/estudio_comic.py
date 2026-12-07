@@ -719,7 +719,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	n_vin = sum(len(p["vinetas"]) for p in c["paginas"])
 	nota = (c.get("critica") or {}).get("nota")
 	avisar("diseno", "info", f"«{c['titulo']}»: {len(c['paginas'])} páginas, {n_vin} viñetas"
-		+ (f" (el editor le puso un {c['critica_previa'].get('nota')} y lo he reescrito)" if c.get("critica_previa") else f" (el editor le pone un {nota})"))
+		+ (f" (el editor le puso un {c['critica_previa'].get('nota')}; reescrito: {(c.get('critica') or {}).get('nota', '?')})" if c.get("critica_previa") else f" (el editor le pone un {nota})"))
 	(carpeta / "guion.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
 	informe = dibujar_todo(c, trabajo, motores, avisar, semilla)
 	flojas = sum(1 for x in informe if x.get("nota") is not None and float(x["nota"]) < NOTA_IMAGEN)

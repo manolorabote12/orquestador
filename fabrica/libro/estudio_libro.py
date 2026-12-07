@@ -591,7 +591,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 		c["autor"] = autor[:60]
 	nota = (c.get("critica") or {}).get("nota")
 	avisar("diseno", "info", f"«{c['titulo']}»: {len(c['paginas'])} páginas, {len(c['personajes'])} personajes"
-		+ (f" (el editor le puso un {c['critica_previa'].get('nota')} y lo he reescrito)" if c.get("critica_previa") else f" (el editor le pone un {nota})"))
+		+ (f" (el editor le puso un {c['critica_previa'].get('nota')}; reescrito: {(c.get('critica') or {}).get('nota', '?')})" if c.get("critica_previa") else f" (el editor le pone un {nota})"))
 	(carpeta / "cuento.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
 	_, informe = ilustrar(c, trabajo, motores, avisar, semilla)
 	repetidas = sum(1 for x in informe if x.get("nota") is not None and float(x["nota"]) < NOTA_IMAGEN)

@@ -373,7 +373,7 @@ def crear(idea: str, entrevista: dict, carpeta: Path, cliente_musica, flujo_musi
 	avisar("diseno", "inicio", "Escribo la letra y elijo el estilo")
 	c = componer(idea, entrevista, gasto)
 	nota = (c.get("critica") or c.get("critica_previa") or {}).get("nota")
-	avisar("diseno", "info", f"«{c['titulo']}»: letra lista" + (f" (el productor le puso un {nota} y la he pulido)" if c.get("critica_previa") else f" (el productor le pone un {nota})"))
+	avisar("diseno", "info", f"«{c['titulo']}»: letra lista" + (f" (el productor le puso un {c['critica_previa'].get('nota')}; pulida: {(c.get('critica') or {}).get('nota', '?')})" if c.get("critica_previa") else f" (el productor le pone un {nota})"))
 	cambios = consultar(preguntar, f"{c['titulo']}\n\n{c['letra']}")
 	if cambios:
 		avisar("diseno", "inicio", "Rehago la letra con tus cambios")
