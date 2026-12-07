@@ -605,6 +605,44 @@ def _rescatar(proyecto: Path, diseno: dict, semilla: int, intentos: dict[int, in
 	raise ErrorCadena(problema)
 
 
+MIN_NIVELES_RESCATE = 3
+
+
+def _rescate_final(proyecto: Path, diseno: dict, mapas: list, semilla: int, intentos: dict[int, int],
+		malos: list) -> tuple[dict, list, list]:
+	"""Ultimo recurso antes de tirar un juego entero (7 dic: un juego sin giros se perdio por 2 niveles de 8):
+	1) esos niveles, mas faciles; 2) si aun no salen, fuera esos niveles (quedando al menos MIN_NIVELES_RESCATE)."""
+	idx = sorted({int(n["nivel"]) for n in malos})
+	evento("validacion", "aviso", f"Hago mas faciles los niveles {[i + 1 for i in idx]}")
+	for i in idx:
+		intentos[i] = intentos.get(i, 0) + 3
+	mapas = director.generar_niveles(diseno, semilla + 9973, {i: intentos[i] for i in idx}, mapas, {i: -0.5 for i in idx})
+	val, mapas = validar_con_bots(proyecto, diseno, mapas, semilla, intentos, {i: -0.5 for i in idx})
+	malos = [n for n in val.get("niveles", []) if not nivel_ok(n, True)]
+	idx = sorted({int(n["nivel"]) for n in malos})
+	if not idx or len(diseno["niveles"]) - len(idx) < MIN_NIVELES_RESCATE:
+		return val, mapas, malos
+	n = len(diseno["niveles"])
+	quedan = [k for k in range(n) if k not in set(idx)]
+	evento("validacion", "aviso", f"Quito los niveles {[i + 1 for i in idx]}: el juego queda con {len(quedan)} niveles superables")
+	diseno["niveles"] = [diseno["niveles"][k] for k in quedan]
+	## Lo que va por nivel (historia entre niveles) se recorta igual; la prueba A/B se recoloca o se quita.
+	for clave in ("historia",):
+		if isinstance(diseno.get(clave), list) and len(diseno[clave]) == n:
+			diseno[clave] = [diseno[clave][k] for k in quedan]
+	cola = mapas[n:]
+	ab = diseno.get("prueba_ab")
+	if ab:
+		if int(ab.get("nivel", -1)) in quedan:
+			ab["nivel"] = quedan.index(int(ab["nivel"]))
+		else:
+			diseno.pop("prueba_ab", None)
+			cola = []
+	mapas = [mapas[k] for k in quedan] + cola
+	val, mapas = validar_con_bots(proyecto, diseno, mapas, semilla, {})
+	return val, mapas, [n for n in val.get("niveles", []) if not nivel_ok(n, True)]
+
+
 def limites_contrarreloj(proyecto: Path, diseno: dict, val: dict) -> None:
 	"""Giro contrarreloj: el tiempo de cada nivel sale de lo que tardo el bot (x3 + 10 s)."""
 	if "contrarreloj" not in (diseno.get("giros") or []):
@@ -1092,6 +1130,8 @@ def _fabricar(args: argparse.Namespace) -> dict:
 			mapas = _rescatar(proyecto, diseno, args.semilla, intentos, "los bots no lo superan: " + json.dumps(malos0, ensure_ascii=False)[:200])
 			val0, mapas = validar_con_bots(proyecto, diseno, mapas, args.semilla, intentos)
 			malos0 = [n for n in val0.get("niveles", []) if not nivel_ok(n, True)]
+		if malos0:
+			val0, mapas, malos0 = _rescate_final(proyecto, diseno, mapas, args.semilla, intentos, malos0)
 		cronometro("bots_antes", t)
 		if malos0:
 			raise ErrorCadena("Los bots no pueden superar el juego ni rehaciendo niveles (parado antes de dibujar: sin gasto de arte): "
