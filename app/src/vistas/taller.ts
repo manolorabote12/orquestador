@@ -1062,6 +1062,18 @@ export function vistaTaller(app: App): VistaHecha {
     creacion?.ponerIdea(texto);
   });
   raiz.append(selector.el, destacados, form, banco, resultado, reto, comunidad, inspirate.el);
+  // Venía de «Haz uno como este» en la web pública: se abre ese formato con la idea escrita.
+  try {
+    const g = localStorage.getItem("orq-inspirar");
+    if (g) {
+      localStorage.removeItem("orq-inspirar");
+      void app.api.inspirarGaleria(g).then((r) => {
+        selector.marcar(r.formato as FormatoMenu);
+        elegirFormato(r.formato as FormatoMenu);
+        creacion?.ponerIdea(r.idea);
+      }).catch(() => undefined);
+    }
+  } catch { /* sin almacenamiento */ }
   actualizar();
   // 2 - Primera vez (sin juegos): un juego de la comunidad para jugar ya, antes de la idea.
   void app.api.juegos().then(async (js) => {
