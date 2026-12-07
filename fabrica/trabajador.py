@@ -1838,9 +1838,36 @@ def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 			print(f"[trabajador] desglose de gastos no guardado: {str(e)[:160]}", flush=True)
 
 
+## Formatos que no se pueden terminar sin GPU (imagenes, voces o musica en RunPod).
+CON_GPU = {"comic", "podcast", "obra", "arte", "libro", "video", "cancion", "web", "app", "videoclip"}
+
+
+def gpu_lista(opciones: argparse.Namespace) -> str:
+	"""Comprobacion de 1 segundo antes de gastar nada: hay servidor de imagenes y existe. Devuelve el problema o "".
+	En las tandas del 6 dic se tiraron ~2,30 $ de IA en encargos que fallaron al llegar al dibujo (sin servidor)."""
+	c = _comfy(opciones)
+	if not c:
+		return "no hay servidor de imagenes configurado (ORQ_COMFY)"
+	if not c.startswith("runpod://"):
+		return ""
+	from arte import runpod as _runpod
+	try:
+		_runpod.RunPodCliente(c, timeout=30)._pedir("GET", "/health")
+	except Exception as e:
+		if "HTTP 40" in str(e):  # 401/403/404: clave o endpoint mal. Un corte de red suelto no para nada.
+			return f"el servidor de imagenes no responde bien: {str(e)[:120]}"
+	return ""
+
+
 def _atender_con_topes(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	detalle = trabajo.get("detail") or {}
 	modo = "videoclip" if trabajo.get("kind") == "creacion_videoclip" else str(detalle.get("modo") or "")
+	if modo in CON_GPU and not os.environ.get("ORQ_SIN_COMPROBAR_GPU"):
+		problema = gpu_lista(opciones)
+		if problema:
+			print(f"[trabajador] {trabajo['job_id']}: no se empieza, {problema}", flush=True)
+			sb.rpc("fail_job", p_job=trabajo["job_id"], p_error="No se pudo empezar: " + problema, p_cost_usd=0.0, p_refund=True)
+			return None
 	if modo == "video" and "min" in str((detalle.get("entrevista") or {}).get("duracion", "")).lower():
 		modo = "video_largo"
 	if modo not in TOPE_GPU_FORMATO or os.environ.get("ORQ_TOPE_GPU_DURO"):
