@@ -187,6 +187,19 @@ def _leer(ruta: Path) -> np.ndarray:
 	return musica_ia.decodificar(Path(ruta).read_bytes())
 
 
+def sintonia_respaldo(semilla: int) -> np.ndarray | None:
+	"""Sintonía sin GPU (música procedural suave, 16 compases) en estéreo a la tasa del montaje; None si falla."""
+	try:
+		from arte import musica as proc
+		m = proc.componer(96, "mayor", "suave", 0.4, semilla, compases=8).astype(np.float32)
+		n = int(len(m) * ec.SR / proc.SR)
+		m = np.interp(np.linspace(0, len(m) - 1, n), np.arange(len(m)), m).astype(np.float32)
+		m = m / max(1e-6, float(np.abs(m).max())) * 0.5
+		return np.stack([m, m], axis=1)
+	except Exception:  # noqa: BLE001
+		return None
+
+
 def montar(lineas: list[dict], musica: np.ndarray | None, bloques: list[dict]) -> tuple[np.ndarray, list[dict], list[dict]]:
 	"""Devuelve el audio estéreo, los tiempos de cada línea (transcripción) y los de cada capítulo."""
 	INTRO, COLA, CORTINA = 8.0, 6.0, 2.2
@@ -310,8 +323,9 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 		musica = None
 		try:
 			musica = motores["musicar"](g["musica"], 40, semilla)
-		except Exception as e:  # noqa: BLE001 - sin sintonía el episodio vale igual
-			avisar("musica", "info", f"Va sin sintonía ({str(e)[:80]})")
+		except Exception as e:  # noqa: BLE001 - sin sintonía de IA, una suave de respaldo (7 dic: salía el episodio sin nada)
+			avisar("musica", "info", f"La sintonía con IA no llegó ({str(e)[:60]}); pongo una suave de respaldo")
+			musica = sintonia_respaldo(semilla)
 		audio, tiempos, capitulos = montar(lineas, musica, g["bloques"])
 		wav = ec.guardar_wav(audio, trabajo / "mezcla.wav")
 		mp3 = carpeta / "episodio.mp3"
