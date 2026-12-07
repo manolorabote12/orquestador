@@ -993,6 +993,18 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 			if not cambio:
 				estudio_web.preparar(carpeta)
 			estudio = estudio_web.EstudioWeb(carpeta, idea, titulo, tope, tmp / "estudio", entrevista=entrevista, pro=pro, barato=_barato(detalle), cambio=cambio)
+		if formato in ("web", "app") and not cambio:
+			plan = detalle.get("plan")
+			if isinstance(plan, dict) and plan:
+				estudio.plan_aprobado = (json.dumps(plan, ensure_ascii=False)[:5000]
+					+ (("\nMaqueta de la portada que vio (HTML de referencia; las imagenes eran provisionales):\n"
+						+ str(detalle.get("maqueta") or "")[:20000]) if detalle.get("maqueta") else ""))
+				cadena.evento("diseno", "info", "Sigo el plan que aprobaste en la vista previa")
+			if detalle.get("nivel") == "esencial":
+				estudio.nivel = "esencial"
+				estudio.tope = min(estudio.tope, float(os.environ.get(f"ORQ_TOPE_{formato.upper()}_ESENCIAL_USD") or {"web": "1.0", "app": "1.6"}[formato]))
+				estudio.max_turnos = min(estudio.max_turnos, 70 if formato == "web" else 100)
+				estudio.max_criticas = min(estudio.max_criticas, 2)
 		if cambio:
 			estudio.max_turnos = min(estudio.max_turnos, 50)
 			estudio.max_criticas = 1

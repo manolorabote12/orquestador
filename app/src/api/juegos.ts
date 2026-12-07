@@ -6,6 +6,7 @@ import { ErrorApp } from "../errores";
 import type { Conexion } from "./conexion";
 import type { AdmobIds, EstadoPlay, Marketing, Publicar } from "./publicar";
 import type { TiendaJuego } from "./compras-juego";
+import type { VistaPrevia } from "../previa";
 
 /** Respuesta a la pausa de la creación en vivo: seguir sin cambios (la fábrica no espera más). */
 export const SEGUIR_SIN_CAMBIOS = "__seguir__";
@@ -274,6 +275,8 @@ export interface ApiJuegos {
   encargarLibre(idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
   /** Una web, una app o una automatización a medida (el estudio la crea, la prueba y la entrega). */
   encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
+  /** Vista previa gratis de una web o app: plan y maqueta de la portada. Con previaId y cambio, la rehace con ese cambio. */
+  previaCreacion(formato: "web" | "app", idea: string, respuestas: Record<string, string>, previaId?: string, cambio?: string): Promise<VistaPrevia>;
   /** Sube una web o app creada a su dirección pública (y da de alta la app en la Nube). */
   publicarCreacion(proyectoId: string): Promise<{ url: string; slug: string; primera: boolean }>;
   /** Automatizaciones: estado, encender o apagar, conectar Telegram y probar en seco. */
@@ -351,6 +354,11 @@ export function supaJuegos(con: Conexion): ApiJuegos {
         throw new ErrorApp(msg);
       }
       return data as { job_id: string; credits: number };
+    },
+
+    async previaCreacion(formato: "web" | "app", idea: string, respuestas: Record<string, string>, previaId?: string, cambio?: string) {
+      return con.invocar<VistaPrevia>("vista-previa", { formato, idea, respuestas, ...(previaId && cambio ? { previa_id: previaId, cambio } : {}) },
+        "No me ha salido la vista previa ahora. Puedes encargarla igualmente.");
     },
 
     async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {

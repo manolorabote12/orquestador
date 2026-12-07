@@ -4,6 +4,7 @@
 import { ideasPara } from "../ideas-inicio";
 import { anadirRespuesta, fuerzaIdea } from "../ayudante-idea";
 import type { App } from "../main";
+import type { VistaPrevia } from "../previa";
 import { SEGUIR_SIN_CAMBIOS } from "../api";
 import type { EstadoFlujo, Evento, Formato, PromoCreacion, Proyecto, PruebaFlujo, PublicacionPlan, Resultado, Trabajo } from "../api";
 import { ICONOS, abrir, aviso, h, svg } from "../ui";
@@ -361,10 +362,16 @@ export function explicarFallo(error: string | null): string {
 export function compositorCreacion(app: App, formato: Formato, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void } {
   const def = (PREGUNTAS as Record<string, Definicion>)[formato] ?? PREGUNTAS_EXTRA[formato]!;
   const info = FORMATOS.find((f) => f.id === formato)!;
-  // El vídeo de más de un minuto cobra aparte (más escenas, más GPU): el precio sigue a la duración elegida.
-  const PRECIO_VIDEO_LARGO = 140;
+  // Precios del servidor (mandan); los de FORMATOS son solo de reserva hasta que llegan. El vídeo de más de un minuto y
+  // la versión esencial de webs y apps tienen su propio precio.
+  let pr: Record<string, number> = {};
+  const RESERVA: Record<string, number> = { creacion_video_largo: 600, creacion_web_esencial: 150, creacion_app_esencial: 220 };
+  const precioDe = (k: string, por: number) => pr[k] ?? RESERVA[k] ?? por;
+  const conNiveles = formato === "web" || formato === "app";
   let precio = info.precio ?? 0;
-  const precioAhora = () => (formato === "video" && /min/i.test(valores.duracion ?? "") ? PRECIO_VIDEO_LARGO : info.precio ?? 0);
+  const precioAhora = () => formato === "video" && /min/i.test(valores.duracion ?? "") ? precioDe("creacion_video_largo", 600)
+    : conNiveles && valores.nivel === "esencial" ? precioDe(`creacion_${formato}_esencial`, 150)
+    : precioDe(`creacion_${formato}`, info.precio ?? 0);
   let dejar: (() => void) | null = null;
   const valores: Record<string, string> = {};
 
@@ -513,15 +520,97 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     h("span", { class: "price" }, svg(ICONOS.tuerca), String(precio))) as HTMLButtonElement;
   const nota = h("p", { class: "muted small crear-nota" });
   const estado = h("p", { class: "status", role: "status" });
+
+  // Webs y apps: dos niveles (esencial / completa) y vista previa gratis antes de pagar (7 dic).
+  const NIVELES = {
+    esencial: formato === "web" ? "Una página muy cuidada con lo que necesitas" : "3 pantallas que resuelven lo principal",
+    completa: formato === "web" ? "Varias páginas, tienda, reservas, idiomas…" : "Cuentas, gráficas, avisos, logros…",
+  };
+  const nivelBox = h("div", { class: "nivel-elegir", role: "radiogroup", "aria-label": "Versión", hidden: !conNiveles });
+  const pintarNiveles = () => {
+    nivelBox.replaceChildren(...(["esencial", "completa"] as const).map((n) => {
+      const elegido = (valores.nivel === "esencial") === (n === "esencial");
+      const b = h("button", { class: "nivel-op", type: "button", role: "radio", "aria-checked": String(elegido) },
+        h("span", { class: "nivel-op-tit" }, n === "esencial" ? "Esencial" : "Completa"),
+        h("span", { class: "nivel-op-que" }, NIVELES[n]),
+        h("span", { class: "price" }, svg(ICONOS.tuerca), String(n === "esencial" ? precioDe(`creacion_${formato}_esencial`, 150) : precioDe(`creacion_${formato}`, info.precio ?? 0)))) as HTMLButtonElement;
+      b.addEventListener("click", () => { if (n === "esencial") valores.nivel = "esencial"; else delete valores.nivel; pintarNiveles(); actualizar(); });
+      return b;
+    }));
+  };
+  let previa: VistaPrevia | null = null;
+  let previaVigente = false;
+  const previaBtn = h("button", { class: "btn btn-line btn-previa", type: "button", hidden: !conNiveles }, "Ver cómo quedaría · gratis") as HTMLButtonElement;
+  const previaBox = h("section", { class: "previa-creacion", hidden: true, "aria-live": "polite" });
+  async function pedirPrevia(cambio?: string) {
+    if (idea.value.trim().length < 15) { estado.className = "status err"; estado.textContent = "Cuenta tu idea con un poco más de detalle y te enseño cómo quedaría."; return; }
+    previaBtn.disabled = true;
+    previaBox.hidden = false;
+    previaBox.replaceChildren(h("div", { class: "previa-cargando" }, h("span", { class: "spinner", "aria-hidden": "true" }),
+      h("p", {}, cambio ? "Rehaciéndola con tu cambio…" : `Dibujando cómo quedaría tu ${formato}… (unos 30 segundos)`)));
+    previaBox.scrollIntoView({ block: "start", behavior: "smooth" });
+    try {
+      const { nivel: _n, ...resp } = valores;
+      previa = await app.api.previaCreacion(formato as "web" | "app", idea.value.trim(), resp, previa?.id, cambio);
+      previaVigente = true;
+      pintarPrevia();
+      sonar("exito");
+    } catch (e) {
+      previaBox.replaceChildren(h("p", { class: "status err" }, mensajeError(e, "No me ha salido la vista previa ahora. Puedes encargarla igualmente.")));
+    } finally {
+      previaBtn.disabled = false;
+    }
+  }
+  function pintarPrevia() {
+    if (!previa) return;
+    const p = previa.plan;
+    const marco = h("iframe", { class: "previa-marco", sandbox: "", title: `Maqueta de ${p.titulo}`, loading: "lazy" }) as HTMLIFrameElement;
+    marco.srcdoc = previa.html;
+    const cambio = h("input", { type: "text", class: "input", maxlength: "600", placeholder: "Ej.: más oscura, quita la tienda, añade reservas…", "aria-label": "Qué cambiarías" }) as HTMLInputElement;
+    const rehacer = h("button", { class: "btn btn-line", type: "button" }, "Rehacer con este cambio") as HTMLButtonElement;
+    rehacer.addEventListener("click", () => { if (cambio.value.trim().length >= 3) void pedirPrevia(cambio.value.trim()); else cambio.focus(); });
+    cambio.addEventListener("keydown", (ev) => { if (ev.key === "Enter") rehacer.click(); });
+    const meGusta = h("button", { class: "btn btn-brass", type: "button" }, "Me gusta: créala", h("span", { class: "price" }, svg(ICONOS.tuerca), String(precioAhora()))) as HTMLButtonElement;
+    meGusta.addEventListener("click", () => crear.click());
+    meGusta.disabled = crear.disabled;
+    const recomienda = p.nivel !== (valores.nivel === "esencial" ? "esencial" : "completa")
+      ? h("p", { class: "previa-nivel" }, `Te recomiendo la versión ${p.nivel}. ${p.por_que_nivel} `,
+        h("button", { class: "linklike", type: "button", onclick: () => { if (p.nivel === "esencial") valores.nivel = "esencial"; else delete valores.nivel; pintarNiveles(); actualizar(); pintarPrevia(); } }, `Elegir ${p.nivel}`))
+      : p.por_que_nivel ? h("p", { class: "previa-nivel" }, p.por_que_nivel) : "";
+    previaBox.replaceChildren(
+      h("h3", { class: "composer-sub" }, "Así quedaría"),
+      h("p", { class: "muted small" }, "Maqueta orientativa hecha al momento: la de verdad lleva imágenes hechas para ti y funciona de verdad."),
+      h("div", { class: "previa-movil" }, marco),
+      h("div", { class: "previa-plan" },
+        h("p", { class: "previa-tit" }, p.titulo), p.para_quien ? h("p", { class: "muted small" }, p.para_quien) : "",
+        p.estilo.paleta.length ? h("div", { class: "previa-paleta", "aria-label": `Colores: ${p.estilo.tono}` }, ...p.estilo.paleta.map((c) => h("span", { style: `background:${c}`, title: c })), h("span", { class: "muted small" }, p.estilo.tono)) : "",
+        h("p", { class: "previa-sub" }, formato === "web" ? "Secciones" : "Pantallas"),
+        h("ol", { class: "previa-partes" }, ...p.partes.map((x) => h("li", {}, h("b", {}, x.nombre), ` — ${x.que}`))),
+        p.funciones.length ? h("p", { class: "previa-sub" }, "Qué se podrá hacer") : "",
+        p.funciones.length ? h("ul", { class: "previa-funciones" }, ...p.funciones.map((x) => h("li", {}, x))) : "",
+        p.por_completar.length ? h("p", { class: "muted small" }, `Para que salga con tus datos reales, añade a tu idea: ${p.por_completar.join(", ")}.`) : ""),
+      previaVigente ? "" : h("p", { class: "status" }, "Has cambiado la idea desde esta vista previa: vuelve a verla para que coincida."),
+      recomienda,
+      h("div", { class: "previa-cambio" }, cambio, rehacer),
+      h("div", { class: "btn-row" }, meGusta));
+  }
+  previaBtn.addEventListener("click", () => void pedirPrevia());
+  void app.api.precios().then((x) => { pr = x; pintarNiveles(); actualizar(); }).catch(() => undefined);
+  pintarNiveles();
+
   const form = h("section", { class: "sheet plano composer crear-composer fmt-tema", "data-fmt": formato },
     cabeceraFormato(formato, def.titulo, info.que, cuenta), ejemploFormato(formato),
     h("h3", { class: "composer-sub" }, def.idea), ideasInicio, idea, ayuda, caja,
-    h("div", { class: "btn-row composer-acciones" }, crear), estado, nota);
+    conNiveles ? h("h3", { class: "composer-sub" }, "¿Qué versión quieres?") : "", nivelBox,
+    h("div", { class: "btn-row composer-acciones" }, previaBtn, crear), estado, nota, previaBox);
   const vivo = h("section", { class: "sheet crear-vivo fmt-tema", "data-fmt": formato, hidden: true, "aria-live": "polite" });
   const el = h("div", { class: "crear" }, form, vivo);
 
   pintarIdeas();
-  idea.addEventListener("input", () => actualizar());
+  idea.addEventListener("input", () => {
+    if (previa && previaVigente) { previaVigente = false; pintarPrevia(); }
+    actualizar();
+  });
 
   function falta(): string | null {
     if (idea.value.trim().length < 15) return "Cuéntalo con un poco más de detalle.";
@@ -548,7 +637,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     estado.className = "status";
     estado.textContent = "Encargando…";
     try {
-      const r = await app.api.encargarCreacion(formato, idea.value.trim(), { ...valores });
+      const r = await app.api.encargarCreacion(formato, idea.value.trim(), { ...valores, ...(previa && previaVigente ? { vista_previa: previa.id } : {}) });
       app.ponerTuercas(r.credits);
       sonar("exito");
       vibrar("exito");

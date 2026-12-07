@@ -23,7 +23,9 @@ export function llmConfigured(): boolean {
   return ANTHROPIC_API_KEY.length > 0;
 }
 
-export async function askModel(system: string, user: string, maxTokens = 2000): Promise<LlmResult> {
+export async function askModel(system: string, user: string, maxTokens = 2000,
+  opts: { model?: string; timeoutMs?: number } = {}): Promise<LlmResult> {
+  const model = opts.model ?? LLM_MODEL;
   let res: Response;
   try {
     res = await fetch("https://api.anthropic.com/v1/messages", {
@@ -34,14 +36,14 @@ export async function askModel(system: string, user: string, maxTokens = 2000): 
         "content-type": "application/json",
       },
       body: JSON.stringify({
-        model: LLM_MODEL,
+        model,
         max_tokens: maxTokens,
         // Marca el prompt fijo como cacheable. Mientras sea más corto que el mínimo que admite
         // el modelo no se cachea ni cuesta más; cuando crezca, se abarata solo.
         system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: user }],
       }),
-      signal: AbortSignal.timeout(60_000),
+      signal: AbortSignal.timeout(opts.timeoutMs ?? 60_000),
     });
   } catch (e) {
     throw new LlmError("No se pudo contactar con la IA: " + (e as Error).message, 0);
@@ -54,7 +56,7 @@ export async function askModel(system: string, user: string, maxTokens = 2000): 
 
   const data = await res.json();
   const u = data.usage ?? {};
-  const p = PRICES[LLM_MODEL] ?? FALLBACK_PRICE;
+  const p = PRICES[model] ?? FALLBACK_PRICE;
   const tokensIn = (u.input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
   const tokensOut = u.output_tokens ?? 0;
   const costUsd =

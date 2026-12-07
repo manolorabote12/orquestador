@@ -2,6 +2,7 @@
 // y termina con un juego de ejemplo fabricado de verdad por la cadena (sus capturas e icono).
 
 import type { Pulido } from "./ayudante-idea";
+import type { VistaPrevia } from "./previa";
 import type { MovimientoTuercas, PuestoReto, RetoSemana } from "./api";
 import type { PerfilCreador } from "./creador";
 import type { Opiniones } from "./api";
@@ -636,7 +637,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
@@ -706,8 +707,10 @@ export class Demo implements Backend {
   }
 
   async encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>) {
-    const precio = formato === "video" && /min/i.test(String(entrevista?.duracion ?? "")) ? 140
-      : { web: 90, app: 180, flujo: 25, cancion: 30, video: 60, libro: 50, comic: 60, obra: 80, arte: 20, podcast: 40 }[formato];
+    const pr = await this.precios();
+    const precio = formato === "video" && /min/i.test(String(entrevista?.duracion ?? "")) ? pr.creacion_video_largo
+      : (formato === "web" || formato === "app") && entrevista?.nivel === "esencial" ? pr[`creacion_${formato}_esencial`]
+      : pr[`creacion_${formato}`] ?? 0;
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= precio;
@@ -1357,6 +1360,38 @@ export class Demo implements Backend {
     };
   }
 
+  /** Demo: vista previa de una web o app con un plan y una maqueta de ejemplo (en la nube la hace la IA al momento). */
+  async previaCreacion(formato: "web" | "app", idea: string, _respuestas: Record<string, string>, _previaId?: string, cambio?: string): Promise<VistaPrevia> {
+    await espera(1400);
+    const oscuro = /oscur|negr|noche/i.test(cambio ?? "");
+    const [fondo, tinta, acento, suave] = oscuro ? ["#1d1712", "#f4e9d8", "#e39b5a", "#2b221a"] : ["#fbf6ee", "#2b1d12", "#b8612b", "#f1e4cf"];
+    const titulo = (idea.match(/(?:para|de) (?:mi |la |el )?([^:,.]{3,40})/i)?.[1] ?? (formato === "web" ? "Tu web" : "Tu app")).trim();
+    const nombre = titulo.charAt(0).toUpperCase() + titulo.slice(1);
+    const partes = formato === "web"
+      ? [{ nombre: "Portada", que: "Quién eres y el botón para escribirte" }, { nombre: "Lo que ofreces", que: "Tus productos o servicios con foto" },
+        { nombre: "Cómo funciona", que: "3 pasos claros" }, { nombre: "Opiniones", que: "Lo que dicen tus clientes" }, { nombre: "Dónde estamos", que: "Horario, mapa y contacto" }]
+      : [{ nombre: "Inicio", que: "Resumen del día de un vistazo" }, { nombre: "Añadir", que: "Apuntar en dos toques" }, { nombre: "Historial", que: "Todo lo apuntado con filtros" }, { nombre: "Ajustes", que: "Tus preferencias" }];
+    const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{font:16px/1.5 Georgia,serif;background:${fondo};color:${tinta}}
+header{padding:18px 20px;display:flex;justify-content:space-between;align-items:center;font:600 15px system-ui}
+.hero{margin:0 16px;border-radius:22px;padding:36px 22px;background:radial-gradient(circle at 75% 20%,${acento}55,transparent 55%),linear-gradient(160deg,${suave},${fondo})}
+h1{font-size:34px;line-height:1.1;margin-bottom:12px}.btn{display:inline-block;margin-top:18px;background:${acento};color:#fff;padding:13px 20px;border-radius:999px;font:600 15px system-ui}
+section{padding:28px 20px}h2{font-size:22px;margin-bottom:12px}.cards{display:grid;gap:12px}.card{background:${suave};border-radius:16px;padding:16px;font:15px system-ui}
+.card b{display:block;font:600 16px Georgia,serif;margin-bottom:4px}
+</style></head><body><header><span>${nombre}</span><span>☰</span></header>
+<div class="hero"><h1>${nombre}, hecho con cariño</h1><p>${idea.slice(0, 120)}</p><span class="btn">${formato === "web" ? "Escríbenos" : "Empezar"}</span></div>
+${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><div class="card"><b>${x.que}</b>Así se verá en tu ${formato}.</div></div></section>`).join("")}
+</body></html>`;
+    return {
+      id: "demo-previa-" + Date.now(),
+      plan: { titulo: nombre, para_quien: "La gente que te busca desde el móvil", estilo: { paleta: [fondo, tinta, acento, suave], letra: "Georgia: cercana y cuidada", tono: oscuro ? "elegante y nocturno" : "cálido y artesano" },
+        partes, funciones: formato === "web" ? ["Escribirte por WhatsApp con un toque", "Ver tus productos con foto", "Saber tu horario y cómo llegar"] : ["Apuntar en dos toques", "Ver el resumen del mes", "Buscar en el historial"],
+        textos: { titular: `${nombre}, hecho con cariño`, subtitulo: idea.slice(0, 100), boton: formato === "web" ? "Escríbenos" : "Empezar" },
+        por_completar: formato === "web" ? ["[tu teléfono]", "[tu horario]"] : [], nivel: "esencial", por_que_nivel: `Con la versión esencial ya tienes lo que necesitas; la completa añade ${formato === "web" ? "más páginas, tienda o reservas" : "cuentas, gráficas y avisos"}.` },
+      html,
+    };
+  }
+
   /** Demo: un código fijo con dos amigos invitados (uno ya ha fabricado su primer juego). */
   async perfilCreador(): Promise<PerfilCreador> {
     await espera(150);
@@ -1799,7 +1834,7 @@ export class Demo implements Backend {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
     if (!p?.files?.formato || p.files.formato === "flujo") throw new ErrorApp("Esta creación no admite cambios.");
     if (instruccion.trim().length < 5) throw new ErrorApp("Cuéntame el cambio en una frase o dos.");
-    const coste = ["web", "app"].includes(p.files.formato) ? 20 : ((await this.precios())[`creacion_${p.files.formato}`] ?? 30);
+    const coste = ["web", "app"].includes(p.files.formato) ? 150 : ((await this.precios())[`creacion_${p.files.formato}`] ?? 30);
     if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= coste;
     const t = this.nuevoCambio("game", proyectoId, instruccion.slice(0, 60));

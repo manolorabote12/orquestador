@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
   if (formato) {
     const resp: Record<string, string> = {};
     if (body.entrevista && typeof body.entrevista === "object") {
-      for (const [k, v] of Object.entries(body.entrevista as Record<string, unknown>).slice(0, 12)) {
+      for (const [k, v] of Object.entries(body.entrevista as Record<string, unknown>).slice(0, 16)) {
         if (/^[a-z_]{2,30}$/.test(k) && typeof v === "string" && v.trim()) resp[k] = v.trim().slice(0, 300);
       }
     }

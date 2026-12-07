@@ -118,6 +118,14 @@ def _herramientas_web() -> list[dict]:
 HERRAMIENTAS_WEB = _herramientas_web()
 
 
+NIVEL_ESENCIAL_WEB = ("NIVEL ESENCIAL: el cliente eligio la version esencial. UNA sola pagina (portada larga con sus secciones y "
+	"anclas), lo que necesita para conseguir su objetivo y nada mas: sin tienda, blog, cuentas ni varios idiomas (si los "
+	"pidio, deja un boton de contacto en su lugar). Pocas imagenes y muy buenas. La calidad visual y de textos, la de siempre.")
+NIVEL_ESENCIAL_APP = ("NIVEL ESENCIAL: el cliente eligio la version esencial. 3 pantallas que resuelvan la tarea principal de punta a "
+	"punta (mas ajustes si hace falta), datos guardados en el movil y nada de extras (logros, graficas avanzadas, avisos). "
+	"Que se sienta acabada y pulida: la calidad, la de siempre.")
+
+
 def preparar(carpeta: Path) -> None:
 	for d in ("libre", "assets/libre", "build"):
 		(carpeta / d).mkdir(parents=True, exist_ok=True)
@@ -143,6 +151,10 @@ class EstudioWeb(agente.Estudio):
 		super().__init__(carpeta, idea, titulo, tope_usd, huellas or [], salida, entrevista=entrevista, subir=subir, pro=pro, barato=barato)
 		## Cambio sobre una web o app ya entregada (6 dic): se parte de sus archivos y se toca solo lo que pide.
 		self.cambio = (cambio or "").strip()[:1200]
+		## Vista previa aceptada (7 dic): plan y maqueta que el cliente ya vio y aprobo antes de pagar.
+		self.plan_aprobado = ""
+		## «esencial»: lo justo, muy bien hecho (web de una pagina, app de 3 pantallas). Vacio = completa.
+		self.nivel = ""
 		self.sistema = SISTEMA_WEB
 		self.herramientas = HERRAMIENTAS_WEB
 		self.critico = CRITICO_WEB
@@ -167,6 +179,11 @@ class EstudioWeb(agente.Estudio):
 				"Haz SOLO este cambio, sin rehacer ni re-disenar lo demas; respeta el estilo, los textos y los datos que no se "
 				"piden cambiar. Empieza por listar y leer lo que toca, cambia, prueba y termina.\n<cambio>\n" + self.cambio
 				+ "\n</cambio>\n\n") if self.cambio else "")
+			+ (("PLAN APROBADO: el cliente vio esta vista previa antes de pagar y le gusto. Es lo que espera recibir: respeta "
+				"sus secciones o pantallas, su orden, su paleta, su tono y sus textos. Mejora la ejecucion (imagenes reales, "
+				"detalle, accesibilidad, que funcione de verdad), pero no cambies lo que vio.\n<plan_aprobado>\n" + self.plan_aprobado
+				+ "\n</plan_aprobado>\n\n") if self.plan_aprobado else "")
+			+ ((NIVEL_ESENCIAL_WEB if self.formato_tipo == "web" else NIVEL_ESENCIAL_APP) + "\n\n" if self.nivel == "esencial" else "")
 			+ f"Presupuesto: {self.tope} $ (IA + imagenes). Empieza.", "cache_control": {"type": "ephemeral"}}]
 
 	def t_probar(self, que: str = "todo") -> list:

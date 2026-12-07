@@ -1135,7 +1135,7 @@ details.plegable > summary .tag { padding: 3px 8px; }
 /* Taller v3: compositor de la idea primero (12 nov) */
 .composer textarea { min-height: 150px; font-size: 1.05rem; line-height: 1.45; }
 .composer .sheet-head h2 { font-size: 1.9rem; }
-.composer-acciones { margin-top: 12px; }
+.composer-acciones { margin-top: 12px; flex-wrap: wrap; }
 .composer-acciones .btn { white-space: nowrap; min-height: 56px; min-width: 0; padding-left: 12px; padding-right: 12px; }
 .composer-acciones .btn-brass { flex: 1.6; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .composer-sub { margin: 18px 0 6px; font-size: 0.85rem; letter-spacing: 0.04em; color: var(--ink-dim); font-weight: 700; }
@@ -1711,3 +1711,36 @@ details.faq > p { margin: 0 2px 14px; }
 h3.con-ico { display: flex; align-items: center; gap: 8px; }
 h3.con-ico img { width: 34px; height: 34px; }
 .stat-ico { width: 40px; height: 40px; display: block; margin: 0 auto 2px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.4)); }
+
+/* Webs y apps: versión esencial o completa (7 dic). */
+.nivel-elegir { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 14px; }
+.nivel-op { display: grid; gap: 4px; align-content: start; text-align: left; padding: 12px 14px; border-radius: var(--radius);
+  background: var(--paper-lift); border: 1.5px solid var(--grid-strong); color: var(--ink); font: inherit; cursor: pointer; }
+.nivel-op[aria-checked="true"] { border-color: var(--brass); background: var(--paper-hi); box-shadow: inset 0 0 0 1px var(--brass); }
+.nivel-op:focus-visible { outline: 2px solid var(--brass-hi); outline-offset: 2px; }
+.nivel-op-tit { font-family: var(--display); font-size: 1.25em; letter-spacing: 0.02em; }
+.nivel-op-que { color: var(--ink-dim); font-size: 0.88em; line-height: 1.35; }
+.nivel-op .price { justify-self: start; margin-top: 4px; display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-weight: 700; color: var(--brass-hi); }
+.nivel-op .price svg { width: 18px; height: 18px; }
+.composer-acciones .btn-previa { flex: 1 1 100%; order: 2; min-height: 48px; white-space: normal; }
+
+/* Vista previa gratis: la maqueta dentro de un móvil y el plan al lado. */
+.previa-creacion { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--grid-strong); display: grid; gap: 12px; }
+.previa-cargando { display: flex; gap: 12px; align-items: center; color: var(--ink-dim); }
+.spinner { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--grid-strong); border-top-color: var(--brass); animation: girar 0.9s linear infinite; flex: none; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 3s; } }
+.previa-movil { justify-self: center; width: min(100%, 330px); aspect-ratio: 9 / 17; border-radius: 34px; padding: 10px;
+  background: #05101e; box-shadow: 0 0 0 2px var(--grid-strong), 0 18px 40px rgba(0, 0, 0, 0.45); }
+.previa-marco { width: 100%; height: 100%; border: 0; border-radius: 26px; background: #fff; display: block; }
+.previa-plan { display: grid; gap: 6px; }
+.previa-tit { font-family: var(--display); font-size: 1.5em; margin: 0; }
+.previa-sub { margin: 8px 0 0; font-weight: 700; color: var(--brass-hi); }
+.previa-partes, .previa-funciones { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; color: var(--ink-dim); }
+.previa-partes b { color: var(--ink); }
+.previa-paleta { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.previa-paleta span[title] { width: 26px; height: 26px; border-radius: 50%; box-shadow: 0 0 0 1px var(--grid-strong); }
+.previa-nivel { margin: 0; padding: 10px 12px; border-radius: var(--radius); background: var(--paper-lift); }
+.previa-cambio { display: flex; gap: 8px; flex-wrap: wrap; }
+.previa-cambio input { flex: 1 1 200px; min-width: 0; }
+.linklike { background: none; border: 0; padding: 0; color: var(--brass-hi); text-decoration: underline; font: inherit; cursor: pointer; }
