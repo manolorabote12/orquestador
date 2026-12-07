@@ -3,6 +3,7 @@
 
 import type { Pulido } from "./ayudante-idea";
 import type { VistaPrevia } from "./previa";
+import type { ItemGaleria, MiGaleria } from "./galeria";
 import type { MovimientoTuercas, PuestoReto, RetoSemana } from "./api";
 import type { PerfilCreador } from "./creador";
 import type { Opiniones } from "./api";
@@ -1390,6 +1391,58 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
         por_completar: formato === "web" ? ["[tu teléfono]", "[tu horario]"] : [], nivel: "esencial", por_que_nivel: `Con la versión esencial ya tienes lo que necesitas; la completa añade ${formato === "web" ? "más páginas, tienda o reservas" : "cuentas, gráficas y avisos"}.` },
       html,
     };
+  }
+
+  /** Demo: la galería con ejemplos de la casa y lo que el usuario comparte. */
+  private galeriaDemo: ItemGaleria[] = [
+    { project_id: "g-arte", formato: "arte", titulo: "Fiesta del pan", resumen: "Cartel para la fiesta del pan de un pueblo, con hogazas y farolillos.", autor: "Orquestador",
+      idea: "Póster para la fiesta del pan de mi pueblo: hogazas doradas, farolillos y un horno de leña, estilo ilustración cálida", imagen: "demo/arte/variante_1.jpg", enlace: "", megusta: 41, inspiraciones: 17, ejemplo: true, mio: false, me_gusta: false },
+    { project_id: "g-cancion", formato: "cancion", titulo: "Pan de Albuñán", resumen: "Rumba alegre sobre el pan del pueblo recién hecho por la mañana.", autor: "Orquestador",
+      idea: "Una rumba alegre sobre el olor del pan recién hecho en mi pueblo por la mañana, con palmas y guitarra", imagen: "demo/portada_cancion.jpg", enlace: "", megusta: 33, inspiraciones: 12, ejemplo: true, mio: false, me_gusta: false },
+    { project_id: "g-comic", formato: "comic", titulo: "El repartidor del viento", resumen: "Un repartidor en bici descubre que el viento le lleva los paquetes.", autor: "Lucía",
+      idea: "Un repartidor en bici descubre que el viento le ayuda a llegar a tiempo, cómic de 4 páginas con humor", imagen: "demo/comic/portada.jpg", enlace: "", megusta: 28, inspiraciones: 9, ejemplo: false, mio: false, me_gusta: false },
+    { project_id: "g-libro", formato: "libro", titulo: "La nube que no quería llover", resumen: "Cuento para dormir de una nube tímida.", autor: "Marta",
+      idea: "Un cuento para dormir de una nube tímida que no se atreve a llover, para niños de 4 años", imagen: "demo/portada_cuento.jpg", enlace: "", megusta: 25, inspiraciones: 14, ejemplo: false, mio: false, me_gusta: false },
+    { project_id: "g-video", formato: "video", titulo: "¿Por qué el pan de masa madre dura más?", resumen: "Vídeo corto de divulgación con voz.", autor: "Orquestador",
+      idea: "Por qué el pan de masa madre dura más que el normal, explicado en 60 segundos con ejemplos de cocina", imagen: "demo/miniatura_video.jpg", enlace: "", megusta: 19, inspiraciones: 6, ejemplo: true, mio: false, me_gusta: false },
+  ];
+
+  async galeria(formato?: string, _orden: "top" | "nuevos" = "top"): Promise<ItemGaleria[]> {
+    await espera(250);
+    return structuredClone(this.galeriaDemo.filter((g) => !formato || g.formato === formato));
+  }
+  async galeriaMia(proyectoId: string): Promise<MiGaleria | null> {
+    const g = this.galeriaDemo.find((x) => x.project_id === proyectoId);
+    return g ? { publicada: true, autor: g.autor, megusta: g.megusta, inspiraciones: g.inspiraciones } : null;
+  }
+  async compartirGaleria(proyectoId: string, autor: string, imagen: Blob | null) {
+    await espera(900);
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p) throw new ErrorApp("Esa creación no existe.");
+    const viejo = this.galeriaDemo.findIndex((x) => x.project_id === proyectoId);
+    const item: ItemGaleria = { project_id: proyectoId, formato: p.files?.formato ?? "arte", titulo: p.titulo, resumen: p.files?.resumen ?? "", autor,
+      idea: p.versiones[0]?.prompt ?? "", imagen: imagen ? URL.createObjectURL(imagen) : "", enlace: p.files?.publicada?.url ?? "", megusta: 0, inspiraciones: 0, ejemplo: false, mio: true, me_gusta: false };
+    if (viejo >= 0) this.galeriaDemo[viejo] = item; else this.galeriaDemo.unshift(item);
+    return { ok: true };
+  }
+  async retirarGaleria(proyectoId: string) {
+    this.galeriaDemo = this.galeriaDemo.filter((x) => x.project_id !== proyectoId);
+  }
+  async meGustaGaleria(proyectoId: string) {
+    const g = this.galeriaDemo.find((x) => x.project_id === proyectoId);
+    if (!g) return 0;
+    g.me_gusta = !g.me_gusta;
+    g.megusta += g.me_gusta ? 1 : -1;
+    return g.megusta;
+  }
+  async inspirarGaleria(proyectoId: string) {
+    const g = this.galeriaDemo.find((x) => x.project_id === proyectoId);
+    if (!g) throw new ErrorApp("Esa creación ya no está en la galería.");
+    g.inspiraciones += 1;
+    return { formato: g.formato, idea: g.idea };
+  }
+  async denunciarGaleria(_proyectoId: string, _motivo: string) {
+    await espera(300);
   }
 
   /** Demo: un código fijo con dos amigos invitados (uno ya ha fabricado su primer juego). */

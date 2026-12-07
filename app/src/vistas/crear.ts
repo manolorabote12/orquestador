@@ -5,6 +5,7 @@ import { ideasPara } from "../ideas-inicio";
 import { anadirRespuesta, fuerzaIdea } from "../ayudante-idea";
 import type { App } from "../main";
 import type { VistaPrevia } from "../previa";
+import { panelGaleria } from "./inspirate";
 import { SEGUIR_SIN_CAMBIOS } from "../api";
 import type { EstadoFlujo, Evento, Formato, PromoCreacion, Proyecto, PruebaFlujo, PublicacionPlan, Resultado, Trabajo } from "../api";
 import { ICONOS, abrir, aviso, h, svg } from "../ui";
@@ -359,7 +360,7 @@ export function explicarFallo(error: string | null): string {
 }
 
 /** El compositor de una web, app o automatización y su seguimiento en vivo. */
-export function compositorCreacion(app: App, formato: Formato, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void } {
+export function compositorCreacion(app: App, formato: Formato, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void; ponerIdea(texto: string): void } {
   const def = (PREGUNTAS as Record<string, Definicion>)[formato] ?? PREGUNTAS_EXTRA[formato]!;
   const info = FORMATOS.find((f) => f.id === formato)!;
   // Precios del servidor (mandan); los de FORMATOS son solo de reserva hasta que llegan. El vídeo de más de un minuto y
@@ -816,7 +817,14 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
 
   actualizar();
   queueMicrotask(() => opciones.decir(def.chispa));
-  return { el, seguir, limpiar: () => { dejar?.(); dejar = null; } };
+  /** «Haz uno como este» (galería): la idea de partida queda escrita para que la cambie a su gusto. */
+  function ponerIdea(texto: string) {
+    idea.value = texto.slice(0, 1500);
+    idea.dispatchEvent(new Event("input"));
+    idea.focus();
+    idea.scrollIntoView({ block: "center", behavior: "smooth" });
+  }
+  return { el, seguir, ponerIdea, limpiar: () => { dejar?.(); dejar = null; } };
 }
 
 // ------------------------------------------------------------------ resultado (taller y Mis creaciones)
@@ -1240,6 +1248,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   if ((r?.formato === "web" || r?.formato === "app") && r.vista && r.fuente) hoja.append(panelRetoques(app, p));
   if (r?.formato && r.formato in IDEAS_CAMBIO) hoja.append(panelCambio(app, p, r.formato as keyof typeof IDEAS_CAMBIO));
   if (r) hoja.append(panelKitRedes(app, p, r));
+  if (r?.formato && r.formato !== "flujo") hoja.append(panelGaleria(app, p, r));
   if (r?.video && (r.formato === "video" || r.formato === "cancion" || r.formato === "libro" || r.formato === "podcast")) hoja.append(panelYoutube(app, p));
   if (r?.formato === "app") hoja.append(panelAndroid(app, p));
   if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));

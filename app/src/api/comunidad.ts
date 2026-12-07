@@ -1,6 +1,7 @@
 // Comunidad: escaparate, me gusta, remix, reto de la semana, ideas de Chispa y denuncias.
 
 import type { Pulido } from "../ayudante-idea";
+import type { ItemGaleria, MiGaleria } from "../galeria";
 import { ErrorApp } from "../errores";
 import type { Conexion } from "./conexion";
 
@@ -66,6 +67,17 @@ export interface ApiComunidad {
   ganchos(idea: string): Promise<Gancho[]>;
   /** El editor de encargos pule una idea de cualquier formato y pregunta lo que falta (gratis, con cupo diario). */
   pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido>;
+  /** Galería de creaciones: por formato (o todas), las que más gustan o las nuevas. */
+  galeria(formato?: string, orden?: "top" | "nuevos"): Promise<ItemGaleria[]>;
+  /** Si una creación mía está en la galería. */
+  galeriaMia(proyectoId: string): Promise<MiGaleria | null>;
+  /** Comparte una creación en la galería (se revisa antes). Devuelve el motivo si no se puede. */
+  compartirGaleria(proyectoId: string, autor: string, imagen: Blob | null): Promise<{ ok: boolean; motivo?: string }>;
+  retirarGaleria(proyectoId: string): Promise<void>;
+  meGustaGaleria(proyectoId: string): Promise<number>;
+  /** «Haz uno como este»: el formato y la idea de partida. */
+  inspirarGaleria(proyectoId: string): Promise<{ formato: string; idea: string }>;
+  denunciarGaleria(proyectoId: string, motivo: string): Promise<void>;
   /** Reto de la semana (tema, premios, si ya participas) y su clasificación. */
   retoSemana(): Promise<RetoSemana>;
   rankingReto(): Promise<PuestoReto[]>;
@@ -100,6 +112,53 @@ export function supaComunidad(con: Conexion): ApiComunidad {
 
     async pulirIdea(formato: string, idea: string, respuestas: Record<string, string>) {
       return con.invocar<Pulido>("pulir-idea", { formato, idea, respuestas }, "No he podido mejorar la idea ahora. Puedes crearla tal cual.");
+    },
+
+    async galeria(formato?: string, orden: "top" | "nuevos" = "top") {
+      const { data, error } = await con.sb.rpc("galeria_lista", { p_formato: formato ?? null, p_orden: orden, p_limite: 30 });
+      if (error) throw new ErrorApp("No se pudo cargar la galería.");
+      const base = `${(import.meta.env.VITE_SUPABASE_URL as string).replace(/\/$/, "")}/storage/v1/object/public/escaparate/`;
+      return ((data ?? []) as ItemGaleria[]).map((g) => ({ ...g, imagen: g.imagen ? base + g.imagen : "" }));
+    },
+
+    async galeriaMia(proyectoId: string) {
+      const { data } = await con.sb.rpc("galeria_mia", { p_project: proyectoId });
+      const f = (Array.isArray(data) ? data[0] : data) as MiGaleria | undefined;
+      return f ?? null;
+    },
+
+    async compartirGaleria(proyectoId: string, autor: string, imagen: Blob | null) {
+      if (imagen) {
+        const { data } = await con.sb.auth.getSession();
+        const uid = data.session?.user.id;
+        if (!uid) throw new ErrorApp("Vuelve a iniciar sesión.");
+        const { error } = await con.sb.storage.from("referencias").upload(`${uid}/${proyectoId}/galeria.webp`, imagen, { upsert: true, contentType: "image/webp" });
+        if (error) throw new ErrorApp("No se pudo subir la imagen.");
+      }
+      return con.invocar<{ ok: boolean; motivo?: string }>("galeria", { project_id: proyectoId, autor }, "No se pudo compartir.");
+    },
+
+    async retirarGaleria(proyectoId: string) {
+      const { error } = await con.sb.rpc("galeria_retirar", { p_project: proyectoId });
+      if (error) throw new ErrorApp("No se pudo quitar de la galería.");
+    },
+
+    async meGustaGaleria(proyectoId: string) {
+      const { data, error } = await con.sb.rpc("galeria_me_gusta", { p_project: proyectoId });
+      if (error) throw new ErrorApp("No se pudo guardar el me gusta.");
+      return Number(data ?? 0);
+    },
+
+    async inspirarGaleria(proyectoId: string) {
+      const { data, error } = await con.sb.rpc("galeria_inspirar", { p_project: proyectoId });
+      const f = (Array.isArray(data) ? data[0] : data) as { formato: string; idea: string } | undefined;
+      if (error || !f) throw new ErrorApp("Esa creación ya no está en la galería.");
+      return f;
+    },
+
+    async denunciarGaleria(proyectoId: string, motivo: string) {
+      const { error } = await con.sb.rpc("galeria_denunciar", { p_project: proyectoId, p_motivo: motivo });
+      if (error) throw new ErrorApp(error.message.includes("rate_limited") ? "Has enviado muchas denuncias hoy." : "No se pudo enviar la denuncia.");
     },
 
     async retoSemana() {

@@ -5,6 +5,7 @@ import type { App } from "../main";
 import { type Trabajo } from "../api";
 import { seccionEscaparate, tarjetaBienvenida } from "./escaparate";
 import { seccionReto } from "./reto";
+import { seccionInspirate } from "./inspirate";
 import { abrirJugador } from "../jugador";
 import { GENERO_NOMBRE, GIROS, PLANTILLAS, type Plantilla } from "../plantillas-datos";
 import { ICONOS, PRECIO_A_MEDIDA, abrir, aviso, crearChispa, h, imagenChispa, svg, type Pose, type VistaHecha, fotoGenero } from "../ui";
@@ -1038,6 +1039,7 @@ export function vistaTaller(app: App): VistaHecha {
     creacion = null;
     // Juego de PC (1 dic): se fabrica igual (el ratón hace de dedo) y en su ficha, «En el ordenador», salen Windows y Linux.
     const esJuego = f === "juego" || f === "pc";
+    if (esJuego) inspirate.poner(null);
     for (const el of [...zonaJuego, ...raiz.querySelectorAll<HTMLElement>(".solo-sin-fabricar")]) el.hidden = !esJuego;
     if (esJuego) {
       form.dataset.fmt = f;
@@ -1048,10 +1050,18 @@ export function vistaTaller(app: App): VistaHecha {
       return;
     }
     creacion = compositorCreacion(app, f as Formato, { decir: (t) => chispa.decir(t, "happy") });
-    selector.el.after(creacion.el);
+    selector.el.after(inspirate.el);
+    inspirate.el.after(creacion.el);
+    inspirate.poner(f);
   }
   const selector = selectorFormatos(elegirFormato);
-  raiz.append(selector.el, destacados, form, banco, resultado, reto, comunidad);
+  // Galería (7 dic): lo que otros han creado en este formato; «Haz uno como este» deja la idea escrita.
+  const inspirate = seccionInspirate(app, (f, texto) => {
+    selector.marcar(f as FormatoMenu);
+    elegirFormato(f as FormatoMenu);
+    creacion?.ponerIdea(texto);
+  });
+  raiz.append(selector.el, destacados, form, banco, resultado, reto, comunidad, inspirate.el);
   actualizar();
   // 2 - Primera vez (sin juegos): un juego de la comunidad para jugar ya, antes de la idea.
   void app.api.juegos().then(async (js) => {

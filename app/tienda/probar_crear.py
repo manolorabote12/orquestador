@@ -45,6 +45,18 @@ def main() -> int:
 				pg.wait_for_timeout(800)
 			pg.locator(".fmt-seccion").scroll_into_view_if_needed()
 			pg.screenshot(path=str(sal / "1_formatos.png"))
+			## Inspírate (galería): un toque en una creación de la comunidad y «Haz uno como este» deja su idea escrita.
+			pg.locator("button.fmt[data-fmt=arte]").click()
+			pg.locator(".galeria-seccion .galeria-tarjeta").first.wait_for(timeout=8000)
+			pg.locator(".galeria-seccion").scroll_into_view_if_needed()
+			pg.screenshot(path=str(sal / "1b_inspirate.png"))
+			pg.locator(".galeria-seccion .galeria-tarjeta").first.click()
+			pg.locator(".galeria-ficha").wait_for(timeout=4000)
+			pg.screenshot(path=str(sal / "1c_inspirate_ficha.png"))
+			pg.locator(".galeria-ficha button", has_text="Haz uno como este").click()
+			pg.wait_for_timeout(600)
+			if "fiesta del pan" not in pg.locator(".crear-composer textarea").first.input_value().lower():
+				fallos.append("«Haz uno como este» no escribe la idea")
 			## App
 			pg.locator("button.fmt[data-fmt=app]").click()
 			pg.wait_for_timeout(300)
@@ -269,6 +281,10 @@ def main() -> int:
 			pg.locator(".cambio-panel", has_text="ya tienes la versión nueva").wait_for(timeout=15000)
 			pg.locator(".cambio-panel").scroll_into_view_if_needed()
 			pg.screenshot(path=str(sal / "13b_cambio_app.png"))
+			## Galería: compartir la app en «Inspírate».
+			pg.locator(".galeria-panel input").fill("Dani")
+			pg.locator(".galeria-panel button", has_text="Compartir en la galería").click()
+			pg.locator(".galeria-panel", has_text="Compartida").wait_for(timeout=8000)
 			## Retoques a mano (gratis): cambiar un texto y guardar; sale versión nueva sin gastar tuercas.
 			antes = pg.locator(".tuercas, .saldo").first.inner_text() if pg.locator(".tuercas, .saldo").count() else ""
 			pg.locator(".panel-retoques summary").click()
