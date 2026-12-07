@@ -42,7 +42,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: nube
+          sparse-checkout: |
+            nube
+            .github/scripts
       - name: Capturas rescatadas (rama rescate)
         if: inputs.accion == 'rescatar_capturas'
         uses: actions/checkout@v4
@@ -60,8 +62,7 @@ jobs:
       - name: Despertar la fabrica
         if: inputs.accion == 'encargar' || inputs.accion == 'encargar_idea'
         run: |
-          id=$(curl -sf -H "Authorization: Bearer $RUNPOD_API_KEY" https://rest.runpod.io/v1/endpoints \
-            | python3 -c "import json,sys; d=json.load(sys.stdin); d=d if isinstance(d,list) else d.get('data',[]); print(next((e['id'] for e in d if e.get('name')=='orq-fabrica'),''))")
+          id=$(python3 .github/scripts/runpod_eps.py orq-fabrica)
           if [ -n "$id" ]; then
             curl -sf -X POST -H "Authorization: Bearer $RUNPOD_API_KEY" -H "Content-Type: application/json" \
               -d '{"input": {"despertar": "escaparate"}}' "https://api.runpod.ai/v2/$id/run" && echo "::notice::Fabrica despierta"

@@ -65,8 +65,9 @@ jobs:
               print(f"::notice::{'Juego regalado' if os.environ['ACCION'] == 'regalar' else 'Canario encargado'}: {job}")
               ## Despertar la fabrica (como el Reloj).
               hr = {"Authorization": "Bearer " + os.environ["RUNPOD_API_KEY"], "Content-Type": "application/json", "User-Agent": "Orquestador/1.0 (+https://github.com)"}
-              eps = json.loads(urllib.request.urlopen(urllib.request.Request("https://rest.runpod.io/v1/endpoints", headers=hr), timeout=60).read() or b"[]") or []
-              eps = eps if isinstance(eps, list) else eps.get("data", [])
+              ## RunPod retiro la REST v1 (rest.runpod.io) el 15 nov: la lista sale de la GraphQL.
+              q = json.dumps({"query": "query { myself { endpoints { id name } } }"}).encode()
+              eps = ((json.loads(urllib.request.urlopen(urllib.request.Request("https://api.runpod.io/graphql", data=q, method="POST", headers=hr), timeout=60).read() or b"{}").get("data") or {}).get("myself") or {}).get("endpoints") or []
               fab = next((e["id"] for e in eps if e.get("name") == "orq-fabrica"), "")
               if fab:
                   urllib.request.urlopen(urllib.request.Request(f"https://api.runpod.ai/v2/{fab}/run", method="POST",

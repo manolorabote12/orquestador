@@ -48,15 +48,9 @@ jobs:
           h = {"Authorization": "Bearer " + os.environ["RUNPOD_API_KEY"], "Content-Type": "application/json", "User-Agent": "Orquestador/1.0 (+https://github.com)"}
           def pedir(url, data=None, metodo=None):
               return json.loads(urllib.request.urlopen(urllib.request.Request(url, data=data, method=metodo, headers=h), timeout=60).read() or b"null")
-          # La lista de endpoints: REST v1 y, si falla (ya paso: su DNS no resolvia), la GraphQL.
-          eps = []
-          try:
-              d = pedir("https://rest.runpod.io/v1/endpoints") or []
-              eps = d if isinstance(d, list) else d.get("data", [])
-          except Exception as x:
-              print(f"::warning::REST de RunPod no responde ({str(x)[:80]}); uso la GraphQL")
-              q = json.dumps({"query": "query { myself { endpoints { id name workersMax } } }"}).encode()
-              eps = (pedir("https://api.runpod.io/graphql", q, "POST") or {}).get("data", {}).get("myself", {}).get("endpoints", []) or []
+          # La lista de endpoints sale de la GraphQL: RunPod retiro la REST v1 (rest.runpod.io) el 15 nov.
+          q = json.dumps({"query": "query { myself { endpoints { id name workersMax } } }"}).encode()
+          eps = ((pedir("https://api.runpod.io/graphql", q, "POST") or {}).get("data") or {}).get("myself", {}).get("endpoints") or []
           for e in eps:
               if not str(e.get("name", "")).startswith("orq-"):
                   continue

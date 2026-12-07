@@ -34,11 +34,11 @@ jobs:
           sparse-checkout: |
             fabrica
             app/public/mascota
+            .github/scripts
       - run: pip install pillow numpy && sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq ffmpeg >/dev/null
       - name: Generar
         run: |
-          id=$(curl -sf -H "Authorization: Bearer $RUNPOD_API_KEY" https://rest.runpod.io/v1/endpoints \
-            | python3 -c "import json,sys; d=json.load(sys.stdin); d=d if isinstance(d,list) else d.get('data',[]); print(next((e['id'] for e in d if str(e.get('name','')).startswith('orq-imagenes')),''))")
+          id=$(python3 .github/scripts/runpod_eps.py orq-imagenes)
           if [ -z "$id" ]; then echo "::error::No encuentro el endpoint orq-imagenes"; exit 1; fi
           ORQ_COMFY="runpod://$id" python3 fabrica/arte_app.py "${{ inputs.que }}" "${{ inputs.ids }}"
       - name: Subir a la rama arte-app

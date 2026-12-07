@@ -56,8 +56,9 @@ def rpc(nombre, args):
 
 def despertar():
 	hr = {"Authorization": "Bearer " + os.environ["RUNPOD_API_KEY"], "Content-Type": "application/json", "User-Agent": "Orquestador/1.0"}
-	eps = json.loads(urllib.request.urlopen(urllib.request.Request("https://rest.runpod.io/v1/endpoints", headers=hr), timeout=60).read() or b"[]") or []
-	eps = eps if isinstance(eps, list) else eps.get("data", [])
+	sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+	from runpod_eps import endpoints
+	eps = endpoints()
 	fab = next((e["id"] for e in eps if e.get("name") == "orq-fabrica"), "")
 	if fab:
 		for _ in range(3):  # varias a la vez: cada trabajador de la fábrica coge un encargo
