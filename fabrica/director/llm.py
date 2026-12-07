@@ -52,13 +52,34 @@ class ErrorIA(Exception):
 	pass
 
 
+## Todos los Gasto creados en el encargo en curso (el trabajador lo vacia al empezar cada uno): asi el desglose
+## final suma tambien los de las recetas y agentes que crean el suyo propio (7 dic).
+TODOS: list = []
+
+
 @dataclass
 class Gasto:
 	llamadas: list[dict] = field(default_factory=list)
 
+	def __post_init__(self) -> None:
+		TODOS.append(self)
+
 	@property
 	def usd(self) -> float:
 		return round(sum(c["usd"] for c in self.llamadas), 5)
+
+	def desglose(self) -> dict:
+		"""Donde se fue el dinero de texto: por modelo y por tarea (nota), de mas a menos (7 dic)."""
+		por_modelo: dict[str, float] = {}
+		por_nota: dict[str, float] = {}
+		for c in self.llamadas:
+			por_modelo[c["modelo"]] = por_modelo.get(c["modelo"], 0.0) + c["usd"]
+			n = str(c.get("nota") or "?").split(":")[0][:40]
+			por_nota[n] = por_nota.get(n, 0.0) + c["usd"]
+		orden = lambda d: {k: round(v, 4) for k, v in sorted(d.items(), key=lambda kv: -kv[1])}
+		return {"modelos": orden(por_modelo), "tareas": dict(list(orden(por_nota).items())[:12]),
+			"llamadas": len(self.llamadas), "tokens_entrada": sum(c["entrada"] for c in self.llamadas),
+			"tokens_salida": sum(c["salida"] for c in self.llamadas)}
 
 	def anotar(self, modelo: str, uso: dict, segundos: float, nota: str) -> None:
 		usd = coste(modelo, uso)

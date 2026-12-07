@@ -1808,8 +1808,37 @@ TOPE_GPU_FORMATO = {"video": (1.2, 2.0), "video_largo": (3.0, 4.5), "cancion": (
 	"obra": (0.4, 0.7), "podcast": (0.6, 1.0), "arte": (0.4, 0.7), "videoclip": (1.5, 2.5), "web": (0.3, 0.5), "app": (0.3, 0.5)}
 
 
+def desglose_gastos(t0: float) -> dict:
+	"""Donde se fue el dinero del encargo: texto (por modelo y tarea), GPU (por clase) y CPU de la fabrica."""
+	from arte import runpod as _runpod
+	total = llm.Gasto()
+	llm.TODOS.remove(total)
+	vistos: set[int] = set()
+	for g in llm.TODOS:
+		for c in g.llamadas:
+			if id(c) not in vistos:
+				vistos.add(id(c))
+				total.llamadas.append(c)
+	cpu = (time.time() - t0) * CPU_USD_SEG
+	gpu = {k: round(v, 4) for k, v in sorted((_runpod.GASTO.get("por") or {}).items(), key=lambda kv: -kv[1])}
+	return {"texto_usd": round(total.usd, 4), "gpu_usd": round(sum(gpu.values()), 4), "cpu_usd": round(cpu, 4),
+		"minutos": round((time.time() - t0) / 60, 1), "texto": total.desglose(), "gpu": gpu}
+
+
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	llm.CRITICAS.clear()
+	llm.TODOS.clear()
+	t0 = time.time()
+	try:
+		return _atender_con_topes(sb, trabajo, opciones)
+	finally:
+		try:
+			sb.rpc("anotar_gastos", p_job=trabajo["job_id"], p_gastos=desglose_gastos(t0))
+		except Exception as e:  # el desglose es para mirar; nunca tumba un encargo
+			print(f"[trabajador] desglose de gastos no guardado: {str(e)[:160]}", flush=True)
+
+
+def _atender_con_topes(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	detalle = trabajo.get("detail") or {}
 	modo = "videoclip" if trabajo.get("kind") == "creacion_videoclip" else str(detalle.get("modo") or "")
 	if modo == "video" and "min" in str((detalle.get("entrevista") or {}).get("duracion", "")).lower():

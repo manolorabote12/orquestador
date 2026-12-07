@@ -27,7 +27,8 @@ API = "https://api.runpod.ai/v2"
 ## Tope de GPU por juego (todas las maquinas juntas: imagenes, musica y voces). Al pasar el SUAVE
 ## la fabrica deja de repetir lo que el control de calidad rechaza; al pasar el DURO ya no pide mas
 ## (lo que falte sale procedural o el juego falla y se devuelven las tuercas). Nunca mas sustos.
-GASTO = {"usd": 0.0, "cancelado": False, "imprescindible": False}
+GASTO = {"usd": 0.0, "cancelado": False, "imprescindible": False, "por": {}}
+## "por": desglose de la GPU por clase (imagenes, musica, video, voz) para saber donde se va el dinero (7 dic).
 ## Lo imprescindible (ficha del heroe, del primer enemigo y el suelo: sin ellos el juego no pasa la
 ## validacion) puede pasarse del tope duro hasta este multiplo; es una imagen o dos, no un susto.
 MARGEN_IMPRESCINDIBLE = 1.5
@@ -66,6 +67,17 @@ def reiniciar_gasto() -> None:
 	GASTO["usd"] = 0.0
 	GASTO["cancelado"] = False
 	GASTO["imprescindible"] = False
+	GASTO["por"] = {}
+
+
+def clase_de(workflow: dict) -> str:
+	"""Que fabrica un workflow de ComfyUI, por sus nodos de salida: musica, video o imagenes."""
+	tipos = " ".join(str(n.get("class_type", "")) for n in (workflow or {}).values() if isinstance(n, dict))
+	if "SaveAudio" in tipos:
+		return "musica"
+	if "SaveVideo" in tipos or "VHS_VideoCombine" in tipos or "SaveAnimated" in tipos:
+		return "video"
+	return "imagenes"
 
 
 def en_ahorro() -> bool:
@@ -91,6 +103,9 @@ class RunPodCliente:
 		self.segundos_arranque = 0.0
 		self.arranques = 0
 		self.trabajos = 0
+		## Clase para el desglose: el cliente de voces lo dice al crearse; ComfyUI la deduce de cada workflow.
+		voz = os.environ.get("RUNPOD_VOZ_ENDPOINT", "")
+		self.clase = "voz" if voz and voz.replace("runpod://", "").strip("/") == self.endpoint else "imagenes"
 
 	def _pedir(self, metodo: str, ruta: str, cuerpo: dict | None = None) -> dict:
 		req = urllib.request.Request(f"{_api()}/{self.endpoint}{ruta}", method=metodo,
@@ -122,6 +137,7 @@ class RunPodCliente:
 
 	def generar(self, workflow: dict, valores: dict) -> list[bytes]:
 		wf = rellenar(workflow, valores)
+		self.clase = clase_de(wf)
 		usadas = {n["inputs"].get("image") for n in wf.values() if n.get("class_type") == "LoadImage"}
 		usadas |= {n["inputs"].get("audio") for n in wf.values() if n.get("class_type") == "LoadAudio"}
 		entrada: dict = {"workflow": wf}
@@ -190,6 +206,8 @@ class RunPodCliente:
 			self.esperas_cola = getattr(self, "esperas_cola", 0) + 1
 		self.usd += seg * self.usd_seg
 		GASTO["usd"] += seg * self.usd_seg
+		por = GASTO.setdefault("por", {})
+		por[self.clase] = round(por.get(self.clase, 0.0) + seg * self.usd_seg, 5)
 
 	def _esperar(self, tid: str, limite: float, espera: float) -> dict:
 		while time.time() < limite:
