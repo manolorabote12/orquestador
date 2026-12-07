@@ -57,6 +57,19 @@ def main() -> int:
 			pg.wait_for_timeout(600)
 			if "fiesta del pan" not in pg.locator(".crear-composer textarea").first.input_value().lower():
 				fallos.append("«Haz uno como este» no escribe la idea")
+			## Formatos nuevos (7 dic): precio propio y, en la invitación, vista previa gratis.
+			for fmt, precio in (("posts", "60"), ("marca", "60"), ("invitacion", "150"), ("felicitacion", "120")):
+				pg.locator(f"button.fmt[data-fmt={fmt}]").click()
+				pg.wait_for_timeout(400)
+				if pg.locator(".crear-composer .composer-acciones .btn-brass .price").inner_text().strip() != precio:
+					fallos.append(f"{fmt}: el precio no es {precio}")
+			if not pg.locator(".crear-composer .btn-previa").is_hidden():
+				fallos.append("la felicitación no debería tener vista previa de web")
+			pg.locator("button.fmt[data-fmt=invitacion]").click()
+			pg.wait_for_timeout(400)
+			if pg.locator(".crear-composer .btn-previa").is_hidden():
+				fallos.append("la invitación no enseña la vista previa gratis")
+			pg.screenshot(path=str(sal / "1d_invitacion.png"))
 			## App
 			pg.locator("button.fmt[data-fmt=app]").click()
 			pg.wait_for_timeout(300)

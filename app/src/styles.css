@@ -1783,3 +1783,7 @@ h3.con-ico img { width: 34px; height: 34px; }
 .galeria-idea { margin: 6px 0 0; color: var(--ink-dim); }
 .galeria-acciones { flex-wrap: wrap; }
 .galeria-panel input { margin: 6px 0; }
+.post-texto { white-space: pre-wrap; font: inherit; background: var(--paper-lift); padding: 12px; border-radius: var(--radius); max-height: 260px; overflow: auto; margin: 0; }
+.marca-usar { margin: 4px 0 10px; }
+.marca-puntos { display: inline-flex; margin-right: 6px; }
+.marca-puntos i { width: 12px; height: 12px; border-radius: 50%; margin-right: -4px; box-shadow: 0 0 0 1.5px var(--paper); }

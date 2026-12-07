@@ -62,6 +62,13 @@ export interface Resultado {
   vista?: string;
   /** Fuente de una web o app (libre/ y assets/) para cambiarla o retocarla. */
   fuente?: string;
+  /** Arte: «carrusel» o «marca» (7 dic), con sus archivos propios. */
+  pieza?: string;
+  texto_post?: string;
+  hoja_marca?: string;
+  tarjeta_frente?: string;
+  tarjeta_dorso?: string;
+  marca?: string;
   /** Web o app: la carpeta lista para subir a cualquier alojamiento (.zip). */
   sitio?: string;
   /** Automatización: el flujo (JSON) probado en seco. */
@@ -277,6 +284,8 @@ export interface ApiJuegos {
   encargarLibre(idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
   /** Una web, una app o una automatización a medida (el estudio la crea, la prueba y la entrega). */
   encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
+  /** La última marca que hice con el kit de marca (para que lo demás salga con ella), o null. */
+  miMarca(): Promise<{ nombre: string; eslogan: string; paleta: { nombre: string; hex: string }[]; letra: string } | null>;
   /** Vista previa gratis de una web o app: plan y maqueta de la portada. Con previaId y cambio, la rehace con ese cambio. */
   previaCreacion(formato: "web" | "app", idea: string, respuestas: Record<string, string>, previaId?: string, cambio?: string): Promise<VistaPrevia>;
   /** Sube una web o app creada a su dirección pública (y da de alta la app en la Nube). */
@@ -356,6 +365,12 @@ export function supaJuegos(con: Conexion): ApiJuegos {
         throw new ErrorApp(msg);
       }
       return data as { job_id: string; credits: number };
+    },
+
+    async miMarca() {
+      const { data } = await con.sb.from("marcas").select("marca").maybeSingle();
+      const m = (data as { marca?: { nombre?: string; eslogan?: string; paleta?: { nombre: string; hex: string }[]; letra?: string } } | null)?.marca;
+      return m?.nombre ? { nombre: m.nombre, eslogan: m.eslogan ?? "", paleta: m.paleta ?? [], letra: m.letra ?? "" } : null;
     },
 
     async previaCreacion(formato: "web" | "app", idea: string, respuestas: Record<string, string>, previaId?: string, cambio?: string) {

@@ -1644,26 +1644,46 @@ def atender_arte(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> N
 		cli = hacer_cliente(_comfy(opciones))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
-		inf = ea.crear(idea, entrevista, tmp / "arte", ea.motores_runpod(cli, gasto), gasto,
-			avisar=vivo.avisar, semilla=abs(hash(job)) % 90000, papel=papel)
+		## Posts y carruseles, y kit de marca (7 dic): la misma cola y los mismos pinceles que el arte.
+		pieza = str(entrevista.get("pieza") or detalle.get("pieza") or "")
+		if pieza == "carrusel":
+			from lamina import estudio_carrusel
+			inf = estudio_carrusel.crear(idea, entrevista, tmp / "arte", ea.motores_runpod(cli, gasto), gasto,
+				avisar=vivo.avisar, semilla=abs(hash(job)) % 90000)
+		elif pieza == "marca":
+			from lamina import estudio_marca
+			inf = estudio_marca.crear(idea, entrevista, tmp / "arte", ea.motores_runpod(cli, gasto), gasto,
+				avisar=vivo.avisar, semilla=abs(hash(job)) % 90000)
+		else:
+			inf = ea.crear(idea, entrevista, tmp / "arte", ea.motores_runpod(cli, gasto), gasto,
+				avisar=vivo.avisar, semilla=abs(hash(job)) % 90000, papel=papel)
 		titulo = str(inf["titulo"])[:60]
 		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando...")
 		archivos: dict = {"formato": "arte", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:200], "papel": papel,
 			"variantes": [sb.subir(f"{destino}/variante_{k + 1}.png", r) for k, r in enumerate(inf["variantes"])],
 			"ficha_arte": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
-		for k in ("impresion", "pdf", "transparente", "sobre_blanco"):
+		for k in ("impresion", "pdf", "transparente", "sobre_blanco", "texto_post", "tarjeta_frente", "tarjeta_dorso", "hoja_marca", "marca"):
 			if inf.get(k):
 				archivos[k] = sb.subir(f"{destino}/{Path(inf[k]).name}", inf[k])
+		if pieza:
+			archivos["pieza"] = pieza
 		if inf.get("pack"):
 			archivos["pack"] = {k: sb.subir(f"{destino}/pack/{Path(r).name}", r) for k, r in inf["pack"].items()}
 		from PIL import Image
 		ico = tmp / "icono.png"
 		Image.open(inf["variantes"][0]).convert("RGB").resize((512, 512)).save(ico)
 		archivos["icono"] = sb.subir(f"{destino}/icono.png", ico)
-		archivos["portada"] = archivos["variantes"][0]
+		archivos["portada"] = archivos.get("hoja_marca") or archivos["variantes"][0]
 		cadena.evento("subida", "ok", "Guardado")
 		spec = {"titulo": titulo, "formato": "arte", "resumen": inf.get("resumen", ""), "entrevista": entrevista}
+		if inf.get("datos_marca"):
+			## La marca queda guardada para que el resto de creaciones puedan salir con ella («Usar mi marca»).
+			try:
+				sb.rpc("guardar_marca", p_user=usuario, p_project=trabajo.get("project_id") or job, p_marca=inf["datos_marca"],
+					p_logo=archivos.get("transparente") or archivos["variantes"][0])
+			except Exception as e:  # noqa: BLE001 - la marca es un extra: si no se guarda, el kit se entrega igual
+				print(f"[trabajador] marca no guardada: {str(e)[:160]}", flush=True)
 		coste = round(gasto.usd + float(getattr(cli, "usd", 0.0)) + (time.time() - t0) * CPU_USD_SEG, 4)
 		_completar(sb, trabajo, coste, titulo, spec, archivos)
 		cadena.evento("fin", "ok", f"«{titulo}» está lista")

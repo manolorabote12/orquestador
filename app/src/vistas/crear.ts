@@ -15,7 +15,16 @@ import { avisarJuegoListo, cancelarAvisoEspera, prepararAvisos, programarAvisoEs
 import { compartir } from "../compartir";
 import { PLATAFORMAS as KIT_PLATAFORMAS, componer as componerKit } from "../kit-redes";
 
-export type FormatoMenu = "juego" | Formato | "pc";
+/** Atajos (7 dic): formatos de cara al usuario que la fábrica hace con una receta que ya existe y unas respuestas fijas. */
+export type Atajo = "posts" | "marca" | "invitacion" | "felicitacion";
+export type FormatoMenu = "juego" | Formato | "pc" | Atajo;
+export const ATAJOS: Record<Atajo, { formato: Formato; extra: Record<string, string>; precio: string }> = {
+  posts: { formato: "arte", extra: { pieza: "carrusel" }, precio: "creacion_carrusel" },
+  marca: { formato: "arte", extra: { pieza: "marca" }, precio: "creacion_marca" },
+  invitacion: { formato: "web", extra: { tipo: "Evento o boda", nivel: "esencial" }, precio: "creacion_web_esencial" },
+  felicitacion: { formato: "cancion", extra: { uso: "Felicitación personalizada: el nombre de la persona sale en el estribillo" }, precio: "creacion_cancion" },
+};
+export const esAtajo = (f: string): f is Atajo => f in ATAJOS;
 
 interface InfoFormato {
   id: FormatoMenu;
@@ -39,6 +48,10 @@ export const FORMATOS: InfoFormato[] = [
   { id: "comic", nombre: "Cómic", que: "Viñetas, bocadillos y onomatopeyas", precio: 260 },
   { id: "obra", nombre: "Libro", que: "Novela, relatos, poesía, guías o recetas", precio: 120 },
   { id: "arte", nombre: "Arte", que: "Láminas, pósters, portadas y logos", precio: 20 },
+  { id: "posts", nombre: "Posts", que: "Carruseles para Instagram, LinkedIn y TikTok", precio: 60 },
+  { id: "marca", nombre: "Kit de marca", que: "Logo, colores, letra y tarjeta de visita", precio: 60 },
+  { id: "invitacion", nombre: "Invitación", que: "Boda, cumple o evento, con su web", precio: 150 },
+  { id: "felicitacion", nombre: "Felicitación", que: "Una canción con su nombre, para regalar", precio: 120 },
 ];
 
 // Dibujo de línea de respaldo si el icono pintado no carga.
@@ -55,6 +68,10 @@ const LINEA: Record<FormatoMenu, string> = {
   obra: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h11a2 2 0 0 1 2 2V20H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 7.5h6M9 10.5h4"/></svg>`,
   arte: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.9 1.1-1.8-.6-1-.1-2.2 1.1-2.2H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>`,
   libro: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1V19c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5V20"/></svg>`,
+  posts: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="12" height="15" rx="2"/><path d="M4 6v13a2 2 0 0 0 2 2h10"/><path d="M10 13l2.5-3 2 2.4L16 11"/></svg>`,
+  marca: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5"/><path d="M13 14h7v7h-7z"/><path d="M4 21l4-6 4 6z"/></svg>`,
+  invitacion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 8l9 6 9-6"/><path d="M12 3v3M9 4.5h6"/></svg>`,
+  felicitacion: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V11h16v10z"/><path d="M12 11v10M3 7h18v4H3z"/><path d="M12 7c-2-4-6-3-5 0M12 7c2-4 6-3 5 0"/></svg>`,
 };
 
 function iconoFormato(id: FormatoMenu): HTMLElement {
@@ -168,7 +185,7 @@ export const TIPOS_APP = [
 ];
 const IDIOMAS_WEB = ["Español", "Inglés", "Francés", "Alemán", "Italiano", "Portugués", "Catalán", "Euskera", "Gallego"];
 
-const PREGUNTAS_EXTRA: Partial<Record<Formato, Definicion>> = {};
+const PREGUNTAS_EXTRA: Partial<Record<Formato | Atajo, Definicion>> = {};
 const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic" | "obra" | "arte" | "podcast">, Definicion> = {
   web: {
     titulo: "Tu web",
@@ -337,6 +354,63 @@ PREGUNTAS_EXTRA.arte = {
   ],
 };
 
+PREGUNTAS_EXTRA.posts = {
+  titulo: "Tu carrusel",
+  idea: "¿De qué va el post?",
+  ejemplo: "5 trucos para que el pan de masa madre dure más, para los clientes de mi panadería, que acabe invitando a encargar por WhatsApp",
+  chispa: "Dime el tema y para quién. Te hago de 5 a 8 diapositivas con el texto bien escrito, el PDF para LinkedIn y el texto del post con hashtags.",
+  preguntas: [
+    { id: "red", texto: "¿Dónde lo vas a publicar?", opciones: ["Instagram", "LinkedIn", "TikTok (carrusel de fotos)", "Facebook", "Varias"] },
+    { id: "objetivo", texto: "¿Qué quieres conseguir?", opciones: ["Que lo guarden y compartan", "Que me escriban o compren", "Enseñar algo útil", "Dar a conocer mi negocio", "Contar una historia"] },
+    { id: "estilo", texto: "Estilo visual", opciones: ["Foto realista", "Ilustración plana", "Acuarela", "Minimalista", "3D suave", "Collage", "Vintage", "Neón"] },
+    { id: "tono", texto: "Tono", opciones: ["Cercano", "Profesional", "Divertido", "Inspirador", "Directo"] },
+    { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Catalán", "Gallego", "Euskera", "Portugués", "Francés", "Italiano", "Alemán"] },
+    { id: "datos", texto: "Datos reales que tienen que salir", libre: true, opcional: true, ejemplo: "WhatsApp 600 000 000 · @panaderialua" },
+  ],
+};
+
+PREGUNTAS_EXTRA.marca = {
+  titulo: "Tu kit de marca",
+  idea: "¿Qué es tu negocio o proyecto?",
+  ejemplo: "Barro Lento, mi taller de cerámica hecha a mano en Granada: tazas y platos para gente que valora lo artesano",
+  chispa: "Cuéntame qué haces y para quién. Te doy cuatro logos, colores, letra, eslogan, tarjeta de visita y una hoja de marca. Y lo que crees después puede salir con tu marca.",
+  preguntas: [
+    { id: "nombre", texto: "Nombre de la marca", libre: true, opcional: true, ejemplo: "Barro Lento (si no tienes, te propongo uno)" },
+    { id: "personalidad", texto: "¿Cómo quieres que se vea?", varias: true, opciones: ["Cercana", "Elegante", "Moderna", "Artesana", "Divertida", "Seria y de confianza", "Natural", "Atrevida", "Lujosa", "Infantil"] },
+    { id: "colores", texto: "Colores", opcional: true, opciones: ["Cálidos", "Fríos", "Tierra", "Pastel", "Vivos", "Blanco y negro", "Verdes", "Azules", "Dorado"] },
+    { id: "logo", texto: "Tipo de logo", opciones: ["Símbolo + nombre", "Solo el nombre con buena letra", "Iniciales", "Mascota o personaje", "Sello o emblema"] },
+    { id: "contacto", texto: "Datos para la tarjeta de visita", libre: true, opcional: true, ejemplo: "600 000 000 · hola@barrolento.es · barrolento.es" },
+  ],
+};
+
+PREGUNTAS_EXTRA.invitacion = {
+  titulo: "Tu invitación",
+  idea: "¿Qué celebras?",
+  ejemplo: "Nuestra boda, Laura y Pablo, el 14 de junio de 2027 a las 18:00 en la Finca El Olivar (Granada), con cena y baile; que confirmen asistencia y si traen acompañante",
+  chispa: "Cuéntame qué, cuándo y dónde. Te hago una web-invitación preciosa con cuenta atrás, cómo llegar, programa y confirmar asistencia, lista para mandar por WhatsApp.",
+  preguntas: [
+    { id: "evento", texto: "¿Qué es?", opciones: ["Boda", "Cumpleaños", "Bautizo o comunión", "Fiesta", "Cena de empresa", "Graduación", "Despedida", "Evento o presentación"] },
+    { id: "estilo", texto: "Estilo", opciones: ["Elegante", "Rústico", "Floral", "Minimalista", "Divertido y colorido", "Infantil", "Vintage", "Boho"] },
+    { id: "confirmar", texto: "Para confirmar asistencia", cerrada: true, opciones: ["Por WhatsApp", "Por correo"] },
+    { id: "datos", texto: "Fecha, hora, lugar y contacto", libre: true, ejemplo: "14/06/2027 · 18:00 · Finca El Olivar, Granada · WhatsApp 600 000 000" },
+    { id: "idioma", texto: "Idiomas", varias: true, cerrada: true, opciones: IDIOMAS_WEB },
+  ],
+};
+
+PREGUNTAS_EXTRA.felicitacion = {
+  titulo: "Tu felicitación cantada",
+  idea: "¿A quién felicitas y por qué?",
+  ejemplo: "A mi madre Carmen por sus 60: le encanta bailar en la cocina los domingos y siempre canta desafinando a Rocío Jurado",
+  chispa: "Dime a quién y unos recuerdos. Le hago una canción con su nombre en el estribillo, con portada y vídeo con la letra para mandar por WhatsApp.",
+  preguntas: [
+    { id: "ocasion", texto: "Ocasión", opciones: ["Cumpleaños", "Aniversario", "Boda", "Jubilación", "Día de la madre", "Día del padre", "Graduación", "Ánimo", "Gracias", "Navidad"] },
+    { id: "nombre", texto: "Nombre (tal como se pronuncia)", libre: true, ejemplo: "Carmen" },
+    { id: "genero", texto: "Estilo", opciones: ["Pop", "Rumba", "Flamenco pop", "Balada", "Reguetón", "Cumbia", "Rock", "Infantil", "Sevillanas", "Bachata"] },
+    { id: "voz", texto: "Voz", opciones: ["Mujer", "Hombre", "Dúo (mujer y hombre)", "Coro"] },
+    { id: "detalle", texto: "Recuerdos o frases que tienen que salir", libre: true, opcional: true, ejemplo: "los domingos en la cocina, «¡a bailar!»" },
+  ],
+};
+
 const PASOS: Record<string, string> = {
   espera: "Tu turno", diseno: "Pensando", arte: "Imágenes", programar: "Construyendo", pruebas: "Pruebas", subida: "Guardando", fin: "Listo", musica: "Música", video: "Vídeo", voz: "Voz", libro: "Maquetación",
   preparar: "Preparando", youtube: "YouTube", android: "Google Play", apk: "Android", pc: "PC", trailer: "Tráiler", ficha: "Ficha",
@@ -360,18 +434,23 @@ export function explicarFallo(error: string | null): string {
 }
 
 /** El compositor de una web, app o automatización y su seguimiento en vivo. */
-export function compositorCreacion(app: App, formato: Formato, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void; ponerIdea(texto: string): void } {
+export function compositorCreacion(app: App, formato: Formato | Atajo, opciones: { decir(texto: string): void; alTerminar?: () => void }): { el: HTMLElement; seguir(id: string): void; limpiar(): void; ponerIdea(texto: string): void } {
   const def = (PREGUNTAS as Record<string, Definicion>)[formato] ?? PREGUNTAS_EXTRA[formato]!;
   const info = FORMATOS.find((f) => f.id === formato)!;
+  // Los atajos (posts, marca, invitación, felicitación) se encargan con la receta de verdad y sus respuestas fijas.
+  const real: Formato = esAtajo(formato) ? ATAJOS[formato].formato : formato;
+  const fijas: Record<string, string> = esAtajo(formato) ? ATAJOS[formato].extra : {};
   // Precios del servidor (mandan); los de FORMATOS son solo de reserva hasta que llegan. El vídeo de más de un minuto y
   // la versión esencial de webs y apps tienen su propio precio.
   let pr: Record<string, number> = {};
   const RESERVA: Record<string, number> = { creacion_video_largo: 600, creacion_web_esencial: 150, creacion_app_esencial: 220 };
   const precioDe = (k: string, por: number) => pr[k] ?? RESERVA[k] ?? por;
   const conNiveles = formato === "web" || formato === "app";
+  const conPrevia = real === "web" || real === "app";
   let precio = info.precio ?? 0;
   const precioAhora = () => formato === "video" && /min/i.test(valores.duracion ?? "") ? precioDe("creacion_video_largo", 600)
     : conNiveles && valores.nivel === "esencial" ? precioDe(`creacion_${formato}_esencial`, 150)
+    : esAtajo(formato) ? precioDe(ATAJOS[formato].precio, info.precio ?? 0)
     : precioDe(`creacion_${formato}`, info.precio ?? 0);
   let dejar: (() => void) | null = null;
   const valores: Record<string, string> = {};
@@ -419,7 +498,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     pulir.dataset.ocupado = "1";
     pulirTxt.textContent = "Pensando…";
     try {
-      const r = await app.api.pulirIdea(formato, idea.value.trim(), { ...valores });
+      const r = await app.api.pulirIdea(real, idea.value.trim(), { ...valores, ...fijas });
       const usar = h("button", { class: "btn btn-line btn-usar", type: "button" }, "Usar esta versión") as HTMLButtonElement;
       const quedar = h("button", { class: "btn btn-line", type: "button" }, "Seguir con la mía") as HTMLButtonElement;
       usar.addEventListener("click", () => {
@@ -541,18 +620,18 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
   };
   let previa: VistaPrevia | null = null;
   let previaVigente = false;
-  const previaBtn = h("button", { class: "btn btn-line btn-previa", type: "button", hidden: !conNiveles }, "Ver cómo quedaría · gratis") as HTMLButtonElement;
+  const previaBtn = h("button", { class: "btn btn-line btn-previa", type: "button", hidden: !conPrevia }, "Ver cómo quedaría · gratis") as HTMLButtonElement;
   const previaBox = h("section", { class: "previa-creacion", hidden: true, "aria-live": "polite" });
   async function pedirPrevia(cambio?: string) {
     if (idea.value.trim().length < 15) { estado.className = "status err"; estado.textContent = "Cuenta tu idea con un poco más de detalle y te enseño cómo quedaría."; return; }
     previaBtn.disabled = true;
     previaBox.hidden = false;
     previaBox.replaceChildren(h("div", { class: "previa-cargando" }, h("span", { class: "spinner", "aria-hidden": "true" }),
-      h("p", {}, cambio ? "Rehaciéndola con tu cambio…" : `Dibujando cómo quedaría tu ${formato}… (unos 30 segundos)`)));
+      h("p", {}, cambio ? "Rehaciéndola con tu cambio…" : `Dibujando cómo quedaría tu ${info.nombre.toLowerCase()}… (unos 30 segundos)`)));
     previaBox.scrollIntoView({ block: "start", behavior: "smooth" });
     try {
       const { nivel: _n, ...resp } = valores;
-      previa = await app.api.previaCreacion(formato as "web" | "app", idea.value.trim(), resp, previa?.id, cambio);
+      previa = await app.api.previaCreacion(real as "web" | "app", idea.value.trim(), { ...resp, ...fijas }, previa?.id, cambio);
       previaVigente = true;
       pintarPrevia();
       sonar("exito");
@@ -585,7 +664,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
       h("div", { class: "previa-plan" },
         h("p", { class: "previa-tit" }, p.titulo), p.para_quien ? h("p", { class: "muted small" }, p.para_quien) : "",
         p.estilo.paleta.length ? h("div", { class: "previa-paleta", "aria-label": `Colores: ${p.estilo.tono}` }, ...p.estilo.paleta.map((c) => h("span", { style: `background:${c}`, title: c })), h("span", { class: "muted small" }, p.estilo.tono)) : "",
-        h("p", { class: "previa-sub" }, formato === "web" ? "Secciones" : "Pantallas"),
+        h("p", { class: "previa-sub" }, real === "web" ? "Secciones" : "Pantallas"),
         h("ol", { class: "previa-partes" }, ...p.partes.map((x) => h("li", {}, h("b", {}, x.nombre), ` — ${x.que}`))),
         p.funciones.length ? h("p", { class: "previa-sub" }, "Qué se podrá hacer") : "",
         p.funciones.length ? h("ul", { class: "previa-funciones" }, ...p.funciones.map((x) => h("li", {}, x))) : "",
@@ -597,11 +676,30 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
   }
   previaBtn.addEventListener("click", () => void pedirPrevia());
   void app.api.precios().then((x) => { pr = x; pintarNiveles(); actualizar(); }).catch(() => undefined);
+  // «Con mi marca» (7 dic): si ya hizo su kit de marca, un toque y la web, app, post o vídeo salen con sus colores y su letra.
+  const marcaBox = h("div", { class: "marca-usar", hidden: true });
+  if (["web", "app", "arte", "video"].includes(real) && formato !== "marca") {
+    void app.api.miMarca().then((m) => {
+      if (!m) return;
+      const resumen = `${m.nombre}${m.eslogan ? ` («${m.eslogan}»)` : ""} · colores ${m.paleta.map((c) => `${c.nombre} ${c.hex}`).join(", ")}${m.letra ? ` · letra ${m.letra}` : ""}`;
+      const b = h("button", { class: "chip", type: "button", "aria-pressed": "false" },
+        h("span", { class: "marca-puntos", "aria-hidden": "true" }, ...m.paleta.slice(0, 4).map((c) => h("i", { style: `background:${/^#[0-9a-f]{3,8}$/i.test(c.hex) ? c.hex : "#888"}` }))),
+        `Con mi marca: ${m.nombre}`) as HTMLButtonElement;
+      b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+        if (on) valores.marca = resumen.slice(0, 300); else delete valores.marca;
+        actualizar();
+      });
+      marcaBox.append(b);
+      marcaBox.hidden = false;
+    }).catch(() => undefined);
+  }
   pintarNiveles();
 
   const form = h("section", { class: "sheet plano composer crear-composer fmt-tema", "data-fmt": formato },
     cabeceraFormato(formato, def.titulo, info.que, cuenta), ejemploFormato(formato),
-    h("h3", { class: "composer-sub" }, def.idea), ideasInicio, idea, ayuda, caja,
+    h("h3", { class: "composer-sub" }, def.idea), ideasInicio, idea, ayuda, marcaBox, caja,
     conNiveles ? h("h3", { class: "composer-sub" }, "¿Qué versión quieres?") : "", nivelBox,
     h("div", { class: "btn-row composer-acciones" }, previaBtn, crear), estado, nota, previaBox);
   const vivo = h("section", { class: "sheet crear-vivo fmt-tema", "data-fmt": formato, hidden: true, "aria-live": "polite" });
@@ -638,13 +736,13 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     estado.className = "status";
     estado.textContent = "Encargando…";
     try {
-      const r = await app.api.encargarCreacion(formato, idea.value.trim(), { ...valores, ...(previa && previaVigente ? { vista_previa: previa.id } : {}) });
+      const r = await app.api.encargarCreacion(real, idea.value.trim(), { ...valores, ...fijas, ...(previa && previaVigente ? { vista_previa: previa.id } : {}) });
       app.ponerTuercas(r.credits);
       sonar("exito");
       vibrar("exito");
       // Aviso al móvil: al terminar (si la app está cerrada o en segundo plano) y uno de respaldo por si el sistema la cierra.
       void prepararAvisos();
-      const dur = formato === "video" && /min/i.test(valores.duracion ?? "") ? 100 : (DURACION[formato] ?? [10, 40])[1];
+      const dur = formato === "video" && /min/i.test(valores.duracion ?? "") ? 100 : (DURACION[formato] ?? DURACION[real] ?? [10, 40])[1];
       void programarAvisoEspera(r.job_id, dur + 5, info.nombre.toLowerCase());
       seguir(r.job_id);
     } catch (e) {
@@ -757,7 +855,7 @@ export function compositorCreacion(app: App, formato: Formato, opciones: { decir
     cerrarPausa = null;
     const cab = h("div", { class: "sheet-head" }, h("h2", {}, `Creando tu ${info.nombre.toLowerCase()}`), h("span", { class: "pill running" }, "en marcha"));
     // Barra de espera: avanza con el tiempo frente a lo que suele tardar (nunca llega al final sola) y dice cuánto llevas.
-    const [dMin, dMax] = formato === "video" && /min/i.test(valores.duracion ?? "") ? [30, 100] : DURACION[formato] ?? [10, 40];
+    const [dMin, dMax] = formato === "video" && /min/i.test(valores.duracion ?? "") ? [30, 100] : DURACION[formato] ?? DURACION[real] ?? [10, 40];
     const relleno = h("span", { class: "crear-barra-relleno" });
     const barra = h("div", { class: "crear-barra", role: "progressbar", "aria-label": "Progreso", "aria-valuemin": "0", "aria-valuemax": "100" }, relleno);
     const tiempo = h("p", { class: "muted small crear-tiempo" });
@@ -990,13 +1088,16 @@ const NOMBRE_PLATAFORMA: Record<string, string> = { youtube_miniatura: "Miniatur
 /** Arte (5 dic): las cuatro variantes (la mejor primero), para ver en grande y descargar. */
 function tarjetaArte(app: App, r: Resultado): HTMLElement {
   const caja = h("div", { class: "arte-caja" });
+  const esCarrusel = r.pieza === "carrusel";
+  const esMarca = r.pieza === "marca";
   const grande = h("img", { class: "arte-grande", alt: "La mejor variante" }) as HTMLImageElement;
   const tira = h("div", { class: "arte-tira", role: "group", "aria-label": "Variantes" });
   (r.variantes ?? []).forEach((ruta, i) => {
-    const b = h("button", { class: "arte-mini", type: "button", "aria-pressed": String(i === 0), "aria-label": `Variante ${i + 1}` }) as HTMLButtonElement;
+    const nombre = esCarrusel ? `Diapositiva ${i + 1}` : esMarca ? `Logo ${i + 1}` : `Variante ${i + 1}`;
+    const b = h("button", { class: "arte-mini", type: "button", "aria-pressed": String(i === 0), "aria-label": nombre }) as HTMLButtonElement;
     const im = h("img", { alt: "" }) as HTMLImageElement;
     void app.api.url(ruta).then((u) => { im.src = u; if (i === 0) grande.src = u; }).catch(() => b.remove());
-    b.append(im, i === 0 ? h("span", { class: "arte-mejor" }, "La mejor") : "");
+    b.append(im, i === 0 && !esCarrusel ? h("span", { class: "arte-mejor" }, "La mejor") : "");
     b.addEventListener("click", () => { grande.src = im.src; for (const x of tira.children) x.setAttribute("aria-pressed", String(x === b)); });
     tira.append(b);
   });
@@ -1004,13 +1105,31 @@ function tarjetaArte(app: App, r: Resultado): HTMLElement {
     if (!ruta) return aviso("No está disponible.");
     try { await abrir(await app.api.url(ruta)); } catch (e) { aviso(mensajeError(e, "No se pudo abrir.")); }
   };
+  // Carrusel: el texto del post listo para copiar. Marca: hoja de marca y tarjeta de visita.
+  if (esCarrusel && r.texto_post) {
+    const pre = h("pre", { class: "post-texto" }, "…");
+    const copiar = h("button", { class: "chip", type: "button" }, "Copiar el texto del post") as HTMLButtonElement;
+    void (async () => { try { pre.textContent = (await (await fetch(await app.api.url(r.texto_post!))).text()).trim(); } catch { pre.remove(); copiar.remove(); } })();
+    copiar.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(pre.textContent ?? ""); copiar.textContent = "Copiado"; } catch { aviso("No se pudo copiar: mantén pulsado el texto."); }
+    });
+    caja.append(h("h4", {}, "Texto del post"), pre, copiar);
+  }
+  if (esMarca && r.hoja_marca) {
+    const hoja = h("img", { class: "arte-grande", alt: "Hoja de marca" }) as HTMLImageElement;
+    void app.api.url(r.hoja_marca).then((u) => { hoja.src = u; }).catch(() => hoja.remove());
+    caja.append(h("h4", {}, "Tu hoja de marca"), hoja,
+      h("p", { class: "muted small" }, "Tu marca queda guardada: al crear una web, app, post o vídeo puedes pedir que salga con ella."));
+  }
   caja.append(grande, tira, filaDescargas(
     ...(r.impresion ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.impresion) }, `Para imprimir ${r.papel ?? ""} (PNG)`)] : []),
-    ...(r.pdf ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.pdf) }, `Para imprimir ${r.papel ?? ""} (PDF)`)] : []),
+    ...(r.pdf ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.pdf) }, esCarrusel ? "PDF para LinkedIn" : esMarca ? "Kit de marca (PDF)" : `Para imprimir ${r.papel ?? ""} (PDF)`)] : []),
+    ...(r.tarjeta_frente ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.tarjeta_frente) }, "Tarjeta: frente")] : []),
+    ...(r.tarjeta_dorso ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.tarjeta_dorso) }, "Tarjeta: dorso")] : []),
     ...(r.transparente ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.transparente) }, "PNG sin fondo")] : []),
     ...Object.entries(r.pack ?? {}).map(([k, ruta]) => h("button", { class: "chip", type: "button", onclick: abrirRuta(ruta) }, NOMBRE_PLATAFORMA[k] ?? k)),
     ...(r.sobre_blanco ? [h("button", { class: "chip", type: "button", onclick: abrirRuta(r.sobre_blanco) }, "Sobre blanco")] : []),
-    ...(r.variantes ?? []).map((v, i) => h("button", { class: "chip", type: "button", onclick: abrirRuta(v) }, `Variante ${i + 1}`))),
+    ...(r.variantes ?? []).map((v, i) => h("button", { class: "chip", type: "button", onclick: abrirRuta(v) }, esCarrusel ? `Diapositiva ${i + 1}` : esMarca ? `Logo ${i + 1}` : `Variante ${i + 1}`))),
     h("p", { class: "muted small" }, r.transparente ? "El PNG sin fondo sirve para camisetas, pegatinas y webs."
       : "La versión para imprimir va a la resolución de imprenta; las grandes se ven mejor a un par de pasos."));
   return caja;

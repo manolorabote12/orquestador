@@ -638,7 +638,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220, creacion_carrusel: 60, creacion_marca: 60 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
@@ -711,6 +711,7 @@ export class Demo implements Backend {
     const pr = await this.precios();
     const precio = formato === "video" && /min/i.test(String(entrevista?.duracion ?? "")) ? pr.creacion_video_largo
       : (formato === "web" || formato === "app") && entrevista?.nivel === "esencial" ? pr[`creacion_${formato}_esencial`]
+      : formato === "arte" && (entrevista?.pieza === "carrusel" || entrevista?.pieza === "marca") ? pr[`creacion_${entrevista.pieza}`]
       : pr[`creacion_${formato}`] ?? 0;
     if (idea.trim().length < 15) throw new ErrorApp("Cuéntalo con un poco más de detalle (15 caracteres como mínimo).");
     if (this.s.tuercas < precio) throw new ErrorApp("No tienes tuercas suficientes.");
@@ -1359,6 +1360,12 @@ export class Demo implements Backend {
         { pregunta: "¿Qué tiene que sentir quien lo vea?", opciones: ["Confianza", "Ganas de probarlo", "Alegría"] }],
       consejo: "Los detalles concretos (un nombre, un sitio, una frase) son lo que más mejora el resultado.",
     };
+  }
+
+  async miMarca() {
+    const p = this.s.proyectos.find((x) => x.files?.pieza === "marca");
+    return p ? { nombre: p.titulo, eslogan: "Hecho a mano, con calma", paleta: [{ nombre: "Terracota", hex: "#B5562F" }, { nombre: "Salvia", hex: "#8A9A7B" },
+      { nombre: "Miel", hex: "#E3A64B" }, { nombre: "Tinta", hex: "#2A211C" }, { nombre: "Arcilla", hex: "#F4EBDD" }], letra: "elegante" } : null;
   }
 
   /** Demo: vista previa de una web o app con un plan y una maqueta de ejemplo (en la nube la hace la IA al momento). */
