@@ -344,14 +344,14 @@ def desplegar(imagen_fabrica: str, imagen_gpu: str, modelos: bool = False, motor
 	tpl_cpu, _ = asegurar("/templates", nombre_plantilla("orq-fabrica", imagen_fabrica), {**base_tpl, "imageName": imagen_fabrica,
 		"containerDiskInGb": 30, "category": "CPU", "env": {**env_fabrica, "ORQ_IMAGEN": imagen_fabrica}})
 	ep_cpu, estado_ep = asegurar("/endpoints", "orq-fabrica", {"templateId": tpl_cpu["id"], "computeType": "CPU",
-		"cpuFlavorIds": ["cpu5c", "cpu3c", "cpu5g", "cpu3g"], "vcpuCount": 4, "workersMin": 0, "workersMax": int((os.environ.get("ORQ_FABRICA_MAX") or "2")),
+		"cpuFlavorIds": ["cpu5c", "cpu3c", "cpu5g", "cpu3g"], "vcpuCount": 4, "workersMin": 0, "workersMax": int((os.environ.get("ORQ_FABRICA_MAX") or "3")),
 		"idleTimeout": 30, "flashboot": True, "scalerType": "REQUEST_COUNT", "scalerValue": 1, "executionTimeoutMs": 9000000})
 	informe["fabrica"] = {"id": ep_cpu["id"], "estado": estado_ep}
 	## Fuera los servidores encendidos con la imagen anterior (14 nov, Marea Alta v6: un minuto despues
 	## de desplegar, la fabrica aun arrancaba con la imagen vieja): se baja el maximo a 0 un momento y se
 	## vuelve a poner. Lo que este fabricando termina; los nuevos ya salen con la imagen nueva.
 	if estado_ep == "actualizado":
-		informe["fabrica"]["renovada"] = renovar_trabajadores(ep_cpu["id"], int((os.environ.get("ORQ_FABRICA_MAX") or "2")))
+		informe["fabrica"]["renovada"] = renovar_trabajadores(ep_cpu["id"], int((os.environ.get("ORQ_FABRICA_MAX") or "3")))
 	## Con los endpoints ya en las plantillas nuevas, fuera las viejas (las que aun se usen no se dejan borrar).
 	informe["plantillas_borradas"] = borrar_plantillas_viejas("orq-fabrica", tpl_cpu["id"]) + borrar_plantillas_viejas("orq-imagenes", tpl_gpu["id"]) \
 		+ (borrar_plantillas_viejas("orq-voces", tpl_voz["id"]) if imagen_voces else [])

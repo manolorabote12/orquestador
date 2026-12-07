@@ -47,7 +47,7 @@ jobs:
           fab = next((e for e in eps if str(e.get("name", "")).startswith("orq-fabrica")), None)
           if not fab:
               raise SystemExit("::error::No encuentro orq-fabrica")
-          ok = renovar_trabajadores(fab["id"], int(os.environ.get("ORQ_FABRICA_MAX") or "2"))
+          ok = renovar_trabajadores(fab["id"], int(os.environ.get("ORQ_FABRICA_MAX") or "3"))
           print("::notice::Fabrica renovada" if ok else "::warning::No se renovo (ocupada o error)")
           PY
       - name: Minimo de servidores de la fabrica
@@ -60,7 +60,7 @@ jobs:
           if not fab:
               raise SystemExit("::error::No encuentro orq-fabrica")
           minimo = 1 if os.environ["ACCION"] == "encender" else 0
-          pedir("PATCH", f"{REST}/endpoints/{fab['id']}", {"workersMin": minimo, "workersMax": int(os.environ.get("ORQ_FABRICA_MAX") or "2")})
+          pedir("PATCH", f"{REST}/endpoints/{fab['id']}", {"workersMin": minimo, "workersMax": int(os.environ.get("ORQ_FABRICA_MAX") or "3")})
           print(f"::notice::Fabrica: minimo {minimo} servidor(es)")
           PY
       - name: Configuracion del endpoint de la fabrica
