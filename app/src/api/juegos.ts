@@ -98,6 +98,8 @@ export interface Resultado {
   texto?: string;
   /** Libro (7 dic): capítulos en JSON para editarlos en la app ({titulo, subtitulo, autor, sinopsis, capitulos: [{titulo, texto}]}). */
   capitulos_libro?: string;
+  /** Cómic (7 dic): guion en JSON para cambiar bocadillos y viñetas desde la app. */
+  guion_comic?: string;
   paginas?: number;
   /** Cómic: archivo para lectores de cómic (.cbz), páginas pequeñas para leer en la app y número de viñetas. */
   cbz?: string;

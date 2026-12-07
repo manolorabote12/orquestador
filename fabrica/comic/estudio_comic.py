@@ -708,7 +708,6 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 		semilla: int = 515, autor: str = "") -> dict:
 	"""motores: dibujar(prompt, ancho, alto, semilla) -> PIL; editar(ref PIL, nombre_ref, prompt, semilla, ancho, alto) -> PIL
 	del tamaño pedido; revisar(img, pedido, ref|None) -> {"nota"} (opcional)."""
-	from PIL import Image
 	carpeta.mkdir(parents=True, exist_ok=True)
 	trabajo = carpeta / "trabajo"
 	trabajo.mkdir(exist_ok=True)
@@ -724,6 +723,19 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	informe = dibujar_todo(c, trabajo, motores, avisar, semilla)
 	flojas = sum(1 for x in informe if x.get("nota") is not None and float(x["nota"]) < NOTA_IMAGEN)
 	avisar("arte", "ok", f"{len(informe)} imágenes" + (f" ({flojas} no convencen del todo al revisor)" if flojas else ""))
+	inf = montar(c, trabajo, carpeta, avisar)
+	inf.update(imagenes=informe, usd=gasto.usd, critica=c.get("critica"))
+	return inf
+
+
+# ------------------------------------------------------------------ montaje y cambios (7 dic)
+
+def montar(c: dict, trabajo: Path, carpeta: Path, avisar=lambda paso, estado, mensaje, **k: None) -> dict:
+	"""Con el guion y las imágenes de trabajo/ (v_PP_V.png, portada.png): rotulado, páginas, PDF, CBZ, EPUB y ficha.
+	Lo usan la receta y los cambios (un bocadillo corregido a mano se vuelve a rotular sin IA)."""
+	from PIL import Image
+	n_vin = sum(len(p["vinetas"]) for p in c["paginas"])
+	(carpeta / "guion.json").write_text(json.dumps(c, indent=1, ensure_ascii=False), encoding="utf-8")
 	avisar("libro", "inicio", "Rotulando: bocadillos, cartelas y onomatopeyas")
 	paginas = []
 	for i in range(len(c["paginas"])):
@@ -759,7 +771,79 @@ def crear(idea: str, entrevista: dict, carpeta: Path, motores: dict, gasto: llm.
 	avisar("libro", "ok", "Cómic listo")
 	return {"ok": True, "titulo": c["titulo"], "resumen": c.get("sinopsis", ""), "pdf": pdf_leer, "pdf_imprenta": pdf_imp, "cbz": archivo_cbz,
 		"epub": archivo_epub, "portada": tapa, "paginas_img": paginas, "ficha": carpeta / "ficha.json", "paginas": len(paginas),
-		"paginas_pdf": n_pdf, "vinetas": n_vin, "imagenes": informe, "usd": gasto.usd, "critica": c.get("critica")}
+		"paginas_pdf": n_pdf, "vinetas": n_vin, "guion": carpeta / "guion.json", "fuente": guardar_fuente(c, trabajo, carpeta / "fuente.zip")}
+
+
+def guardar_fuente(c: dict, trabajo: Path, destino: Path) -> Path:
+	"""Guion e imágenes sin rotular (fichas de personaje, portada y viñetas): para cambiar el cómic después."""
+	from PIL import Image
+	## En WEBP: un álbum de 48 páginas son ~290 imágenes y el almacén no admite archivos de más de 50 MB.
+	with zipfile.ZipFile(destino, "w", zipfile.ZIP_STORED) as z:
+		z.writestr("guion.json", json.dumps(c, ensure_ascii=False))
+		for f in sorted(trabajo.glob("*.png")):
+			if re.match(r"^(v_\d\d_\d+|portada|personaje_\d+)\.png$", f.name):
+				b = io.BytesIO()
+				Image.open(f).convert("RGB").save(b, "WEBP", quality=88, method=4)
+				z.writestr(f"trabajo/{f.stem}.webp", b.getvalue())
+	return destino
+
+
+def cargar_fuente(zip_: Path, trabajo: Path) -> dict:
+	trabajo.mkdir(parents=True, exist_ok=True)
+	with zipfile.ZipFile(zip_) as z:
+		c = json.loads(z.read("guion.json"))
+		from PIL import Image
+		for n in z.namelist():
+			m = re.match(r"^trabajo/(v_\d\d_\d+|portada|personaje_\d+)\.(png|webp)$", n)
+			if m:
+				Image.open(io.BytesIO(z.read(n))).convert("RGB").save(trabajo / f"{m.group(1)}.png")
+	return c
+
+
+def ajustar(c: dict, trabajo: Path, ajuste: dict, motores: dict, gasto: llm.Gasto, avisar=lambda paso, estado, mensaje, **k: None,
+		semilla: int = 515) -> tuple[dict, list[str]]:
+	"""Un cambio sobre un cómic hecho. ajuste = {"datos": {titulo, sinopsis}, "textos": [{"p", "v", "dialogos": [textos],
+	"cartela", "onomatopeya"}]  <- a mano;  "ilustracion": {"p", "v", "instruccion"}  <- otra viñeta con IA}."""
+	c = json.loads(json.dumps(c))
+	hecho: list[str] = ["Listo para cambiarlo desde la app"] if ajuste.get("preparar") else []
+	for k, v in (ajuste.get("datos") or {}).items():
+		if k in ("titulo", "sinopsis") and isinstance(v, str) and v.strip() and v.strip() != c.get(k):
+			c[k] = v.strip()[:50 if k == "titulo" else 1500]
+			hecho.append("Título cambiado" if k == "titulo" else "Sinopsis cambiada")
+	for t in ajuste.get("textos") or []:
+		try:
+			v = c["paginas"][int(t["p"])]["vinetas"][int(t["v"])]
+		except (KeyError, IndexError, TypeError, ValueError):
+			continue
+		for d, nuevo in zip(v.get("dialogos") or [], t.get("dialogos") or []):
+			if isinstance(nuevo, str):
+				d["texto"] = nuevo.strip()[:200]
+		for k in ("cartela", "onomatopeya"):
+			if isinstance(t.get(k), str):
+				v[k] = t[k].strip()[:200 if k == "cartela" else 14]
+		hecho.append(f"Textos de la página {int(t['p']) + 1}, viñeta {int(t['v']) + 1}")
+	il = ajuste.get("ilustracion") or {}
+	if il.get("instruccion"):
+		i, j = int(il.get("p", 0)), int(il.get("v", 0))
+		try:
+			v = c["paginas"][i]["vinetas"][j]
+		except (IndexError, TypeError):
+			raise ComicError("esa viñeta no existe")
+		avisar("arte", "inicio", f"Vuelvo a dibujar la viñeta {j + 1} de la página {i + 1}")
+		from PIL import Image
+		v["ilustracion"] = f"{v['ilustracion']}. Change requested by the author (follow it): {str(il['instruccion'])[:400]}"
+		x0, y0, x1, y1 = huecos(len(c["paginas"][i]["vinetas"]))[j]
+		w, h = lienzo_ia(x1 - x0, y1 - y0)
+		quienes = [str(q).strip().lower() for q in v.get("personajes") or []]
+		fichas = {p["nombre"].strip().lower(): trabajo / f"personaje_{k}.png" for k, p in enumerate(c["personajes"])}
+		refs = [Image.open(fichas[q]) for q in quienes if q in fichas and fichas[q].exists()]
+		ref = hoja_pareja(refs[0], refs[1]) if len(refs) >= 2 else refs[0] if refs else None
+		s = semilla + 7919 + 13 * i + j
+		img = motores["editar"](ref, f"comic_ajuste_{s}.png", prompt_vineta(c, v), s, w, h) if ref is not None else motores["dibujar"](prompt_vineta(c, v), w, h, s)
+		img.convert("RGB").save(trabajo / f"v_{i:02d}_{j}.png")
+		_vista(avisar, f"Viñeta {j + 1} de la página {i + 1}, nueva", trabajo / f"v_{i:02d}_{j}.png")
+		hecho.append(f"Viñeta {j + 1} de la página {i + 1} redibujada")
+	return c, hecho
 
 
 # ------------------------------------------------------------------ motores de verdad (RunPod)

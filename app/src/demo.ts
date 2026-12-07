@@ -821,7 +821,7 @@ export class Demo implements Backend {
         portada: "demo/arte/variante_1.jpg", resumen: RESUMEN_CREACION[formato] }
       : formato === "comic"
       ? { formato, capturas: [], pdf: "demo/comic/comic.pdf", epub: "demo/comic/comic.epub", cbz: "demo/comic/comic.pdf", portada: "demo/comic/portada.jpg",
-        paginas_img: [1, 2, 3, 4].map((i) => `demo/comic/pagina_${i}.jpg`), paginas: 4, vinetas: 15, resumen: RESUMEN_CREACION[formato] }
+        paginas_img: [1, 2, 3, 4].map((i) => `demo/comic/pagina_${i}.jpg`), guion_comic: "demo/comic/guion.json", paginas: 4, vinetas: 15, resumen: RESUMEN_CREACION[formato] }
       : formato === "libro"
       ? { formato, capturas: [], pdf: "demo/cuento.pdf", pdf_imprenta: "demo/cuento.pdf", cubierta_imprenta: "demo/cuento.pdf", ficha_libro: "demo/ficha_libro.json", epub: "demo/cuento.epub", portada: "demo/portada_cuento.jpg",
         audio: "demo/audiolibro.mp3", paginas: 13, resumen: RESUMEN_CREACION[formato] }
@@ -1927,12 +1927,13 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
 
   async ajustar(proyectoId: string, ajuste: Ajuste) {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
-    if (p?.files?.formato !== "obra") throw new ErrorApp("Esta creación aún no se puede cambiar así.");
+    if (p?.files?.formato !== "obra" && p?.files?.formato !== "comic") throw new ErrorApp("Esta creación aún no se puede cambiar así.");
     const pr = await this.precios();
-    const coste = ajuste.reescribir?.instruccion ? pr.creacion_ajuste_texto ?? 25 : ajuste.portada?.instruccion ? pr.creacion_ajuste_imagen ?? 10 : 0;
+    const coste = ajuste.reescribir?.instruccion ? pr.creacion_ajuste_texto ?? 25 : ajuste.portada?.instruccion || ajuste.ilustracion?.instruccion ? pr.creacion_ajuste_imagen ?? 10 : 0;
     if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= coste;
-    const hecho = [...(ajuste.textos ?? []).map((c) => `Capítulo ${c.i + 1} editado a mano`),
+    const hecho = [...(ajuste.textos ?? []).map((c) => c.p !== undefined ? `Textos de la página ${c.p + 1}, viñeta ${(c.v ?? 0) + 1}` : `Capítulo ${(c.i ?? 0) + 1} editado a mano`),
+      ...(ajuste.ilustracion ? [`Viñeta ${ajuste.ilustracion.v + 1} de la página ${ajuste.ilustracion.p + 1} redibujada`] : []),
       ...(ajuste.reescribir ? [`Capítulo ${ajuste.reescribir.i + 1} reescrito`] : []), ...(ajuste.portada ? ["Portada nueva"] : []),
       ...(ajuste.datos && Object.keys(ajuste.datos).length ? ["Datos del libro cambiados"] : [])];
     const t = this.nuevoCambio("game", proyectoId, "Cambios en la app");
@@ -2156,7 +2157,7 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
     if (/^demo\/promo\/[a-z_0-9]+\.(mp4|jpg|json)$/.test(ruta)) return ruta;
     if (/^demo\/pc\/juego-(windows|linux|web)\.zip$/.test(ruta)) return ruta;
     if (/^demo\/android\/app\.(aab|apk)$/.test(ruta)) return ruta;
-    if (/^demo\/comic\/[a-z_0-9]+\.(jpg|pdf|epub)$/.test(ruta)) return ruta;
+    if (/^demo\/comic\/[a-z_0-9]+\.(jpg|pdf|epub|json)$/.test(ruta)) return ruta;
     if (/^demo\/(obra|arte|podcast)\/[a-z_0-9]+\.(jpg|pdf|epub|txt|md|mp3|mp4|json)$/.test(ruta)) return ruta;
     if (ruta === "demo/videoclip.mp4") return ruta;
     if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|ficha_libro\.json|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;

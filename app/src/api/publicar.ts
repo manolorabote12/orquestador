@@ -9,9 +9,12 @@ import { errorTienda, validarTiendaJuego, type TiendaJuego } from "./compras-jue
 export interface Ajuste {
   preparar?: boolean;
   datos?: { titulo?: string; subtitulo?: string; autor?: string; sinopsis?: string };
-  textos?: { i: number; titulo?: string; texto?: string }[];
+  /** Libro: {i, titulo, texto}. Cómic: {p, v, dialogos, cartela, onomatopeya} (página y viñeta). */
+  textos?: { i?: number; titulo?: string; texto?: string; p?: number; v?: number; dialogos?: string[]; cartela?: string; onomatopeya?: string }[];
   reescribir?: { i: number; instruccion: string };
   portada?: { instruccion: string };
+  /** Cómic: otra viñeta con IA. */
+  ilustracion?: { p: number; v: number; instruccion: string };
 }
 
 export interface Publicacion {

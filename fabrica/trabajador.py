@@ -1456,8 +1456,22 @@ def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		cli = hacer_cliente(_comfy(opciones))
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
-		inf = ec.crear(idea, entrevista, tmp / "comic", ec.motores_runpod(cli, gasto), gasto,
-			avisar=vivo.avisar, semilla=abs(hash(job)) % 90000, autor=autor)
+		previos = trabajo.get("project_files") or {}
+		if detalle.get("ajuste") and trabajo.get("project_id"):
+			## Cambios sobre un cómic hecho (7 dic): textos a mano (sin IA) u otra viñeta con IA; sale como versión nueva.
+			if not previos.get("fuente"):
+				raise ValueError("Este cómic es de antes de poder cambiarlo por partes: pide un cambio completo")
+			trabajo_dir = tmp / "comic" / "trabajo"
+			c = ec.cargar_fuente(sb.bajar(previos["fuente"], tmp / "fuente.zip"), trabajo_dir)
+			c, hecho = ec.ajustar(c, trabajo_dir, detalle["ajuste"], ec.motores_runpod(cli, gasto), gasto, avisar=vivo.avisar,
+				semilla=abs(hash(job)) % 90000)
+			if not hecho:
+				raise ValueError("No había nada que cambiar")
+			cadena.evento("diseno", "ok", " · ".join(hecho)[:200])
+			inf = ec.montar(c, trabajo_dir, tmp / "comic", vivo.avisar)
+		else:
+			inf = ec.crear(idea, entrevista, tmp / "comic", ec.motores_runpod(cli, gasto), gasto,
+				avisar=vivo.avisar, semilla=abs(hash(job)) % 90000, autor=autor)
 		titulo = str(inf["titulo"])[:60]
 		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu cómic...")
@@ -1465,7 +1479,8 @@ def atender_comic(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			"paginas": inf["paginas"], "vinetas": inf["vinetas"],
 			"pdf": sb.subir(f"{destino}/comic.pdf", inf["pdf"]), "cbz": sb.subir(f"{destino}/comic.cbz", inf["cbz"]),
 			"epub": sb.subir(f"{destino}/comic.epub", inf["epub"]), "portada": sb.subir(f"{destino}/portada.jpg", inf["portada"]),
-			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
+			"ficha_libro": sb.subir(f"{destino}/ficha.json", inf["ficha"]),
+			"fuente": sb.subir(f"{destino}/fuente.zip", inf["fuente"]), "guion_comic": sb.subir(f"{destino}/guion.json", inf["guion"])}
 		if inf.get("pdf_imprenta"):
 			archivos["pdf_imprenta"] = sb.subir(f"{destino}/comic_imprenta.pdf", inf["pdf_imprenta"])
 		## Páginas pequeñas (para leer en la app y para el piloto de marketing).

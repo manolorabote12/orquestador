@@ -1851,3 +1851,7 @@ h3.con-ico img { width: 34px; height: 34px; }
 .editar-cap .sheet-head { margin: 0; align-items: center; }
 .editar-cap select { flex: 1; min-width: 0; }
 .editar-texto { min-height: 300px; font: 16px/1.6 Georgia, "Times New Roman", serif; resize: vertical; }
+.editar-comic-pagina img { display: block; width: min(100%, 360px); margin: 4px auto; border-radius: 8px; box-shadow: var(--sombra); }
+.editar-vinetas { display: grid; gap: 10px; }
+.editar-vineta { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(4, 12, 26, 0.45); border: 1px solid var(--grid-strong); }
+.editar-vineta .sheet-head { margin: 0; }

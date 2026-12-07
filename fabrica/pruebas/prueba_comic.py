@@ -167,6 +167,15 @@ def main() -> int:
 		check("portada de tienda 1600x2560", Image.open(inf["portada"]).size == (1600, 2560))
 		ficha = json.loads(Path(inf["ficha"]).read_text(encoding="utf-8"))
 		check("ficha: autor, viñetas y aviso de IA", ficha["autor"] == "Daniel" and ficha["vinetas"] == n_vin and ficha["hecho_con_ia"])
+		## Cambios (7 dic): fuente guardada -> corregir un bocadillo a mano y redibujar una viñeta.
+		c2 = ec.cargar_fuente(inf["fuente"], d / "otro" / "trabajo")
+		check("fuente con guion e imágenes", c2["titulo"] == COMIC["titulo"] and (d / "otro" / "trabajo" / "v_00_0.png").exists()
+			and (d / "otro" / "trabajo" / "personaje_0.png").exists())
+		c3, hecho = ec.ajustar(c2, d / "otro" / "trabajo", {"textos": [{"p": 0, "v": 2, "dialogos": ["¡Texto nuevo!"]}],
+			"ilustracion": {"p": 0, "v": 1, "instruccion": "de noche"}}, {"dibujar": dibujar, "editar": editar}, llm.Gasto())
+		check("ajustar: bocadillo y viñeta", c3["paginas"][0]["vinetas"][2]["dialogos"][0]["texto"] == "¡Texto nuevo!" and len(hecho) == 2, str(hecho))
+		inf2 = ec.montar(c3, d / "otro" / "trabajo", d / "otro")
+		check("cómic rehecho con sus páginas", len(inf2["paginas_img"]) == len(COMIC["paginas"]) and Path(inf2["cbz"]).exists())
 		if mirar:
 			import shutil
 			mirar.mkdir(parents=True, exist_ok=True)

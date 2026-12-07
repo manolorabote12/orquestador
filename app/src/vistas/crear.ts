@@ -2,6 +2,7 @@
 // (bots de uso, revisor de pantallas, crítico) y las entrega; aquí se piden, se sigue el trabajo en vivo y se ven.
 
 import { panelEditarLibro } from "./editar_libro";
+import { panelEditarComic } from "./editar_comic";
 import { ideasPara } from "../ideas-inicio";
 import { anadirRespuesta, fuerzaIdea } from "../ayudante-idea";
 import type { App } from "../main";
@@ -1380,6 +1381,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   if (r?.formato === "cancion") hoja.append(panelVideoclip(app, p));
   if ((r?.formato === "web" || r?.formato === "app") && r.vista && r.fuente) hoja.append(panelRetoques(app, p));
   if (r?.formato === "obra") hoja.append(panelEditarLibro(app, p));
+  if (r?.formato === "comic") hoja.append(panelEditarComic(app, p));
   if (r?.formato && r.formato in IDEAS_CAMBIO) hoja.append(panelCambio(app, p, r.formato as keyof typeof IDEAS_CAMBIO));
   if (r) hoja.append(panelKitRedes(app, p, r));
   if (r?.formato && r.formato !== "flujo") hoja.append(panelGaleria(app, p, r));
