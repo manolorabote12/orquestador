@@ -55,6 +55,10 @@ CONTEXTO_MAX = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO", "110000"))
 ## critico sigue viendo problemas graves tras arreglarlos) unos turnos los lleva el modelo grande y luego vuelve el
 ## mediano. Calidad del grande donde hace falta, precio del mediano en lo demas.
 MODELO_EXPERTO = os.environ.get("ORQ_MODELO_EXPERTO", "claude-opus-5-5")
+## Modo barato (7 dic, medido): el experto y el critico con Opus eran el 87 % de una app de 3,43 $ (cada entrada del experto
+## reescribe en cache ~90.000 tokens de contexto). Con Sonnet cuestan la mitad; el plan maestro sigue con Opus.
+MODELO_EXPERTO_BARATO = os.environ.get("ORQ_MODELO_EXPERTO_BARATO", "claude-sonnet-5-5")
+MODELO_CRITICO_BARATO = os.environ.get("ORQ_MODELO_CRITICO_BARATO", "claude-sonnet-5-5")
 TURNOS_EXPERTO = int(os.environ.get("ORQ_TURNOS_EXPERTO", "8"))
 ## Modo barato (6 dic): el modelo grande hace un plan maestro muy detallado al empezar (pocas páginas: céntimos) y lo
 ## construye el pequeño (unas 20 veces más barato), con el experto de guardia si se atasca. La conversación se resume
@@ -393,6 +397,8 @@ class Estudio:
 			self.modelo = MODELO_BARATO
 			self.contexto_max = CONTEXTO_MAX_BARATO
 			self.max_experto += 2
+		self.modelo_experto = MODELO_EXPERTO_BARATO if self.barato else MODELO_EXPERTO
+		self.modelo_critico = MODELO_CRITICO_BARATO if self.barato else MODELO_CRITICO
 		self.turnos_experto = 0
 		self.llamadas_experto = 0
 		self.fallos_bot = 0
@@ -860,7 +866,7 @@ class Estudio:
 
 	def _llamar_experto(self, motivo: str) -> str:
 		"""Unos turnos con el modelo grande para desatascar; luego vuelve el de siempre."""
-		if self.llamadas_experto >= self.max_experto or MODELO_EXPERTO == self.modelo:
+		if self.llamadas_experto >= self.max_experto or self.modelo_experto == self.modelo:
 			return ("Atasco: " + motivo + ". Para y piensalo de raiz: usa diagnostico para ver el estado paso a paso antes de cambiar mas codigo.")
 		self.llamadas_experto += 1
 		self.turnos_experto = TURNOS_EXPERTO
@@ -920,8 +926,8 @@ class Estudio:
 		self.criticas += 1
 		contexto = f"Obra: {self.titulo}\nIdea: {self.idea[:500]}\n" + (f"Fijate especialmente en: {enfoque[:300]}\n" if enfoque else "")
 		try:
-			r = _criticar_llamada(fotos, contexto, self.gasto) if self.critico is CRITICO else \
-				_criticar_llamada(fotos, contexto, self.gasto, sistema=self.critico, lado=self.lado_critico)
+			r = _criticar_llamada(fotos, contexto, self.gasto, modelo=self.modelo_critico) if self.critico is CRITICO else \
+				_criticar_llamada(fotos, contexto, self.gasto, sistema=self.critico, lado=self.lado_critico, modelo=self.modelo_critico)
 		except llm.ErrorIA as e:
 			return f"El critico no respondio ({str(e)[:120]}); sigue con tu criterio."
 		self.ultima_critica = r
@@ -1100,7 +1106,7 @@ class Estudio:
 			try:
 				if self.turnos_experto > 0:
 					self.turnos_experto -= 1
-					resp = self._llamar_ia(mensajes, MODELO_EXPERTO)
+					resp = self._llamar_ia(mensajes, self.modelo_experto)
 				else:
 					resp = self._llamar_ia(mensajes, self.modelo if self.modelo != MODELO else None)
 			except llm.ErrorIA as e:
@@ -1295,13 +1301,15 @@ grave = un jugador pensaria que esta roto o es de baja calidad; medio = se nota;
 los mas importantes primero. No inventes: si no se ve en la captura, no lo pongas."""
 
 
-def _criticar_llamada(fotos: list[Path], contexto: str, gasto: llm.Gasto, sistema: str | None = None, lado: int = 540) -> dict:
+def _criticar_llamada(fotos: list[Path], contexto: str, gasto: llm.Gasto, sistema: str | None = None, lado: int = 540,
+		modelo: str | None = None) -> dict:
 	"""Una llamada al modelo critico con las capturas (540 px de lado cada una, o lo que pida la receta) y el contexto."""
 	contenido: list = [{"type": "text", "text": contexto}]
 	for f in fotos:
 		contenido.append({"type": "text", "text": f.name})
 		contenido.append(_imagen_archivo(f, lado))
-	cuerpo = {"model": MODELO_CRITICO, "max_tokens": 3000, "system": sistema or CRITICO, "messages": [{"role": "user", "content": contenido}]}
+	modelo = modelo or MODELO_CRITICO
+	cuerpo = {"model": modelo, "max_tokens": 3000, "system": sistema or CRITICO, "messages": [{"role": "user", "content": contenido}]}
 	datos: dict = {}
 	## 6 dic: a veces el crítico respondía sin JSON valido («le pone un ?») y la revisión se perdía: se repite una vez
 	## pidiéndole solo el JSON.
@@ -1314,7 +1322,7 @@ def _criticar_llamada(fotos: list[Path], contexto: str, gasto: llm.Gasto, sistem
 				resp = json.loads(r.read().decode("utf-8"))
 		except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
 			raise llm.ErrorIA(str(e)[:200]) from e
-		gasto.anotar(MODELO_CRITICO, resp.get("usage", {}), time.time() - t0, "critico")
+		gasto.anotar(modelo, resp.get("usage", {}), time.time() - t0, "critico")
 		txt = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
 		m = re.search(r"\{.*\}", txt, re.S)
 		try:

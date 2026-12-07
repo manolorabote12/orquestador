@@ -74,7 +74,7 @@ class Gasto:
 		por_nota: dict[str, float] = {}
 		for c in self.llamadas:
 			por_modelo[c["modelo"]] = por_modelo.get(c["modelo"], 0.0) + c["usd"]
-			n = str(c.get("nota") or "?").split(":")[0][:40]
+			n = str(c.get("nota") or "?")[:40]
 			por_nota[n] = por_nota.get(n, 0.0) + c["usd"]
 		orden = lambda d: {k: round(v, 4) for k, v in sorted(d.items(), key=lambda kv: -kv[1])}
 		return {"modelos": orden(por_modelo), "tareas": dict(list(orden(por_nota).items())[:12]),
