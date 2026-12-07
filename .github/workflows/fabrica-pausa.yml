@@ -70,6 +70,10 @@ jobs:
           cd nube && python3 - <<'PY'
           import json
           from desplegar import lista
+          import os, urllib.request
+          h = {"Authorization": "Bearer " + os.environ["RUNPOD_API_KEY"], "Content-Type": "application/json", "User-Agent": "Orquestador/1.0 (+https://github.com)"}
+          q = json.dumps({"query": "query { myself { clientBalance currentSpendPerHr spendLimit } }"}).encode()
+          print("::notice::Saldo RunPod: " + urllib.request.urlopen(urllib.request.Request("https://api.runpod.io/graphql", data=q, method="POST", headers=h), timeout=60).read().decode()[:300])
           for e in lista("/endpoints"):
               if str(e.get("name", "")).startswith("orq-fabrica"):
                   print("::notice::" + json.dumps({k: e.get(k) for k in ("id", "name", "workers", "cpu", "scaling", "templateId", "status", "locations", "dataCenterIds", "computeType") if k in e})[:900])
