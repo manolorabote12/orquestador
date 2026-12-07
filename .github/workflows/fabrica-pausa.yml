@@ -3,6 +3,7 @@ name: "Fabrica: pausar o reanudar"
 #  - pausar:   no se aceptan juegos nuevos (al jugador no se le cobra), no se coge nada de la cola,
 #              lo que este en marcha para en su siguiente paso (y se devuelve) y se vacian las colas de RunPod.
 #  - reanudar: todo vuelve a funcionar.
+#  - renovar:  apaga y vuelve a encender los servidores de la fabrica (si se quedan "ready" sin coger la cola).
 #  - estado:   solo mira (salud y colas de los endpoints de RunPod), no cambia nada.
 on:
   workflow_dispatch:
@@ -10,7 +11,7 @@ on:
       accion:
         description: "pausar o reanudar"
         type: choice
-        options: [pausar, reanudar, estado]
+        options: [pausar, reanudar, estado, renovar]
         default: pausar
       motivo:
         description: "Por que (se guarda en los ajustes)"
@@ -28,8 +29,24 @@ jobs:
       ACCION: ${{ inputs.accion }}
       MOTIVO: ${{ inputs.motivo }}
     steps:
+      - uses: actions/checkout@v4
+        if: inputs.accion == 'renovar'
+        with:
+          sparse-checkout: nube
+      - name: Renovar los servidores de la fabrica
+        if: inputs.accion == 'renovar'
+        run: |
+          cd nube && python3 - <<'PY'
+          import json, urllib.request, os
+          from desplegar import renovar_trabajadores, lista
+          fab = next((e for e in lista("/endpoints") if e.get("name") == "orq-fabrica"), None)
+          if not fab:
+              raise SystemExit("::error::No encuentro orq-fabrica")
+          ok = renovar_trabajadores(fab["id"], int(os.environ.get("ORQ_FABRICA_MAX") or "2"))
+          print("::notice::Fabrica renovada" if ok else "::warning::No se renovo (ocupada o error)")
+          PY
       - name: Cambiar el estado de la fabrica
-        if: inputs.accion != 'estado'
+        if: inputs.accion == 'pausar' || inputs.accion == 'reanudar'
         run: |
           python3 - <<'PY'
           import json, os, urllib.request
