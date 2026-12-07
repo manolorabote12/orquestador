@@ -973,6 +973,10 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		carpeta = tmp / "obra"
 		pro = bool(detalle.get("pro"))
 		tope = float(os.environ.get(f"ORQ_TOPE_{formato.upper()}_USD") or {"web": "4", "app": "8", "flujo": "1.5"}[formato])
+		## Nunca más de lo que se pagó (7 dic): una app de 400 tuercas tenía un tope de 8 $.
+		pagado = detalle.get("tuercas")
+		if isinstance(pagado, (int, float)) and pagado > 0:
+			tope = min(tope, max(0.5, pagado * USD_POR_TUERCA * 0.85))
 		## Cambio sobre una web o app ya entregada (6 dic): se parte de su fuente y sale como versión nueva del mismo proyecto.
 		cambio = str(detalle.get("cambio") or "").strip()
 		version = 1
@@ -1864,7 +1868,7 @@ def atender_android(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 
 ## Tope de GPU por formato (6 dic): el de los juegos (0,50 $) se quedaba corto para un vídeo con escenas animadas y
 ## lo cortaba a mitad. Lo que se pase de aquí se para igual (nunca sustos), pero cada formato con su medida.
-TOPE_GPU_FORMATO = {"video": (1.2, 2.0), "video_largo": (3.0, 4.5), "cancion": (0.6, 1.0), "libro": (0.8, 1.2), "comic": (0.8, 1.2),
+TOPE_GPU_FORMATO = {"video": (1.2, 2.0), "video_largo": (2.4, 3.2), "cancion": (0.6, 1.0), "libro": (0.8, 1.2), "comic": (0.8, 1.2),
 	"obra": (0.4, 0.7), "podcast": (0.6, 1.0), "arte": (0.4, 0.7), "videoclip": (1.5, 2.5), "web": (0.3, 0.5), "app": (0.3, 0.5)}
 
 
@@ -1890,11 +1894,19 @@ def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	llm.TODOS.clear()
 	llm.SIN_SALDO["ahora"] = False
 	llm.VIVO["oir"] = None
+	## Lo pagado marca lo que se puede gastar en texto (llm.TOPE). La tuerca vale como mucho ~0,0083 $ (Pro anual).
+	tuercas = (trabajo.get("detail") or {}).get("tuercas")
+	if isinstance(tuercas, (int, float)) and tuercas > 0:
+		ingreso = tuercas * USD_POR_TUERCA
+		llm.TOPE.update(blando=round(ingreso * 0.40, 3), duro=round(ingreso * 0.55, 3))
+	else:
+		llm.TOPE.update(blando=None, duro=None)
 	t0 = time.time()
 	try:
 		return _atender_con_topes(sb, trabajo, opciones)
 	finally:
 		llm.VIVO["oir"] = None
+		llm.TOPE.update(blando=None, duro=None)
 		if llm.SIN_SALDO["ahora"]:
 			## Sin saldo en Anthropic: se pausa la fábrica para que lo que llegue espere en cola en vez de fallar.
 			try:
@@ -1905,6 +1917,9 @@ def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 			sb.rpc("anotar_gastos", p_job=trabajo["job_id"], p_gastos=desglose_gastos(t0))
 		except Exception as e:  # el desglose es para mirar; nunca tumba un encargo
 			print(f"[trabajador] desglose de gastos no guardado: {str(e)[:160]}", flush=True)
+
+
+USD_POR_TUERCA = float(os.environ.get("ORQ_USD_POR_TUERCA") or "0.0083")
 
 
 ## Formatos que no se pueden terminar sin GPU (imagenes, voces o musica en RunPod).

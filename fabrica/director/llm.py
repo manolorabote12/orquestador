@@ -237,6 +237,8 @@ def con_router(sistema: str, usuario: str, herramienta: dict, validar, gasto: Ga
 	decision que mas pesa (genero, mundo, personajes, niveles) y cuesta centimos frente al arte."""
 	errores_previos: list[str] = []
 	ULTIMOS_ERRORES.clear()
+	if primero_superior and _pasado("duro"):
+		primero_superior = False
 	for modelo in (list(reversed(MODELOS)) if primero_superior else MODELOS):
 		mensajes = [{"role": "user", "content": usuario}]
 		datos = llamar_herramienta(modelo, sistema, mensajes, herramienta, gasto, "diseno", max_tokens=max_tokens)
@@ -270,6 +272,21 @@ RONDAS_CRITICA = int(os.environ.get("ORQ_RONDAS_CRITICA", "2"))
 CRITICAS: list[dict] = []
 
 
+## Presupuesto de texto del encargo (7 dic): una novela larga gastó 2,76 $ pagando 120 tuercas. Con lo pagado se fija un
+## tope: pasado el «blando» ya no se pule (se entrega la mejor versión que haya) y pasado el «duro» se escribe con el
+## modelo barato. Nunca se corta un encargo pagado: solo se gasta con más cabeza. None = sin tope (pruebas, muestras).
+TOPE: dict = {"blando": None, "duro": None}
+
+
+def gastado() -> float:
+	return sum(g.usd for g in TODOS)
+
+
+def _pasado(clave: str) -> bool:
+	v = TOPE.get(clave)
+	return v is not None and gastado() >= v
+
+
 ## Creación en vivo (7 dic): quien quiera enterarse de las revisiones (el trabajador las enseña en la app mientras crea).
 VIVO: dict = {"oir": None}
 
@@ -293,6 +310,8 @@ def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, ro
 	suya) y «critica_previa» (la primera) si es una reescritura."""
 	objetivo = OBJETIVO_CRITICA if objetivo is None else objetivo
 	rondas = RONDAS_CRITICA if rondas is None else rondas
+	if _pasado("blando"):
+		return primera
 	x = primera
 	crit = criticar(x) or {}
 	primera_crit = crit

@@ -97,7 +97,7 @@ def paginas(salida: Path, pagina, web: str, galeria: list[dict] | None = None) -
 			+ extra
 			+ '<h2>Cómo se hace</h2><ol class="pasos"><li>Lo cuentas con tus palabras y eliges entre opciones de un toque.</li>'
 			'<li>Lo ves crearse en directo y, en el momento clave, puedes pedir cambios.</li><li>Te lo llevas listo para usar, compartir o publicar.</li></ol>'
-			f'<h2>Precio</h2><p>{precio} tuercas (unos {f'{precio * 29.99 / 2000:.2f}'.replace('.', ',')} € con el pack grande). Si algo falla, te las devolvemos.</p>'
+			f'<h2>Precio</h2><p>Desde {precio} tuercas (unos {f'{precio * 29.99 / 2000:.2f}'.replace('.', ',')} € con el pack grande). Si algo falla, te las devolvemos.</p>'
 			+ ejemplos(formato_galeria, prof)
 			+ f'<p class="acciones"><a class="btn" href="{prof}app/?crear={e(formato_app)}">Crear el mío</a> <a href="index.html">Todo lo que puedes crear</a></p>')
 		(salida / ruta).write_text(pagina("es", titulo, desc[:160], cuerpo, ruta, web,

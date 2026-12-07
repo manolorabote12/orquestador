@@ -256,7 +256,7 @@ PREGUNTAS_EXTRA.video = {
     { id: "tipo", texto: "¿Qué tipo de vídeo?", opciones: ["Curiosidades", "Finanzas y dinero", "Ciencia", "Tecnología e IA", "Gaming", "Humor", "Historia", "Top 10", "Misterio y true crime", "Motivación", "Explicar algo",
       "Receta o tutorial", "Salud y deporte", "Psicología", "Espacio y universo", "Naturaleza y animales", "Viajes", "Cine y series", "Música", "Noticia", "Documental",
       "Cuento o historia", "Historia real", "Terror", "Para niños", "Anuncio de mi negocio", "Reseña de un producto", "Deporte", "Presentar un evento", "Felicitación"] },
-    { id: "duracion", texto: "¿Cuánto dura?", cerrada: true, opcional: true, ayuda: "Si no eliges, hasta 90 s. Los de más de un minuto son para YouTube y cuestan 140 tuercas.",
+    { id: "duracion", texto: "¿Cuánto dura?", cerrada: true, opcional: true, ayuda: "Si no eliges, hasta 90 s. Los de más de un minuto son para YouTube y cuestan más (lo ves en el botón).",
       opciones: ["15-30 s", "30-60 s", "1-2 min", "2-3 min", "3-5 min"] },
     { id: "imagen", texto: "Aspecto", opciones: ["Foto realista", "Cine", "Ilustración", "Animación 3D", "Anime", "Acuarela", "Cómic", "Óleo", "Documental", "Pixel art", "Plastilina", "Recortes de papel", "Dibujo a lápiz", "Neón futurista", "Vintage", "Fantasía épica", "Minimalista"] },
     { id: "voz", texto: "Voz", cerrada: true, opciones: ["Mujer", "Hombre"] },
@@ -310,7 +310,7 @@ PREGUNTAS_EXTRA.obra = {
       "Drama", "Thriller", "Cocina", "Salud y deporte", "Negocios", "Crianza", "Naturaleza", "Espiritualidad", "Tecnología"] },
     { id: "publico", texto: "¿Para quién?", opciones: ["Adultos", "Jóvenes (12-17)", "Niños (8-12)", "Todos los públicos"] },
     { id: "tono", texto: "Tono", opciones: ["Emocionante", "Divertido", "Íntimo", "Oscuro", "Inspirador", "Práctico y claro", "Poético", "Cercano"] },
-    { id: "largo", texto: "Extensión", cerrada: true, opciones: ["Corto (3-6 capítulos)", "Medio (6-10 capítulos)", "Largo (10-16 capítulos)"] },
+    { id: "largo", texto: "Extensión", cerrada: true, ayuda: "Cuanto más largo, más cuesta: el precio lo ves en el botón.", opciones: ["Corto (3-6 capítulos)", "Medio (6-10 capítulos)", "Largo (10-16 capítulos)"] },
     { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Catalán", "Gallego", "Euskera", "Portugués", "Francés", "Italiano", "Alemán"] },
     { id: "detalle", texto: "Personajes, lugares o datos que tienen que salir", libre: true, opcional: true, ejemplo: "La farmacéutica se llama Inés; el pueblo es Albuñán" },
     { id: "autor", texto: "Nombre del autor en la portada", libre: true, opcional: true, ejemplo: "Daniel" },
@@ -444,13 +444,25 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
   // Precios del servidor (mandan); los de FORMATOS son solo de reserva hasta que llegan. El vídeo de más de un minuto y
   // la versión esencial de webs y apps tienen su propio precio.
   let pr: Record<string, number> = {};
-  const RESERVA: Record<string, number> = { creacion_video_largo: 600, creacion_web_esencial: 150, creacion_app_esencial: 220 };
+  const RESERVA: Record<string, number> = { creacion_video_largo: 600, creacion_web_esencial: 150, creacion_app_esencial: 220,
+    creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320,
+    creacion_podcast_medio: 150, creacion_podcast_largo: 220 };
+  // Precio según extensión (7 dic): lo mismo que decide el servidor (queue_creacion, migración 108).
+  const porExtension = (): string | null => {
+    const l = (valores.largo ?? "").toLowerCase();
+    const d = (valores.duracion ?? "").replace(/\s/g, "");
+    if (formato === "obra") return l.startsWith("medio") ? "creacion_obra_medio" : l.startsWith("largo") ? "creacion_obra_largo" : null;
+    if (formato === "comic") return l.startsWith("corto") ? "creacion_comic_corto" : l.startsWith("largo") ? "creacion_comic_largo" : null;
+    if (formato === "podcast") return d.startsWith("5-10") ? "creacion_podcast_medio" : d.startsWith("10-15") ? "creacion_podcast_largo" : null;
+    return null;
+  };
   const precioDe = (k: string, por: number) => pr[k] ?? RESERVA[k] ?? por;
   const conNiveles = formato === "web" || formato === "app";
   const conPrevia = real === "web" || real === "app";
   let precio = info.precio ?? 0;
   const precioAhora = () => formato === "video" && /min/i.test(valores.duracion ?? "") ? precioDe("creacion_video_largo", 600)
     : conNiveles && valores.nivel === "esencial" ? precioDe(`creacion_${formato}_esencial`, 150)
+    : porExtension() ? precioDe(porExtension()!, info.precio ?? 0)
     : esAtajo(formato) ? precioDe(ATAJOS[formato].precio, info.precio ?? 0)
     : precioDe(`creacion_${formato}`, info.precio ?? 0);
   let dejar: (() => void) | null = null;
