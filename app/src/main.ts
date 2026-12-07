@@ -92,6 +92,9 @@ try {
 try {
   const g = new URLSearchParams(location.search).get("inspirar");
   if (g && /^[0-9a-f-]{36}$/i.test(g)) localStorage.setItem("orq-inspirar", g.toLowerCase());
+  // Desde las páginas «Crear con IA» de la web (?crear=web, ?crear=felicitacion...): se abre ese formato.
+  const f = new URLSearchParams(location.search).get("crear");
+  if (f && /^[a-z]{3,14}$/.test(f)) localStorage.setItem("orq-crear", f);
 } catch { /* sin almacenamiento: se elige en Inspírate */ }
 
 // Marca: un engranaje de laton con una cruceta de mando en el centro (taller + juegos).

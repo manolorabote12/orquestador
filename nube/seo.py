@@ -71,7 +71,7 @@ def pagina(lang: str, titulo: str, desc: str, cuerpo: str, ruta: str, web: str, 
 <main>
 {cuerpo}
 </main>
-<footer><a href="{prof}{CARPETA[lang]}/index.html">{e(TXT[lang]['todos'])}</a><a href="{prof}escaparate.html">Escaparate</a><a href="{prof}privacidad.html">Privacidad</a></footer>
+<footer><a href="{prof}crear-con-ia/index.html">Crear con IA</a><a href="{prof}{CARPETA[lang]}/index.html">{e(TXT[lang]['todos'])}</a><a href="{prof}escaparate.html">Escaparate</a><a href="{prof}privacidad.html">Privacidad</a></footer>
 </body>
 </html>
 """
@@ -92,6 +92,22 @@ def escaparate(supabase: str, anon: str) -> list[dict]:
 		except Exception as ex:  # noqa: BLE001
 			print("aviso: escaparate no disponible:", ex)
 	return list(vistos.values())[:1000]
+
+
+def galeria(supabase: str, anon: str) -> list[dict]:
+	"""Lo compartido en la galería de creaciones (público). Sin red o sin claves: nada."""
+	if not supabase or not anon:
+		return []
+	try:
+		req = urllib.request.Request(f"{supabase}/rest/v1/rpc/galeria_lista", data=json.dumps({"p_limite": 60}).encode(),
+			headers={"apikey": anon, "Authorization": "Bearer " + anon, "Content-Type": "application/json"}, method="POST")
+		with urllib.request.urlopen(req, timeout=30) as r:
+			lista = json.loads(r.read().decode("utf-8")) or []
+		for g in lista:
+			g["imagen_url"] = f"{supabase}/storage/v1/object/public/escaparate/{g['imagen']}" if g.get("imagen") else ""
+		return lista
+	except Exception:  # noqa: BLE001 - la web se publica igual
+		return []
 
 
 def generar(salida: Path, supabase: str = "", anon: str = "", web: str = "", juegos: list[dict] | None = None) -> dict:
@@ -170,6 +186,9 @@ def generar(salida: Path, supabase: str = "", anon: str = "", web: str = "", jue
 		(salida / ruta).write_text(pagina("es", str(j["titulo"]), desc or str(j["titulo"]), cuerpo, ruta, web,
 			f'<meta property="og:image" content="{e(img)}"><meta property="og:type" content="website"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="{e(img)}"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>'), encoding="utf-8")
 		urls.append(ruta)
+	## Todo lo que se puede crear (webs, apps, canciones, vídeos...), no solo juegos (7 dic).
+	import seo_creaciones
+	urls += seo_creaciones.paginas(salida, pagina, web, galeria(supabase, anon))
 	## sitemap y robots
 	base = web.rstrip("/") if web else ""
 	todas = ["index.html", "escaparate.html"] + urls

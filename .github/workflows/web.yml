@@ -6,7 +6,7 @@ name: web
 on:
   push:
     branches: [main]
-    paths: ["web/**", "app/src/**", "app/index.html", "nube/seo.py", ".github/workflows/web.yml"]
+    paths: ["web/**", "app/src/**", "app/index.html", "nube/seo.py", "nube/seo_creaciones.py", "fabrica/web/tipos.py", ".github/workflows/web.yml"]
   # Cada dia: las paginas para buscadores crecen con los juegos nuevos del escaparate (nube/seo.py).
   schedule:
     - cron: "17 5 * * *"

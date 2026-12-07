@@ -16,7 +16,7 @@ import { abrirSeccion } from "./juegos";
 import { fanfarria, musica, sonar } from "../sonido";
 import { chispas } from "../efectos";
 import { IDEAS_LISTAS, crearEntrevista } from "../entrevista";
-import { cabeceraFormato, compositorCreacion, explicarFallo, selectorFormatos, type FormatoMenu } from "./crear";
+import { FORMATOS, cabeceraFormato, compositorCreacion, explicarFallo, selectorFormatos, type FormatoMenu } from "./crear";
 import type { Formato } from "../api";
 
 /** Juego a medida (estudio, sin plantilla): precio orientativo; el de verdad lo pone el servidor (pricing.game_libre). */
@@ -1064,6 +1064,11 @@ export function vistaTaller(app: App): VistaHecha {
   raiz.append(selector.el, destacados, form, banco, resultado, reto, comunidad, inspirate.el);
   // Venía de «Haz uno como este» en la web pública: se abre ese formato con la idea escrita.
   try {
+    const f = localStorage.getItem("orq-crear");
+    if (f) {
+      localStorage.removeItem("orq-crear");
+      if (FORMATOS.some((x) => x.id === f)) { selector.marcar(f as FormatoMenu); elegirFormato(f as FormatoMenu); }
+    }
     const g = localStorage.getItem("orq-inspirar");
     if (g) {
       localStorage.removeItem("orq-inspirar");
