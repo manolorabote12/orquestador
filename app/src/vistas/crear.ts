@@ -192,10 +192,10 @@ const PREGUNTAS: Record<Exclude<Formato, "cancion" | "video" | "libro" | "comic"
   web: {
     titulo: "Tu web",
     idea: "¿De qué es la web?",
-    ejemplo: "Web para mi panadería de masa madre en el Albaicín: que vean el pan, el horario y que encarguen por WhatsApp",
+    ejemplo: "Web para mi estudio de tatuaje en Valencia: que vean mis diseños por estilos, los precios y que pidan cita por WhatsApp",
     chispa: "Cuéntame el negocio o proyecto. Hago la web entera, la pruebo en móvil y ordenador y te la dejo lista para subir.",
     preguntas: [
-      { id: "nombre", texto: "Nombre", libre: true, ejemplo: "Panadería Lua" },
+      { id: "nombre", texto: "Nombre", libre: true, ejemplo: "Tinta Norte" },
       { id: "tipo", texto: "¿Qué tipo de web?", opciones: TIPOS_WEB },
       { id: "accion", texto: "¿Qué tiene que hacer quien entra?", opciones: ["Llamar o escribir", "Reservar", "Comprar", "Pedir presupuesto", "Descargar algo", "Conocerte", "Apuntarse", "Ver mi trabajo", "Donar", "Venir a un evento"] },
       { id: "estilo", texto: "¿Cómo te imaginas el estilo?", opciones: ["Cálido y artesano", "Elegante", "Moderno y limpio", "Divertido y colorido", "Serio y profesional", "Minimalista", "Lujoso", "Natural y orgánico", "Retro", "Tecnológico", "Oscuro y elegante", "Juvenil", "Editorial (como una revista)", "Rústico", "Infantil"] },
@@ -251,7 +251,7 @@ PREGUNTAS_EXTRA.cancion = {
 PREGUNTAS_EXTRA.video = {
   titulo: "Tu vídeo",
   idea: "¿De qué va el vídeo?",
-  ejemplo: "Un vídeo para mi panadería de masa madre: por qué nuestro pan tarda dos días y que vengan a probarlo",
+  ejemplo: "Por qué los pulpos tienen tres corazones y sangre azul: un vídeo de curiosidades que enganche en los 3 primeros segundos",
   chispa: "Cuéntame la idea. Escribo el guion, pinto y animo cada escena, le pongo voz y música, y compruebo que todo se entiende.",
   preguntas: [
     { id: "donde", texto: "¿Dónde lo vas a publicar?", cerrada: true, opciones: ["Reels, TikTok o Shorts (vertical)", "YouTube (horizontal)"] },
@@ -264,7 +264,7 @@ PREGUNTAS_EXTRA.video = {
     { id: "voz", texto: "Voz", cerrada: true, opciones: ["Mujer", "Hombre"] },
     { id: "tono", texto: "¿Cómo tiene que sonar?", opciones: ["Cercano", "Entusiasta", "Tranquilo", "Misterioso", "Divertido", "Serio", "Épico", "Emotivo", "Inspirador", "Informativo", "Terror"] },
     { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Portugués", "Francés", "Italiano", "Alemán"] },
-    { id: "detalle", texto: "Algo que tenga que salir", libre: true, opcional: true, ejemplo: "El nombre de la panadería, Lua, y la calle Mayor 12" },
+    { id: "detalle", texto: "Algo que tenga que salir", libre: true, opcional: true, ejemplo: "El nombre de mi canal, Abismo Azul, al final" },
   ],
 };
 
@@ -323,7 +323,7 @@ PREGUNTAS_EXTRA.obra = {
 PREGUNTAS_EXTRA.podcast = {
   titulo: "Tu pódcast",
   idea: "¿De qué va el episodio?",
-  ejemplo: "Por qué el pan de masa madre tarda dos días: historia, ciencia de la fermentación y trucos para hacerlo en casa",
+  ejemplo: "Por qué soñamos y qué pasa en el cerebro mientras dormimos: ciencia, mitos y trucos para recordar los sueños",
   chispa: "Dime el tema. Escribo la conversación entre dos presentadores, les doy voz (siempre la misma a cada uno), le pongo sintonía y portada y te lo dejo listo para Spotify y YouTube.",
   preguntas: [
     { id: "tipo", texto: "¿Qué tipo de episodio?", opciones: ["Charla entre amigos", "Divulgación", "Entrevista", "Noticias y actualidad", "Historia", "Misterio y crímenes reales",
@@ -332,14 +332,14 @@ PREGUNTAS_EXTRA.podcast = {
     { id: "voces", texto: "Voces", cerrada: true, opciones: ["Mujer y hombre", "Dos mujeres", "Dos hombres"] },
     { id: "duracion", texto: "¿Cuánto dura?", cerrada: true, opciones: ["3-5 min", "5-10 min", "10-15 min"] },
     { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Portugués", "Francés", "Italiano", "Alemán"] },
-    { id: "detalle", texto: "Datos, nombres o fuentes que tienen que salir", libre: true, opcional: true, ejemplo: "El programa se llama «Con las manos en la masa»; los presentadores son Lucía y Andrés" },
+    { id: "detalle", texto: "Datos, nombres o fuentes que tienen que salir", libre: true, opcional: true, ejemplo: "El programa se llama «Mente Nocturna»; los presentadores son Lucía y Andrés" },
   ],
 };
 
 PREGUNTAS_EXTRA.arte = {
   titulo: "Tu pieza de arte",
   idea: "¿Qué quieres?",
-  ejemplo: "Un póster para la fiesta del pan de mi pueblo, el 12 de mayo, con espigas doradas y un horno de leña al atardecer",
+  ejemplo: "Un póster para un concierto de jazz bajo la lluvia en un callejón de Tokio, con neones reflejados en los charcos",
   chispa: "Dime qué quieres y en qué estilo. Te hago cuatro versiones distintas, un crítico elige la mejor y te la preparo para imprimir.",
   preguntas: [
     { id: "tipo", texto: "¿Qué es?", opciones: ["Miniatura de YouTube", "Lámina para enmarcar", "Póster o cartel", "Portada de libro", "Portada de disco",
@@ -352,7 +352,7 @@ PREGUNTAS_EXTRA.arte = {
     { id: "estilo", texto: "Estilo", opciones: ["Acuarela", "Óleo", "Ilustración digital", "Foto realista", "Anime", "Pixel art", "Minimalista", "Art déco",
       "Vintage", "Pop art", "Línea fina", "Tinta china", "Low poly", "Vaporwave", "Grabado", "Collage", "Infantil", "Cómic", "Fantasía épica", "Plano y geométrico"] },
     { id: "colores", texto: "Colores", opcional: true, opciones: ["Cálidos", "Fríos", "Pastel", "Blanco y negro", "Vivos", "Tierra", "Neón", "Dorado y negro"] },
-    { id: "texto", texto: "Texto que tiene que salir (exacto)", libre: true, opcional: true, ejemplo: "FIESTA DEL PAN · 12 DE MAYO" },
+    { id: "texto", texto: "Texto que tiene que salir (exacto)", libre: true, opcional: true, ejemplo: "JAZZ EN LA LLUVIA · 12 DE MAYO" },
     { id: "papel", texto: "Tamaño para imprimir", cerrada: true, opciones: ["A4", "A3", "50x70 cm"] },
   ],
 };
@@ -360,7 +360,7 @@ PREGUNTAS_EXTRA.arte = {
 PREGUNTAS_EXTRA.posts = {
   titulo: "Tu carrusel",
   idea: "¿De qué va el post?",
-  ejemplo: "5 trucos para que el pan de masa madre dure más, para los clientes de mi panadería, que acabe invitando a encargar por WhatsApp",
+  ejemplo: "5 errores que cometes al entrenar en casa y cómo arreglarlos, para los seguidores de mi cuenta de fitness, que acabe invitando a mi reto de 30 días",
   chispa: "Dime el tema y para quién. Te hago de 5 a 8 diapositivas con el texto bien escrito, el PDF para LinkedIn y el texto del post con hashtags.",
   preguntas: [
     { id: "red", texto: "¿Dónde lo vas a publicar?", opciones: ["Instagram", "LinkedIn", "TikTok (carrusel de fotos)", "Facebook", "Varias"] },
@@ -368,7 +368,7 @@ PREGUNTAS_EXTRA.posts = {
     { id: "estilo", texto: "Estilo visual", opciones: ["Foto realista", "Ilustración plana", "Acuarela", "Minimalista", "3D suave", "Collage", "Vintage", "Neón"] },
     { id: "tono", texto: "Tono", opciones: ["Cercano", "Profesional", "Divertido", "Inspirador", "Directo"] },
     { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Catalán", "Gallego", "Euskera", "Portugués", "Francés", "Italiano", "Alemán"] },
-    { id: "datos", texto: "Datos reales que tienen que salir", libre: true, opcional: true, ejemplo: "WhatsApp 600 000 000 · @panaderialua" },
+    { id: "datos", texto: "Datos reales que tienen que salir", libre: true, opcional: true, ejemplo: "Reto en el enlace de la bio · @entrenaconlaura" },
   ],
 };
 
