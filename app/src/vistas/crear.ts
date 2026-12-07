@@ -47,7 +47,7 @@ export const FORMATOS: InfoFormato[] = [
   { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 360 },
   { id: "podcast", nombre: "Pódcast", que: "Dos voces que conversan, para Spotify y YouTube", precio: 90 },
   { id: "libro", nombre: "Cuento", que: "Ilustrado, para imprimir y escuchar", precio: 320 },
-  { id: "comic", nombre: "Cómic", que: "Viñetas, bocadillos y onomatopeyas", precio: 260 },
+  { id: "comic", nombre: "Cómic", que: "De 4 páginas a un álbum, manga o webtoon", precio: 260 },
   { id: "obra", nombre: "Libro", que: "Novela, relatos, poesía, guías o recetas", precio: 120 },
   { id: "arte", nombre: "Arte", que: "Láminas, pósters, portadas y logos", precio: 20 },
   { id: "posts", nombre: "Posts", que: "Carruseles para Instagram, LinkedIn y TikTok", precio: 60 },
@@ -293,7 +293,8 @@ PREGUNTAS_EXTRA.comic = {
     { id: "publico", texto: "¿Para quién?", opciones: ["Niños (7-12)", "Jóvenes", "Todos los públicos", "Adultos"] },
     { id: "genero", texto: "Género", opciones: ["Aventura", "Humor", "Misterio", "Ciencia ficción", "Fantasía", "Superhéroes", "Terror", "Romance", "Policiaco", "Histórico", "Western", "Deporte", "Vida cotidiana", "Biografía", "Educativo", "Piratas"] },
     { id: "imagen", texto: "Dibujo", opciones: ["Línea clara europea", "Manga", "Cómic americano", "Infantil", "Acuarela", "Blanco y negro", "Noir", "Webtoon", "Cartoon", "Pintado al óleo", "Retro años 50", "Pixel art", "Boceto a lápiz", "Ciencia ficción europea"] },
-    { id: "largo", texto: "Largo", cerrada: true, opciones: ["Corto (4 páginas)", "Normal (6 páginas)", "Largo (8 páginas)"] },
+    { id: "largo", texto: "Formato", cerrada: true, ayuda: "Los largos son los que se publican en tiendas y plataformas; tardan más y cuestan más (lo ves en el botón).",
+      opciones: ["Corto (4 páginas)", "Normal (6 páginas)", "Largo (8 páginas)", "Webtoon (vertical para el móvil)", "Manga (20 páginas)", "Grapa (24 páginas)", "Álbum europeo (48 páginas)"] },
     { id: "idioma", texto: "Idioma", cerrada: true, opciones: ["Español", "Inglés", "Catalán", "Gallego", "Euskera", "Portugués", "Francés", "Italiano", "Alemán"] },
     { id: "protagonista", texto: "¿Sale alguien de verdad?", libre: true, opcional: true, ejemplo: "Mi hijo Leo, 9 años, pelo rubio y gafas" },
     { id: "autor", texto: "Nombre del autor en la portada", libre: true, opcional: true, ejemplo: "Daniel" },
@@ -448,13 +449,19 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
   let pr: Record<string, number> = {};
   const RESERVA: Record<string, number> = { creacion_video_largo: 600, creacion_web_esencial: 150, creacion_app_esencial: 220,
     creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320,
+    creacion_comic_webtoon: 450, creacion_comic_manga: 700, creacion_comic_grapa: 850, creacion_comic_album: 2000,
     creacion_podcast_medio: 150, creacion_podcast_largo: 220 };
   // Precio según extensión (7 dic): lo mismo que decide el servidor (queue_creacion, migración 108).
   const porExtension = (): string | null => {
     const l = (valores.largo ?? "").toLowerCase();
     const d = (valores.duracion ?? "").replace(/\s/g, "");
     if (formato === "obra") return l.startsWith("medio") ? "creacion_obra_medio" : l.startsWith("largo") ? "creacion_obra_largo" : null;
-    if (formato === "comic") return l.startsWith("corto") ? "creacion_comic_corto" : l.startsWith("largo") ? "creacion_comic_largo" : null;
+    if (formato === "comic") {
+      for (const [k, kind] of [["corto", "corto"], ["largo", "largo"], ["webtoon", "webtoon"], ["manga", "manga"], ["grapa", "grapa"], ["álbum", "album"]] as const) {
+        if (l.startsWith(k)) return `creacion_comic_${kind}`;
+      }
+      return null;
+    }
     if (formato === "podcast") return d.startsWith("5-10") ? "creacion_podcast_medio" : d.startsWith("10-15") ? "creacion_podcast_largo" : null;
     return null;
   };

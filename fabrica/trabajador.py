@@ -1932,7 +1932,8 @@ def atender_android(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 ## Tope de GPU por formato (6 dic): el de los juegos (0,50 $) se quedaba corto para un vídeo con escenas animadas y
 ## lo cortaba a mitad. Lo que se pase de aquí se para igual (nunca sustos), pero cada formato con su medida.
 TOPE_GPU_FORMATO = {"video": (1.2, 2.0), "video_largo": (2.4, 3.2), "cancion": (0.6, 1.0), "libro": (0.8, 1.2), "comic": (0.8, 1.2),
-	"obra": (0.4, 0.7), "podcast": (0.6, 1.0), "arte": (0.4, 0.7), "videoclip": (1.5, 2.5), "web": (0.3, 0.5), "app": (0.3, 0.5)}
+	"obra": (0.4, 0.7), "podcast": (0.6, 1.0), "arte": (0.4, 0.7), "videoclip": (1.5, 2.5), "web": (0.3, 0.5), "app": (0.3, 0.5),
+	"comic_grapa": (1.2, 1.8), "comic_manga": (1.0, 1.5), "comic_album": (3.0, 4.0), "comic_webtoon": (0.6, 0.9)}
 
 
 def desglose_gastos(t0: float) -> dict:
@@ -2020,6 +2021,11 @@ def _atender_con_topes(sb: Supabase, trabajo: dict, opciones: argparse.Namespace
 			return None
 	if modo == "video" and "min" in str((detalle.get("entrevista") or {}).get("duracion", "")).lower():
 		modo = "video_largo"
+	if modo == "comic":
+		## Cómics largos (7 dic): grapa, manga, álbum y webtoon dibujan muchas más viñetas.
+		from comic.estudio_comic import modo_de as _modo_comic
+		sub = _modo_comic({k: str(v) for k, v in (detalle.get("entrevista") or {}).items()})
+		modo = f"comic_{sub}" if sub != "clasico" else modo
 	if modo not in TOPE_GPU_FORMATO or os.environ.get("ORQ_TOPE_GPU_DURO"):
 		return _atender(sb, trabajo, opciones)
 	suave, duro = TOPE_GPU_FORMATO[modo]

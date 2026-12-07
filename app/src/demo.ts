@@ -638,7 +638,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220, creacion_carrusel: 60, creacion_marca: 60, creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320, creacion_podcast_medio: 150, creacion_podcast_largo: 220, creacion_ajuste: 0, creacion_ajuste_texto: 25, creacion_ajuste_imagen: 10 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220, creacion_carrusel: 60, creacion_marca: 60, creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320, creacion_podcast_medio: 150, creacion_podcast_largo: 220, creacion_ajuste: 0, creacion_ajuste_texto: 25, creacion_ajuste_imagen: 10, creacion_comic_webtoon: 450, creacion_comic_manga: 700, creacion_comic_grapa: 850, creacion_comic_album: 2000 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
@@ -712,6 +712,8 @@ export class Demo implements Backend {
     const precio = formato === "video" && /min/i.test(String(entrevista?.duracion ?? "")) ? pr.creacion_video_largo
       : (formato === "web" || formato === "app") && entrevista?.nivel === "esencial" ? pr[`creacion_${formato}_esencial`]
       : formato === "arte" && (entrevista?.pieza === "carrusel" || entrevista?.pieza === "marca") ? pr[`creacion_${entrevista.pieza}`]
+      : formato === "comic" && /^(webtoon|manga|grapa|álbum)/i.test(entrevista?.largo ?? "")
+        ? pr[`creacion_comic_${(entrevista.largo.match(/^(webtoon|manga|grapa|álbum)/i)![1]).toLowerCase().replace("á", "a")}`]
       : (formato === "obra" || formato === "comic") && /^(medio|largo|corto)/i.test(entrevista?.largo ?? "") && pr[`creacion_${formato}_${(entrevista.largo.match(/^(medio|largo|corto)/i)![1]).toLowerCase()}`]
         ? pr[`creacion_${formato}_${(entrevista.largo.match(/^(medio|largo|corto)/i)![1]).toLowerCase()}`]
       : formato === "podcast" && /^(5-10|10-15)/.test((entrevista?.duracion ?? "").replace(/\s/g, "")) ? pr[(entrevista.duracion.replace(/\s/g, "").startsWith("5-10") ? "creacion_podcast_medio" : "creacion_podcast_largo")]

@@ -484,7 +484,7 @@ export const EN: Record<string, string> = {
   "Canción": "Song", "Con letra, voz y portada": "With lyrics, vocals and cover art",
   "Vídeo": "Video", "Reels, Shorts y YouTube, con voz": "Reels, Shorts and YouTube, with voiceover",
   "Cuento": "Storybook", "Ilustrado, para imprimir y escuchar": "Illustrated, to print and to listen to",
-  "Cómic": "Comic", "Viñetas, bocadillos y onomatopeyas": "Panels, speech balloons and sound effects",
+  "Cómic": "Comic", "Viñetas, bocadillos y onomatopeyas": "Panels, speech balloons and sound effects", "De 4 páginas a un álbum, manga o webtoon": "From 4 pages to an album, manga or webtoon",
   "Tu web": "Your website", "Tu app": "Your app", "Tu automatización": "Your automation", "Tu canción": "Your song",
   "Tu vídeo": "Your video", "Tu cuento": "Your storybook", "Tu cómic": "Your comic",
   "¿Qué juego de PC hacemos?": "What PC game shall we make?",

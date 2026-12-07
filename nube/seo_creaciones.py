@@ -34,7 +34,7 @@ FORMATOS = {
 		["Guion con gancho en los 3 primeros segundos", "Voz natural en tu idioma y subtítulos", "Escenas animadas hechas para tu tema", "Vertical u horizontal, con miniatura"], 360),
 	"libro": ("Cuento infantil personalizado con IA", "Un cuento ilustrado con tu protagonista, para imprimir, leer en el móvil y escuchar con audiolibro.",
 		["Historia con un protagonista y un mensaje", "Ilustraciones del mismo estilo en cada página", "PDF para imprimir y libro electrónico", "Audiolibro narrado"], 320),
-	"comic": ("Cómic personalizado con IA", "Tu historia en viñetas, con bocadillos y onomatopeyas, lista para leer e imprimir.",
+	"comic": ("Cómic personalizado con IA", "Tu historia en viñetas, con bocadillos y onomatopeyas: de un cómic corto a un número de 24 páginas, un capítulo de manga, un webtoon o un álbum de 48 páginas.",
 		["Guion con giro y final", "Viñetas dibujadas con personajes que se reconocen", "Bocadillos legibles y bien colocados", "PDF y libro electrónico"], 260),
 	"obra": ("Escribe un libro con IA: guías, relatos y recetarios", "Un libro completo con capítulos, portada e interior maquetado para imprimir o vender en Amazon.",
 		["Índice y capítulos con tu enfoque", "Portada y contraportada", "Maquetación para imprimir", "Ficha para publicar en Amazon KDP"], 120),
