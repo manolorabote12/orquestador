@@ -1,0 +1,25 @@
+name: Ver creaciones
+# Baja lo entregado en los últimos encargos (webs, apps, canciones, libros, arte...) para revisarlo a mano.
+on:
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: "Desde cuándo (ISO, UTC)"
+        required: true
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - run: python3 .github/scripts/ver_creaciones.py "${{ inputs.desde }}" creaciones
+      - uses: actions/upload-artifact@v4
+        with:
+          name: creaciones
+          path: creaciones
+          retention-days: 3
