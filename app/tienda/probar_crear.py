@@ -301,6 +301,17 @@ def main() -> int:
 				fallos.append("cambiar un bocadillo ha cobrado tuercas")
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
 			pg.wait_for_timeout(1200)
+			## Cambiar el cuento: el texto de una página a mano (gratis)
+			pg.locator(".creacion-card", has_text="nube").filter(has_text="Cuento").first.click()
+			pg.locator(".editar-cuento .editar-vineta textarea").first.wait_for(timeout=10000)
+			pg.locator(".editar-cuento .editar-vineta textarea").nth(2).fill("Nimbo se escondió detrás de la luna.")
+			t2 = pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas")
+			pg.locator(".editar-cuento button", has_text="Guardar textos").click()
+			pg.locator(".editar-cuento .status.ok").wait_for(timeout=15000)
+			if pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas") != t2:
+				fallos.append("cambiar el texto del cuento ha cobrado tuercas")
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
+			pg.wait_for_timeout(1200)
 			## Piloto de marketing del cuento: plan de 14 días
 			pg.locator(".creacion-card", has_text="Lía").first.click()
 			pg.wait_for_timeout(800)

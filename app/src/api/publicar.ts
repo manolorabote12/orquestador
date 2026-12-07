@@ -13,8 +13,8 @@ export interface Ajuste {
   textos?: { i?: number; titulo?: string; texto?: string; p?: number; v?: number; dialogos?: string[]; cartela?: string; onomatopeya?: string }[];
   reescribir?: { i: number; instruccion: string };
   portada?: { instruccion: string };
-  /** Cómic: otra viñeta con IA. */
-  ilustracion?: { p: number; v: number; instruccion: string };
+  /** Otra imagen con IA. Cómic: página y viñeta (p, v). Cuento: página (i; -1 es la portada). */
+  ilustracion?: { p?: number; v?: number; i?: number; instruccion: string };
 }
 
 export interface Publicacion {

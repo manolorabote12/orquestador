@@ -3,6 +3,7 @@
 
 import { panelEditarLibro } from "./editar_libro";
 import { panelEditarComic } from "./editar_comic";
+import { panelEditarCuento } from "./editar_cuento";
 import { ideasPara } from "../ideas-inicio";
 import { anadirRespuesta, fuerzaIdea } from "../ayudante-idea";
 import type { App } from "../main";
@@ -1389,6 +1390,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   if ((r?.formato === "web" || r?.formato === "app") && r.vista && r.fuente) hoja.append(panelRetoques(app, p));
   if (r?.formato === "obra") hoja.append(panelEditarLibro(app, p));
   if (r?.formato === "comic") hoja.append(panelEditarComic(app, p));
+  if (r?.formato === "libro") hoja.append(panelEditarCuento(app, p));
   if (r?.formato && r.formato in IDEAS_CAMBIO) hoja.append(panelCambio(app, p, r.formato as keyof typeof IDEAS_CAMBIO));
   if (r) hoja.append(panelKitRedes(app, p, r));
   if (r?.formato && r.formato !== "flujo") hoja.append(panelGaleria(app, p, r));
