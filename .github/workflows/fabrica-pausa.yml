@@ -3,13 +3,14 @@ name: "Fabrica: pausar o reanudar"
 #  - pausar:   no se aceptan juegos nuevos (al jugador no se le cobra), no se coge nada de la cola,
 #              lo que este en marcha para en su siguiente paso (y se devuelve) y se vacian las colas de RunPod.
 #  - reanudar: todo vuelve a funcionar.
+#  - estado:   solo mira (salud y colas de los endpoints de RunPod), no cambia nada.
 on:
   workflow_dispatch:
     inputs:
       accion:
         description: "pausar o reanudar"
         type: choice
-        options: [pausar, reanudar]
+        options: [pausar, reanudar, estado]
         default: pausar
       motivo:
         description: "Por que (se guarda en los ajustes)"
@@ -28,6 +29,7 @@ jobs:
       MOTIVO: ${{ inputs.motivo }}
     steps:
       - name: Cambiar el estado de la fabrica
+        if: inputs.accion != 'estado'
         run: |
           python3 - <<'PY'
           import json, os, urllib.request
@@ -39,20 +41,33 @@ jobs:
           urllib.request.urlopen(req, timeout=30).read()
           print("::notice::Fabrica " + ("PARADA" if pausa else "en marcha otra vez"))
           PY
-      - name: Vaciar las colas de RunPod (solo al pausar)
-        if: inputs.accion == 'pausar'
+      - name: Colas y salud de RunPod
         run: |
           python3 - <<'PY'
           import json, os, urllib.request
           h = {"Authorization": "Bearer " + os.environ["RUNPOD_API_KEY"], "Content-Type": "application/json", "User-Agent": "Orquestador/1.0 (+https://github.com)"}
-          r = urllib.request.urlopen(urllib.request.Request("https://rest.runpod.io/v1/endpoints", headers=h), timeout=60).read()
-          d = json.loads(r or b"[]") or []
-          d = d if isinstance(d, list) else d.get("data", [])
-          for e in d:
+          def pedir(url, data=None, metodo=None):
+              return json.loads(urllib.request.urlopen(urllib.request.Request(url, data=data, method=metodo, headers=h), timeout=60).read() or b"null")
+          # La lista de endpoints: REST v1 y, si falla (ya paso: su DNS no resolvia), la GraphQL.
+          eps = []
+          try:
+              d = pedir("https://rest.runpod.io/v1/endpoints") or []
+              eps = d if isinstance(d, list) else d.get("data", [])
+          except Exception as x:
+              print(f"::warning::REST de RunPod no responde ({str(x)[:80]}); uso la GraphQL")
+              q = json.dumps({"query": "query { myself { endpoints { id name workersMax } } }"}).encode()
+              eps = (pedir("https://api.runpod.io/graphql", q, "POST") or {}).get("data", {}).get("myself", {}).get("endpoints", []) or []
+          for e in eps:
               if not str(e.get("name", "")).startswith("orq-"):
                   continue
               try:
-                  urllib.request.urlopen(urllib.request.Request(f"https://api.runpod.ai/v2/{e['id']}/purge-queue", method="POST", data=b"{}", headers=h), timeout=60).read()
+                  print(f"::notice::{e['name']}: {json.dumps(pedir(f'https://api.runpod.ai/v2/{e["id"]}/health'))}")
+              except Exception as x:
+                  print(f"::warning::{e['name']} salud: {str(x)[:120]}")
+              if os.environ["ACCION"] != "pausar":
+                  continue
+              try:
+                  pedir(f"https://api.runpod.ai/v2/{e['id']}/purge-queue", b"{}", "POST")
                   print(f"::notice::Cola vaciada: {e['name']}")
               except Exception as x:
                   print(f"::warning::{e['name']}: {str(x)[:120]}")
