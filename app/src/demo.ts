@@ -1362,6 +1362,13 @@ export class Demo implements Backend {
     };
   }
 
+  async ocultarFallidos() {
+    const antes = this.s.trabajos.length;
+    this.s.trabajos = this.s.trabajos.filter((t) => t.status !== "failed");
+    this.guardar();
+    return antes - this.s.trabajos.length;
+  }
+
   async miMarca() {
     const p = this.s.proyectos.find((x) => x.files?.pieza === "marca");
     return p ? { nombre: p.titulo, eslogan: "Hecho a mano, con calma", paleta: [{ nombre: "Terracota", hex: "#B5562F" }, { nombre: "Salvia", hex: "#8A9A7B" },

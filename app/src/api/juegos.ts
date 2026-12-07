@@ -286,6 +286,8 @@ export interface ApiJuegos {
   encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
   /** La última marca que hice con el kit de marca (para que lo demás salga con ella), o null. */
   miMarca(): Promise<{ nombre: string; eslogan: string; paleta: { nombre: string; hex: string }[]; letra: string } | null>;
+  /** Quita de «Mis creaciones» los encargos que no salieron (ya devueltos). */
+  ocultarFallidos(): Promise<number>;
   /** Vista previa gratis de una web o app: plan y maqueta de la portada. Con previaId y cambio, la rehace con ese cambio. */
   previaCreacion(formato: "web" | "app", idea: string, respuestas: Record<string, string>, previaId?: string, cambio?: string): Promise<VistaPrevia>;
   /** Sube una web o app creada a su dirección pública (y da de alta la app en la Nube). */
@@ -365,6 +367,12 @@ export function supaJuegos(con: Conexion): ApiJuegos {
         throw new ErrorApp(msg);
       }
       return data as { job_id: string; credits: number };
+    },
+
+    async ocultarFallidos() {
+      const { data, error } = await con.sb.rpc("ocultar_fallidos");
+      if (error) throw new ErrorApp("No se pudieron quitar.");
+      return Number(data ?? 0);
     },
 
     async miMarca() {
@@ -514,11 +522,15 @@ export function supaJuegos(con: Conexion): ApiJuegos {
     async juegos(): Promise<Entrada[]> {
       const [{ data: ps, error }, { data: js }] = await Promise.all([
         con.sb.from("projects").select("id,title,version,files,updated_at,genero:spec->>genero,giros:spec->giros").order("updated_at", { ascending: false }).limit(50),
-        con.sb.from("jobs").select(COLUMNAS).in("kind", ["game", "game_change", "game_restore", "game_marketing", "game_publish", "game_mod", "game_ios"])
+        con.sb.from("jobs").select(COLUMNAS + ",oculto").in("kind", ["game", "game_change", "game_restore", "game_marketing", "game_publish", "game_mod", "game_ios"])
           .in("status", ["queued", "running", "failed"]).order("created_at", { ascending: false }).limit(20),
       ]);
+      // Los que no salieron: solo los de los últimos 3 días y los que no se han quitado de la lista (7 dic).
+      const limite = Date.now() - 3 * 86400_000;
+      const visibles = ((js ?? []) as unknown as (FilaTrabajo & { oculto?: boolean })[])
+        .filter((f) => f.status !== "failed" || (!f.oculto && Date.parse(f.created_at) > limite));
       if (error) throw new ErrorApp("No se pudieron cargar tus juegos.");
-      const trabajos = ((js ?? []) as unknown as FilaTrabajo[]).map(aTrabajo);
+      const trabajos = visibles.map(aTrabajo);
       const ocupados = new Set(trabajos.filter((t) => t.status !== "failed" && t.project_id).map((t) => t.project_id));
       const encargos: Entrada[] = trabajos.filter((t) => t.kind === "game" && !t.project_id)
         .map((t) => ({ tipo: "encargo", trabajo: t }));

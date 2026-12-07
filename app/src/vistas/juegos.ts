@@ -116,6 +116,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       return ficha(id);
     }
     const tarjetas = h("div", { class: "games" });
+    const fallidos: Trabajo[] = [];
     for (const e of entradas) {
       if (e.tipo === "proyecto") {
         // 1 - Tarjeta con la captura del juego en marcha (si la hay), su tipo y sus giros.
@@ -144,24 +145,37 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
               h("span", { class: "tag" }, hace(e.fecha))))));
       } else {
         const t = e.trabajo;
-        tarjetas.append(h("button", { class: "game-card", onclick: () => t.status === "failed" ? aviso(t.refunded ? "No salió y te devolvimos las tuercas." : "No salió.") : app.ir("taller"),
+        // Los que no salieron van aparte, plegados al final (ya están devueltos y no son una creación).
+        if (t.status === "failed") { fallidos.push(t); continue; }
+        tarjetas.append(h("button", { class: "game-card", onclick: () => app.ir("taller"),
           "data-buscar": `${t.titulo ?? ""} ${t.idea}`.toLowerCase(), "data-genero": "" },
           icono(undefined),
           h("div", {},
-            h("h3", {}, t.titulo ?? "Juego nuevo"),
+            h("h3", {}, t.titulo ?? (t.modo ? nombreFormato(t.modo) : "Juego nuevo")),
             h("p", {}, t.idea),
             h("span", { class: "pill " + t.status }, ESTADOS[t.status]), " ",
             h("span", { class: "tag" }, hace(t.created_at)))));
       }
     }
-    const cuerpo = entradas.length ? tarjetas : h("div", { class: "empty" },
+    const quitar = h("button", { class: "btn btn-line btn-small", type: "button" }, "Quitarlos de la lista") as HTMLButtonElement;
+    quitar.addEventListener("click", async () => {
+      quitar.disabled = true;
+      try { await app.api.ocultarFallidos(); void lista(); } catch (err) { aviso(mensajeError(err, "No se pudieron quitar.")); quitar.disabled = false; }
+    });
+    const noSalieron = fallidos.length ? h("details", { class: "plegable no-salieron" },
+      h("summary", {}, `No salieron (${fallidos.length})`),
+      h("p", { class: "muted small" }, fallidos.some((t) => t.refunded) ? "Te devolvimos las tuercas de todos. Puedes repetirlos desde el Taller." : "Puedes repetirlos desde el Taller."),
+      h("ul", { class: "lista-fallidos" }, ...fallidos.map((t) => h("li", {},
+        h("b", {}, t.titulo ?? (t.modo ? nombreFormato(t.modo) : "Juego")), " · ", h("span", { class: "muted small" }, `${t.idea.slice(0, 70)}${t.idea.length > 70 ? "…" : ""} · ${hace(t.created_at)}`)))),
+      quitar) : "";
+    const cuerpo = tarjetas.children.length || !fallidos.length ? (entradas.length ? tarjetas : h("div", { class: "empty" },
       h("p", {}, "Todavía no has creado nada. Aquí aparecerá todo lo que hagas."),
       h("div", { class: "vacio-ideas", "aria-hidden": "true" },
         fotoGenero("plataformas", { width: "96", height: "170" }),
         h("img", { src: "entrada/comic.webp", alt: "", loading: "lazy", width: "96", height: "139" }),
         h("img", { src: "entrada/cancion.webp", alt: "", loading: "lazy", width: "96", height: "139" })),
       h("div", { style: "height:12px" }),
-      h("button", { class: "btn btn-brass", onclick: () => app.ir("taller") }, "Crear algo"));
+      h("button", { class: "btn btn-brass", onclick: () => app.ir("taller") }, "Crear algo"))) : h("p", { class: "muted" }, "Todavía no tienes creaciones terminadas.");
     // 2 - Con juegos ya hechos: invitar al siguiente (lo que más hace volver a la app).
     const siguiente = entradas.length ? h("section", { class: "sheet siguiente" },
       h("div", { class: "sheet-head" }, h("h2", {}, "Tu próximo juego")),
@@ -173,7 +187,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       h("div", { class: "sheet-head" }, h("h2", {}, "Mis creaciones"), h("span", { class: "tag" }, String(entradas.length))),
       nProyectos >= 2 ? h("button", { class: "btn btn-line btn-small", style: "margin-bottom:10px", onclick: () => void comparar() },
         svg(ICONOS.comparar), "Comparar dos juegos") : "",
-      entradas.length > 4 ? buscador(tarjetas) : "", cuerpo), siguiente);
+      entradas.length > 4 ? buscador(tarjetas) : "", cuerpo, noSalieron), siguiente);
   }
 
   // ------------------------------------------------------------------ comparar dos juegos
