@@ -14,6 +14,10 @@ on:
         description: "Apps: JSON con url, clave y app_id de la Nube"
         required: false
         default: ""
+      sello:
+        description: "Sello «Hecho con Orquestador» (si/no)"
+        required: false
+        default: "si"
 
 concurrency:
   group: sitios
@@ -45,6 +49,18 @@ jobs:
             mv /tmp/config.json /tmp/sitio/orq/config.json
           fi
           du -sh /tmp/sitio
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+          path: repo
+      - name: Repaso para compartir y para Google (Open Graph, canonical, sitemap y sello)
+        env:
+          SLUG: ${{ inputs.slug }}
+          REPO: ${{ vars.ORQ_WEB_REPO }}
+          SELLO: ${{ inputs.sello }}
+        run: |
+          base="https://${REPO%%/*}.github.io/${REPO#*/}/s/$SLUG/"
+          python3 repo/.github/scripts/pulir_sitio.py /tmp/sitio "$base" $([ "$SELLO" = "no" ] && echo --sin-sello)
       - name: Publicar
         env:
           LLAVE: ${{ secrets.ORQ_WEB_DEPLOY_KEY }}
