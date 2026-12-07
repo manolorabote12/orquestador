@@ -115,8 +115,27 @@ def runpod() -> dict | None:
 		return None
 
 
+def limite_hora_bd() -> float | None:
+	"""El límite por hora que manda es el de la base (settings.alarma_hora_usd, el mismo del guardián). 7 dic: el
+	vigilante usaba su propia variable de GitHub (3 $/h) y paró la fábrica a mitad de encargos con el límite ya en 12."""
+	try:
+		url = os.environ["SUPABASE_URL"].rstrip("/") + "/rest/v1/settings?select=value&key=eq.alarma_hora_usd"
+		k = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
+		req = urllib.request.Request(url, headers={"apikey": k, "Authorization": "Bearer " + k, "User-Agent": AGENTE})
+		with urllib.request.urlopen(req, timeout=30) as r:
+			filas = json.loads(r.read().decode("utf-8"))
+		return float(filas[0]["value"]) if filas else None
+	except (urllib.error.URLError, OSError, ValueError, KeyError, IndexError):
+		return None
+
+
 def main() -> int:
 	u = umbrales()
+	bd = limite_hora_bd()
+	if bd:
+		## RunPod forma parte de ese gasto: su límite por hora no puede ser más estricto que el total.
+		u["hora_usd"] = bd
+		u["runpod_hora"] = max(u["runpod_hora"], bd)
 	try:
 		v = rpc("vigilancia", {"p_caro_usd": u["juego_usd"], "p_minutos": VENTANA_MIN})
 	except (urllib.error.URLError, OSError, ValueError) as e:
