@@ -281,6 +281,10 @@ def pulir(primera: dict, criticar, reescribir, objetivo: float | None = None, ro
 		x["critica"] = crit
 		x["critica_previa"] = primera_crit
 		nota = float(crit.get("nota", 0) or 0)
+		mejoro = nota > nota_mejor
 		if nota >= nota_mejor:
 			mejor, nota_mejor = x, nota
+		## Si la reescritura no subio la nota, otra ronda igual no la sube: se para y se ahorra (7 dic).
+		if not mejoro:
+			break
 	return mejor
