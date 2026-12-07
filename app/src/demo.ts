@@ -438,7 +438,7 @@ function cargar(): Guardado {
   } catch {
     /* sin almacenamiento: empezamos de cero */
   }
-  return { email: null, tuercas: 200, trabajos: [], proyectos: [], planes: {} };
+  return { email: null, tuercas: 1500, trabajos: [], proyectos: [], planes: {} };
 }
 
 export class Demo implements Backend {
@@ -622,7 +622,7 @@ export class Demo implements Backend {
     }
     const premium = !!this.s.premium;
     try { localStorage.removeItem(CLAVE); } catch { /* sin almacenamiento */ }
-    this.s = { email: null, tuercas: 200, trabajos: [], proyectos: [], planes: {} };
+    this.s = { email: null, tuercas: 1500, trabajos: [], proyectos: [], planes: {} };
     return { premium_activo: premium };
   }
   async reportarError(): Promise<void> {

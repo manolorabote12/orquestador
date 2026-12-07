@@ -26,16 +26,16 @@ interface InfoFormato {
 
 export const FORMATOS: InfoFormato[] = [
   { id: "juego", nombre: "Juego", que: "Para móvil, listo para Google Play" },
-  { id: "app", nombre: "App", que: "Con cuentas, datos e IA", precio: 180 },
-  { id: "web", nombre: "Web", que: "Tu negocio o proyecto, en internet", precio: 90 },
+  { id: "app", nombre: "App", que: "Con cuentas, datos e IA", precio: 400 },
+  { id: "web", nombre: "Web", que: "Tu negocio o proyecto, en internet", precio: 290 },
   { id: "flujo", nombre: "Automatización", que: "Que la IA haga tareas por ti", precio: 25 },
   { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador" },
-  { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", precio: 30 },
-  { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 60 },
-  { id: "podcast", nombre: "Pódcast", que: "Dos voces que conversan, para Spotify y YouTube", precio: 40 },
-  { id: "libro", nombre: "Cuento", que: "Ilustrado, para imprimir y escuchar", precio: 50 },
-  { id: "comic", nombre: "Cómic", que: "Viñetas, bocadillos y onomatopeyas", precio: 60 },
-  { id: "obra", nombre: "Libro", que: "Novela, relatos, poesía, guías o recetas", precio: 80 },
+  { id: "cancion", nombre: "Canción", que: "Con letra, voz y portada", precio: 120 },
+  { id: "video", nombre: "Vídeo", que: "Reels, Shorts y YouTube, con voz", precio: 360 },
+  { id: "podcast", nombre: "Pódcast", que: "Dos voces que conversan, para Spotify y YouTube", precio: 90 },
+  { id: "libro", nombre: "Cuento", que: "Ilustrado, para imprimir y escuchar", precio: 320 },
+  { id: "comic", nombre: "Cómic", que: "Viñetas, bocadillos y onomatopeyas", precio: 260 },
+  { id: "obra", nombre: "Libro", que: "Novela, relatos, poesía, guías o recetas", precio: 120 },
   { id: "arte", nombre: "Arte", que: "Láminas, pósters, portadas y logos", precio: 20 },
 ];
 
@@ -1258,7 +1258,7 @@ function panelCambio(app: App, p: Proyecto, formato: keyof typeof IDEAS_CAMBIO):
       : `Ej.: ${IDEAS_CAMBIO[formato][0].toLowerCase()}, ${IDEAS_CAMBIO[formato][1].toLowerCase()}...` }) as HTMLTextAreaElement;
   const estado = h("p", { class: "muted small", role: "status" });
   const clavePrecio = tocaLoQueHay ? "creacion_cambio" : `creacion_${formato}`;
-  const precio = h("span", { class: "price" }, svg(ICONOS.tuerca), tocaLoQueHay ? "20" : String(FORMATOS.find((f) => f.id === formato)?.precio ?? ""));
+  const precio = h("span", { class: "price" }, svg(ICONOS.tuerca), tocaLoQueHay ? "150" : String(FORMATOS.find((f) => f.id === formato)?.precio ?? ""));
   void app.api.precios().then((pr) => { if (pr[clavePrecio] !== undefined) precio.lastChild!.textContent = String(pr[clavePrecio]); }).catch(() => undefined);
   const hacer = h("button", { class: "btn btn-brass", type: "button" }, "Hacer el cambio", precio) as HTMLButtonElement;
   hacer.addEventListener("click", async () => {
