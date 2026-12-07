@@ -30,7 +30,7 @@ jobs:
       MOTIVO: ${{ inputs.motivo }}
     steps:
       - uses: actions/checkout@v4
-        if: inputs.accion == 'renovar'
+        if: inputs.accion == 'renovar' || inputs.accion == 'estado'
         with:
           sparse-checkout: nube
       - name: Renovar los servidores de la fabrica
@@ -47,6 +47,17 @@ jobs:
               raise SystemExit("::error::No encuentro orq-fabrica")
           ok = renovar_trabajadores(fab["id"], int(os.environ.get("ORQ_FABRICA_MAX") or "2"))
           print("::notice::Fabrica renovada" if ok else "::warning::No se renovo (ocupada o error)")
+          PY
+      - name: Configuracion del endpoint de la fabrica
+        if: inputs.accion == 'estado'
+        continue-on-error: true
+        run: |
+          cd nube && python3 - <<'PY'
+          import json
+          from desplegar import lista
+          for e in lista("/endpoints"):
+              if str(e.get("name", "")).startswith("orq-fabrica"):
+                  print("::notice::" + json.dumps({k: e.get(k) for k in ("id", "name", "workers", "cpu", "scaling", "templateId", "status", "locations", "dataCenterIds", "computeType") if k in e})[:900])
           PY
       - name: Cambiar el estado de la fabrica
         if: inputs.accion == 'pausar' || inputs.accion == 'reanudar'
