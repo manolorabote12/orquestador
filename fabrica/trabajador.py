@@ -879,9 +879,17 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		carpeta = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu juego en la nube...")
 		archivos: dict = {"capturas": [], "version": 1, "libre": True}
-		if apk:
+		## 7 dic: un APK de más de 49 MB no cabe en el almacén (límite de Supabase) y tumbaba el juego entero después de
+		## hora y media y 6 $ de trabajo. Ahora el juego se entrega igual (se juega en la app y en el navegador) y el APK
+		## se avisa como pendiente; solo falla si tampoco cabe la versión para jugar.
+		if apk and apk.stat().st_size <= LIMITE_SUBIDA:
 			archivos["apk"] = sb.subir(f"{carpeta}/{apk.name}", apk)
+		elif apk:
+			archivos["apk_grande_mb"] = round(apk.stat().st_size / 1048576)
+			cadena.evento("apk", "info", f"El APK pesa {archivos['apk_grande_mb']} MB y no cabe en la nube: el juego se puede jugar ya; el APK se prepara aparte")
 		if web:
+			if web.stat().st_size > LIMITE_SUBIDA:
+				raise cadena.ErrorCadena(f"El juego pesa {web.stat().st_size // 1048576} MB y no cabe en la nube (máximo {LIMITE_SUBIDA // 1048576} MB)")
 			archivos["web"] = sb.subir(f"{carpeta}/web/index.pck", web)
 		for f in sorted((proyecto / "build" / "libre_fotos").glob("*.png"))[:6]:
 			archivos["capturas"].append(sb.subir(f"{carpeta}/capturas/{f.name}", f))
@@ -1194,16 +1202,36 @@ def atender_cancion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -
 		if hasattr(cli, "timeout"):
 			cli.timeout = 900.0
 		flujo = json.loads((Path(__file__).resolve().parent / "plantillas" / "runpod" / "musica_acestep.json").read_text(encoding="utf-8"))
-		inf = ec.crear(idea, entrevista, tmp / "cancion", cli, flujo, lambda p: ec.dibujar_runpod(cli, p), gasto,
-			avisar=vivo.avisar, preguntar=vivo.preguntar, semilla=abs(hash(job)) % 90000)
+		previos = trabajo.get("project_files") or {}
+		dibujar = lambda p: ec.dibujar_runpod(cli, p)  # noqa: E731
+		if detalle.get("ajuste") and trabajo.get("project_id"):
+			## Cambios sobre una canción hecha (7 dic): letra o título a mano, otro estilo u otra portada. Solo se vuelve a
+			## cantar si cambian la letra o el estilo; si no, se reutiliza el audio que había.
+			if not previos.get("fuente"):
+				raise ValueError("Esta canción es de antes de poder cambiarla por partes: pide un cambio completo")
+			carpeta = tmp / "cancion"
+			c, arte = ec.cargar_fuente(sb.bajar(previos["fuente"], tmp / "fuente.zip"), carpeta)
+			c, arte_nuevo, cantar, hecho = ec.ajustar(c, detalle["ajuste"], gasto, dibujar, vivo.avisar)
+			if not hecho:
+				raise ValueError("No había nada que cambiar")
+			cadena.evento("diseno", "ok", " · ".join(hecho)[:200])
+			previo = None if cantar else sb.bajar(previos["audio"], carpeta / "previo.mp3")
+			grabado = ec.grabar_y_montar(c, carpeta, cli, flujo, previo, vivo.avisar, semilla=abs(hash(job)) % 90000)
+			inf = ec.terminar(c, carpeta, arte_nuevo or arte, grabado, vivo.avisar)
+		else:
+			inf = ec.crear(idea, entrevista, tmp / "cancion", cli, flujo, dibujar, gasto,
+				avisar=vivo.avisar, preguntar=vivo.preguntar, semilla=abs(hash(job)) % 90000)
 		titulo = str(inf["titulo"])[:60]
 		destino = _destino(trabajo)
 		cadena.evento("subida", "inicio", "Guardando tu canción...")
 		nombre = re.sub(r"[^a-z0-9]+", "_", titulo.lower()).strip("_")[:30] or "cancion"
 		archivos: dict = {"formato": "cancion", "titulo": titulo, "capturas": [], "version": _version(trabajo), "resumen": str(inf.get("resumen", ""))[:400],
-			"audio": sb.subir(f"{destino}/{nombre}.mp3", inf["mp3"]), "wav": sb.subir(f"{destino}/{nombre}.wav", inf["wav"]),
+			"audio": sb.subir(f"{destino}/{nombre}.mp3", inf["mp3"]),
 			"portada": sb.subir(f"{destino}/portada_3000.jpg", inf["portada"]), "video": sb.subir(f"{destino}/video_letra.mp4", inf["video"]),
-			"letra": sb.subir(f"{destino}/letra.txt", inf["letra"]), "ficha_musica": sb.subir(f"{destino}/ficha.json", inf["ficha"])}
+			"letra": sb.subir(f"{destino}/letra.txt", inf["letra"]), "ficha_musica": sb.subir(f"{destino}/ficha.json", inf["ficha"]),
+			"fuente": sb.subir(f"{destino}/fuente.zip", inf["fuente"]), "cancion_json": sb.subir(f"{destino}/cancion.json", inf["cancion"])}
+		## WAV: el nuevo si se ha cantado; si no, el que había.
+		archivos["wav"] = sb.subir(f"{destino}/{nombre}.wav", inf["wav"]) if inf.get("wav") else previos.get("wav")
 		from PIL import Image
 		ico = tmp / "icono.png"
 		Image.open(inf["portada"]).convert("RGB").resize((512, 512)).save(ico)

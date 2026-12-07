@@ -129,6 +129,18 @@ def main() -> int:
 		ficha = json.loads(Path(inf["ficha"]).read_text())
 		check("ficha con «hecho con IA»", ficha["hecho_con_ia"] and ficha["titulo"] == "Masa Madre")
 		check("cuenta los pasos a la app", any("bot oyente" in a for a, _ in avisos), str(avisos))
+		## Cambios (7 dic): solo el título -> no se vuelve a cantar; otro estilo -> se canta con las etiquetas nuevas.
+		c, arte = ec.cargar_fuente(inf["fuente"], Path(t) / "otra")
+		check("fuente con la canción y la portada sin texto", c["titulo"] == "Masa Madre" and arte.size == (1328, 1328))
+		c2, arte2, cantar, hecho = ec.ajustar(c, {"datos": {"titulo": "Pan de Abuela"}}, llm.Gasto())
+		antes = ace.n
+		g = ec.grabar_y_montar(c2, Path(t) / "otra", ace, {}, None if cantar else inf["mp3"], lambda *a, **k: None, oido)
+		inf2 = ec.terminar(c2, Path(t) / "otra", arte2 or arte, g)
+		check("solo el título: sin volver a cantar y con el título nuevo", not cantar and ace.n == antes and json.loads(Path(inf2["ficha"]).read_text())["titulo"] == "Pan de Abuela")
+		llm.llamar_herramienta = lambda *a, **k: {"etiquetas": "rock, electric guitar, male vocals", "bpm": 120, "tonalidad": "E minor"}
+		c3, _, cantar3, hecho3 = ec.ajustar(c, {"estilo": {"instruccion": "más rockera con voz de hombre"}}, llm.Gasto())
+		ec.grabar_y_montar(c3, Path(t) / "otra3", ace, {}, None, lambda *a, **k: None, oido)
+		check("otro estilo: se vuelve a cantar con las etiquetas nuevas", cantar3 and ace.valores[-1]["MUSICA"]["tags"].startswith("rock") and ace.valores[-1]["MUSICA"]["bpm"] == 120)
 	print("TODO BIEN" if not fallos else f"FALLOS: {fallos}")
 	return 0 if not fallos else 1
 

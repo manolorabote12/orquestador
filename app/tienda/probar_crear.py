@@ -312,6 +312,18 @@ def main() -> int:
 				fallos.append("cambiar el texto del cuento ha cobrado tuercas")
 			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
 			pg.wait_for_timeout(1200)
+			## Cambiar la canción: otro estilo cobra 50
+			pg.locator(".creacion-card").filter(has_text="Canción").first.click()
+			pg.locator(".editar-cancion details").nth(1).wait_for(timeout=10000)
+			pg.locator(".editar-cancion summary", has_text="Otro estilo").click()
+			pg.locator(".editar-cancion input[placeholder*='rockera']").fill("Más rockera con voz de hombre")
+			t3 = pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas")
+			pg.locator(".editar-cancion button", has_text="Grabar con otro estilo").click()
+			pg.locator(".editar-cancion .status.ok").wait_for(timeout=15000)
+			if t3 - pg.evaluate("() => JSON.parse(localStorage.getItem('orquestador-demo-v2')).tuercas") != 50:
+				fallos.append("grabar la canción con otro estilo no cobró 50 tuercas")
+			pg.locator("nav.tabbar button, nav.tabbar a").nth(2).click()
+			pg.wait_for_timeout(1200)
 			## Piloto de marketing del cuento: plan de 14 días
 			pg.locator(".creacion-card", has_text="Lía").first.click()
 			pg.wait_for_timeout(800)

@@ -157,18 +157,14 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
             h("span", { class: "tag" }, hace(t.created_at)))));
       }
     }
-    const quitar = h("button", { class: "btn btn-line btn-small", type: "button" }, "Quitarlos de la lista") as HTMLButtonElement;
-    quitar.addEventListener("click", async () => {
-      quitar.disabled = true;
-      try { await app.api.ocultarFallidos(); void lista(); } catch (err) { aviso(mensajeError(err, "No se pudieron quitar.")); quitar.disabled = false; }
-    });
-    const noSalieron = fallidos.length ? h("details", { class: "plegable no-salieron" },
-      h("summary", {}, `No salieron (${fallidos.length})`),
-      h("p", { class: "muted small" }, fallidos.some((t) => t.refunded) ? "Te devolvimos las tuercas de todos. Puedes repetirlos desde el Taller." : "Puedes repetirlos desde el Taller."),
-      h("ul", { class: "lista-fallidos" }, ...fallidos.map((t) => h("li", {},
-        h("b", {}, t.titulo ?? (t.modo ? nombreFormato(t.modo) : "Juego")), " · ", h("span", { class: "muted small" }, `${t.idea.slice(0, 70)}${t.idea.length > 70 ? "…" : ""} · ${hace(t.created_at)}`)))),
-      quitar) : "";
-    const cuerpo = tarjetas.children.length || !fallidos.length ? (entradas.length ? tarjetas : h("div", { class: "empty" },
+    // Lo que no salió no se queda en la lista (7 dic): se quita solo (ya está devuelto) y se avisa una vez.
+    if (fallidos.length) {
+      void app.api.ocultarFallidos().catch(() => undefined);
+      aviso(fallidos.length === 1 ? "Una creación no salió: te hemos devuelto las tuercas. Puedes repetirla desde el Taller."
+        : `${fallidos.length} creaciones no salieron: te hemos devuelto las tuercas. Puedes repetirlas desde el Taller.`);
+    }
+    const noSalieron = "";
+    const cuerpo = tarjetas.children.length || !fallidos.length ? (tarjetas.children.length ? tarjetas : h("div", { class: "empty" },
       h("p", {}, "Todavía no has creado nada. Aquí aparecerá todo lo que hagas."),
       h("div", { class: "vacio-ideas", "aria-hidden": "true" },
         fotoGenero("plataformas", { width: "96", height: "170" }),

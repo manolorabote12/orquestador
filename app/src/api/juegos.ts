@@ -102,6 +102,8 @@ export interface Resultado {
   guion_comic?: string;
   /** Cuento (7 dic): el cuento en JSON (páginas con su texto) para cambiarlo desde la app. */
   cuento_json?: string;
+  /** Canción (7 dic): letra, estilo y datos en JSON para cambiarla desde la app. */
+  cancion_json?: string;
   paginas?: number;
   /** Cómic: archivo para lectores de cómic (.cbz), páginas pequeñas para leer en la app y número de viñetas. */
   cbz?: string;

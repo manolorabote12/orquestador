@@ -638,7 +638,7 @@ export class Demo implements Backend {
     return 120;
   }
   async precios() {
-    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220, creacion_carrusel: 60, creacion_marca: 60, creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320, creacion_podcast_medio: 150, creacion_podcast_largo: 220, creacion_ajuste: 0, creacion_ajuste_texto: 25, creacion_ajuste_imagen: 10, creacion_comic_webtoon: 450, creacion_comic_manga: 700, creacion_comic_grapa: 850, creacion_comic_album: 2000 } as Record<string, number>;
+    return { game: 120, game_mod: 30, game_restore: 3, game_marketing: 40, game_pc: 10, creacion_web: 290, creacion_app: 400, creacion_cancion: 120, creacion_video: 360, creacion_libro: 320, creacion_comic: 260, creacion_flujo: 25, creacion_youtube: 0, creacion_videoclip: 290, creacion_obra: 120, creacion_arte: 20, creacion_video_largo: 600, creacion_podcast: 90, creacion_cambio: 150, creacion_web_esencial: 150, creacion_app_esencial: 220, creacion_carrusel: 60, creacion_marca: 60, creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320, creacion_podcast_medio: 150, creacion_podcast_largo: 220, creacion_ajuste: 0, creacion_ajuste_texto: 25, creacion_ajuste_imagen: 10, creacion_ajuste_regrabar: 50, creacion_comic_webtoon: 450, creacion_comic_manga: 700, creacion_comic_grapa: 850, creacion_comic_album: 2000 } as Record<string, number>;
   }
   async movimientos() {
     return this.s.movs ?? [{ cantidad: 120, motivo: "signup", detalle: null, fecha: new Date().toISOString() }];
@@ -831,7 +831,7 @@ export class Demo implements Backend {
       ? { formato, capturas: [], video: "demo/video.mp4", miniatura: "demo/miniatura_video.jpg", guion: "demo/guion.txt", ficha_video: "demo/ficha_video.json",
         orientacion: "vertical", duracion: 31, resumen: RESUMEN_CREACION[formato] }
       : formato === "cancion"
-      ? { formato, capturas: [], audio: "demo/cancion.mp3", portada: "demo/portada_cancion.jpg", letra: "demo/letra.txt", resumen: RESUMEN_CREACION[formato] }
+      ? { formato, capturas: [], audio: "demo/cancion.mp3", portada: "demo/portada_cancion.jpg", letra: "demo/letra.txt", cancion_json: "demo/cancion.json", resumen: RESUMEN_CREACION[formato] }
       : formato === "flujo"
       ? { formato, capturas: [], flujo: "demo/flujo.json", resumen: RESUMEN_CREACION[formato] }
       : { formato, capturas: [], vista: `demo/vista_${formato}.json`, fuente: `demo/fuente_${formato}.zip`, sitio: `demo/sitio_${formato}.zip`, resumen: RESUMEN_CREACION[formato] };
@@ -1929,16 +1929,17 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
 
   async ajustar(proyectoId: string, ajuste: Ajuste) {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
-    if (!p?.files?.formato || !["obra", "comic", "libro"].includes(p.files.formato)) throw new ErrorApp("Esta creación aún no se puede cambiar así.");
+    if (!p?.files?.formato || !["obra", "comic", "libro", "cancion"].includes(p.files.formato)) throw new ErrorApp("Esta creación aún no se puede cambiar así.");
     const pr = await this.precios();
-    const coste = ajuste.reescribir?.instruccion ? pr.creacion_ajuste_texto ?? 25 : ajuste.portada?.instruccion || ajuste.ilustracion?.instruccion ? pr.creacion_ajuste_imagen ?? 10 : 0;
+    const coste = ajuste.letra || ajuste.estilo?.instruccion ? pr.creacion_ajuste_regrabar ?? 50 : ajuste.reescribir?.instruccion ? pr.creacion_ajuste_texto ?? 25 : ajuste.portada?.instruccion || ajuste.ilustracion?.instruccion ? pr.creacion_ajuste_imagen ?? 10 : 0;
     if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= coste;
     const hecho = [...(ajuste.textos ?? []).map((c) => c.p !== undefined ? `Textos de la página ${c.p + 1}, viñeta ${(c.v ?? 0) + 1}` : `Capítulo ${(c.i ?? 0) + 1} editado a mano`),
       ...(ajuste.ilustracion ? [ajuste.ilustracion.i !== undefined ? (ajuste.ilustracion.i < 0 ? "Portada nueva" : `Ilustración de la página ${ajuste.ilustracion.i + 1} nueva`)
         : `Viñeta ${(ajuste.ilustracion.v ?? 0) + 1} de la página ${(ajuste.ilustracion.p ?? 0) + 1} redibujada`] : []),
       ...(ajuste.reescribir ? [`Capítulo ${ajuste.reescribir.i + 1} reescrito`] : []), ...(ajuste.portada ? ["Portada nueva"] : []),
-      ...(ajuste.datos && Object.keys(ajuste.datos).length ? ["Datos del libro cambiados"] : [])];
+      ...(ajuste.letra ? ["Letra cambiada"] : []), ...(ajuste.estilo ? ["Estilo nuevo"] : []),
+      ...(ajuste.datos && Object.keys(ajuste.datos).length ? ["Datos cambiados"] : [])];
     const t = this.nuevoCambio("game", proyectoId, "Cambios en la app");
     void (async () => {
       await espera(300);
@@ -2163,7 +2164,7 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
     if (/^demo\/comic\/[a-z_0-9]+\.(jpg|pdf|epub|json)$/.test(ruta)) return ruta;
     if (/^demo\/(obra|arte|podcast)\/[a-z_0-9]+\.(jpg|pdf|epub|txt|md|mp3|mp4|json)$/.test(ruta)) return ruta;
     if (ruta === "demo/videoclip.mp4") return ruta;
-    if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|ficha_libro\.json|cuento\.json|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
+    if (/^demo\/(video\.mp4|miniatura_video\.jpg|guion\.txt|ficha_video\.json|cuento\.pdf|ficha_libro\.json|cuento\.json|cancion\.json|cuento\.epub|portada_cuento\.jpg|audiolibro\.mp3)$/.test(ruta)) return ruta;
     const u = ARCHIVOS[ruta];
     if (!u) throw new ErrorApp("En la demostración no hay archivos para descargar: con el servidor real aquí baja tu APK.");
     return u;

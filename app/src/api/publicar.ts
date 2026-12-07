@@ -13,6 +13,9 @@ export interface Ajuste {
   textos?: { i?: number; titulo?: string; texto?: string; p?: number; v?: number; dialogos?: string[]; cartela?: string; onomatopeya?: string }[];
   reescribir?: { i: number; instruccion: string };
   portada?: { instruccion: string };
+  /** Canción: letra nueva (a mano) u otro estilo con IA; las dos se vuelven a cantar. */
+  letra?: string;
+  estilo?: { instruccion: string };
   /** Otra imagen con IA. Cómic: página y viñeta (p, v). Cuento: página (i; -1 es la portada). */
   ilustracion?: { p?: number; v?: number; i?: number; instruccion: string };
 }
