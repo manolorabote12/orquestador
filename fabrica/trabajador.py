@@ -1883,10 +1883,17 @@ def desglose_gastos(t0: float) -> dict:
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	llm.CRITICAS.clear()
 	llm.TODOS.clear()
+	llm.SIN_SALDO["ahora"] = False
 	t0 = time.time()
 	try:
 		return _atender_con_topes(sb, trabajo, opciones)
 	finally:
+		if llm.SIN_SALDO["ahora"]:
+			## Sin saldo en Anthropic: se pausa la fábrica para que lo que llegue espere en cola en vez de fallar.
+			try:
+				sb.rpc("pausar_fabrica", p_pausa=True, p_motivo="Sin saldo en Anthropic: recarga en console.anthropic.com/settings/billing y reanuda")
+			except Exception as e:  # noqa: BLE001
+				print(f"[trabajador] no se pudo pausar la fabrica: {e}", flush=True)
 		try:
 			sb.rpc("anotar_gastos", p_job=trabajo["job_id"], p_gastos=desglose_gastos(t0))
 		except Exception as e:  # el desglose es para mirar; nunca tumba un encargo

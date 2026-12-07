@@ -48,6 +48,12 @@ def coste(modelo: str, uso: dict) -> float:
 	return (ent * pi + cache_w * pi * 1.25 + cache_r * pi * CACHE_LECTURA.get(modelo, 0.1) + sal * po) / 1e6
 
 
+## 7 dic: si la cuenta de Anthropic se queda sin saldo, cada encargo fallaba al momento uno detrás de otro. Ahora se
+## marca aquí y el trabajador pausa la fábrica (los encargos esperan en cola y se avisa para recargar).
+SIN_SALDO = {"ahora": False}
+TEXTO_SIN_SALDO = "La IA de la fábrica se ha quedado sin saldo"
+
+
 class ErrorIA(Exception):
 	pass
 
@@ -131,6 +137,9 @@ def llamar_herramienta(modelo: str, sistema: str, mensajes: list[dict], herramie
 				resp = json.loads(r.read().decode("utf-8"))
 		except urllib.error.HTTPError as e:
 			ultimo = f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}"
+			if e.code == 400 and "credit balance" in ultimo:
+				SIN_SALDO["ahora"] = True
+				raise ErrorIA(TEXTO_SIN_SALDO) from e
 			if e.code == 400 and "tool_choice" in ultimo and modelo not in SIN_FORZAR and intento < reintentos - 1:
 				SIN_FORZAR.add(modelo)
 				continue

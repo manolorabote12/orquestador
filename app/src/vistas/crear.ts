@@ -429,6 +429,7 @@ export function explicarFallo(error: string | null): string {
     cancelled: "Se canceló.",
   };
   if (conocidos[e]) return conocidos[e];
+  if (/sin saldo|credit balance/i.test(e)) return "La fábrica está en mantenimiento un rato: te hemos devuelto las tuercas. Prueba de nuevo en un rato.";
   if (!e || /^[a-z_]+$/.test(e)) return "Algo falló por dentro de la fábrica.";
   return e;
 }

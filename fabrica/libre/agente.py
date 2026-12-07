@@ -1320,7 +1320,13 @@ def _criticar_llamada(fotos: list[Path], contexto: str, gasto: llm.Gasto, sistem
 		try:
 			with urllib.request.urlopen(req, timeout=300) as r:
 				resp = json.loads(r.read().decode("utf-8"))
-		except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
+		except urllib.error.HTTPError as e:
+			txt = e.read().decode("utf-8", "replace")[:300]
+			if e.code == 400 and "credit balance" in txt:
+				llm.SIN_SALDO["ahora"] = True
+				raise llm.ErrorIA(llm.TEXTO_SIN_SALDO) from e
+			raise llm.ErrorIA(f"HTTP {e.code}: {txt[:200]}") from e
+		except (urllib.error.URLError, TimeoutError) as e:
 			raise llm.ErrorIA(str(e)[:200]) from e
 		gasto.anotar(modelo, resp.get("usage", {}), time.time() - t0, "critico")
 		txt = "".join(b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text")
@@ -1383,6 +1389,9 @@ def _llamar_texto(sistema: str, texto: str, gasto: llm.Gasto, modelo: str, max_t
 			if e.code in (429, 500, 502, 503, 529) and intento < 3:
 				time.sleep(5.0 * (intento + 1))
 				continue
+			if e.code == 400 and "credit balance" in txt:
+				llm.SIN_SALDO["ahora"] = True
+				raise llm.ErrorIA(llm.TEXTO_SIN_SALDO) from e
 			raise llm.ErrorIA(f"HTTP {e.code}: {txt}") from e
 		except (urllib.error.URLError, TimeoutError) as e:
 			if intento < 3:
@@ -1426,6 +1435,9 @@ def _llamar(mensajes: list[dict], gasto: llm.Gasto, modelo: str | None = None, s
 			if e.code in (429, 500, 502, 503, 529) and intento < 4:
 				time.sleep(5.0 * (intento + 1))
 				continue
+			if e.code == 400 and "credit balance" in txt:
+				llm.SIN_SALDO["ahora"] = True
+				raise llm.ErrorIA(llm.TEXTO_SIN_SALDO) from e
 			raise llm.ErrorIA(f"HTTP {e.code}: {txt}") from e
 		except (urllib.error.URLError, TimeoutError) as e:
 			if intento < 4:
