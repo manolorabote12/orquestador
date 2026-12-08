@@ -2185,6 +2185,13 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       const pensando = burbuja("chispa", "Pensando...", "pensando");
       chat.append(pensando);
       bajar();
+      // Juego a medida (8 dic): lo cambia el estudio partiendo de su proyecto (no hay plan de operaciones de plantilla).
+      if ((p.files as { libre?: boolean } | null)?.libre) {
+        pensando.remove();
+        chat.append(await tarjetaCambioLibre(texto));
+        bajar();
+        return;
+      }
       bloquear(true);
       let prop: Propuesta;
       try {
@@ -2202,6 +2209,36 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       if (prop.no_puedo && texto.length >= 8) chat.append(await tarjetaPrograma(texto));
       bloquear(false);
       bajar();
+    }
+
+    async function tarjetaCambioLibre(texto: string): Promise<HTMLElement> {
+      const pr = await app.api.precios().catch(() => ({} as Record<string, number>));
+      const coste = pr.game_cambio_libre ?? 80;
+      const falta = coste - app.tuercas;
+      const aplicar = h("button", { class: "btn btn-brass btn-small" }, "Hacer el cambio ", h("span", { class: "price" }, svg(ICONOS.tuerca), String(coste))) as HTMLButtonElement;
+      const no = h("button", { class: "btn btn-line btn-small" }, "Mejor no") as HTMLButtonElement;
+      const tarjeta = h("div", { class: "msg plan" },
+        h("p", {}, "Abro tu juego, hago solo ese cambio, lo pruebo con el bot y te dejo una versión nueva (unos 15-25 minutos)."),
+        lineaCoste(coste, app.tuercas),
+        h("p", { class: "small muted" }, falta > 0 ? "Consigue más en la pestaña Tuercas." : "Si no sale, te devuelvo las tuercas. La versión de ahora no se pierde."),
+        h("div", { class: "btn-row" }, no, aplicar));
+      aplicar.disabled = falta > 0;
+      no.addEventListener("click", () => tarjeta.replaceWith(burbuja("chispa", "Vale, no toco nada.")));
+      aplicar.addEventListener("click", async () => {
+        aplicar.disabled = true;
+        no.disabled = true;
+        try {
+          const r = await app.api.cambiarCreacion(p.id, texto);
+          app.ponerTuercas(r.credits);
+          tarjeta.replaceWith(burbuja("chispa", "¡Manos a la obra! Te aviso cuando esté."));
+          seguir(r.job_id);
+        } catch (e) {
+          aplicar.disabled = false;
+          no.disabled = false;
+          aviso(mensajeError(e, "No se pudo pedir el cambio."));
+        }
+      });
+      return tarjeta;
     }
 
     function tarjetaPlan(prop: Propuesta) {

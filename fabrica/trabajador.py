@@ -849,7 +849,15 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 	try:
 		proyecto = tmp / "juego"
 		titulo = (entrevista.get("titulo") or "Mi juego")[:40]
-		agente.preparar(proyecto, titulo, idea, horizontal=horizontal)
+		## Cambio con palabras sobre un juego a medida ya hecho (8 dic): se parte de su proyecto y el estudio hace solo
+		## lo que se pide; sale como versión nueva del mismo juego.
+		previos = trabajo.get("project_files") or {}
+		cambio_libre = str(detalle.get("cambio") or "").strip() if trabajo.get("project_id") and previos.get("proyecto") else ""
+		if cambio_libre:
+			descomprimir_proyecto(sb.bajar(previos["proyecto"], tmp / "previo.zip"), proyecto)
+			titulo = str(previos.get("titulo") or titulo)[:40]
+		else:
+			agente.preparar(proyecto, titulo, idea, horizontal=horizontal)
 		if os.environ.get("ORQ_SANDBOX"):
 			import cambio
 			cadena.SANDBOX = cambio._sandbox_listo(proyecto)
@@ -862,15 +870,18 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		## Prueba rápida (8 dic): un primer juego jugable por muy poco para verlo antes de pagar el completo. Lo piensa el
 		## modelo grande una vez (plan maestro) y lo construye el pequeño (Haiku, ~20 veces más barato), con pocos turnos,
 		## una sola crítica y sin APK.
-		rapido = bool(detalle.get("rapido")) and not pro
+		rapido = (bool(detalle.get("rapido")) or bool(cambio_libre)) and not pro
 		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_RAPIDO_USD") or "0.8") if rapido
 			else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "6"))
+		if cambio_libre:
+			tope = float(os.environ.get("ORQ_TOPE_CAMBIO_LIBRE_USD") or "0.6")
 		estudio = agente.Estudio(proyecto, idea, titulo, tope, huellas, tmp / "estudio", entrevista=entrevista, subir=subir,
 			boceto=bool(opciones.web), horizontal=horizontal, pro=pro, barato=True if rapido else _barato(detalle))
 		if rapido:
 			estudio.max_turnos = int(os.environ.get("ORQ_TURNOS_RAPIDO") or "45")
 			estudio.max_criticas = 1
 			estudio.max_experto = 1
+		estudio.cambio = cambio_libre
 		inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminar el juego" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
@@ -882,14 +893,16 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			from PIL import Image
 			Image.open(icono).convert("RGBA").resize((512, 512)).save(proyecto / "icon.png")
 		apk = None
-		if not rapido:
+		if not rapido or cambio_libre:
 			cadena.evento("apk", "inicio", "Empaquetando el APK para Android...")
 			apk = cadena.exportar_apk(proyecto, slug) if opciones.apk else None
 			cadena.evento("apk", "ok", "APK listo")
 		web = cadena.exportar_web(proyecto) if opciones.web else None
-		carpeta = f"{usuario}/{job}/v1"
+		version = int(trabajo.get("project_version") or previos.get("version") or 1) + 1 if cambio_libre else 1
+		carpeta = f"{usuario}/{trabajo['project_id']}/v{version}" if cambio_libre else f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu juego en la nube...")
-		archivos: dict = {"capturas": [], "version": 1, "libre": True, **({"rapido": True} if rapido else {})}
+		archivos: dict = {"capturas": [], "version": version, "libre": True, "titulo": titulo,
+			**({"rapido": True} if rapido and not cambio_libre else {})}
 		## 7 dic: un APK de más de 49 MB no cabe en el almacén (límite de Supabase) y tumbaba el juego entero después de
 		## hora y media y 6 $ de trabajo. Ahora el juego se entrega igual (se juega en la app y en el navegador) y el APK
 		## se avisa como pendiente; solo falla si tampoco cabe la versión para jugar.
@@ -951,9 +964,13 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		cadena.evento("subida", "ok", "Juego guardado")
 		spec = {"titulo": titulo, "libre": True, "resumen": inf.get("resumen", ""), "huella": inf.get("huella", {}), "entrevista": entrevista}
 		coste = round(float(inf.get("usd") or 0) + (time.time() - gasto_t0) * CPU_USD_SEG, 4)
-		sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
+		if cambio_libre:
+			sb.rpc("complete_change_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo,
+				p_spec={**spec, "cambio": cambio_libre[:300]}, p_files=archivos, p_version=version)
+		else:
+			sb.rpc("complete_game_job", p_job=job, p_cost_usd=coste, p_units=0, p_title=titulo, p_spec=spec, p_files=archivos)
 		## La huella se guarda para que el siguiente juego no se le parezca.
-		if inf.get("huella"):
+		if inf.get("huella") and not cambio_libre:
 			HUELLAS_LIBRE.write_text(json.dumps((huellas + [inf["huella"]])[-40:], ensure_ascii=False, indent=1), encoding="utf-8")
 		borrar_seguro(sb, [f"{usuario}/{job}/boceto/index.pck"])
 		cadena.evento("fin", "ok", f"«{titulo}» está listo")
