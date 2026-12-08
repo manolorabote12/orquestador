@@ -4,6 +4,8 @@ extends Node
 ## Autoload "Juice".
 
 var camera: Camera2D = null
+## Cuantas veces se usa cada efecto (8 dic): el medidor de jugo de las pruebas (qa/libre.gd) lo lee mientras juega el bot.
+var uso: Dictionary = {}
 var trauma: float = 0.0
 var max_offset: Vector2 = Vector2(18.0, 14.0)
 var max_roll: float = 0.035
@@ -26,6 +28,7 @@ func register_camera(cam: Camera2D) -> void:
 
 ## 1 - Sacudida acumulativa: golpes pequenos 0.15, grandes 0.5. La intensidad crece al cuadrado.
 func shake(amount: float) -> void:
+	uso["shake"] = int(uso.get("shake", 0)) + 1
 	## Modo calma (Ajustes -> Accesibilidad): sin sacudidas de pantalla.
 	if bool(Save.get_setting("calm", false)):
 		return
@@ -36,6 +39,7 @@ func shake(amount: float) -> void:
 ## Se descuenta con el tiempo real de cada frame (no con el reloj del sistema): asi funciona
 ## igual a 60 fps, con tirones o con los bots de QA a maxima velocidad.
 func hitstop(seconds: float = 0.06, scale: float = 0.05) -> void:
+	uso["hitstop"] = int(uso.get("hitstop", 0)) + 1
 	if seconds <= _hitstop_left:
 		return
 	_hitstop_left = seconds
@@ -53,6 +57,7 @@ func vibrate(ms: int = 25) -> void:
 
 ## 4 - Destello de un CanvasItem (por ejemplo al recibir dano).
 func flash(item: CanvasItem, tint: Color = Color(3, 3, 3, 1), seconds: float = 0.08) -> void:
+	uso["flash"] = int(uso.get("flash", 0)) + 1
 	if item == null:
 		return
 	var original: Color = item.modulate
@@ -63,6 +68,7 @@ func flash(item: CanvasItem, tint: Color = Color(3, 3, 3, 1), seconds: float = 0
 
 ## 5 - Estirar y aplastar: salto (0.8, 1.2), aterrizaje (1.25, 0.8).
 func squash(node: Node2D, amount: Vector2, seconds: float = 0.14) -> void:
+	uso["squash"] = int(uso.get("squash", 0)) + 1
 	if node == null:
 		return
 	node.scale = amount
@@ -75,6 +81,7 @@ func squash(node: Node2D, amount: Vector2, seconds: float = 0.14) -> void:
 ## arriba y se deshace en niebla que sube. Los jefes (grande=true) caen a camara lenta con tres estallidos
 ## y temblor fuerte. El nodo se libera al acabar si liberar=true.
 func muerte(item: CanvasItem, parent: Node, at: Vector2, col: Color = Color(0.85, 0.92, 1.0), grande: bool = false, liberar: bool = true) -> void:
+	uso["muerte"] = int(uso.get("muerte", 0)) + 1
 	if item != null and is_instance_valid(item):
 		item.modulate = Color(4, 4, 4, 1)
 		var dur: float = 1.5 if grande else 0.65
@@ -103,6 +110,7 @@ func muerte(item: CanvasItem, parent: Node, at: Vector2, col: Color = Color(0.85
 ## 5c - Camara lenta (rozar un obstaculo, matar a un jefe). Respeta la velocidad que hubiera (los bots
 ## aceleran el tiempo): la multiplica y la devuelve tal cual al acabar.
 func camara_lenta(factor: float = 0.35, seconds: float = 0.6) -> void:
+	uso["camara_lenta"] = int(uso.get("camara_lenta", 0)) + 1
 	var antes: float = Engine.time_scale
 	Engine.time_scale = antes * factor
 	get_tree().create_timer(seconds, true, false, true).timeout.connect(func() -> void: Engine.time_scale = antes)
@@ -139,6 +147,7 @@ func _niebla(parent: Node, at: Vector2, col: Color, n: int, grande: bool) -> voi
 ## Acabado de estudio: trozos redondos que encogen y se apagan, chispas brillantes en modo
 ## aditivo y, en los golpes grandes, una onda expansiva.
 func burst(parent: Node, at: Vector2, col: Color, amount: int = 12, speed: float = 260.0) -> void:
+	uso["burst"] = int(uso.get("burst", 0)) + 1
 	if parent == null:
 		return
 	var fx: CPUParticles2D = CPUParticles2D.new()
@@ -172,6 +181,7 @@ func burst(parent: Node, at: Vector2, col: Color, amount: int = 12, speed: float
 
 ## 6b - Chispas en estrella que giran y brillan (aditivas).
 func sparkle(parent: Node, at: Vector2, col: Color, amount: int = 6, speed: float = 200.0) -> void:
+	uso["sparkle"] = int(uso.get("sparkle", 0)) + 1
 	if parent == null:
 		return
 	var fx: CPUParticles2D = CPUParticles2D.new()
@@ -205,6 +215,7 @@ func sparkle(parent: Node, at: Vector2, col: Color, amount: int = 6, speed: floa
 
 ## 6c - Onda expansiva: un aro que crece y se apaga.
 func ring(parent: Node, at: Vector2, col: Color, radius: float = 70.0, seconds: float = 0.32) -> Node2D:
+	uso["ring"] = int(uso.get("ring", 0)) + 1
 	if parent == null:
 		return null
 	var r: Node2D = Node2D.new()
@@ -228,6 +239,7 @@ func ring(parent: Node, at: Vector2, col: Color, radius: float = 70.0, seconds: 
 
 ## 6d - Polvo: nubecitas bajas que se abren a los lados (saltar, caer, frenar). Barato y da peso.
 func dust(parent: Node, at: Vector2, col: Color = Color(1, 1, 1, 0.75), amount: int = 6, force: float = 1.0) -> void:
+	uso["dust"] = int(uso.get("dust", 0)) + 1
 	if parent == null:
 		return
 	var fx: CPUParticles2D = CPUParticles2D.new()
@@ -257,6 +269,7 @@ func dust(parent: Node, at: Vector2, col: Color = Color(1, 1, 1, 0.75), amount: 
 
 ## 6e - Confeti de victoria: papelitos de colores que suben y caen girando.
 func confetti(parent: Node, at: Vector2, amount: int = 46) -> void:
+	uso["confetti"] = int(uso.get("confetti", 0)) + 1
 	if parent == null:
 		return
 	var colores: Array[Color] = [Kit.color("accent", Color.GOLD), Kit.color("good", Color.LIME_GREEN),

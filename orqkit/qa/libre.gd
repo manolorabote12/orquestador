@@ -314,10 +314,82 @@ class LibreRunner extends Node:
 		await _abrir()
 		await _esperar(0.5)
 		var t0: int = Time.get_ticks_msec()
+		_midiendo = true
+		_medir_jugo()
 		var r: Variant = await bot.call("jugar", get_tree())
+		_midiendo = false
 		var d: Dictionary = r if r is Dictionary else {"ok": false, "detalle": "jugar() no devolvio un diccionario"}
 		d["segundos"] = round(float(Time.get_ticks_msec() - t0) / 100.0) / 10.0
 		print("[LIBRE_BOT] ", JSON.stringify(d))
+		print("[LIBRE_JUGO] ", JSON.stringify(_jugo))
+
+	## Medidor de jugo (8 dic, «Capitana Manguera era una imagen fija»): mientras juega el bot se mira si hay
+	## personajes animados, particulas, fondo o camara en movimiento, cosas que se mueven, tweens, efectos del kit
+	## (Juice) y sonidos distintos. La fabrica lo exige antes de entregar un juego completo.
+	var _midiendo: bool = false
+	var _jugo: Dictionary = {"animados": 0, "particulas": 0, "fondo_mueve": false, "mueven": 0, "tweens": 0, "efectos": {},
+		"sonidos": [], "musica": false, "muestras": 0}
+
+	func _medir_jugo() -> void:
+		var antes: Dictionary = {}
+		var cam_antes: Vector2 = Vector2.INF
+		var vp: Rect2 = get_viewport().get_visible_rect()
+		while _midiendo:
+			for _i: int in 8:
+				await get_tree().process_frame
+				if not _midiendo:
+					break
+			_jugo["muestras"] = int(_jugo["muestras"]) + 1
+			var animados: int = 0
+			var particulas: int = 0
+			var mueven: int = 0
+			var ahora: Dictionary = {}
+			for n: Node in get_tree().root.find_children("*", "", true, false):
+				if n is AnimatedSprite2D and (n as AnimatedSprite2D).is_playing() and (n as AnimatedSprite2D).is_visible_in_tree():
+					animados += 1
+				elif n is AnimationPlayer and (n as AnimationPlayer).is_playing():
+					animados += 1
+				elif (n is GPUParticles2D and (n as GPUParticles2D).emitting) or (n is CPUParticles2D and (n as CPUParticles2D).emitting):
+					particulas += 1
+				elif n is AudioStreamPlayer and (n as AudioStreamPlayer).playing and (n as AudioStreamPlayer).stream != null \
+						and (n as AudioStreamPlayer).stream.get_length() > 8.0:
+					_jugo["musica"] = true
+				if n is Sprite2D and (n as Sprite2D).is_visible_in_tree():
+					var sp: Sprite2D = n as Sprite2D
+					var id: int = sp.get_instance_id()
+					var clave: Array = [sp.global_position, sp.frame, sp.region_rect]
+					if antes.has(id) and antes[id] != clave:
+						mueven += 1
+						if sp.frame != (antes[id] as Array)[1]:
+							animados += 1
+						var tam: Vector2 = sp.get_rect().size * sp.global_scale.abs()
+						if tam.x * tam.y > vp.get_area() * 0.3:
+							_jugo["fondo_mueve"] = true
+					ahora[id] = clave
+				elif n is TextureRect and (n as TextureRect).is_visible_in_tree():
+					var tr: TextureRect = n as TextureRect
+					var idt: int = tr.get_instance_id()
+					var ct: Array = [tr.global_position, tr.size]
+					if antes.has(idt) and antes[idt] != ct:
+						mueven += 1
+						if tr.size.x * tr.size.y > vp.get_area() * 0.3:
+							_jugo["fondo_mueve"] = true
+					ahora[idt] = ct
+				elif n is Parallax2D or n is ParallaxBackground:
+					_jugo["fondo_mueve"] = true
+				elif n is Camera2D and (n as Camera2D).is_current():
+					var c: Vector2 = (n as Camera2D).get_screen_center_position()
+					if cam_antes != Vector2.INF and c.distance_to(cam_antes) > 1.0:
+						_jugo["fondo_mueve"] = true
+					cam_antes = c
+			antes = ahora
+			_jugo["animados"] = maxi(int(_jugo["animados"]), animados)
+			_jugo["particulas"] = maxi(int(_jugo["particulas"]), particulas)
+			_jugo["mueven"] = maxi(int(_jugo["mueven"]), mueven)
+			_jugo["tweens"] = maxi(int(_jugo["tweens"]), get_tree().get_processed_tweens().size())
+			_jugo["efectos"] = Juice.uso.duplicate()
+			_jugo["sonidos"] = Audio.usados.keys()
+			_jugo["musica"] = bool(_jugo["musica"]) or Audio.current_music() != null
 
 	## clip (8 dic): video de redes de un juego libre. Juega su propio bot a velocidad normal mientras Godot graba
 	## (--write-movie) y apunta los momentos que se pueden detectar sin conocer el juego (cambios de pantalla).

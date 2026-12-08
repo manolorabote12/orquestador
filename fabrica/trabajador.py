@@ -907,6 +907,7 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			estudio.max_experto = 1
 		estudio.cambio = cambio_libre
 		estudio.completar = completar
+		estudio.rapido = rapido and not cambio_libre
 		inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminar el juego" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))

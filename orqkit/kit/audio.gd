@@ -7,6 +7,8 @@ const UI_SOUNDS: Array[String] = ["ui_tap", "ui_big", "ui_open", "ui_close", "ui
 const RATE: int = 22050
 
 var _streams: Dictionary = {}
+## Sonidos que suenan (8 dic): el medidor de jugo de las pruebas lo lee.
+var usados: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _next: int = 0
 var _music: AudioStreamPlayer
@@ -53,6 +55,7 @@ func play(sound_name: String, pitch_jitter: float = 0.08, volume_db: float = 0.0
 	if not _streams.has(sound_name):
 		QA.log_event("sfx_missing", {"name": sound_name})
 		return
+	usados[sound_name] = int(usados.get(sound_name, 0)) + 1
 	var p: AudioStreamPlayer = _pool[_next]
 	_next = (_next + 1) % POOL_SIZE
 	p.stream = _streams[sound_name]

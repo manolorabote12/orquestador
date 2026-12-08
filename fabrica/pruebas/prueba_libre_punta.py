@@ -89,6 +89,27 @@ def arte_en_tanda() -> None:
 		cadena.oyentes.remove(eventos.append)
 
 
+def medidor_de_jugo() -> None:
+	quieto = {"animados": 0, "particulas": 0, "fondo_mueve": False, "mueven": 0, "efectos": {}, "sonidos": ["click"], "musica": False}
+	vivo = {"animados": 3, "particulas": 2, "fondo_mueve": True, "mueven": 9, "efectos": {"shake": 4, "flash": 9, "burst": 3},
+		"sonidos": ["disparo", "golpe", "coin", "powerup"], "musica": True}
+	comprobar("una imagen fija no pasa el medidor", len(agente.faltas_jugo(quieto)) >= 5)
+	comprobar("un juego con vida pasa el medidor", agente.faltas_jugo(vivo) == [])
+	comprobar("la prueba rapida exige menos (sin animar ni musica)", agente.faltas_jugo({**vivo, "animados": 0, "musica": False}, True) == [])
+	with tempfile.TemporaryDirectory() as t:
+		p = Path(t) / "juego"
+		agente.preparar(p, "Mi juego", "x")
+		e = agente.Estudio(p, "x", "Mi juego", 5.0, [], Path(t) / "estudio")
+		e.ultimo_todo = {k: True for k in e.pruebas_necesarias}
+		e.jugo = quieto
+		r1 = e.t_terminar("r", {"metafora": "x"})
+		r2 = e.t_terminar("r", {"metafora": "x"})
+		comprobar("terminar rechaza un juego sin vida y dice que falta", "sin vida" in r1 and "animar" in r1 and "sin vida" in r2)
+		e.jugo = vivo
+		comprobar("con vida, el medidor ya no frena terminar", "sin vida" not in e.t_terminar("r", {"metafora": "x"}))
+	comprobar("sonidos esta entre las herramientas", any(h["name"] == "sonidos" for h in agente.HERRAMIENTAS))
+
+
 def publicar_y_promocionar() -> None:
 	import trabajador
 	from marketing import guion
@@ -131,6 +152,7 @@ def publicar_y_promocionar() -> None:
 
 def main() -> int:
 	arte_en_tanda()
+	medidor_de_jugo()
 	publicar_y_promocionar()
 	print("FALLOS:\n- " + "\n- ".join(fallos) if fallos else "TODO BIEN")
 	return 1 if fallos else 0

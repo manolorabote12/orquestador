@@ -106,6 +106,39 @@ AVISOS = [
 ]
 
 
+def musica_ia_decodificar(datos: bytes):
+	from arte import musica_ia
+	return musica_ia.decodificar(datos)
+
+
+def faltas_jugo(j: dict, rapido: bool = False) -> list[str]:
+	"""Lo que le falta a un juego para no parecer una imagen fija (medido en qa/libre.gd mientras juega el bot)."""
+	efectos = {k for k, v in (j.get("efectos") or {}).items() if int(v or 0) > 0}
+	sonidos = [x for x in (j.get("sonidos") or []) if x]
+	f: list[str] = []
+	if int(j.get("animados") or 0) < 1 and not rapido:
+		f.append("ningun personaje animado (animar al protagonista y a los enemigos: correr, atacar, recibir golpe)")
+	if not j.get("fondo_mueve") and int(j.get("mueven") or 0) < 3:
+		f.append("nada se mueve en pantalla (fondo con parallax o desplazamiento, camara que sigue, enemigos y disparos que se desplazan)")
+	if len(efectos) < (1 if rapido else 3):
+		f.append(f"pocos efectos del kit ({len(efectos)}): Juice.shake al recibir, Juice.flash al golpear, Juice.burst o muerte al destruir, hitstop en impactos fuertes")
+	if not rapido and int(j.get("particulas") or 0) < 1 and not efectos & {"burst", "sparkle", "confetti", "muerte", "dust"}:
+		f.append("sin particulas (chispas, explosiones, polvo, estelas)")
+	if len(sonidos) < (2 if rapido else 4):
+		f.append(f"pocos sonidos distintos ({len(sonidos)}): disparo, impacto, recoger, mejora, derrota... (sonidos() los crea a medida)")
+	if not rapido and not j.get("musica"):
+		f.append("sin musica sonando durante la partida")
+	return f
+
+
+def resumen_jugo(j: dict) -> str:
+	efectos = ", ".join(f"{k} x{v}" for k, v in (j.get("efectos") or {}).items()) or "ninguno"
+	return (f"animados {j.get('animados', 0)}, particulas {j.get('particulas', 0)}, fondo/camara se mueve: "
+		f"{'si' if j.get('fondo_mueve') else 'no'}, cosas moviendose {j.get('mueven', 0)}, tweens {j.get('tweens', 0)}, "
+		f"efectos {efectos}, sonidos {len(j.get('sonidos') or [])} ({', '.join((j.get('sonidos') or [])[:8])}), "
+		f"musica {'si' if j.get('musica') else 'no'}")
+
+
 def _ref_para_editar(img, lado: int = 1024) -> bytes:
 	"""Referencia para variar: una pieza recortada (fondo transparente) se pone centrada sobre el croma
 	magenta en un lienzo cuadrado, como la ficha que usa la cadena de plantillas; asi el modelo de edicion
@@ -162,8 +195,14 @@ Calidad que se espera (lo minimo para publicar):
 - Se entiende sin leer: primer minuto guiado, objetivos claros, respuesta inmediata a cada toque.
 - Botones de 80 px o mas, nada fuera de la pantalla, textos en espanol que caben.
 - Progresion (niveles, etapas, mejoras o lo que pida el juego) guardada con Save (ver piezas).
-- Sonido con Audio.play (nombres: click, coin, hurt, powerup, win, lose, jump, explode) y efectos con Juice.
-- Animacion y "jugo": tweens al aparecer, temblor y destellos al acertar o fallar, numeros que saltan.
+- Sonido: los del kit con Audio.play (click, coin, hurt, powerup, win, lose, jump, explode) y los propios del juego con
+  sonidos() (disparo, impacto, recoger, mejora...). Musica con musica() sonando en el menu y en la partida.
+- VIDA EN PANTALLA (se mide mientras juega tu bot y no se puede entregar sin ello; 8 dic, «Capitana Manguera era una
+  imagen fija»): protagonista y enemigos ANIMADOS con animar (andar o correr, atacar, recibir golpe) y AnimatedSprite2D;
+  el mundo se mueve (fondo con capas en parallax o que se desplaza, camara que sigue); efectos del kit en cada golpe
+  (Juice.shake, Juice.flash, Juice.hitstop, Juice.burst/sparkle/muerte, Juice.squash al saltar o caer); particulas en
+  disparos, explosiones y recogidas; tweens al aparecer y numeros que saltan. El bot mide animados, movimiento, efectos,
+  particulas, sonidos y musica: si falta algo, terminar te lo dira.
 - Anuncios solo donde no molesten: Ads.show_interstitial("level_end") al acabar un nivel (ya respeta tiempos).
 
 Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
@@ -351,6 +390,13 @@ HERRAMIENTAS = [
 			"bpm": {"type": "integer", "description": "tempo, opcional (por defecto 110)"},
 			"tonalidad": {"type": "string", "description": "opcional, p. ej. 'D minor'"},
 			"bucle": {"type": "boolean", "description": "si suena en bucle sin corte (por defecto true; victoria/derrota: false)"}}}},
+	{"name": "sonidos", "description": "Efectos de sonido a medida con IA (disparo de agua, golpe a un zombi, robot que se une...). "
+		"Pide todos los de una vez. Quedan en res://assets/libre/sfx/<id>.wav para Audio.register y Audio.play.",
+		"input_schema": {"type": "object", "required": ["efectos"], "properties": {
+			"estilo": {"type": "string", "description": "en ingles, el caracter comun (p. ej. 'cartoon, punchy, bright')"},
+			"efectos": {"type": "array", "maxItems": 12, "items": {"type": "object", "required": ["id", "descripcion"], "properties": {
+				"id": {"type": "string"}, "descripcion": {"type": "string", "description": "en ingles, que suena"},
+				"segundos": {"type": "number", "description": "0.2 a 4"}}}}}}},
 	{"name": "probar", "description": "Prueba el juego en Godot: compilar | recorrer (fotos) | mono | bot | todo.",
 		"input_schema": {"type": "object", "required": ["que"], "properties": {"que": {"enum": ["compilar", "recorrer", "mono", "bot", "todo"]}}}},
 	{"name": "mirar", "description": "Amplia una zona de una foto de la ultima vez que probaste 'recorrer' (o 'todo') a tamano real. "
@@ -464,6 +510,10 @@ class Estudio:
 		self._tanda: dict = {}
 		self._avisadas: set = set()
 		self._cerrojo = threading.Lock()
+		## Medidor de jugo (lo que midio el ultimo bot) y prueba rapida (exige menos).
+		self.jugo: dict | None = None
+		self.rechazos_jugo = 0
+		self.rapido = False
 		## Diario de hitos (sobrevive a los resumenes), criticas hechas y su ultimo resultado.
 		self.diario: list[str] = []
 		self.criticas = 0
@@ -956,6 +1006,50 @@ class Estudio:
 		self._evento("arte", "ok", f"He compuesto la musica «{nombre.replace('_', ' ')}»")
 		return f"Guardada res://assets/libre/musica/{nombre}.ogg. Cargala con un AudioStreamPlayer en bucle (stream.loop si aplica, o conecta finished a play() otra vez)."
 
+	def t_sonidos(self, efectos: list, estilo: str = "") -> str:
+		"""Efectos de sonido a medida con IA (Stable Audio, el mismo motor que la fabrica de plantillas)."""
+		flujo = cadena.flujo_sfx(os.environ.get("ORQ_COMFY", ""))
+		if not flujo:
+			return ("Los sonidos con IA no estan disponibles en este servidor: usa los del kit con Audio.play (click, coin, hurt, "
+				"powerup, win, lose, jump, explode).")
+		from arte import sfx_ia
+		if not isinstance(efectos, list) or not efectos:
+			return "Pasa una lista: [{id, descripcion, segundos}]."
+		cli = self._cli_gpu()
+		wf = json.loads(Path(flujo).read_text(encoding="utf-8"))
+		hechos, fallos = [], []
+		for i, e in enumerate(efectos[:12]):
+			if not isinstance(e, dict) or not e.get("id"):
+				continue
+			if self.usd() + USD_IMAGEN > self.tope:
+				fallos.append("sin presupuesto")
+				break
+			nombre = re.sub(r"[^a-z0-9_]", "_", str(e["id"]).lower())[:30]
+			seg = max(0.2, min(float(e.get("segundos") or 0.6), 4.0))
+			enc = {"prompt": f"{str(e.get('descripcion') or nombre)[:200]}, {estilo or 'punchy video game sound effect'}, isolated, no music, no voice",
+				"segundos_modelo": max(2.0, round(seg + 0.8, 1)), "segundos": seg, "semilla": abs(hash(nombre)) % 90000 + 37 * i}
+			ok = False
+			for intento in range(2):
+				try:
+					datos = cli.generar(wf, sfx_ia.valores(enc, intento))[0]
+				except Exception as ex:  # noqa: BLE001
+					fallos.append(f"{nombre}: {str(ex)[:80]}")
+					break
+				self.usd_img += USD_IMAGEN
+				m = sfx_ia.recortar(musica_ia_decodificar(datos), seg)
+				if not sfx_ia.revisar(m, seg):
+					sfx_ia.guardar_wav(m, self.p / "assets" / "libre" / "sfx" / f"{nombre}.wav")
+					hechos.append(nombre)
+					ok = True
+					break
+			if not ok and not any(f.startswith(nombre) for f in fallos):
+				fallos.append(f"{nombre}: salio vacio o con ruido")
+		if hechos:
+			self._evento("arte", "ok", f"He grabado {len(hechos)} sonidos: {', '.join(hechos)}"[:200])
+		return (f"Sonidos en res://assets/libre/sfx/<id>.wav: {', '.join(hechos) or 'ninguno'}."
+			+ (f" Fallaron: {'; '.join(fallos)}." if fallos else "")
+			+ ' Registralos una vez al arrancar: Audio.register("<id>", load("res://assets/libre/sfx/<id>.wav")) y suenan con Audio.play("<id>").')
+
 	def t_probar(self, que: str) -> list:
 		partes: list = []
 		resumen: dict = {}
@@ -979,7 +1073,7 @@ class Estudio:
 			err = self._errores(out)
 			if err:
 				self.errores_vistos.extend(f"[{paso}] {e}" for e in err[:6])
-			marcas = [l.strip() for l in out.splitlines() if l.startswith(("[LIBRE_COMPILA", "[LIBRE_RECORRIDO", "[LIBRE_MONO", "[LIBRE_BOT", "[LIBRE_FUERA", "[LIBRE_PEQUENO", "[LIBRE_PANTALLA", "[LIBRE_AVISO", "[LIBRE_SOLAPE", "[LIBRE_LETRA"))]
+			marcas = [l.strip() for l in out.splitlines() if l.startswith(("[LIBRE_COMPILA", "[LIBRE_RECORRIDO", "[LIBRE_MONO", "[LIBRE_BOT", "[LIBRE_FUERA", "[LIBRE_PEQUENO", "[LIBRE_PANTALLA", "[LIBRE_AVISO", "[LIBRE_SOLAPE", "[LIBRE_LETRA", "[LIBRE_JUGO"))]
 			ok = not err
 			if paso == "bot":
 				bot = next((l for l in marcas if l.startswith("[LIBRE_BOT]")), "")
@@ -992,6 +1086,15 @@ class Estudio:
 			resumen[paso] = ok
 			if paso == "bot":
 				self.fallos_bot = 0 if ok else self.fallos_bot + 1
+				jugo = next((l for l in marcas if l.startswith("[LIBRE_JUGO]")), "")
+				try:
+					self.jugo = json.loads(jugo.split("]", 1)[1])
+				except (ValueError, IndexError):
+					self.jugo = None
+				if self.jugo is not None:
+					faltas = faltas_jugo(self.jugo, self.rapido)
+					marcas.append("Jugo medido mientras jugaba el bot: " + resumen_jugo(self.jugo)
+						+ (" | FALTA: " + "; ".join(faltas) if faltas else " | bien"))
 			for e in err[:3]:
 				clave_e = re.sub(r"\d+", "#", e)[:120]
 				self.errores_repetidos[clave_e] = self.errores_repetidos.get(clave_e, 0) + 1
@@ -1178,6 +1281,15 @@ class Estudio:
 				huella = {"descripcion": huella[:600]}
 		if any(not f.done() for f in self._tanda.values()):
 			return "Todavia no: queda arte de la tanda pintandose; usalo, pasa probar('todo') y luego terminas."
+		## 8 dic: un juego que se ve como una imagen fija no se entrega (Capitana Manguera). Se mide al jugar el bot.
+		if "bot" in self.pruebas_necesarias and self.jugo is not None and self.rechazos_jugo < (1 if self.rapido else 2):
+			faltas = faltas_jugo(self.jugo, self.rapido)
+			if faltas:
+				self.rechazos_jugo += 1
+				self._evento("pruebas", "aviso", "Le falta vida al juego: " + "; ".join(faltas)[:180])
+				return ("Todavia no: mientras jugaba el bot el juego se veia sin vida. Falta: " + "; ".join(faltas)
+					+ ". Arreglalo con lo que tienes (animar, sonidos, Juice, particulas, fondo con parallax o camara que sigue), pasa "
+					"probar('todo') y vuelve a terminar.")
 		if not self.ultimo_todo or not all(self.ultimo_todo.get(k) for k in self.pruebas_necesarias):
 			return "Todavia no: pasa probar('todo') limpio (" + ", ".join(self.pruebas_necesarias) + ") y luego terminas."
 		if llm.clave() and self.criticas < self.max_criticas:
