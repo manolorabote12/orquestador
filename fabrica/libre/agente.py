@@ -106,6 +106,18 @@ AVISOS = [
 ]
 
 
+def interfaz(nombre: str) -> tuple[dict, str] | None:
+	"""Botones y paneles: proporcion y forma fijas (si no, el modelo de imagen pinta orbes y planetas)."""
+	n = nombre.lower()
+	if any(k in n for k in ("boton", "button", "btn")):
+		return ({"ancho": 1024, "alto": 384, "recorte": True},
+			"flat game UI button plate, wide horizontal rounded rectangle seen straight from the front, empty center, no text, no icon")
+	if any(k in n for k in ("panel", "ventana", "marco", "window", "frame")):
+		return ({"ancho": 1024, "alto": 768, "recorte": True},
+			"flat game UI panel, wide rectangular window frame seen straight from the front, empty inside, no text")
+	return None
+
+
 def musica_ia_decodificar(datos: bytes):
 	from arte import musica_ia
 	return musica_ia.decodificar(datos)
@@ -778,6 +790,10 @@ class Estudio:
 		if self.usd() + USD_IMAGEN > self.tope:
 			return nombre, "sin presupuesto"
 		recorte = bool(pieza.get("recorte"))
+		## 8 dic: los botones y paneles salian como esferas o planetas (dos pruebas seguidas). Forma y proporcion fijas.
+		forma = interfaz(nombre)
+		if forma:
+			pieza = {**pieza, **forma[0], "prompt": f"{forma[1]}, {pieza.get('prompt', '')}"}
 		base = f"{self.estilo_arte}. {pieza.get('prompt', '')}" if self.estilo_arte else str(pieza.get("prompt", ""))
 		p = base + (", isolated single object, centered, on a plain solid flat pure magenta background, no shadow, no text" if recorte else ", no text")
 		semilla = abs(hash(nombre)) % 100000
