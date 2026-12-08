@@ -748,6 +748,12 @@ class Estudio:
 	## otra): 12 piezas = 25 minutos sin nada jugable. Ahora el arte base se encarga de una vez, se pinta en segundo
 	## plano y en paralelo mientras el estudio programa con formas, y se avisa cuando llega (con una hoja de contactos).
 
+	def _cliente_animar(self):
+		c = self._cliente_hilo()
+		if hasattr(c, "timeout"):
+			c.timeout = max(float(c.timeout), 900.0)
+		return c
+
 	def _cliente_hilo(self):
 		"""Un cliente de imagen por hilo en RunPod (cada uno con su sondeo); en local o en las pruebas, el de siempre."""
 		url = os.environ.get("ORQ_COMFY", "")
@@ -833,6 +839,9 @@ class Estudio:
 				_, res = self._tanda[n].result()
 			except Exception as e:  # noqa: BLE001
 				res = f"fallo: {str(e)[:120]}"
+			if n.startswith("anim:"):
+				lineas.append(f"animacion de {n[5:]}: {res}")
+				continue
 			lineas.append(f"{n}: {res}")
 			ruta = self.p / "assets" / "libre" / f"{n}.png"
 			if res.startswith("ok") and ruta.exists():
@@ -905,7 +914,27 @@ class Estudio:
 				self.cli_img.timeout = 900.0
 		return self.cli_img
 
-	def t_animar(self, id: str, imagen: str, descripcion: str, anims: list) -> list:
+	def t_animar(self, id: str, imagen: str, descripcion: str, anims: list) -> list | str:
+		"""8 dic: animar tarda varios minutos por personaje (Wan en la GPU) y bloqueaba al estudio entero (la prueba rapida
+		se paso 7 minutos animando sin escribir una linea). Ahora se encarga en segundo plano como el arte en tanda y llega
+		con el aviso de ARTE LISTO. En la prueba rapida, solo despues de la primera version jugable."""
+		from concurrent.futures import ThreadPoolExecutor
+		if self.rapido and self.bocetos == 0:
+			return ("Todavia no: en la prueba rapida primero va la version jugable (bucle con formas o con el arte pintado y "
+				"probar('recorrer') limpio). Anima despues, si queda presupuesto.")
+		if self._pool is None:
+			self._pool = ThreadPoolExecutor(max_workers=int(os.environ.get("ORQ_ARTE_PARALELO") or "4"), thread_name_prefix="arte")
+		clave = "anim:" + re.sub(r"[^a-z0-9_]", "_", str(id).lower())[:40]
+
+		def hacer() -> tuple[str, str]:
+			r = self._animar(id, imagen, descripcion, anims)
+			textos = [b.get("text", "") for b in (r if isinstance(r, list) else []) if b.get("type") == "text"]
+			return clave, "ok " + " ".join(textos)[:600] if textos else str(r)[:600]
+		self._tanda[clave] = self._pool.submit(hacer)
+		return (f"Animacion de {id} encargada: se hace en segundo plano (unos minutos). Sigue programando; te aviso con las "
+			"rutas de las hojas cuando este. Mientras, usa la imagen fija y deja preparado el AnimatedSprite2D.")
+
+	def _animar(self, id: str, imagen: str, descripcion: str, anims: list) -> list:
 		"""Wan 2.2 sobre la pieza ya pintada. Hojas en paleta de 256 colores (5 veces menos peso, igual a la vista)."""
 		from PIL import Image
 		from arte import animar as anim_mod
@@ -926,7 +955,7 @@ class Estudio:
 		shutil.rmtree(tmp, ignore_errors=True)
 		try:
 			inf = anim_mod.animar({"id": nombre, "descripcion": descripcion[:200], "estilo": {}, "ficha": str(src),
-				"movimientos": movs, "semilla": abs(hash(nombre)) % 100000}, tmp, self._cli_gpu())
+				"movimientos": movs, "semilla": abs(hash(nombre)) % 100000}, tmp, self._cliente_animar())
 		except Exception as e:  # noqa: BLE001
 			return [{"type": "text", "text": f"No se pudo animar: {str(e)[:200]}"}]
 		hechas = list(inf.get("animaciones", {}))
