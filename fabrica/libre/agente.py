@@ -1115,7 +1115,9 @@ class Estudio:
 		if que == "todo":
 			self.ultimo_todo = resumen
 		## Boceto jugable: la primera vez que arranca y se recorre entero, y luego con cada «todo» limpio.
-		if resumen.get("compilar") and resumen.get("recorrer") and (self.bocetos == 0 or (que == "todo" and all(resumen.values()))):
+		## 8 dic: tambien con probar('recorrer') suelto (antes hacia falta compilar en la misma llamada y el primer boceto
+		## no salia hasta el primer «todo» limpio, ya con el juego casi hecho).
+		if resumen.get("recorrer") and resumen.get("compilar", True) and (self.bocetos == 0 or (que == "todo" and all(resumen.values()))):
 			self._sacar_boceto()
 		partes.insert(0, {"type": "text", "text": f"Gastado: {self.usd()} $ de {self.tope} $."})
 		if self.fallos_bot >= 2:
