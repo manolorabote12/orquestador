@@ -12,6 +12,8 @@ on conflict (kind) do update set label = excluded.label, credits = excluded.cred
 -- queue_creacion: el tipo de cómic sale de la respuesta «largo» (las mismas opciones que la app).
 do $$ declare d text; begin
   d := pg_get_functiondef('public.queue_creacion'::regproc);
+  -- Ya aplicado a mano (7 dic): no repetir las líneas.
+  if position('creacion_comic_grapa' in d) > 0 then return; end if;
   d := replace(d, $q$  if p_formato = 'comic' and v_largo like 'largo%' then v_kind := 'creacion_comic_largo'; end if;$q$,
     $q$  if p_formato = 'comic' and v_largo like 'largo%' then v_kind := 'creacion_comic_largo'; end if;
   if p_formato = 'comic' and v_largo like 'grapa%' then v_kind := 'creacion_comic_grapa'; end if;

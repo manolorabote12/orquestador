@@ -280,10 +280,11 @@ def filtro_volumen(wav: Path, objetivo: float = -16.0) -> str:
 	try:
 		r = subprocess.run([ec._ffmpeg(), "-hide_banner", "-i", str(wav), "-af", base + ":print_format=json", "-f", "null", "-"],
 			capture_output=True, text=True, timeout=900)
-		m = json.loads(r.stderr[r.stderr.rindex("{"):])
+		## El último bloque {...} (las ffmpeg nuevas escriben más cosas detrás del JSON).
+		m = json.loads(re.findall(r"\{[^{}]*\}", r.stderr)[-1])
 		return (base + f":measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}"
 			+ f":measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true")
-	except (ValueError, KeyError, subprocess.SubprocessError, OSError):
+	except (ValueError, KeyError, IndexError, subprocess.SubprocessError, OSError):
 		return base
 
 

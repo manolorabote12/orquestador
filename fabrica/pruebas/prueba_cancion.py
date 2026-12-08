@@ -6,6 +6,7 @@ Comprueba la elección de toma por inteligibilidad, el máster (-14 LUFS), la po
 
 import io
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -117,7 +118,7 @@ def main() -> int:
 		check("la letra y el idioma van al motor", ace.valores[0]["MUSICA"]["lyrics"].startswith("[verse]") and ace.valores[0]["MUSICA"]["language"] == "es")
 		check("semillas distintas por toma", ace.valores[0]["SEED"] != ace.valores[1]["SEED"])
 		r = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(inf["mp3"]), "-af", "loudnorm=print_format=json", "-f", "null", "-"], capture_output=True, text=True)
-		lufs = float(json.loads(r.stderr[r.stderr.rindex("{"):])["input_i"])
+		lufs = float(json.loads(re.findall(r"\{[^{}]*\}", r.stderr)[-1])["input_i"])
 		check("máster cerca de -14 LUFS", -15.5 < lufs < -12.5, str(lufs))
 		check("mp3 y wav", inf["mp3"].exists() and inf["wav"].exists() and inf["mp3"].suffix == ".mp3")
 		im = Image.open(inf["portada"])
