@@ -2048,7 +2048,10 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
       h("div", { style: "height:10px" }),
       // 1 - Descargas en una rejilla compacta: lo importante (jugar) va solo y grande.
       h("div", { class: "descargas" },
-        etiqueta(botonArchivo("btn btn-line", ICONOS.descarga, "APK", p.files?.apk), "Descargar el APK para Android"),
+        (p.files as { apk_grande_mb?: number } | null)?.apk_grande_mb && !p.files?.apk
+          ? etiqueta(h("button", { class: "btn btn-line", style: "width:100%", onclick: () => aviso(`El APK pesa ${(p.files as { apk_grande_mb?: number }).apk_grande_mb} MB: lo estoy preparando aparte y aparecerá aquí en un par de horas como mucho. Mientras, puedes jugarlo con «Jugar ya».`) },
+              svg(ICONOS.descarga), "APK"), "El APK se está preparando")
+          : etiqueta(botonArchivo("btn btn-line", ICONOS.descarga, "APK", p.files?.apk), "Descargar el APK para Android"),
         etiqueta(h("button", { class: "btn btn-line", onclick: () => void verClip(p) }, svg(ICONOS.video), "Clip"), "Clip vertical para TikTok, Shorts y Reels"),
         etiqueta(botonArchivo("btn btn-line", ICONOS.tienda, "Ficha", p.files?.ficha), "Ficha para Google Play (.zip)"),
         p.files?.trailer

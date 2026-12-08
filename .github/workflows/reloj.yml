@@ -27,6 +27,18 @@ jobs:
     steps:
       ## Juego recien publicado (o actualizado) en el escaparate: se regenera la web para que su pagina
       ## propia (imagen y titulo al compartir el enlace) exista en minutos y no al dia siguiente.
+      ## APK de mas de 50 MB (8 dic): no cabe en el almacen; se hace en GitHub (apk_grande.yml) y queda como descarga.
+      - name: APK grandes pendientes
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(curl -sf "$SUPABASE_URL/rest/v1/projects?files->>apk_grande_mb=not.is.null&select=id&limit=3" \
+            -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" \
+            | python3 -c "import json,sys; print(' '.join(x['id'] for x in json.load(sys.stdin)))" || true)
+          for id in $ids; do
+            gh workflow run apk_grande.yml -R "$GITHUB_REPOSITORY" -f proyecto="$id" && echo "::notice::APK grande en marcha: $id"
+          done
       - name: Web al dia con el escaparate
         if: always()
         env:
