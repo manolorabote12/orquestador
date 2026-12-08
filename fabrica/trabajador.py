@@ -909,8 +909,14 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		estudio.completar = completar
 		estudio.rapido = rapido and not cambio_libre
 		inf = estudio.ejecutar()
-		if not inf.get("ok"):
+		## 8 dic: una prueba rápida que se queda sin tiempo o presupuesto con el bot aún atascado no se pierde: si ya hubo
+		## una versión jugable (boceto), se entrega esa y el proyecto tal como quedó, para jugarla o hacerla completa.
+		parcial = not inf.get("ok") and rapido and not cambio_libre and estudio.bocetos > 0
+		if not inf.get("ok") and not parcial:
 			raise cadena.ErrorCadena("El estudio no pudo terminar el juego" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
+		if parcial:
+			cadena.evento("fin", "aviso", "No me ha dado tiempo a pulirlo entero: te dejo la última versión que funcionaba. "
+				"Al hacerlo completo termino lo que falta.")
 		titulo = str(inf.get("titulo") or titulo)
 		slug = re.sub(r"[^a-z0-9]+", "_", titulo.lower()).strip("_")[:24] or "juego"
 		cadena.ajustar_proyecto(proyecto, titulo, slug)
@@ -926,7 +932,7 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			cadena.evento("apk", "inicio", "Empaquetando el APK para Android...")
 			apk = cadena.exportar_apk(proyecto, slug) if opciones.apk else None
 			cadena.evento("apk", "ok", "APK listo")
-		web = cadena.exportar_web(proyecto) if opciones.web else None
+		web = cadena.exportar_web(proyecto) if opciones.web and not parcial else None
 		version = int(trabajo.get("project_version") or previos.get("version") or 1) + 1 if cambio_libre else 1
 		carpeta = f"{usuario}/{trabajo['project_id']}/v{version}" if cambio_libre else f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu juego en la nube...")
@@ -944,6 +950,9 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			if web.stat().st_size > LIMITE_SUBIDA:
 				raise cadena.ErrorCadena(f"El juego pesa {web.stat().st_size // 1048576} MB y no cabe en la nube (máximo {LIMITE_SUBIDA // 1048576} MB)")
 			archivos["web"] = sb.subir(f"{carpeta}/web/index.pck", web)
+		if parcial:
+			archivos["web"] = f"{usuario}/{job}/boceto/index.pck"
+			archivos["incompleto"] = True
 		for f in sorted((proyecto / "build" / "libre_fotos").glob("*.png"))[:6]:
 			archivos["capturas"].append(sb.subir(f"{carpeta}/capturas/{f.name}", f))
 		archivos["icono"] = sb.subir(f"{carpeta}/icono.png", proyecto / "icon.png")
@@ -1001,7 +1010,8 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		## La huella se guarda para que el siguiente juego no se le parezca.
 		if inf.get("huella") and not cambio_libre:
 			HUELLAS_LIBRE.write_text(json.dumps((huellas + [inf["huella"]])[-40:], ensure_ascii=False, indent=1), encoding="utf-8")
-		borrar_seguro(sb, [f"{usuario}/{job}/boceto/index.pck"])
+		if not parcial:
+			borrar_seguro(sb, [f"{usuario}/{job}/boceto/index.pck"])
 		cadena.evento("fin", "ok", f"«{titulo}» está listo")
 		print(f"[trabajador] juego a medida listo {job}: {titulo} ({coste} $)", flush=True)
 	except Exception as e:  # noqa: BLE001 - cualquier fallo se devuelve al usuario
