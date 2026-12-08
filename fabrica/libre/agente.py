@@ -242,6 +242,10 @@ Recetas de los juegos top del estudio (23 nov: Bajo la Luna Roja, La Posada, El 
   (salen en la ficha de Google Play con ese texto encima).
 
 Como se trabaja por hitos (es lo que mas calidad da):
+- Hito 0, «el primer vistazo» (en tus 10-12 primeros turnos, ANTES de pintar todo el arte): la pantalla principal con
+  el bucle básico jugable, con formas y colores simples o con 1-3 piezas pintadas (el protagonista y el fondo), y
+  probar('recorrer'). En cuanto compila y se recorre, el usuario lo juega en la app mientras tú sigues: no le hagas
+  esperar una hora mirando una barra. Después pinta el resto del arte y ve sustituyendo las formas.
 - Hito 1, «lo jugable»: el bucle principal con su arte, el bot y probar('todo') limpio.
 - Hito 2, «el contenido»: niveles, enemigos, objetos, progresion; tras cada tanda, el bot otra vez.
 - Hito 3, «el pulido»: jugo, sonido, musica, textos en 3 idiomas, ventanas vacias, pantallas grandes.
