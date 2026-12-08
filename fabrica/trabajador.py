@@ -859,9 +859,18 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			return sb.subir(f"{usuario}/{job}/{nombre}", local)
 		## Estudio Pro (juegos complejos o de PC): mas presupuesto, turnos y criticas; lo pide el encargo.
 		pro = bool(detalle.get("pro"))
-		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "6"))
+		## Prueba rápida (8 dic): un primer juego jugable por muy poco para verlo antes de pagar el completo. Lo piensa el
+		## modelo grande una vez (plan maestro) y lo construye el pequeño (Haiku, ~20 veces más barato), con pocos turnos,
+		## una sola crítica y sin APK.
+		rapido = bool(detalle.get("rapido")) and not pro
+		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_RAPIDO_USD") or "0.8") if rapido
+			else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "6"))
 		estudio = agente.Estudio(proyecto, idea, titulo, tope, huellas, tmp / "estudio", entrevista=entrevista, subir=subir,
-			boceto=bool(opciones.web), horizontal=horizontal, pro=pro, barato=_barato(detalle))
+			boceto=bool(opciones.web), horizontal=horizontal, pro=pro, barato=True if rapido else _barato(detalle))
+		if rapido:
+			estudio.max_turnos = int(os.environ.get("ORQ_TURNOS_RAPIDO") or "45")
+			estudio.max_criticas = 1
+			estudio.max_experto = 1
 		inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminar el juego" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
@@ -872,13 +881,15 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		if icono.exists():
 			from PIL import Image
 			Image.open(icono).convert("RGBA").resize((512, 512)).save(proyecto / "icon.png")
-		cadena.evento("apk", "inicio", "Empaquetando el APK para Android...")
-		apk = cadena.exportar_apk(proyecto, slug) if opciones.apk else None
-		cadena.evento("apk", "ok", "APK listo")
+		apk = None
+		if not rapido:
+			cadena.evento("apk", "inicio", "Empaquetando el APK para Android...")
+			apk = cadena.exportar_apk(proyecto, slug) if opciones.apk else None
+			cadena.evento("apk", "ok", "APK listo")
 		web = cadena.exportar_web(proyecto) if opciones.web else None
 		carpeta = f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardando tu juego en la nube...")
-		archivos: dict = {"capturas": [], "version": 1, "libre": True}
+		archivos: dict = {"capturas": [], "version": 1, "libre": True, **({"rapido": True} if rapido else {})}
 		## 7 dic: un APK de más de 49 MB no cabe en el almacén (límite de Supabase) y tumbaba el juego entero después de
 		## hora y media y 6 $ de trabajo. Ahora el juego se entrega igual (se juega en la app y en el navegador) y el APK
 		## se avisa como pendiente; solo falla si tampoco cabe la versión para jugar.

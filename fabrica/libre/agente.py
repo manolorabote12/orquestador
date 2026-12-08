@@ -50,7 +50,9 @@ MODELO_CRITICO = os.environ.get("ORQ_MODELO_CRITICO", "claude-opus-5-5")
 MAX_CRITICAS = int(os.environ.get("ORQ_MAX_CRITICAS", "6" if PRO else "3"))
 ## Cuando la conversacion pasa de esto (tokens de entrada), lo antiguo se resume de una vez (diario + estado) y se
 ## sigue: asi la cache de la API vale entre resumen y resumen (podar un poco en cada turno la rompia siempre).
-CONTEXTO_MAX = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO", "110000"))
+## 8 dic: de 110.000 a 50.000. El juego de los zombis releyó 6,5 millones de tokens para escribir 128.000 (85 llamadas
+## con ~76.000 de media): aunque la cache los cobra al 10 %, releer era más de la mitad del gasto de texto.
+CONTEXTO_MAX = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO", "50000"))
 ## Experto de guardia: cuando el constructor se atasca (el bot falla dos veces seguidas, el mismo error vuelve, el
 ## critico sigue viendo problemas graves tras arreglarlos) unos turnos los lleva el modelo grande y luego vuelve el
 ## mediano. Calidad del grande donde hace falta, precio del mediano en lo demas.
@@ -65,7 +67,7 @@ TURNOS_EXPERTO = int(os.environ.get("ORQ_TURNOS_EXPERTO", "8"))
 ## antes de 100.000 tokens: por encima, el pequeño cobra cinco veces más.
 MODO_BARATO = os.environ.get("ORQ_MODO_ESTUDIO", "") == "barato"
 MODELO_BARATO = os.environ.get("ORQ_MODELO_BARATO", "claude-haiku-5-5")
-CONTEXTO_MAX_BARATO = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO_BARATO", "85000"))
+CONTEXTO_MAX_BARATO = int(os.environ.get("ORQ_ESTUDIO_CONTEXTO_BARATO", "45000"))
 PLAN_MAESTRO = """Eres el director técnico del estudio. NO construyes: escribes el plan maestro que seguirá al pie de la letra
 un constructor rápido pero menos experto, que trabajará con las herramientas descritas abajo. Cuanto más concreto, mejor
 le saldrá: decide tú todo lo que requiera criterio para que él solo ejecute.
@@ -995,11 +997,11 @@ class Estudio:
 			+ critica
 			+ f"\nGastado: {self.usd()} $ de {self.tope} $. Lee los archivos que necesites antes de cambiarlos.")
 
-	def _compactar(self, mensajes: list[dict]) -> None:
+	def _compactar(self, mensajes: list[dict], minimo: int = 14, quedan: int = 6) -> None:
 		"""Resume lo antiguo de una vez: primer mensaje (catalogo e idea) + estado + los ultimos turnos."""
-		if len(mensajes) < 14:
+		if len(mensajes) < minimo:
 			return
-		corte = len(mensajes) - 8
+		corte = len(mensajes) - quedan
 		while corte < len(mensajes) and mensajes[corte]["role"] != "assistant":
 			corte += 1
 		if corte >= len(mensajes) - 1:
@@ -1105,6 +1107,10 @@ class Estudio:
 				break
 			try:
 				if self.turnos_experto > 0:
+					## El experto (modelo grande, 5 veces más caro) entra con la conversación resumida: al cambiar de
+					## modelo la cache no vale igualmente, así que resumir aquí no cuesta nada y le ahorra releerla entera.
+					if self.turnos_experto == TURNOS_EXPERTO:
+						self._compactar(mensajes, minimo=8)
 					self.turnos_experto -= 1
 					resp = self._llamar_ia(mensajes, self.modelo_experto)
 				else:

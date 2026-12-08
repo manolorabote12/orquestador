@@ -86,9 +86,22 @@ class Gasto:
 		return {"modelos": orden(por_modelo), "tareas": dict(list(orden(por_nota).items())[:12]),
 			"llamadas": len(self.llamadas), "tokens_entrada": sum(c["entrada"] for c in self.llamadas),
 			"tokens_salida": sum(c["salida"] for c in self.llamadas),
+			## 8 dic: en qué se va el texto, en dólares: leer de la cache, escribir la cache (lo nuevo de cada turno y lo
+			## que se reescribe al resumir o cambiar de modelo), entrada sin cache y lo que escribe la IA.
+			"usd_partes": self._partes(),
 			## Las 5 llamadas que mas escribieron (para ver si algo escribe de mas o se repite).
 			"mas_salida": [{k: c.get(k) for k in ("nota", "modelo", "entrada", "salida", "usd")}
 				for c in sorted(self.llamadas, key=lambda c: -c["salida"])[:5]]}
+
+	def _partes(self) -> dict:
+		r = {"leer_cache": 0.0, "escribir_cache": 0.0, "entrada": 0.0, "salida": 0.0}
+		for c in self.llamadas:
+			pi, po = PRECIOS.get(c["modelo"], PRECIO_DESCONOCIDO)
+			r["leer_cache"] += c.get("cache_r", 0) * pi * CACHE_LECTURA.get(c["modelo"], 0.1) / 1e6
+			r["escribir_cache"] += c.get("cache_w", 0) * pi * 1.25 / 1e6
+			r["entrada"] += c.get("nueva", 0) * pi / 1e6
+			r["salida"] += c["salida"] * po / 1e6
+		return {k: round(v, 3) for k, v in r.items()}
 
 	def anotar(self, modelo: str, uso: dict, segundos: float, nota: str) -> None:
 		usd = coste(modelo, uso)
@@ -97,7 +110,7 @@ class Gasto:
 		cache_r = int(uso.get("cache_read_input_tokens", 0))
 		sal = int(uso.get("output_tokens", 0))
 		self.llamadas.append({"modelo": modelo, "entrada": ent + cache_w + cache_r, "salida": sal,
-			"usd": round(usd, 5), "segundos": round(segundos, 1), "nota": nota})
+			"usd": round(usd, 5), "segundos": round(segundos, 1), "nota": nota, "nueva": ent, "cache_w": cache_w, "cache_r": cache_r})
 
 
 def clave() -> str:
