@@ -38,7 +38,8 @@ jobs:
   comprobar:
     # Un secreto mal pegado para aqui en segundos (con el motivo), no tras 40 minutos de imagenes.
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # 8 dic: de 5 a 20 minutos; las pruebas de libro, cuento, cómic y canción de punta a punta tardan unos 8.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
