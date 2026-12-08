@@ -1,0 +1,79 @@
+name: "APK grande de un juego"
+# 8 dic: un APK de más de 50 MB no cabe en el almacén de Supabase. Este flujo lo hace aquí (proyecto guardado o, si solo
+# queda el paquete jugable, el kit con ese paquete dentro), lo deja como descarga de una release del repositorio y apunta
+# el enlace en el juego (files.apk): el botón «APK» de la app lo abre directamente.
+
+on:
+  workflow_dispatch:
+    inputs:
+      proyecto:
+        description: "Id del juego (projects.id)"
+        required: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            orqkit
+            fabrica/apk_grande.py
+      - name: Godot, plantillas y clave de depuracion
+        run: |
+          V=4.6.3
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_linux.x86_64.zip -O /tmp/g.zip
+          unzip -q /tmp/g.zip -d /tmp/g && sudo mv /tmp/g/Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_export_templates.tpz -O /tmp/t.zip
+          mkdir -p ~/.local/share/godot/export_templates/${V}.stable && unzip -q /tmp/t.zip -d /tmp/t
+          mv /tmp/t/templates/android_* ~/.local/share/godot/export_templates/${V}.stable/
+          mv /tmp/t/templates/version.txt ~/.local/share/godot/export_templates/${V}.stable/
+          mkdir -p ~/.local/share/godot/keystores ~/.config/godot
+          keytool -genkeypair -v -keystore ~/.local/share/godot/keystores/debug.keystore -storepass android -alias androiddebugkey \
+            -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' \
+            "$ANDROID_HOME" "$JAVA_HOME_17_X64" "$HOME/.local/share/godot/keystores/debug.keystore" > ~/.config/godot/editor_settings-4.6.tres
+      - name: Proyecto
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 fabrica/apk_grande.py preparar "${{ inputs.proyecto }}" trabajo/juego
+      - name: Exportar
+        run: |
+          cd trabajo/juego
+          timeout 600 godot --headless --path . --import > /dev/null 2>&1 || true
+          timeout 900 godot --headless --path . --export-debug Android ../base.apk 2>&1 | tail -20
+          test -s ../base.apk
+      - name: Meter el juego y firmar
+        run: |
+          cd trabajo
+          slug=$(python3 -c "import json;print(json.load(open('salida.json'))['slug'])")
+          bt="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)"
+          if python3 -c "import json,sys;sys.exit(0 if json.load(open('salida.json'))['pck'] else 1)"; then
+            python3 ../fabrica/apk_grande.py inyectar juego.pck base.apk sin_firmar.apk
+            "$bt/zipalign" -f -p 4 sin_firmar.apk alineado.apk
+            "$bt/apksigner" sign --ks ~/.local/share/godot/keystores/debug.keystore --ks-pass pass:android \
+              --ks-key-alias androiddebugkey --key-pass pass:android --out "$slug.apk" alineado.apk
+            "$bt/apksigner" verify "$slug.apk"
+          else
+            mv base.apk "$slug.apk"
+          fi
+          ls -la "$slug.apk"
+          echo "SLUG=$slug" >> "$GITHUB_ENV"
+      - name: Publicar la descarga y apuntarla en el juego
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          id="${{ inputs.proyecto }}"
+          tag="apk-${id:0:8}"
+          gh release delete "$tag" --yes --cleanup-tag -R "${{ github.repository }}" 2>/dev/null || true
+          gh release create "$tag" "trabajo/$SLUG.apk" -R "${{ github.repository }}" --title "APK $SLUG" \
+            --notes "APK de prueba (firma de depuración) para instalar en el móvil."
+          url="https://github.com/${{ github.repository }}/releases/download/$tag/$SLUG.apk"
+          python3 fabrica/apk_grande.py guardar "$id" "$url"
+          echo "::notice::APK: $url"

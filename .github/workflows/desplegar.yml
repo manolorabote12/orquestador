@@ -66,7 +66,7 @@ jobs:
       - name: Creaciones de punta a punta (libro, cuento y cómic)
         run: |
           sudo apt-get install -y -qq ffmpeg > /dev/null
-          pip install -q pillow numpy reportlab pypdf
+          pip install -q pillow numpy reportlab pypdf cryptography jsonschema
           cd fabrica
           python pruebas/prueba_obra.py
           python pruebas/prueba_comic.py

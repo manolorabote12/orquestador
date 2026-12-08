@@ -523,6 +523,8 @@ export function supaJuegos(con: Conexion): ApiJuegos {
     },
 
     async url(ruta: string) {
+      // APK de más de 50 MB (8 dic): no cabe en el almacén y se guarda como descarga de GitHub (enlace directo).
+      if (/^https:\/\/github\.com\//.test(ruta)) return ruta;
       const { data, error } = await con.sb.storage.from("juegos").createSignedUrl(ruta, 3600);
       if (error || !data) throw new ErrorApp("No se pudo abrir el archivo.");
       return data.signedUrl;
