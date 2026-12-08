@@ -8,7 +8,7 @@ import { seccionReto } from "./reto";
 import { seccionInspirate } from "./inspirate";
 import { abrirJugador } from "../jugador";
 import { GENERO_NOMBRE, GIROS, PLANTILLAS, type Plantilla } from "../plantillas-datos";
-import { ICONOS, PRECIO_A_MEDIDA, abrir, aviso, crearChispa, h, imagenChispa, svg, type Pose, type VistaHecha, fotoGenero } from "../ui";
+import { ICONOS, PRECIO_A_MEDIDA, PRECIO_RAPIDO, abrir, aviso, crearChispa, h, imagenChispa, svg, type Pose, type VistaHecha, fotoGenero } from "../ui";
 import { mensajeError } from "../errores";
 import { encaja, nuevos, type Tipo } from "../catalogo";
 import { USOS, infoUso, type Uso } from "../usos";
@@ -21,7 +21,7 @@ import type { Formato } from "../api";
 
 /** Juego a medida (estudio, sin plantilla): precio orientativo; el de verdad lo pone el servidor (pricing.game_libre). */
 // Juego a medida (8 dic): «prueba rápida» (barata, para verlo antes) o «juego completo». Precios del servidor.
-const PRECIO_RAPIDO = 120;
+
 
 // Dos engranajes de latón engranados (el pequeño gira al revés y más deprisa).
 const DIENTES = (n: number, r: number) => Array.from({ length: n }, (_, i) =>
@@ -471,13 +471,13 @@ export function vistaTaller(app: App): VistaHecha {
   const precioLibre = () => (rapidoLibre ? precios.rapido : precios.completo);
   const nivelRapido = h("button", { class: "chip", type: "button", "aria-pressed": "true" }, `Prueba rápida · ${precios.rapido}`) as HTMLButtonElement;
   const nivelCompleto = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, `Juego completo · ${precios.completo}`) as HTMLButtonElement;
-  const nivelAyuda = h("p", { class: "muted small" }, "Un primer juego hecho desde cero para ti, sin plantillas, en unos 20 minutos. Si te gusta, luego lo hacemos completo.");
+  const nivelAyuda = h("p", { class: "muted small" }, "Un primer juego hecho desde cero para ti, jugable en pocos minutos. Si te gusta, luego lo hacemos completo.");
   function ponerNivel(r: boolean): void {
     rapidoLibre = r;
     nivelRapido.setAttribute("aria-pressed", String(r));
     nivelCompleto.setAttribute("aria-pressed", String(!r));
     nivelAyuda.textContent = r
-      ? "Un primer juego hecho desde cero para ti, sin plantillas, en unos 20 minutos. Si te gusta, luego lo hacemos completo."
+      ? "Un primer juego hecho desde cero para ti, jugable en pocos minutos. Si te gusta, luego lo hacemos completo."
       : "El juego entero: más arte, música propia, varias rondas del crítico, pruebas con bots y APK para Google Play. Tarda alrededor de una hora.";
     if (libre) ponerModo(true);
   }
@@ -528,7 +528,7 @@ export function vistaTaller(app: App): VistaHecha {
     nota.textContent = app.tuercas >= coste
       ? `Cuesta ${coste} tuercas · tienes ${app.tuercas} · te quedarán ${app.tuercas - coste}. Se cobra al empezar; si la fábrica falla, te las devolvemos.` + (l ? "" : " Probar gratis no cuesta nada.")
       : `Cuesta ${coste} tuercas · tienes ${app.tuercas}: te faltan ${coste - app.tuercas}.` + (l ? "" : " Puedes probar gratis el boceto mientras tanto.");
-    chispa.decir(l ? "Te hago unas preguntas y lo creo desde cero, solo para ti. Verás cómo se monta." : "Elige un tipo o una plantilla y lo fabrico rápido.", "happy");
+    chispa.decir("Te hago unas preguntas y lo creo desde cero, solo para ti. En unos minutos lo juegas; luego lo hacemos completo.", "happy");
     actualizar();
   }
   modoLibre.addEventListener("click", () => ponerModo(true));
@@ -538,18 +538,14 @@ export function vistaTaller(app: App): VistaHecha {
   soloRapido.push(usos, verPrevia, subIdeas, chips, subTipos, rapidos, tipos, mas, destacados);
   const cabJuego = (f: "juego" | "pc") => cabeceraFormato(f, f === "pc" ? "¿Qué juego de PC hacemos?" : "¿Qué juego fabricamos?",
     f === "pc" ? "Windows, Linux y navegador" : "Para móvil, listo para Google Play", cuenta);
+  // 8 dic: fuera las plantillas. Todo juego se crea desde cero (prueba rápida en minutos y, si gusta, el completo),
+  // con el bot que lo juega y lo prueba. Los juegos viejos de plantilla siguen abriéndose y cambiándose en Mis juegos.
+  void [modos, usos, verPrevia, marca, previaCaja, subIdeas, chips, subTipos, rapidos, tipos, mas];
   const form = h("section", { class: "sheet plano composer fmt-tema", "data-fmt": "juego" },
     cabJuego("juego"),
-    modos, usos, idea, marca, cajaEntrevista,
-    h("div", { class: "btn-row composer-acciones" }, verPrevia, fabricar), previaCaja, estado, nota,
-    subIdeas, chips, subTipos, rapidos, tipos, mas);
-  // 29 nov: el regalo de bienvenida (120) llega para el juego rápido pero no para el a medida (150). Si no le
-  // alcanza para el a medida y sí para el rápido, el taller abre en rápido: nadie nuevo choca con «te faltan».
-  queueMicrotask(() => {
-    const rapido = app.tuercas < precioLibre() && app.tuercas >= app.precio;
-    ponerModo(!rapido);
-    if (rapido) chispa.decir(`Con tus ${app.tuercas} tuercas te da para un juego rápido. Elige un tipo o una idea y lo fabrico. El juego a medida cuesta ${precioLibre()}.`, "happy");
-  });
+    idea, cajaEntrevista,
+    h("div", { class: "btn-row composer-acciones" }, fabricar), estado, nota);
+  queueMicrotask(() => ponerModo(true));
 
   function actualizar() {
     const n = idea.value.trim().length;
@@ -1058,7 +1054,7 @@ export function vistaTaller(app: App): VistaHecha {
   });
   // ¿Qué creamos hoy? (30 nov): juego (todo lo de arriba) o web, app y automatización con su propio compositor.
   let creacion: ReturnType<typeof compositorCreacion> | null = null;
-  const zonaJuego = [destacados, form, reto, comunidad];
+  const zonaJuego = [form, reto, comunidad];
   function elegirFormato(f: FormatoMenu) {
     creacion?.limpiar();
     creacion?.el.remove();
@@ -1087,7 +1083,8 @@ export function vistaTaller(app: App): VistaHecha {
     elegirFormato(f as FormatoMenu);
     creacion?.ponerIdea(texto);
   });
-  raiz.append(selector.el, destacados, form, banco, resultado, reto, comunidad, inspirate.el);
+  void destacados;
+  raiz.append(selector.el, form, banco, resultado, reto, comunidad, inspirate.el);
   // Venía de «Haz uno como este» en la web pública: se abre ese formato con la idea escrita.
   try {
     const f = localStorage.getItem("orq-crear");

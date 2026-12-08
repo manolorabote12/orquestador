@@ -159,6 +159,8 @@ export function hace(fechaIso: string): string {
 
 // Lo que cuesta un juego a medida (Chispa programa un género nuevo); el de plantilla viene del servidor.
 export const PRECIO_A_MEDIDA = 150;
+/** La prueba rápida de un juego (pricing.game_rapido). */
+export const PRECIO_RAPIDO = 120;
 
 export interface VistaHecha {
   el: HTMLElement;

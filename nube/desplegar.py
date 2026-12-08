@@ -324,7 +324,9 @@ def desplegar(imagen_fabrica: str, imagen_gpu: str, modelos: bool = False, motor
 		## (y cobraba) varias a la vez mientras la primera aun cargaba los modelos.
 		## idleTimeout 30 s (ORQ_GPU_IDLE): entre dos imagenes pasan segundos (revision con Claude, post-proceso);
 		## con 10 s la maquina se apagaba entre medias y cada arranque en frio cobraba otra vez la carga de modelos.
-		"idleTimeout": int(os.environ.get("ORQ_GPU_IDLE") or "30"), "flashboot": True, "scalerType": "QUEUE_DELAY", "scalerValue": 4,
+		## 8 dic: 60 s. Con el arte en tanda la GPU va seguida, pero un retoque suelto entre turnos de programar
+		## (20-50 s) ya no paga otra carga en frio de Qwen (~1 min).
+		"idleTimeout": int(os.environ.get("ORQ_GPU_IDLE_IMAGENES") or "60"), "flashboot": True, "scalerType": "QUEUE_DELAY", "scalerValue": 4,
 		"executionTimeoutMs": 600000, "networkVolumeId": vol["id"], "dataCenterIds": [dc]})
 	informe["imagenes"] = {"id": ep_gpu["id"], "estado": estado_ep, "gpus": gpus}
 

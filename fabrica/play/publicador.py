@@ -12,6 +12,7 @@ modo subir       Lo sube por la API de Google (cuenta de servicio en ORQ_PLAY_CU
 import argparse
 import json
 import os
+import shutil
 import sys
 from pathlib import Path
 
@@ -21,6 +22,7 @@ if str(RAIZ) not in sys.path:
 
 import cadena  # noqa: E402
 import ficha  # noqa: E402
+import iconos  # noqa: E402
 import recursos  # noqa: E402
 import versiones  # noqa: E402
 from play import anuncios as anuncios_mod  # noqa: E402
@@ -47,7 +49,67 @@ def correo_servicio() -> str:
 		return "la cuenta de servicio de Orquestador"
 
 
+def _libre(proyecto: Path) -> bool:
+	try:
+		return bool(json.loads((proyecto / "fabrica" / "diseno.json").read_text(encoding="utf-8")).get("libre"))
+	except (OSError, json.JSONDecodeError):
+		return False
+
+
+def _capturas_libre(proyecto: Path) -> None:
+	"""Juego de creacion libre (8 dic): no hay bot de genero; las fotos salen de recorrer todas sus pantallas."""
+	fotos = proyecto / "build" / "libre_fotos"
+	if fotos.exists() and len(list(fotos.glob("*.png"))) >= 3:
+		return
+	cadena.evento("capturas", "inicio", "Haciendo capturas para la tienda...")
+	pg = (proyecto / "project.godot").read_text(encoding="utf-8")
+	res = "1280x720" if "viewport_width=1280" in pg else "720x1280"
+	cadena.godot(proyecto, "--resolution", res, "--rendering-driver", "opengl3", "res://qa/libre.tscn", "--", "--modo=recorrer",
+		f"--out={fotos}", timeout=300, display=True)
+	if len(list(fotos.glob("*.png"))) < 2:
+		raise ErrorPublicar("No se pudieron hacer las capturas del juego")
+
+
+def ficha_libre(proyecto: Path, diseno: dict) -> dict:
+	"""La ficha de Google Play de un juego libre con lo que dejo el estudio: capturas con titular, grafico destacado,
+	icono y textos en espanol e ingles (mismo formato que ficha.generar para api.publicar)."""
+	from PIL import Image
+	from play import kit_tienda
+	carpeta = proyecto / "fabrica" / "ficha"
+	if carpeta.exists():
+		shutil.rmtree(carpeta)
+	carpeta.mkdir(parents=True)
+	titulo = diseno["titulo"]
+	f = diseno.get("ficha") or {}
+	tienda = {"lema": diseno.get("lema", ""), "titulares": diseno.get("titulares") or []}
+	problemas: list[str] = []
+	kit = kit_tienda.generar(proyecto, titulo, tienda, carpeta / "_kit")
+	for idioma, sub in (("es", "capturas"), ("en", "capturas_en")):
+		(carpeta / sub).mkdir()
+		for i, c in enumerate(kit["capturas"]):
+			Image.open(c).convert("RGB").save(carpeta / sub / f"captura_{i + 1:02d}.png")
+	if len(kit["capturas"]) < 2:
+		problemas.append("hacen falta al menos 2 capturas")
+	if kit["destacada"]:
+		Image.open(kit["destacada"]).convert("RGB").resize((1024, 500)).save(carpeta / "destacado_1024x500.png")
+	else:
+		problemas.append("no se pudo hacer el grafico destacado")
+	if (proyecto / "icon.png").exists():
+		Image.open(proyecto / "icon.png").convert("RGBA").resize((512, 512)).save(carpeta / "icono_512.png")
+	else:
+		iconos.guardar_play(proyecto, carpeta / "icono_512.png")
+	larga_es = (diseno.get("resumen") or diseno.get("lema") or titulo).strip()
+	textos = {"es": {"titulo": titulo[:30], "corta": (diseno.get("lema") or titulo)[:80], "larga": larga_es[:4000]},
+		"en": {"titulo": (f.get("titulo_en") or titulo)[:30], "corta": (f.get("lema_en") or diseno.get("lema") or titulo)[:80],
+			"larga": (f.get("descripcion_en") or larga_es)[:4000]}}
+	(carpeta / "textos.json").write_text(json.dumps(textos, ensure_ascii=False, indent=1), encoding="utf-8")
+	shutil.rmtree(carpeta / "_kit", ignore_errors=True)
+	return {"problemas": problemas, "carpeta": str(carpeta)}
+
+
 def asegurar_capturas(proyecto: Path) -> None:
+	if _libre(proyecto):
+		return _capturas_libre(proyecto)
 	out = proyecto / "fabrica" / "capturas"
 	if out.exists() and len(list(out.glob("*.png"))) >= 3:
 		return
@@ -63,7 +125,11 @@ def preparar(proyecto: Path, estudio: str, correo: str, llave: dict, codigo_vers
 		tienda: dict | None = None) -> dict:
 	diseno = json.loads((proyecto / "fabrica" / "diseno.json").read_text(encoding="utf-8"))
 	## Compras a medida del creador (moneda propia, packs, VIP...): van en game.json; sin ellas, las del kit.
-	tienda_mod.aplicar(proyecto, None if diseno.get("publico") == "infantil" else tienda)
+	## Un juego libre no tiene la tienda del kit cableada en sus pantallas: sin compras hasta que el estudio la monte.
+	if not diseno.get("libre"):
+		tienda_mod.aplicar(proyecto, None if diseno.get("publico") == "infantil" else tienda)
+	else:
+		tienda = None
 	## Anuncios reales solo con los ids de AdMob del usuario; si no, la version de tienda va sin anuncios.
 	## Juego para ninos: anuncios marcados para menores (contenido apto y sin personalizar).
 	con_anuncios = anuncios_mod.aplicar(proyecto, admob, para_ninos=diseno.get("publico") == "infantil")
@@ -78,7 +144,7 @@ def preparar(proyecto: Path, estudio: str, correo: str, llave: dict, codigo_vers
 	cadena.fijar_enlace(proyecto, f"https://play.google.com/store/apps/details?id={paquete}")
 	asegurar_capturas(proyecto)
 	cadena.evento("ficha", "inicio", "Preparando icono, gráfico destacado, capturas y textos a la medida de Google...")
-	f = ficha.generar(proyecto)
+	f = ficha_libre(proyecto, diseno) if diseno.get("libre") else ficha.generar(proyecto)
 	if f["problemas"]:
 		raise ErrorPublicar("La ficha no cumple las reglas de la tienda: " + "; ".join(f["problemas"][:4]))
 	cadena.evento("ficha", "ok", "Ficha lista y comprobada")

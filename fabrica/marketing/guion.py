@@ -61,6 +61,12 @@ def validar(g: dict) -> list[str]:
 
 
 def resumen_juego(diseno: dict) -> str:
+	if diseno.get("libre"):
+		f = diseno.get("ficha") or {}
+		return json.dumps({"titulo": diseno["titulo"], "lema": diseno.get("lema", ""), "genero": f.get("genero") or "juego",
+			"de_que_va": diseno.get("resumen", "")[:600], "heroe": diseno["heroe"]["nombre"],
+			"enemigos": [e["nombre"] for e in diseno.get("enemigos", [])], "coleccionable": diseno["coleccionable"]["nombre_plural"]},
+			ensure_ascii=False)
 	g = generos.de(diseno)
 	partes = {
 		"titulo": diseno["titulo"], "lema": diseno["lema"], "genero": g["etiqueta"], "frase": g["frase"][0],

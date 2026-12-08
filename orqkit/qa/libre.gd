@@ -21,6 +21,8 @@ func _ready() -> void:
 			cfg["out"] = a.get_slice("=", 1)
 		elif a.begins_with("--segundos="):
 			cfg["segundos"] = float(a.get_slice("=", 1))
+		elif a.begins_with("--events="):
+			cfg["events"] = a.get_slice("=", 1)
 	Ads.enabled = false
 	Save.reset_all()
 	var r: LibreRunner = LibreRunner.new()
@@ -47,6 +49,8 @@ class LibreRunner extends Node:
 				await _mono()
 			"bot":
 				await _bot()
+			"clip":
+				await _clip()
 			_:
 				print("[LIBRE_ERR] modo desconocido")
 		get_tree().quit()
@@ -314,3 +318,34 @@ class LibreRunner extends Node:
 		var d: Dictionary = r if r is Dictionary else {"ok": false, "detalle": "jugar() no devolvio un diccionario"}
 		d["segundos"] = round(float(Time.get_ticks_msec() - t0) / 100.0) / 10.0
 		print("[LIBRE_BOT] ", JSON.stringify(d))
+
+	## clip (8 dic): video de redes de un juego libre. Juega su propio bot a velocidad normal mientras Godot graba
+	## (--write-movie) y apunta los momentos que se pueden detectar sin conocer el juego (cambios de pantalla).
+	func _clip() -> void:
+		var segundos: float = float(cfg["segundos"])
+		var momentos: Array[Dictionary] = []
+		if ResourceLoader.exists("res://libre/bot.gd"):
+			var bot: GDScript = load("res://libre/bot.gd") as GDScript
+			await _abrir()
+			await _esperar(0.3)
+			## Tiempo del juego (no del reloj): grabando, cada fotograma son 1/30 s aunque tarde mas en pintarse.
+			var t: float = 0.0
+			var escena: String = ""
+			## Sin await: el bot juega y aqui se mira el tiempo y la escena.
+			bot.call("jugar", get_tree())
+			while t < segundos:
+				Engine.time_scale = 1.0
+				var cs: Node = get_tree().current_scene
+				var ahora: String = cs.scene_file_path if cs != null else ""
+				if ahora != escena:
+					escena = ahora
+					momentos.append({"t": t, "event": "screen"})
+				await get_tree().process_frame
+				t += get_process_delta_time()
+		else:
+			await _mono()
+		if str(cfg.get("events", "")) != "":
+			var f: FileAccess = FileAccess.open(str(cfg["events"]), FileAccess.WRITE)
+			if f != null:
+				f.store_string(JSON.stringify({"seconds": segundos, "moments": momentos}))
+		print("[LIBRE_CLIP] momentos=%d" % momentos.size())

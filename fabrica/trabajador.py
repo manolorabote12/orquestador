@@ -680,8 +680,15 @@ def _abrir_proyecto(sb: Supabase, trabajo: dict, tmp: Path) -> Path:
 	proyecto = tmp / Path(previos["proyecto"]).name.replace("_godot.zip", "")
 	descomprimir_proyecto(zipf, proyecto)
 	## Herramientas de QA al dia (capturas y clips) aunque el juego se fabricara con un kit anterior.
-	for f in ("clip.gd", "clip.tscn", "capturas.gd", "capturas.tscn"):
+	for f in ("clip.gd", "clip.tscn", "capturas.gd", "capturas.tscn", "libre.gd", "libre.tscn"):
 		shutil.copy2(cadena.KIT / "qa" / f, proyecto / "qa" / f)
+	## Juego libre anterior al 8 dic: sin diseno.json; se rehace con el informe que dejo el estudio.
+	inf = proyecto / "fabrica" / "informe.json"
+	if not (proyecto / "fabrica" / "diseno.json").exists() and inf.exists():
+		datos = json.loads(inf.read_text(encoding="utf-8"))
+		titulo = str(previos.get("titulo") or datos.get("titulo") or "Mi juego")
+		(proyecto / "fabrica" / "diseno.json").write_text(json.dumps(diseno_libre(titulo, datos, {}), indent=1, ensure_ascii=False),
+			encoding="utf-8")
 	cadena.godot(proyecto, "--import", timeout=600)
 	return proyecto
 
@@ -830,6 +837,21 @@ def atender_previa(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) ->
 HUELLAS_LIBRE = Path(__file__).resolve().parent / "libre" / "huellas.json"
 
 
+def diseno_libre(titulo: str, inf: dict, entrevista: dict) -> dict:
+	"""8 dic: un juego libre tambien se publica, se monetiza y se promociona. Publicar (play/), la ficha y los videos de
+	redes leen fabrica/diseno.json: aqui se rellena con lo que dejo el estudio al terminar (tienda y ficha)."""
+	f = inf.get("ficha") if isinstance(inf.get("ficha"), dict) else {}
+	t = inf.get("tienda") if isinstance(inf.get("tienda"), dict) else {}
+	publico = " ".join(str(entrevista.get(k, "")) for k in ("publico", "para_quien", "edad")).lower()
+	infantil = bool(f.get("infantil")) or any(x in publico for x in ("niño", "nino", "infantil", "peque"))
+	enemigos = [str(e)[:40] for e in (f.get("enemigos") or []) if str(e).strip()][:6]
+	return {"titulo": titulo, "libre": True, "genero": "libre", "ficha": f, "lema": str(t.get("lema") or "")[:80],
+		"titulares": [str(x)[:60] for x in (t.get("titulares") or [])][:6], "resumen": str(inf.get("resumen") or "")[:3800],
+		"publico": "infantil" if infantil else "general", "violencia": f.get("violencia") if f.get("violencia") in ("no", "fantasia") else "fantasia",
+		"heroe": {"nombre": str(f.get("protagonista") or titulo)[:40]}, "enemigos": [{"nombre": e} for e in enemigos],
+		"coleccionable": {"nombre_plural": str(f.get("coleccionable") or "puntos")[:30]}, "niveles": [{}, {}, {}], "dificultad": "normal"}
+
+
 def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	"""Juego a medida: el Agente Estudio lo crea entero desde la idea y la entrevista, contando cada paso a
 	la app (frases, fotos del arte y de las pruebas, bocetos jugables). Al final: APK, web, icono y proyecto."""
@@ -870,10 +892,12 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		## Prueba rápida (8 dic): un primer juego jugable por muy poco para verlo antes de pagar el completo. Lo piensa el
 		## modelo grande una vez (plan maestro) y lo construye el pequeño (Haiku, ~20 veces más barato), con pocos turnos,
 		## una sola crítica y sin APK.
-		rapido = (bool(detalle.get("rapido")) or bool(cambio_libre)) and not pro
+		## De la prueba rápida al juego completo (8 dic): se parte de la prueba con el presupuesto y los turnos del completo.
+		completar = bool(cambio_libre) and bool(detalle.get("completar"))
+		rapido = (bool(detalle.get("rapido")) or bool(cambio_libre)) and not pro and not completar
 		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_RAPIDO_USD") or "0.8") if rapido
 			else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "6"))
-		if cambio_libre:
+		if cambio_libre and not completar:
 			tope = float(os.environ.get("ORQ_TOPE_CAMBIO_LIBRE_USD") or "0.6")
 		estudio = agente.Estudio(proyecto, idea, titulo, tope, huellas, tmp / "estudio", entrevista=entrevista, subir=subir,
 			boceto=bool(opciones.web), horizontal=horizontal, pro=pro, barato=True if rapido else _barato(detalle))
@@ -882,12 +906,16 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			estudio.max_criticas = 1
 			estudio.max_experto = 1
 		estudio.cambio = cambio_libre
+		estudio.completar = completar
 		inf = estudio.ejecutar()
 		if not inf.get("ok"):
 			raise cadena.ErrorCadena("El estudio no pudo terminar el juego" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
 		titulo = str(inf.get("titulo") or titulo)
 		slug = re.sub(r"[^a-z0-9]+", "_", titulo.lower()).strip("_")[:24] or "juego"
 		cadena.ajustar_proyecto(proyecto, titulo, slug)
+		(proyecto / "fabrica").mkdir(exist_ok=True)
+		(proyecto / "fabrica" / "diseno.json").write_text(json.dumps(diseno_libre(titulo, inf, entrevista), indent=1, ensure_ascii=False),
+			encoding="utf-8")
 		icono = proyecto / "assets" / "libre" / "icono.png"
 		if icono.exists():
 			from PIL import Image

@@ -73,6 +73,7 @@ jobs:
           python pruebas/prueba_comic_largo.py
           python pruebas/prueba_atender_creaciones.py
           python pruebas/prueba_cancion.py
+          python pruebas/prueba_libre_punta.py
 
   imagenes:
     needs: comprobar

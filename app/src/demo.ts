@@ -1962,6 +1962,24 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
     return { job_id: t.id, credits: this.s.tuercas };
   }
 
+  async completarJuego(proyectoId: string) {
+    const coste = (await this.precios()).game_completar ?? 150;
+    if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
+    this.s.tuercas -= coste;
+    const t = this.nuevoCambio("game", proyectoId, "Juego completo");
+    void (async () => {
+      await espera(400);
+      t.status = "running";
+      this.avisar(t);
+      await espera(1500);
+      t.status = "done";
+      const p = this.s.proyectos.find((x) => x.id === proyectoId);
+      if (p?.files) delete (p.files as { rapido?: boolean }).rapido;
+      this.avisar(t);
+    })();
+    return { job_id: t.id, credits: this.s.tuercas };
+  }
+
   async cambiarCreacion(proyectoId: string, instruccion: string) {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
     if (!p?.files?.formato || p.files.formato === "flujo") throw new ErrorApp("Esta creación no admite cambios.");

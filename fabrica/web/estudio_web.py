@@ -81,7 +81,7 @@ Lo que el cliente NO dio (precios, telefonos, fotos de su local) NO es un fallo 
 («Precio a consultar», boton de contacto, imagenes ilustrativas): no lo pidas inventado. Como mucho 12 problemas,
 los mas importantes primero. No inventes: si no se ve en la captura, no lo pongas."""
 
-_DE_JUEGO = {"listar", "leer", "escribir", "anadir", "editar", "dibujar", "variar", "retocar", "mirar", "criticar", "hito", "terminar"}
+_DE_JUEGO = {"listar", "leer", "escribir", "anadir", "editar", "dibujar", "encargar_arte", "variar", "retocar", "mirar", "criticar", "hito", "terminar"}
 
 
 def _herramientas_web() -> list[dict]:

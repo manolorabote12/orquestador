@@ -17,6 +17,9 @@ import generos
 
 
 def violencia(diseno: dict) -> str:
+	## Juego libre: lo declara el estudio que lo hizo (ficha.violencia).
+	if diseno.get("violencia") in ("no", "fantasia"):
+		return diseno["violencia"]
 	g = diseno.get("genero", "plataformas")
 	if g in ("puzle", "carreras", "volador"):
 		return "no"
@@ -225,4 +228,6 @@ def paquete_para(estudio: str, diseno: dict) -> str:
 
 
 def resumen_genero(diseno: dict) -> str:
+	if diseno.get("libre"):
+		return str((diseno.get("ficha") or {}).get("genero") or "Juego")
 	return generos.de(diseno)["etiqueta"]

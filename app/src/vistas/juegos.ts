@@ -307,6 +307,33 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
   // ------------------------------------------------------------------ centro de lanzamiento
 
   /** De «recién fabricado» a «en producción»: qué paso toca ahora (con su botón) y todos los demás. */
+  function seccionCompletar(p: Proyecto, alEncargo: (jobId: string) => void): HTMLElement {
+    const sec = h("section", { class: "sheet lanzamiento" });
+    const boton = h("button", { class: "btn btn-brass", type: "button", style: "width:100%" }, "Hacer el juego completo") as HTMLButtonElement;
+    const ayuda = h("p", { class: "muted small" }, "Parto de esta prueba (no empiezo de cero): más niveles y contenido, todo el arte, música, anuncios entre niveles, críticas y pruebas con el bot, y el APK listo para Google Play. Tarda alrededor de una hora; puedes ir jugándolo mientras.");
+    void app.api.precios().then((pr) => {
+      const c = pr.game_completar ?? 150;
+      boton.replaceChildren(`Hacer el juego completo · ${c} tuercas`);
+      boton.disabled = app.tuercas < c;
+      if (app.tuercas < c) ayuda.append(` Te faltan ${c - app.tuercas} tuercas.`);
+    }).catch(() => undefined);
+    boton.addEventListener("click", async () => {
+      boton.disabled = true;
+      try {
+        const r = await app.api.completarJuego(p.id);
+        app.ponerTuercas(r.credits);
+        sec.replaceChildren(h("p", {}, "¡En marcha! Lo verás crecer en esta ficha y te aviso cuando esté."));
+        alEncargo(r.job_id);
+      } catch (e) {
+        boton.disabled = false;
+        aviso(mensajeError(e, "No se pudo encargar el juego completo."));
+      }
+    });
+    sec.append(h("div", { class: "sheet-head" }, h("h2", {}, "Esto es una prueba rápida"), h("span", { class: "tag" }, "Paso 1")),
+      h("p", {}, "Si te gusta, el siguiente paso es el juego completo: el que se publica, lleva anuncios y se promociona."), ayuda, boton);
+    return sec;
+  }
+
   function seccionLanzamiento(p: Proyecto, hacer: (a: AccionPaso) => void): HTMLElement {
     const sec = h("section", { class: "sheet lanzamiento" });
     let jugado = false;
@@ -2156,7 +2183,9 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     });
     // Hasta estar en la prueba cerrada manda el camino a Google Play; después, el asesor (crecer).
     const enCerrada = Boolean(p.play?.estado && p.play.estado !== "primer_aab" && p.play.pista && p.play.pista !== "internal");
-    raiz.replaceChildren(volver, cabecera, huellaSeccion, camino, ...(enCerrada ? [asesor] : []), barra, ...Object.values(paneles));
+    // 8 dic: una prueba rápida no se publica tal cual; el primer paso del camino es hacerla completa (desde la propia prueba).
+    const completar = (p.files as { rapido?: boolean } | null)?.rapido ? seccionCompletar(p, (jobId) => seguir(jobId, "Tu juego completo está listo")) : null;
+    raiz.replaceChildren(volver, cabecera, huellaSeccion, ...(completar ? [completar] : []), camino, ...(enCerrada ? [asesor] : []), barra, ...Object.values(paneles));
     window.scrollTo({ top: 0 });
 
     function bloquear(si: boolean) {

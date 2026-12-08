@@ -59,9 +59,11 @@ def grabar(proyecto: Path, carpeta: Path, segundos: float = 30.0) -> tuple[Path,
 	for f in (avi, ev):
 		if f.exists():
 			f.unlink()
+	## Juego libre (8 dic): no hay bot de genero; juega su propio bot (res://libre/bot.gd) a velocidad normal.
+	escena = ["res://qa/libre.tscn", "--", "--modo=clip", f"--segundos={largo}", f"--events={ev}"] if diseno.get("libre") else [
+		"res://qa/clip.tscn", "--", "--raw", "--skip=0", f"--seconds={largo}", f"--events={ev}"]
 	r = cadena.godot(proyecto, "--resolution", "720x1280", "--rendering-driver", "opengl3", "--write-movie", str(avi),
-		"--fixed-fps", "30", "--quit-after", str(int((largo + 8.0) * 30)), "res://qa/clip.tscn", "--", "--raw", "--skip=0",
-		f"--seconds={largo}", f"--events={ev}", timeout=400, display=True)
+		"--fixed-fps", "30", "--quit-after", str(int((largo + 8.0) * 30)), *escena, timeout=400, display=True)
 	if not avi.exists() or avi.stat().st_size < 10000 or "SCRIPT ERROR" in r.stdout + r.stderr:
 		raise ErrorMontaje("Godot no grabo la partida: " + (r.stdout + r.stderr)[-800:])
 	datos = json.loads(ev.read_text(encoding="utf-8")) if ev.exists() else {"seconds": largo, "moments": []}
