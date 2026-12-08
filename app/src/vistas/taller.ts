@@ -20,7 +20,8 @@ import { FORMATOS, cabeceraFormato, compositorCreacion, explicarFallo, selectorF
 import type { Formato } from "../api";
 
 /** Juego a medida (estudio, sin plantilla): precio orientativo; el de verdad lo pone el servidor (pricing.game_libre). */
-const PRECIO_LIBRE = PRECIO_A_MEDIDA;
+// Juego a medida (8 dic): «prueba rápida» (barata, para verlo antes) o «juego completo». Precios del servidor.
+const PRECIO_RAPIDO = 120;
 
 // Dos engranajes de latón engranados (el pequeño gira al revés y más deprisa).
 const DIENTES = (n: number, r: number) => Array.from({ length: n }, (_, i) =>
@@ -465,8 +466,33 @@ export function vistaTaller(app: App): VistaHecha {
   // Dos formas de crear: a medida (el estudio lo hace desde cero con tu entrevista, sin plantilla) o rápido
   // (la fábrica de siempre, con géneros y plantillas probadas).
   let libre = true;
+  let rapidoLibre = true;
+  const precios = { rapido: PRECIO_RAPIDO, completo: PRECIO_A_MEDIDA };
+  const precioLibre = () => (rapidoLibre ? precios.rapido : precios.completo);
+  const nivelRapido = h("button", { class: "chip", type: "button", "aria-pressed": "true" }, `Prueba rápida · ${precios.rapido}`) as HTMLButtonElement;
+  const nivelCompleto = h("button", { class: "chip", type: "button", "aria-pressed": "false" }, `Juego completo · ${precios.completo}`) as HTMLButtonElement;
+  const nivelAyuda = h("p", { class: "muted small" }, "Un primer juego hecho desde cero para ti, sin plantillas, en unos 20 minutos. Si te gusta, luego lo hacemos completo.");
+  function ponerNivel(r: boolean): void {
+    rapidoLibre = r;
+    nivelRapido.setAttribute("aria-pressed", String(r));
+    nivelCompleto.setAttribute("aria-pressed", String(!r));
+    nivelAyuda.textContent = r
+      ? "Un primer juego hecho desde cero para ti, sin plantillas, en unos 20 minutos. Si te gusta, luego lo hacemos completo."
+      : "El juego entero: más arte, música propia, varias rondas del crítico, pruebas con bots y APK para Google Play. Tarda alrededor de una hora.";
+    if (libre) ponerModo(true);
+  }
+  nivelRapido.addEventListener("click", () => ponerNivel(true));
+  nivelCompleto.addEventListener("click", () => ponerNivel(false));
+  void app.api.precios().then((pr) => {
+    if (pr.game_rapido !== undefined) precios.rapido = pr.game_rapido;
+    if (pr.game_libre !== undefined) precios.completo = pr.game_libre;
+    nivelRapido.textContent = `Prueba rápida · ${precios.rapido}`;
+    nivelCompleto.textContent = `Juego completo · ${precios.completo}`;
+    if (libre) ponerModo(true);
+  }).catch(() => undefined);
   const entrevista = crearEntrevista();
   const cajaEntrevista = h("div", { class: "entrevista-caja" },
+    h("div", { class: "chips modos", role: "group", "aria-label": "Prueba rápida o juego completo" }, nivelRapido, nivelCompleto), nivelAyuda,
     h("h3", { class: "composer-sub" }, "Cuéntame tu juego"),
     h("p", { class: "muted small" }, "Con tus respuestas escribo la biblia del juego. Lo pinto, lo programo y lo pruebo desde cero: verás cómo se monta y podrás jugarlo antes de que termine."),
     entrevista.el);
@@ -496,9 +522,9 @@ export function vistaTaller(app: App): VistaHecha {
     modoRapido.setAttribute("aria-pressed", String(!l));
     cajaEntrevista.hidden = !l;
     for (const el of soloRapido) el.hidden = l;
-    precio.lastChild!.textContent = String(l ? PRECIO_LIBRE : app.precio);
-    fabricar.firstChild!.textContent = l ? "Crear a medida" : "Fabricar";
-    const coste = l ? PRECIO_LIBRE : app.precio;
+    precio.lastChild!.textContent = String(l ? precioLibre() : app.precio);
+    fabricar.firstChild!.textContent = l ? (rapidoLibre ? "Crear la prueba" : "Crear el juego completo") : "Fabricar";
+    const coste = l ? precioLibre() : app.precio;
     nota.textContent = app.tuercas >= coste
       ? `Cuesta ${coste} tuercas · tienes ${app.tuercas} · te quedarán ${app.tuercas - coste}. Se cobra al empezar; si la fábrica falla, te las devolvemos.` + (l ? "" : " Probar gratis no cuesta nada.")
       : `Cuesta ${coste} tuercas · tienes ${app.tuercas}: te faltan ${coste - app.tuercas}.` + (l ? "" : " Puedes probar gratis el boceto mientras tanto.");
@@ -520,15 +546,15 @@ export function vistaTaller(app: App): VistaHecha {
   // 29 nov: el regalo de bienvenida (120) llega para el juego rápido pero no para el a medida (150). Si no le
   // alcanza para el a medida y sí para el rápido, el taller abre en rápido: nadie nuevo choca con «te faltan».
   queueMicrotask(() => {
-    const rapido = app.tuercas < PRECIO_LIBRE && app.tuercas >= app.precio;
+    const rapido = app.tuercas < precioLibre() && app.tuercas >= app.precio;
     ponerModo(!rapido);
-    if (rapido) chispa.decir(`Con tus ${app.tuercas} tuercas te da para un juego rápido. Elige un tipo o una idea y lo fabrico. El juego a medida cuesta ${PRECIO_LIBRE}.`, "happy");
+    if (rapido) chispa.decir(`Con tus ${app.tuercas} tuercas te da para un juego rápido. Elige un tipo o una idea y lo fabrico. El juego a medida cuesta ${precioLibre()}.`, "happy");
   });
 
   function actualizar() {
     const n = idea.value.trim().length;
     cuenta.textContent = `${idea.value.length}/600`;
-    const falta = (libre ? PRECIO_LIBRE : app.precio) - app.tuercas;
+    const falta = (libre ? precioLibre() : app.precio) - app.tuercas;
     const sinContestar = libre ? entrevista.falta() : null;
     fabricar.disabled = n < 15 || falta > 0 || sinContestar !== null;
     verPrevia.disabled = n < 15 || dejarPrevia !== null;
@@ -671,7 +697,7 @@ export function vistaTaller(app: App): VistaHecha {
     try {
       void prepararAvisos();
       const r = libre
-        ? await app.api.encargarLibre(idea.value.trim(), entrevista.valores())
+        ? await app.api.encargarLibre(idea.value.trim(), entrevista.valores(), rapidoLibre)
         : await app.api.encargar(previa && previaId ? previa.texto : ideaMarcada(), previaId);
       quitarPrevia();
       aMedida.checked = false;

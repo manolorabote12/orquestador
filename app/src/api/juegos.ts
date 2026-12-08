@@ -289,7 +289,8 @@ export interface ApiJuegos {
   /** Encarga el juego; con previaId se fabrica el diseño de esa vista previa (el que el jugador aprobó). */
   encargar(idea: string, previaId?: string): Promise<{ job_id: string; credits: number }>;
   /** Juego a medida (sin plantilla): el estudio lo crea desde la idea y la entrevista, contando cada paso. */
-  encargarLibre(idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
+  /** rapido: la prueba rápida (barata, sin APK) en vez del juego completo. */
+  encargarLibre(idea: string, entrevista: Record<string, string>, rapido?: boolean): Promise<{ job_id: string; credits: number }>;
   /** Una web, una app o una automatización a medida (el estudio la crea, la prueba y la entrega). */
   encargarCreacion(formato: Formato, idea: string, entrevista: Record<string, string>): Promise<{ job_id: string; credits: number }>;
   /** La última marca que hice con el kit de marca (para que lo demás salga con ella), o null. */
@@ -361,8 +362,8 @@ export function supaJuegos(con: Conexion): ApiJuegos {
       return data as { job_id: string; credits: number };
     },
 
-    async encargarLibre(idea: string, entrevista: Record<string, string>) {
-      const { data, error } = await con.sb.functions.invoke("create-game", { body: { idea, modo: "libre", entrevista } });
+    async encargarLibre(idea: string, entrevista: Record<string, string>, rapido = false) {
+      const { data, error } = await con.sb.functions.invoke("create-game", { body: { idea, modo: "libre", entrevista, rapido } });
       if (error) {
         let msg = "No se pudo encargar el juego.";
         if (error instanceof FunctionsHttpError) {

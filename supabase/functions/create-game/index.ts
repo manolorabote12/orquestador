@@ -93,7 +93,8 @@ Deno.serve(async (req) => {
   const { data, error } = previa
     ? await adminClient().rpc("queue_preview", { p_user: user.id, p_idea: idea })
     : libre
-      ? await adminClient().rpc("queue_libre", { p_user: user.id, p_idea: idea, p_entrevista: entrevista })
+      // Prueba rápida (8 dic): el mismo juego a medida pero construido barato, para verlo antes del completo.
+      ? await adminClient().rpc(body.rapido === true ? "queue_juego_rapido" : "queue_libre", { p_user: user.id, p_idea: idea, p_entrevista: entrevista })
       : await adminClient().rpc("queue_game", { p_user: user.id, p_idea: idea, ...(previaId ? { p_preview: previaId } : {}) });
   if (error) {
     const code = Object.keys(ERRORS).find((k) => error.message.includes(k));
