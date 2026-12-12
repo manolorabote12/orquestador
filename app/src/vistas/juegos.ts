@@ -312,7 +312,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     const boton = h("button", { class: "btn btn-brass", type: "button", style: "width:100%" }, "Hacer el juego completo") as HTMLButtonElement;
     const ayuda = h("p", { class: "muted small" }, "Parto de esta prueba (no empiezo de cero): más niveles y contenido, todo el arte, música, anuncios entre niveles, críticas y pruebas con el bot, y el APK listo para Google Play. Tarda alrededor de una hora; puedes ir jugándolo mientras.");
     void app.api.precios().then((pr) => {
-      const c = pr.game_completar ?? 150;
+      const c = pr.game_completar ?? 630;
       boton.replaceChildren(`Hacer el juego completo · ${c} tuercas`);
       boton.disabled = app.tuercas < c;
       if (app.tuercas < c) ayuda.append(` Te faltan ${c - app.tuercas} tuercas.`);

@@ -896,7 +896,7 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		completar = bool(cambio_libre) and bool(detalle.get("completar"))
 		rapido = (bool(detalle.get("rapido")) or bool(cambio_libre)) and not pro and not completar
 		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_RAPIDO_USD") or "0.8") if rapido
-			else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "6"))
+			else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "3"))
 		if cambio_libre and not completar:
 			tope = float(os.environ.get("ORQ_TOPE_CAMBIO_LIBRE_USD") or "0.6")
 		estudio = agente.Estudio(proyecto, idea, titulo, tope, huellas, tmp / "estudio", entrevista=entrevista, subir=subir,
