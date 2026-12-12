@@ -1137,7 +1137,7 @@ class Estudio:
 			elif paso == "mono":
 				out = self._godot("res://qa/libre.tscn", "--", "--modo=mono", "--segundos=45", timeout=180)
 			else:
-				out = self._godot("res://qa/libre.tscn", "--", "--modo=bot", timeout=300)
+				out = self._godot("res://qa/libre.tscn", "--", "--modo=bot", "--segundos=100", timeout=300)
 			err = self._errores(out)
 			if err:
 				self.errores_vistos.extend(f"[{paso}] {e}" for e in err[:6])
@@ -1152,6 +1152,9 @@ class Estudio:
 			if paso == "compilar" and not any(m.startswith("[LIBRE_COMPILA]") for m in marcas):
 				ok = False
 			resumen[paso] = ok
+			## 12 dic: el primer boceto sale nada mas recorrerse entero, sin esperar al mono ni al bot (minutos).
+			if paso == "recorrer" and ok and self.bocetos == 0 and resumen.get("compilar", True):
+				self._sacar_boceto()
 			if paso == "bot":
 				self.fallos_bot = 0 if ok else self.fallos_bot + 1
 				jugo = next((l for l in marcas if l.startswith("[LIBRE_JUGO]")), "")

@@ -316,7 +316,17 @@ class LibreRunner extends Node:
 		var t0: int = Time.get_ticks_msec()
 		_midiendo = true
 		_medir_jugo()
+		## 12 dic: un bot de 3-4 minutos retrasaba cada prueba (y la primera version jugable). Tope de tiempo real.
+		var limite: float = float(cfg["segundos"])
+		get_tree().create_timer(limite, true, false, true).timeout.connect(func() -> void:
+			if _midiendo:
+				_midiendo = false
+				print("[LIBRE_BOT] ", JSON.stringify({"ok": false, "detalle": "el bot tarda mas de %d s en pasarselo: acelera la partida del bot (Engine.time_scale alto, menos enemigos o tramos mas cortos solo para el bot) o limita las cifras que crecen sin parar" % int(limite)}))
+				print("[LIBRE_JUGO] ", JSON.stringify(_jugo))
+				get_tree().quit())
 		var r: Variant = await bot.call("jugar", get_tree())
+		if not _midiendo:
+			return
 		_midiendo = false
 		var d: Dictionary = r if r is Dictionary else {"ok": false, "detalle": "jugar() no devolvio un diccionario"}
 		d["segundos"] = round(float(Time.get_ticks_msec() - t0) / 100.0) / 10.0
