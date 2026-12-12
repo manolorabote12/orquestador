@@ -215,6 +215,9 @@ Calidad que se espera (lo minimo para publicar):
   (Juice.shake, Juice.flash, Juice.hitstop, Juice.burst/sparkle/muerte, Juice.squash al saltar o caer); particulas en
   disparos, explosiones y recogidas; tweens al aparecer y numeros que saltan. El bot mide animados, movimiento, efectos,
   particulas, sonidos y musica: si falta algo, terminar te lo dira.
+- CIFRAS CON TOPE (12 dic: dos pruebas acabaron con 27.468 y 263 millones de robots, la partida no terminaba y el bot
+  tardaba minutos): todo lo que suma o multiplica (ejercito, monedas, dano, puntos) tiene un maximo de diseno que se
+  ve en pantalla y el equilibrio se prueba con el bot: cada tramo o nivel se gana o se pierde en menos de un minuto.
 - Anuncios solo donde no molesten: Ads.show_interstitial("level_end") al acabar un nivel (ya respeta tiempos).
 
 Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
