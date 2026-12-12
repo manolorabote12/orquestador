@@ -622,8 +622,9 @@ class Estudio:
 		for i, l in enumerate(lineas):
 			if "SCRIPT ERROR" in l or "Parse Error" in l or l.startswith("ERROR:") or "[LIBRE_ERR]" in l:
 				det = " ".join(x.strip() for x in lineas[i:i + 3])
-				## Ruido del servidor (sin tarjeta de sonido ni de video), no del juego.
-				if any(k in det.lower() for k in ("leaked", "objectdb", "alsa", "pulseaudio", "audio driver", "audio_driver", "dummy audio", "vulkan", "glx", "xrandr")):
+				## Ruido del servidor (sin tarjeta de sonido ni de video), no del juego. 12 dic: «resources still in use at
+				## exit» (recursos vivos al cerrar Godot) no afecta al jugador y costaba turnos y al experto en cada juego.
+				if any(k in det.lower() for k in ("leaked", "objectdb", "still in use at exit", "alsa", "pulseaudio", "audio driver", "audio_driver", "dummy audio", "vulkan", "glx", "xrandr")):
 					continue
 				if det not in err:
 					err.append(det[:300])
