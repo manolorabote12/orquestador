@@ -914,6 +914,17 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		parcial = not inf.get("ok") and rapido and not cambio_libre and estudio.bocetos > 0
 		if not inf.get("ok") and not parcial:
 			raise cadena.ErrorCadena("El estudio no pudo terminar el juego" + (f": {inf['error']}" if inf.get("error") else " (no pasó las pruebas)"))
+		if parcial and not inf.get("titulo"):
+			## Sin terminar() no hay titulo: uno corto con el modelo barato (fraccion de centimo) en vez de «Mi juego».
+			try:
+				r = agente._llamar_texto("Pon un titulo corto y comercial (2 a 4 palabras, en espanol) a este juego. "
+					"Responde solo con el titulo, sin comillas.", f"{idea}\n{json.dumps(entrevista, ensure_ascii=False)[:800]}",
+					estudio.gasto, agente.MODELO_BARATO, 40)
+				t = "".join(b.get("text", "") for b in r.get("content", []) if b.get("type") == "text").strip().strip('"«»').splitlines()[0]
+				if 2 <= len(t) <= 40:
+					inf["titulo"] = t
+			except Exception as e:  # noqa: BLE001
+				print(f"[titulo] {e}", flush=True)
 		if parcial:
 			cadena.evento("fin", "aviso", "No me ha dado tiempo a pulirlo entero: te dejo la última versión que funcionaba. "
 				"Al hacerlo completo termino lo que falta.")
