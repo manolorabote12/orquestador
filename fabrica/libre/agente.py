@@ -939,9 +939,10 @@ class Estudio:
 		se paso 7 minutos animando sin escribir una linea). Ahora se encarga en segundo plano como el arte en tanda y llega
 		con el aviso de ARTE LISTO. En la prueba rapida, solo despues de la primera version jugable."""
 		from concurrent.futures import ThreadPoolExecutor
-		if self.rapido and self.bocetos == 0:
-			return ("Todavia no: en la prueba rapida primero va la version jugable (bucle con formas o con el arte pintado y "
-				"probar('recorrer') limpio). Anima despues, si queda presupuesto.")
+		## 12 dic: en la prueba rapida las animaciones eran el 43 % del coste (0,36 $ de 0,84 $): van en el juego completo.
+		if self.rapido:
+			return ("En la prueba rapida no se anima (es lo mas caro): da vida con Juice (squash al moverse, flash, shake), "
+				"tweens y particulas. Las animaciones llegan al hacer el juego completo.")
 		if self._pool is None:
 			self._pool = ThreadPoolExecutor(max_workers=int(os.environ.get("ORQ_ARTE_PARALELO") or "4"), thread_name_prefix="arte")
 		clave = "anim:" + re.sub(r"[^a-z0-9_]", "_", str(id).lower())[:40]
@@ -1036,6 +1037,8 @@ class Estudio:
 	def t_musica(self, id: str, descripcion: str, segundos: float, bpm: int = 110, tonalidad: str = "", bucle: bool = True) -> str:
 		if self.rapido and self.bocetos == 0:
 			return "Todavia no: en la prueba rapida la musica va despues de la primera version jugable."
+		if self.rapido and any(k.startswith("musica:") for k in self._tanda):
+			return "En la prueba rapida basta una pista de musica (la misma para menu y partida); el resto llega con el juego completo."
 		return self._de_fondo("musica:" + re.sub(r"[^a-z0-9_]", "_", str(id).lower())[:30],
 			lambda: self._musica(id, descripcion, segundos, bpm, tonalidad, bucle), f"Musica «{id}» encargada.")
 
