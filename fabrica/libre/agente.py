@@ -855,8 +855,8 @@ class Estudio:
 				_, res = self._tanda[n].result()
 			except Exception as e:  # noqa: BLE001
 				res = f"fallo: {str(e)[:120]}"
-			if n.startswith("anim:"):
-				lineas.append(f"animacion de {n[5:]}: {res}")
+			if ":" in n:
+				lineas.append(f"{n.split(':')[0]} {n.split(':', 1)[1]}: {res}")
 				continue
 			lineas.append(f"{n}: {res}")
 			ruta = self.p / "assets" / "libre" / f"{n}.png"
@@ -1017,7 +1017,29 @@ class Estudio:
 		self._evento("arte", "ok", f"He grabado la voz «{nombre.replace('_', ' ')}»")
 		return f"Guardado res://assets/libre/voces/{nombre}.ogg. Reproducelo con un AudioStreamPlayer (load de esa ruta) cuando salga el texto."
 
+	def _de_fondo(self, clave: str, trabajo, aviso: str) -> str:
+		"""12 dic: musica, sonidos y animaciones tardan minutos en la GPU y bloqueaban al estudio (una prueba rapida se paso
+		7 minutos componiendo sin escribir codigo). Van en segundo plano y llegan con el aviso de ARTE LISTO."""
+		from concurrent.futures import ThreadPoolExecutor
+		if self._pool is None:
+			self._pool = ThreadPoolExecutor(max_workers=int(os.environ.get("ORQ_ARTE_PARALELO") or "4"), thread_name_prefix="arte")
+
+		def hacer() -> tuple[str, str]:
+			return clave, "ok " + str(trabajo())[:600]
+		self._tanda[clave] = self._pool.submit(hacer)
+		return aviso + " Se hace en segundo plano: sigue programando, te aviso cuando este."
+
 	def t_musica(self, id: str, descripcion: str, segundos: float, bpm: int = 110, tonalidad: str = "", bucle: bool = True) -> str:
+		if self.rapido and self.bocetos == 0:
+			return "Todavia no: en la prueba rapida la musica va despues de la primera version jugable."
+		return self._de_fondo("musica:" + re.sub(r"[^a-z0-9_]", "_", str(id).lower())[:30],
+			lambda: self._musica(id, descripcion, segundos, bpm, tonalidad, bucle), f"Musica «{id}» encargada.")
+
+	def t_sonidos(self, efectos: list, estilo: str = "") -> str:
+		return self._de_fondo(f"sonidos:{len(self._tanda)}", lambda: self._sonidos(efectos, estilo),
+			f"{len(efectos or [])} sonidos encargados.")
+
+	def _musica(self, id: str, descripcion: str, segundos: float, bpm: int = 110, tonalidad: str = "", bucle: bool = True) -> str:
 		"""ACE-Step 1.5 XL (el mismo motor que usa el estudio de muestras) para una pista instrumental suelta."""
 		comfy = os.environ.get("ORQ_COMFY", "")
 		flujo = cadena.flujo_musica(comfy)
@@ -1031,7 +1053,7 @@ class Estudio:
 		enc = {"etiquetas": (descripcion[:500] + ", instrumental, no vocals, seamless loop" if bucle else descripcion[:500] + ", instrumental, no vocals")[:600],
 			"segundos": segundos, "bpm": int(bpm) or 110, "tonalidad": musica_ia.tonalidad(tonalidad), "semilla": abs(hash(nombre)) % 90000 + 1000}
 		try:
-			cli = self._cli_gpu()
+			cli = self._cliente_animar()
 			ultimo: list[str] = []
 			a = None
 			for intento in range(2):
@@ -1051,7 +1073,7 @@ class Estudio:
 		self._evento("arte", "ok", f"He compuesto la musica «{nombre.replace('_', ' ')}»")
 		return f"Guardada res://assets/libre/musica/{nombre}.ogg. Cargala con un AudioStreamPlayer en bucle (stream.loop si aplica, o conecta finished a play() otra vez)."
 
-	def t_sonidos(self, efectos: list, estilo: str = "") -> str:
+	def _sonidos(self, efectos: list, estilo: str = "") -> str:
 		"""Efectos de sonido a medida con IA (Stable Audio, el mismo motor que la fabrica de plantillas)."""
 		flujo = cadena.flujo_sfx(os.environ.get("ORQ_COMFY", ""))
 		if not flujo:
@@ -1060,7 +1082,7 @@ class Estudio:
 		from arte import sfx_ia
 		if not isinstance(efectos, list) or not efectos:
 			return "Pasa una lista: [{id, descripcion, segundos}]."
-		cli = self._cli_gpu()
+		cli = self._cliente_animar()
 		wf = json.loads(Path(flujo).read_text(encoding="utf-8"))
 		hechos, fallos = [], []
 		for i, e in enumerate(efectos[:12]):
