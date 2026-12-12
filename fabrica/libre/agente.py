@@ -829,7 +829,7 @@ class Estudio:
 		if self._pool is None:
 			self._pool = ThreadPoolExecutor(max_workers=int(os.environ.get("ORQ_ARTE_PARALELO") or "4"), thread_name_prefix="arte")
 		nuevas = []
-		for pz in piezas[:24]:
+		for pz in piezas[:12 if self.rapido else 24]:
 			if not isinstance(pz, dict) or not pz.get("id") or not pz.get("prompt"):
 				continue
 			nombre = re.sub(r"[^a-z0-9_]", "_", str(pz["id"]).lower())[:40]
@@ -1410,8 +1410,15 @@ class Estudio:
 		textos = "\n\n".join(b["text"] for b in intro if b.get("type") == "text")
 		herramientas = ", ".join(f"{h['name']} ({h.get('description', '')[:90]})" for h in (self.herramientas or HERRAMIENTAS))
 		sistema = PLAN_MAESTRO + "\n\nLas reglas del estudio que seguirá el constructor:\n" + (self.sistema or SISTEMA)[:14000] + "\n\nSus herramientas: " + herramientas
+		## 12 dic: en la prueba rapida el plan con Opus costaba 0,24 $, un tercio del presupuesto entero. Plan corto con
+		## el experto barato y pocas piezas: lo que importa es tenerlo jugable en minutos.
+		if self.rapido:
+			sistema += ("\n\nPRUEBA RAPIDA: plan corto (una pagina). Como mucho 10 piezas de arte (protagonista, 1-2 enemigos, "
+				"fondo, 2-3 objetos, boton, icono y portada); sin animaciones ni musica hasta que haya version jugable; un solo nivel "
+				"o tramo bien hecho en vez de muchos.")
 		try:
-			resp = _llamar_texto(sistema, textos, self.gasto, MODELO_EXPERTO, 7000)
+			resp = _llamar_texto(sistema, textos, self.gasto, MODELO_EXPERTO_BARATO if self.rapido else MODELO_EXPERTO,
+				4000 if self.rapido else 7000)
 		except llm.ErrorIA as e:
 			self.log.append(f"plan maestro sin hacer: {str(e)[:200]}")
 			return ""
