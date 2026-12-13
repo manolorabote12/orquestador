@@ -529,6 +529,8 @@ class Estudio:
 		self._tanda: dict = {}
 		self._avisadas: set = set()
 		self._cerrojo = threading.Lock()
+		self._vistos: set[str] = set()
+		self._avisado_pisar: set[str] = set()
 		## Medidor de jugo (lo que midio el ultimo bot) y prueba rapida (exige menos).
 		self.jugo: dict | None = None
 		self.rechazos_jugo = 0
@@ -653,15 +655,23 @@ class Estudio:
 		if not f.is_file():
 			return "No existe"
 		txt = f.read_text(encoding="utf-8", errors="replace")
+		self._vistos.add(str(f))
 		return txt if len(txt) < 30000 else txt[:30000] + "\n[... cortado]"
 
 	def t_escribir(self, ruta: str, contenido: str) -> str:
 		f = self._ruta(ruta, True)
+		## 13 dic: en un cambio el estudio piso tres archivos que ya existian sin leerlos y tuvo que rehacer media
+		## partida. Sobrescribir algo que ya estaba y no se ha leido: primero un aviso (a la segunda, se escribe).
+		if f.is_file() and str(f) not in self._vistos and str(f) not in self._avisado_pisar and getattr(self, "cambio", ""):
+			self._avisado_pisar.add(str(f))
+			return (f"NO escrito: {ruta} ya existe y no lo has leido. Leelo antes (o usa editar para cambiar solo un trozo); "
+				"si de verdad quieres sustituirlo entero, vuelve a escribirlo.")
 		e = self._revisar(f, contenido)
 		if e:
 			return "NO escrito: " + "; ".join(e)
 		f.parent.mkdir(parents=True, exist_ok=True)
 		f.write_text(contenido, encoding="utf-8")
+		self._vistos.add(str(f))
 		return f"Escrito {ruta} ({len(contenido)} caracteres)" + _avisos(contenido)
 
 	def t_anadir(self, ruta: str, contenido: str) -> str:
