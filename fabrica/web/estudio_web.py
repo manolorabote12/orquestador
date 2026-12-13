@@ -10,6 +10,7 @@ como ../assets/libre/<id>.png). publicar() la deja lista para subir en <carpeta>
 
 import argparse
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -164,6 +165,12 @@ class EstudioWeb(agente.Estudio):
 		self.texto_inicio = "Estoy pensando tu web: para quién es, qué páginas lleva y su estilo"
 		self.registrar_lecciones = False
 		self.formato_tipo = "web"
+		## 13 dic (medido): en una app el experto y el crítico con Opus eran 2,97 $ de 3,43 $ y la mitad de los 39 minutos.
+		## En webs y apps (fuera del plan Pro) los lleva Sonnet: cuestan menos de la mitad y contestan antes; el plan
+		## maestro y la construcción no cambian.
+		if not self.pro and os.environ.get("ORQ_WEB_OPUS", "") != "1":
+			self.modelo_experto = agente.MODELO_EXPERTO_BARATO
+			self.modelo_critico = agente.MODELO_CRITICO_BARATO
 
 	def _importar(self) -> None:
 		pass
