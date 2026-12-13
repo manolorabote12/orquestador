@@ -169,7 +169,57 @@ def inyectar(pck: Path, apk_kit: Path, salida: Path) -> None:
 			## Godot lee de assets/ con el AssetManager: sin comprimir, como los exporta el editor.
 			zi.compress_type = zipfile.ZIP_STORED
 			zout.writestr(zi, contenido)
+	## 13 dic: Godot 4.6 exporta Android con un índice «sparse» (assets/assets.sparsepck) que lista cada archivo con su
+	## tamaño y su md5. Si no se rehace, los archivos del juego que pisan a los del kit (project.binary...) se leen con
+	## el tamaño viejo y el juego arranca roto. Se rehace el índice con TODO lo que queda en assets/.
+	rehacer_indice(salida)
 	print(f"APK sin firmar: {salida} ({salida.stat().st_size // 1048576} MB, {len(nuevos)} archivos del juego)")
+
+
+INDICE = "assets/assets.sparsepck"
+
+
+def indice_sparse(cabecera: bytes, archivos: dict[str, bytes]) -> bytes:
+	"""Índice de un pck «sparse» de Godot 4 (v3): la cabecera de la plantilla y una entrada por archivo (los datos viven
+	sueltos en assets/, así que el desplazamiento va a 0)."""
+	import hashlib
+	import struct
+	cuerpo = bytearray(struct.pack("<I", len(archivos)))
+	for nombre in sorted(archivos):
+		b = nombre.encode("utf-8")
+		relleno = (4 - len(b) % 4) % 4
+		cuerpo += struct.pack("<I", len(b) + relleno) + b + b"\0" * relleno
+		cuerpo += struct.pack("<QQ", 0, len(archivos[nombre])) + hashlib.md5(archivos[nombre]).digest() + struct.pack("<I", 0)
+	return bytes(cabecera) + bytes(cuerpo)
+
+
+def rehacer_indice(apk: Path) -> bool:
+	"""Rehace assets/assets.sparsepck (si la plantilla lo trae) para que liste lo que hay de verdad en assets/."""
+	import struct
+	with zipfile.ZipFile(apk) as z:
+		if INDICE not in z.namelist():
+			return False
+		viejo = z.read(INDICE)
+		ver, _, _, _, banderas, _ = struct.unpack_from("<IIIIIQ", viejo, 4)
+		if viejo[:4] != b"GDPC" or ver < 3 or not banderas & 4:
+			print("aviso: assets.sparsepck con un formato que no conozco; se deja como estaba")
+			return False
+		(dir_off,) = struct.unpack_from("<Q", viejo, 32)
+		archivos = {n[len("assets/"):]: z.read(n) for n in z.namelist()
+			if n.startswith("assets/") and n != INDICE and not n.endswith("/")}
+		nuevo = indice_sparse(viejo[:dir_off], archivos)
+		otros = [(it, z.read(it.filename)) for it in z.infolist() if it.filename != INDICE]
+		info = z.getinfo(INDICE)
+	tmp = apk.with_suffix(".tmp")
+	with zipfile.ZipFile(tmp, "w") as zout:
+		for it, datos in otros:
+			zout.writestr(it, datos)
+		zi = zipfile.ZipInfo(INDICE, date_time=info.date_time)
+		zi.compress_type = zipfile.ZIP_STORED
+		zout.writestr(zi, nuevo)
+	tmp.replace(apk)
+	print(f"índice sparse rehecho: {len(archivos)} archivos")
+	return True
 
 
 def guardar(pid: str, url: str) -> None:
@@ -182,8 +232,11 @@ def guardar(pid: str, url: str) -> None:
 
 
 if __name__ == "__main__":
-	if len(sys.argv) < 4 or sys.argv[1] not in ("preparar", "guardar", "inyectar"):
+	if len(sys.argv) < 3 or sys.argv[1] not in ("preparar", "guardar", "inyectar", "indice"):
 		sys.exit(__doc__)
+	if sys.argv[1] == "indice":
+		rehacer_indice(Path(sys.argv[2]))
+		sys.exit(0)
 	if sys.argv[1] == "preparar":
 		preparar(sys.argv[2], Path(sys.argv[3]).resolve())
 	elif sys.argv[1] == "inyectar":
