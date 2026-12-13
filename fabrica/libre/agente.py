@@ -231,7 +231,11 @@ Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
   casi nunca salen identicos aunque el prompt se parezca. Si solo quieres otra variante de algo ya pintado (otra
   pose, otro color del mismo obstaculo, sin cambiar de diseno), usa variar; para algo nuevo de cero, dibujar.
 - Interfaz propia del juego: pinta un boton (horizontal, vacio, sin texto), un boton dorado y un panel con la estetica
-  del juego y usalos con StyleBoxTexture (texture_margin a los lados para no deformar las esquinas). Nada de cajas planas.
+  del juego y montalos SIEMPRE con el kit (13 dic: las criticas repetian «botones que no parecen botones», texto
+  partido, HUD encima del juego): UI.make_skinned_button(texto, load("res://assets/libre/boton.png"), primario) da el
+  boton con su textura, margenes correctos, letra que encoge para que quepa en 3 idiomas, y se hunde, rebota, suena y
+  vibra; UI.skin_panel(panel, load(".../panel.png")) para ventanas; UI.safe_root(...) para no pisar la muesca; y el HUD
+  en una franja propia arriba o abajo que NO tape la zona de juego. Nada de cajas planas ni StyleBox hechos a mano.
 - Personajes completos (de la cabeza a los pies) y sobre fondo liso; apoyalos en el suelo con una sombra eliptica bajo
   los pies, tintalos con la luz del momento (dia/noche) y anade algo delante (hierba, niebla) para que no floten.
 - Fondos con profundidad: capas lejanas que se mueven mas despacio (parallax) y bruma entre ellas. Mapas largos y con

@@ -133,6 +133,67 @@ func make_button(text: String, primary: bool = false, icon_kind: String = "") ->
 	return b
 
 
+## 13 dic: botones y paneles con la textura pintada del juego, sin errores de nueve partes (las criticas de los
+## juegos a medida repetian «botones que no parecen botones», texto partido, margenes que desbordan). Los margenes se
+## sacan del tamano de la textura y del alto del boton; al pulsar se oscurece, al pasar se aclara; la letra se encoge
+## hasta que el texto cabe (espanol, ingles o portugues).
+func skin_button(b: Button, tex: Texture2D, alto: float = 110.0) -> Button:
+	if tex == null:
+		return b
+	var esc: float = alto / maxf(1.0, float(tex.get_height()))
+	var m: float = minf(float(tex.get_width()), float(tex.get_height())) * 0.28
+	for estado: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+		var sb: StyleBoxTexture = StyleBoxTexture.new()
+		sb.texture = tex
+		sb.texture_margin_left = m
+		sb.texture_margin_right = m
+		sb.texture_margin_top = m
+		sb.texture_margin_bottom = m
+		sb.content_margin_left = m * esc + 14.0
+		sb.content_margin_right = m * esc + 14.0
+		sb.content_margin_top = 8.0
+		sb.content_margin_bottom = 8.0
+		sb.modulate_color = {"hover": Color(1.08, 1.08, 1.08), "pressed": Color(0.82, 0.82, 0.82),
+			"disabled": Color(0.6, 0.6, 0.6, 0.7), "focus": Color(1, 1, 1, 0)}.get(estado, Color.WHITE)
+		if estado == "focus":
+			sb.draw_center = false
+		b.add_theme_stylebox_override(estado, sb)
+	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, alto)
+	var base: int = b.get_theme_font_size("font_size")
+	b.resized.connect(func() -> void:
+		var f: Font = b.get_theme_font("font")
+		var hueco: float = b.size.x - (m * esc + 14.0) * 2.0
+		var t: int = base
+		while t > 18 and f.get_string_size(b.text.strip_edges(), HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > hueco:
+			t -= 2
+		b.add_theme_font_size_override("font_size", t))
+	return b
+
+
+## Boton con la textura del juego y todo el feeling del kit (hundirse, rebotar, sonar, vibrar).
+func make_skinned_button(text: String, tex: Texture2D, primary: bool = false, alto: float = 110.0) -> Button:
+	return skin_button(make_button(text, primary), tex, alto)
+
+
+## Panel con la textura pintada del juego: margenes a partir de la propia textura (sin desbordes).
+func skin_panel(c: Control, tex: Texture2D, relleno: float = 28.0) -> Control:
+	if tex == null:
+		return c
+	var sb: StyleBoxTexture = StyleBoxTexture.new()
+	sb.texture = tex
+	var m: float = minf(float(tex.get_width()), float(tex.get_height())) * 0.22
+	sb.texture_margin_left = m
+	sb.texture_margin_right = m
+	sb.texture_margin_top = m
+	sb.texture_margin_bottom = m
+	sb.content_margin_left = relleno
+	sb.content_margin_right = relleno
+	sb.content_margin_top = relleno
+	sb.content_margin_bottom = relleno
+	c.add_theme_stylebox_override("panel", sb)
+	return c
+
+
 ## Brillo arriba del boton (13 nov: «botones planos, interfaz sosa» en casi todas las criticas). Solo con
 ## esquinas redondeadas: el pixel art se queda con su boton plano.
 func _add_shine(b: Button) -> void:
