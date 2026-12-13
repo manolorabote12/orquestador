@@ -130,8 +130,10 @@ jobs:
           tags: |
             ${{ steps.nombre.outputs.tag }}
             ${{ steps.huella.outputs.imagen }}
-          cache-from: type=gha,scope=${{ matrix.nombre }}
-          cache-to: type=gha,mode=min,scope=${{ matrix.nombre }}
+          ## 13 dic: una capa de la caché de orq-fabrica tardaba más de 10 minutos en bajar y su enlace caducaba a mitad
+          ## (403 «Signature not valid»): dos despliegues seguidos fallaron. Caché nueva («-v2»); la vieja caduca sola.
+          cache-from: type=gha,scope=${{ matrix.nombre }}-v2
+          cache-to: type=gha,mode=min,scope=${{ matrix.nombre }}-v2
 
   runpod:
     needs: imagenes
