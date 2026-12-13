@@ -28,6 +28,7 @@ PRECIOS = {
 PRECIO_DESCONOCIDO = (5.0, 25.0)
 ## Modelos que rechazan tool_choice forzado (se descubren solos al primer error 400).
 SIN_FORZAR: set[str] = set()
+CORTES: list[dict] = []
 
 
 ## Leer de la caché cuesta 0,05x en Opus y Sonnet 5.5 (0,1x en los demás). Haiku 5.5 cobra 5 veces más si la
@@ -91,7 +92,9 @@ class Gasto:
 			"usd_partes": self._partes(),
 			## Las 5 llamadas que mas escribieron (para ver si algo escribe de mas o se repite).
 			"mas_salida": [{k: c.get(k) for k in ("nota", "modelo", "entrada", "salida", "usd")}
-				for c in sorted(self.llamadas, key=lambda c: -c["salida"])[:5]]}
+				for c in sorted(self.llamadas, key=lambda c: -c["salida"])[:5]],
+			## 13 dic: respuestas cortadas por el limite (una cancion escribia 8.000-14.000 tokens): que trae cada una.
+			"cortes": CORTES[-6:]}
 
 	def _partes(self) -> dict:
 		r = {"leer_cache": 0.0, "escribir_cache": 0.0, "entrada": 0.0, "salida": 0.0}
@@ -172,6 +175,16 @@ def llamar_herramienta(modelo: str, sistema: str, mensajes: list[dict], herramie
 			raise ErrorIA("La IA ha rechazado la peticion")
 		## Respuesta cortada por el limite: la herramienta llega a medias (12 nov: disenos de ~2.700
 		## tokens contra un limite de 3.000). Se repite con el doble de espacio.
+		if resp.get("stop_reason") == "max_tokens":
+			bloques = resp.get("content", []) or []
+			muestra = ""
+			for b in bloques:
+				if b.get("type") == "text":
+					muestra = "texto: " + str(b.get("text", ""))[-300:]
+				elif b.get("type") == "tool_use":
+					muestra = "herramienta: " + json.dumps(b.get("input", {}), ensure_ascii=False)[-300:]
+			CORTES.append({"nota": nota, "modelo": modelo, "max": cuerpo["max_tokens"], "forzada": cuerpo["tool_choice"]["type"] != "auto",
+				"bloques": [f"{b.get('type')}:{len(json.dumps(b, ensure_ascii=False))}" for b in bloques][:6], "final": muestra})
 		if resp.get("stop_reason") == "max_tokens" and cuerpo["max_tokens"] < 32000 and intento < reintentos - 1:
 			cuerpo["max_tokens"] = min(32000, cuerpo["max_tokens"] * 2)
 			datos = json.dumps(cuerpo).encode("utf-8")

@@ -2077,6 +2077,7 @@ def desglose_gastos(t0: float) -> dict:
 
 def atender(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> None:
 	llm.CRITICAS.clear()
+	llm.CORTES.clear()
 	llm.TODOS.clear()
 	llm.SIN_SALDO["ahora"] = False
 	llm.VIVO["oir"] = None
