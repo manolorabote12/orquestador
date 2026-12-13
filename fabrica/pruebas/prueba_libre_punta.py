@@ -107,7 +107,16 @@ def medidor_de_jugo() -> None:
 		comprobar("terminar rechaza un juego sin vida y dice que falta", "sin vida" in r1 and "animar" in r1 and "sin vida" in r2)
 		e.jugo = vivo
 		comprobar("con vida, el medidor ya no frena terminar", "sin vida" not in e.t_terminar("r", {"metafora": "x"}))
-	comprobar("sonidos esta entre las herramientas", any(h["name"] == "sonidos" for h in agente.HERRAMIENTAS))
+	with tempfile.TemporaryDirectory() as t:
+		p = Path(t) / "juego"
+		agente.preparar(p, "Mi juego", "x")
+		e = agente.Estudio(p, "x", "Mi juego", 0.0, [], Path(t) / "estudio")
+		e.max_turnos = 0
+		e.ultimo_todo = {k: True for k in e.pruebas_necesarias}
+		e.t_probar = lambda que: e.ultimo_todo
+		e.cambio = "un cambio"
+		comprobar("sin presupuesto y con todo limpio, el cambio se entrega igual", e.ejecutar().get("ok") is True)
+		comprobar("sonidos esta entre las herramientas", any(h["name"] == "sonidos" for h in agente.HERRAMIENTAS))
 
 
 def publicar_y_promocionar() -> None:

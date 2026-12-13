@@ -1204,7 +1204,11 @@ class Estudio:
 		## no salia hasta el primer «todo» limpio, ya con el juego casi hecho).
 		if resumen.get("recorrer") and resumen.get("compilar", True) and (self.bocetos == 0 or (que == "todo" and all(resumen.values()))):
 			self._sacar_boceto()
-		partes.insert(0, {"type": "text", "text": f"Gastado: {self.usd()} $ de {self.tope} $."})
+		aviso_tope = ""
+		if self.usd() > 0.8 * self.tope:
+			aviso_tope = (" QUEDA POCO PRESUPUESTO: si este «todo» ha salido limpio, llama a terminar YA (lo que no se entrega se "
+				"pierde); si no, arregla solo lo imprescindible.")
+		partes.insert(0, {"type": "text", "text": f"Gastado: {self.usd()} $ de {self.tope} $.{aviso_tope}"})
 		if self.fallos_bot >= 2:
 			partes.append({"type": "text", "text": self._llamar_experto("el bot ha fallado dos veces seguidas")})
 			self.fallos_bot = 0
@@ -1533,6 +1537,20 @@ class Estudio:
 				self._compactar(mensajes)
 			if self.fin:
 				break
+		## 13 dic: un cambio con todas las pruebas limpias se perdia por acabarse el presupuesto antes de llamar a terminar.
+		## Cierre sin IA: se espera a lo encargado, se repite probar('todo') (solo CPU) y, si sale limpio, se entrega.
+		if not self.fin and self.ultimo_todo and not self.error:
+			try:
+				self._esperar_arte(240)
+				self.t_probar("todo")
+				sin_vida = bool(self.jugo) and not getattr(self, "cambio", "") and bool(faltas_jugo(self.jugo, self.rapido))
+				if all(self.ultimo_todo.get(k) for k in self.pruebas_necesarias) and not sin_vida:
+					self.fin = {"resumen": "Entregado al acabarse el presupuesto, con todas las pruebas limpias.", "huella": None,
+						"auto": True}
+					self.log.append("cierre automatico con pruebas limpias")
+					self._evento("diseno", "ok", "Se acabó el presupuesto con todo funcionando: lo entrego así.")
+			except Exception as e:  # noqa: BLE001
+				self.log.append(f"cierre automatico fallido: {str(e)[:200]}")
 		if self._pool is not None:
 			self._pool.shutdown(wait=bool(self.fin), cancel_futures=True)
 		informe = {"ok": bool(self.fin), "titulo": (self.fin or {}).get("titulo") or self.titulo, "idea": self.idea, "usd": self.usd(), "usd_ia": self.gasto.usd,
