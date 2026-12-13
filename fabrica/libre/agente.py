@@ -938,22 +938,18 @@ class Estudio:
 		"""8 dic: animar tarda varios minutos por personaje (Wan en la GPU) y bloqueaba al estudio entero (la prueba rapida
 		se paso 7 minutos animando sin escribir una linea). Ahora se encarga en segundo plano como el arte en tanda y llega
 		con el aviso de ARTE LISTO. En la prueba rapida, solo despues de la primera version jugable."""
-		from concurrent.futures import ThreadPoolExecutor
 		## 12 dic: en la prueba rapida las animaciones eran el 43 % del coste (0,36 $ de 0,84 $): van en el juego completo.
 		if self.rapido:
 			return ("En la prueba rapida no se anima (es lo mas caro): da vida con Juice (squash al moverse, flash, shake), "
 				"tweens y particulas. Las animaciones llegan al hacer el juego completo.")
-		if self._pool is None:
-			self._pool = ThreadPoolExecutor(max_workers=int(os.environ.get("ORQ_ARTE_PARALELO") or "4"), thread_name_prefix="arte")
 		clave = "anim:" + re.sub(r"[^a-z0-9_]", "_", str(id).lower())[:40]
 
-		def hacer() -> tuple[str, str]:
+		def hacer() -> str:
 			r = self._animar(id, imagen, descripcion, anims)
 			textos = [b.get("text", "") for b in (r if isinstance(r, list) else []) if b.get("type") == "text"]
-			return clave, "ok " + " ".join(textos)[:600] if textos else str(r)[:600]
-		self._tanda[clave] = self._pool.submit(hacer)
-		return (f"Animacion de {id} encargada: se hace en segundo plano (unos minutos). Sigue programando; te aviso con las "
-			"rutas de las hojas cuando este. Mientras, usa la imagen fija y deja preparado el AnimatedSprite2D.")
+			return " ".join(textos)[:600] if textos else str(r)[:600]
+		return self._de_fondo(clave, hacer, f"Animacion de {id} encargada (unos minutos): mientras, usa la imagen fija y deja "
+			"preparado el AnimatedSprite2D; te aviso con las rutas de las hojas.")
 
 	def _animar(self, id: str, imagen: str, descripcion: str, anims: list) -> list:
 		"""Wan 2.2 sobre la pieza ya pintada. Hojas en paleta de 256 colores (5 veces menos peso, igual a la vista)."""
@@ -1029,6 +1025,17 @@ class Estudio:
 		if self._pool is None:
 			self._pool = ThreadPoolExecutor(max_workers=int(os.environ.get("ORQ_ARTE_PARALELO") or "4"), thread_name_prefix="arte")
 
+		## 13 dic: en un cambio se encargaron 3 veces los mismos sonidos y 2 la misma animacion (GPU tirada). Una vez basta.
+		previo = self._tanda.get(clave)
+		if previo is not None:
+			if not previo.done():
+				return "Ya esta encargado y en marcha: no lo pidas otra vez, te aviso cuando llegue."
+			try:
+				return "Ya esta hecho: " + str(previo.result()[1])[:400] + ". No lo repitas salvo que quieras cambiarlo (entonces usa otro id)."
+			except Exception as e:  # noqa: BLE001
+				self._tanda.pop(clave, None)
+				return f"El encargo anterior fallo ({str(e)[:120]}); vuelve a pedirlo."
+
 		def hacer() -> tuple[str, str]:
 			return clave, "ok " + str(trabajo())[:600]
 		self._tanda[clave] = self._pool.submit(hacer)
@@ -1043,7 +1050,8 @@ class Estudio:
 			lambda: self._musica(id, descripcion, segundos, bpm, tonalidad, bucle), f"Musica «{id}» encargada.")
 
 	def t_sonidos(self, efectos: list, estilo: str = "") -> str:
-		return self._de_fondo(f"sonidos:{len(self._tanda)}", lambda: self._sonidos(efectos, estilo),
+		ids = sorted(re.sub(r"[^a-z0-9_]", "_", str(e.get("id", "")).lower())[:30] for e in (efectos or []) if isinstance(e, dict))
+		return self._de_fondo("sonidos:" + ",".join(ids)[:200], lambda: self._sonidos(efectos, estilo),
 			f"{len(efectos or [])} sonidos encargados.")
 
 	def _musica(self, id: str, descripcion: str, segundos: float, bpm: int = 110, tonalidad: str = "", bucle: bool = True) -> str:
