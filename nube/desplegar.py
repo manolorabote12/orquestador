@@ -319,14 +319,17 @@ def desplegar(imagen_fabrica: str, imagen_gpu: str, modelos: bool = False, motor
 	tpl_gpu, estado = asegurar("/templates", nombre_plantilla("orq-imagenes", imagen_gpu), {**base_tpl, "imageName": imagen_gpu,
 		"containerDiskInGb": 30, "category": "NVIDIA", "env": entorno(["HF_TOKEN"])})
 	ep_gpu, estado_ep = asegurar("/endpoints", "orq-imagenes", {"templateId": tpl_gpu["id"], "computeType": "GPU",
-		"gpuTypeIds": gpus, "gpuCount": 1, "workersMin": 0, "workersMax": int((os.environ.get("ORQ_GPU_MAX") or "1")),
-		## Una sola GPU: la fabrica pide las imagenes de una en una, y con mas maquinas RunPod arrancaba
+		"gpuTypeIds": gpus, "gpuCount": 1, "workersMin": 0, "workersMax": int((os.environ.get("ORQ_GPU_MAX") or "3")),
+		## 13 dic: 3 GPU como mucho. Con una sola, un cómic, un vídeo y un cuento a la vez esperaban en fila (~4 min por
+		## imagen, un vídeo de 1-2 min tardaba más de 40). Solo se enciende otra si un encargo espera más de 20 s
+		## (scalerValue), así que con un solo cliente sigue habiendo una sola máquina.
+		## Antes (una sola GPU): la fabrica pide las imagenes de una en una, y con mas maquinas RunPod arrancaba
 		## (y cobraba) varias a la vez mientras la primera aun cargaba los modelos.
 		## idleTimeout 30 s (ORQ_GPU_IDLE): entre dos imagenes pasan segundos (revision con Claude, post-proceso);
 		## con 10 s la maquina se apagaba entre medias y cada arranque en frio cobraba otra vez la carga de modelos.
 		## 8 dic: 60 s. Con el arte en tanda la GPU va seguida, pero un retoque suelto entre turnos de programar
 		## (20-50 s) ya no paga otra carga en frio de Qwen (~1 min).
-		"idleTimeout": int(os.environ.get("ORQ_GPU_IDLE_IMAGENES") or "60"), "flashboot": True, "scalerType": "QUEUE_DELAY", "scalerValue": 4,
+		"idleTimeout": int(os.environ.get("ORQ_GPU_IDLE_IMAGENES") or "60"), "flashboot": True, "scalerType": "QUEUE_DELAY", "scalerValue": int(os.environ.get("ORQ_GPU_ESPERA") or "20"),
 		"executionTimeoutMs": 600000, "networkVolumeId": vol["id"], "dataCenterIds": [dc]})
 	informe["imagenes"] = {"id": ep_gpu["id"], "estado": estado_ep, "gpus": gpus}
 
