@@ -2,6 +2,7 @@
 // y termina con un juego de ejemplo fabricado de verdad por la cadena (sus capturas e icono).
 
 import type { Pulido } from "./ayudante-idea";
+import type { MemoriaChispa, MisionChispa, RespuestaChispa } from "./api/comunidad";
 import type { VistaPrevia } from "./previa";
 import type { ItemGaleria, MiGaleria } from "./galeria";
 import type { MovimientoTuercas, PuestoReto, RetoSemana } from "./api";
@@ -18,6 +19,9 @@ import { codigoValido, limpiarCodigo, validarPremio, type Canje, type PremioReal
 import { mensajeRegalo, validarRegalo, type RegaloJuego } from "./regalo";
 import { mensajeClase, type Clase } from "./clase";
 import c1 from "./demo/1_titulo.jpg";
+
+/** Demo: lo que Chispa recuerda mientras dura la sesión. */
+const demoChispa: MemoriaChispa = { charla: [], mision: null, notas: [] };
 import c2 from "./demo/2_niveles.jpg";
 import c3 from "./demo/3_juego.jpg";
 import c4 from "./demo/4_juego.jpg";
@@ -1351,14 +1355,45 @@ export class Demo implements Backend {
   }
 
   /** Demo: el editor de encargos completa la idea con lo que se deduce y deja huecos para los datos reales. */
-  async ayuda(pregunta: string, _historial: { de: "yo" | "chispa"; texto: string }[], _donde?: string) {
+  async ayuda(pregunta: string, _historial: { de: "yo" | "chispa"; texto: string }[], _donde?: string): Promise<RespuestaChispa> {
     await espera(600);
     const p = pregunta.toLowerCase();
-    if (p.includes("tuerca") || p.includes("devol")) return { respuesta: "Si algo falla, te devolvemos todas las tuercas solas. En tu caso, todo lo que ha fallado ya está devuelto.", a_soporte: false, acciones: [] };
-    if (p.includes("juego")) return { respuesta: "¡Vamos! Te dejo la idea escrita: una prueba rápida sale jugable en minutos y cuesta 120 tuercas.", a_soporte: false,
-      acciones: [{ tipo: "crear" as const, formato: "juego", idea: "Un runner donde una astronauta lidera robots contra zombis lunares", etiqueta: "Crear la prueba del juego" }] };
-    return { respuesta: "Te lo explico: abre la ficha de lo que creaste y pide el cambio con palabras o a mano.", a_soporte: p.includes("cobro"),
-      acciones: [{ tipo: "ir" as const, vista: "juegos", etiqueta: "Ver mis creaciones" }] };
+    const guardar = (yo: string, r: RespuestaChispa) => { demoChispa.charla.push({ de: "yo", texto: yo }, { de: "chispa", texto: r.respuesta }); return r; };
+    if (p.includes("tuerca") || p.includes("devol")) return guardar(pregunta, { respuesta: "Si algo falla, te devolvemos todas las tuercas solas. En tu caso, todo lo que ha fallado ya está devuelto.", a_soporte: false, acciones: [], mision: demoChispa.mision });
+    if (p.includes("play") || p.includes("probador") || p.includes("dinero") || p.includes("sub")) {
+      demoChispa.mision = { titulo: "Tu juego en Google Play y dando dinero", pasos: [
+        { texto: "Crear la prueba rápida y jugarla", hecho: false },
+        { texto: "Hacer el juego completo", hecho: false },
+        { texto: "Poner tus anuncios de AdMob", hecho: false },
+        { texto: "Subirlo a Google Play (prueba cerrada)", hecho: false },
+        { texto: "Conseguir 12 probadores 14 días en la Lanzadera", hecho: false },
+        { texto: "Publicarlo y lanzar la campaña en redes", hecho: false },
+      ] };
+      if (!demoChispa.notas.includes("Quiere ganar dinero publicando juegos en Google Play")) demoChispa.notas.push("Quiere ganar dinero publicando juegos en Google Play");
+      return guardar(pregunta, { respuesta: "¡Hecho! Te he montado la misión en 6 pasos y te acompaño en cada uno. Empezamos por una prueba rápida: en minutos la juegas.", a_soporte: false,
+        acciones: [{ tipo: "crear" as const, formato: "juego", idea: "Un runner donde una astronauta lidera robots contra zombis lunares", etiqueta: "Crear la prueba" }],
+        mision: demoChispa.mision, recordado: ["Quiere ganar dinero publicando juegos en Google Play"] });
+    }
+    if (p.includes("juego")) return guardar(pregunta, { respuesta: "¡Vamos! Te dejo la idea escrita: una prueba rápida sale jugable en minutos y cuesta 120 tuercas.", a_soporte: false,
+      acciones: [{ tipo: "crear" as const, formato: "juego", idea: "Un runner donde una astronauta lidera robots contra zombis lunares", etiqueta: "Crear la prueba del juego" }], mision: demoChispa.mision });
+    return guardar(pregunta, { respuesta: "Te lo explico: abre la ficha de lo que creaste y pide el cambio con palabras o a mano.", a_soporte: p.includes("cobro"),
+      acciones: [{ tipo: "ir" as const, vista: "juegos", etiqueta: "Ver mis creaciones" }], mision: demoChispa.mision });
+  }
+
+  async chispaMemoria(): Promise<MemoriaChispa> {
+    await espera(150);
+    return { charla: demoChispa.charla.slice(-20), mision: demoChispa.mision, notas: [...demoChispa.notas] };
+  }
+
+  async chispaPaso(indice: number, hecho: boolean): Promise<MisionChispa | null> {
+    const m = demoChispa.mision;
+    if (m && m.pasos[indice]) m.pasos[indice].hecho = hecho;
+    if (m && m.pasos.every((x) => x.hecho)) demoChispa.mision = null;
+    return demoChispa.mision;
+  }
+
+  async chispaOlvidar(): Promise<void> {
+    demoChispa.charla = []; demoChispa.notas = []; demoChispa.mision = null;
   }
 
   async pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido> {

@@ -17,6 +17,11 @@ export interface AccionChispa {
   instruccion?: string;
 }
 
+/** Un objetivo grande que Chispa acompaña paso a paso («súbelo y consígueme probadores»). */
+export interface MisionChispa { titulo: string; pasos: { texto: string; hecho: boolean }[] }
+export interface RespuestaChispa { respuesta: string; a_soporte: boolean; acciones: AccionChispa[]; mision?: MisionChispa | null; recordado?: string[] }
+export interface MemoriaChispa { charla: { de: "yo" | "chispa"; texto: string }[]; mision: MisionChispa | null; notas: string[] }
+
 export interface Gancho { titulo: string; genero: string; giros: string[]; idea: string; por_que: string; marca: string }
 
 /** Un juego del Escaparate (público: nunca lleva quién es el usuario). */
@@ -79,7 +84,13 @@ export interface ApiComunidad {
   /** El editor de encargos pule una idea de cualquier formato y pregunta lo que falta (gratis, con cupo diario). */
   pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido>;
   /** Chispa, compañera de todo el camino (13 dic): respuesta con el contexto del usuario y acciones de un toque. */
-  ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[], donde?: string): Promise<{ respuesta: string; a_soporte: boolean; acciones: AccionChispa[] }>;
+  ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[], donde?: string): Promise<RespuestaChispa>;
+  /** Lo que Chispa recuerda: la conversación (en cualquier móvil), la misión en curso y lo que sabe de ti. */
+  chispaMemoria(): Promise<MemoriaChispa>;
+  /** Marca o desmarca un paso de la misión (si se completan todos, la misión termina). */
+  chispaPaso(indice: number, hecho: boolean): Promise<MisionChispa | null>;
+  /** Borra todo lo que Chispa recuerda de ti. */
+  chispaOlvidar(): Promise<void>;
   /** Galería de creaciones: por formato (o todas), las que más gustan o las nuevas. */
   galeria(formato?: string, orden?: "top" | "nuevos"): Promise<ItemGaleria[]>;
   /** Si una creación mía está en la galería. */
@@ -124,8 +135,21 @@ export function supaComunidad(con: Conexion): ApiComunidad {
     },
 
     async ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[], donde?: string) {
-      return con.invocar<{ respuesta: string; a_soporte: boolean; acciones: AccionChispa[] }>("ayuda", { pregunta, historial, donde },
+      return con.invocar<RespuestaChispa>("ayuda", { pregunta, historial, donde },
         "Ahora no puedo contestar. Escribe a soporte y te respondemos en menos de 24 horas.");
+    },
+
+    async chispaMemoria() {
+      return con.invocar<MemoriaChispa>("ayuda", { accion: "cargar" }, "Chispa no ha podido recordar ahora.");
+    },
+
+    async chispaPaso(indice: number, hecho: boolean) {
+      const r = await con.invocar<{ mision: MisionChispa | null }>("ayuda", { accion: "paso", indice, hecho }, "No se pudo guardar el paso.");
+      return r.mision;
+    },
+
+    async chispaOlvidar() {
+      await con.invocar<{ ok: boolean }>("ayuda", { accion: "olvidar" }, "No se pudo borrar ahora. Inténtalo en un momento.");
     },
 
     async pulirIdea(formato: string, idea: string, respuestas: Record<string, string>) {

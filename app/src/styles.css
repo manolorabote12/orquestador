@@ -1966,3 +1966,51 @@ html { background-color: #120f0c; }
   color: #2a1a07; background: linear-gradient(180deg, #f7d48a 0%, #e6ac45 52%, #c98a2c 100%);
   border: 1px solid #8a5a1a; box-shadow: inset 0 1px 0 rgba(255, 246, 220, 0.7), 0 6px 14px -6px rgba(201, 138, 44, 0.5); }
 .guia-primera li::before, .pregunta-num { background: transparent; color: #f6cf7a; box-shadow: inset 0 0 0 1px rgba(232, 176, 75, 0.6); }
+
+/* Chispa tipo Muse (13 dic): globo compacto que se retira solo, misión con pasos, memoria y voz. */
+.chispa-flota { position: relative; border: 1px solid rgba(232, 176, 75, 0.6); background: radial-gradient(circle at 50% 35%, #3a2f24, #1d1813);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5), 0 0 0 4px rgba(232, 176, 75, 0.08); }
+.chispa-punto { position: absolute; top: 2px; right: 2px; width: 12px; height: 12px; border-radius: 50%; background: #f0b45a;
+  box-shadow: 0 0 0 2px #1d1813, 0 0 10px rgba(240, 180, 90, 0.8); }
+.chispa-globo { position: relative; max-width: min(280px, calc(100vw - 96px)); padding: 12px 14px 12px;
+  background: linear-gradient(180deg, #2b231b, #211b15); border: 1px solid rgba(232, 176, 75, 0.35); border-radius: 16px 16px 4px 16px; }
+.chispa-globo p { padding-right: 16px; color: var(--ink); }
+.chispa-globo .btn-brass { width: 100%; min-height: 40px; font-size: 17px; }
+.chispa-globo-x { position: absolute; top: 4px; right: 6px; width: 28px; height: 28px; border: 0; background: transparent; color: var(--ink-faint);
+  font-size: 20px; line-height: 1; cursor: pointer; border-radius: 50%; }
+.chispa-globo-x:hover { color: var(--ink); background: rgba(255, 240, 215, 0.06); }
+.chispa-panel { background: linear-gradient(180deg, #2a231c, #1e1914); border: 1px solid rgba(232, 176, 75, 0.25); }
+.ayuda-msg.yo { background: rgba(232, 176, 75, 0.16); color: var(--ink); border: 1px solid rgba(232, 176, 75, 0.3); border-bottom-right-radius: 4px; }
+.ayuda-msg.chispa { background: rgba(255, 240, 215, 0.05); border: 1px solid rgba(244, 236, 224, 0.08); border-bottom-left-radius: 4px; }
+.ayuda-msg.pensando { display: inline-flex; gap: 5px; padding: 14px 16px; }
+.ayuda-msg.pensando i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-dim); animation: chispa-piensa 1.1s infinite ease-in-out; }
+.ayuda-msg.pensando i:nth-child(2) { animation-delay: 0.15s; }
+.ayuda-msg.pensando i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes chispa-piensa { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .ayuda-msg.pensando i { animation: none; } }
+.chispa-apunte { margin: 0; align-self: flex-start; font-size: 12.5px; color: #e6c48a; padding: 4px 10px; border-radius: 999px;
+  background: rgba(232, 176, 75, 0.08); border: 1px solid rgba(232, 176, 75, 0.2); }
+.chispa-mision { margin: 4px 0 6px; padding: 12px; border-radius: 12px; background: rgba(14, 11, 9, 0.45); border: 1px solid rgba(232, 176, 75, 0.22); }
+.chispa-mision-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.chispa-mision-cab strong { font-size: 15px; color: #f6cf7a; }
+.chispa-barra { height: 4px; margin: 8px 0 6px; border-radius: 99px; background: rgba(244, 236, 224, 0.08); overflow: hidden; }
+.chispa-barra i { display: block; height: 100%; background: linear-gradient(90deg, #c98a2c, #f6cf7a); transition: width 0.4s ease; }
+.chispa-pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; max-height: 168px; overflow-y: auto; }
+.chispa-pasos li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 6px; border-radius: 8px; font-size: 13.5px; }
+.chispa-pasos label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.chispa-pasos input { accent-color: #e6ac45; width: 18px; height: 18px; flex: none; }
+.chispa-pasos li.hecho span { color: var(--ink-faint); text-decoration: line-through; }
+.chispa-pasos li.ahora { background: rgba(232, 176, 75, 0.08); }
+.chispa-pasos li.ahora .linkish { color: #f6cf7a; white-space: nowrap; }
+.chispa-escribir { flex-wrap: nowrap; }
+.chispa-micro { width: 44px; min-width: 44px; padding: 0; font-size: 18px; }
+.chispa-micro.oyendo { border-color: #f0b45a; box-shadow: 0 0 0 3px rgba(240, 180, 90, 0.25); }
+.chispa-recuerdos { margin-top: 8px; }
+.chispa-recuerdos summary { cursor: pointer; }
+.chispa-recuerdos ul { margin: 6px 0; padding-left: 18px; color: var(--ink-dim); }
+.chispa-panel { max-height: min(calc(100vh - 200px), 680px); }
+.chispa-hilo { min-height: 150px; }
+.chispa-pasos { max-height: 132px; }
+.chispa-escribir .btn { width: auto; flex: none; min-height: 44px; padding: 0 14px; font-size: 17px; }
+.chispa-escribir .input { min-height: 44px; }
+.chispa-mision-cab span { white-space: nowrap; }
