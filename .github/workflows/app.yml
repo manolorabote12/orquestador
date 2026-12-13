@@ -56,8 +56,8 @@ jobs:
         run: |
           npx cap add android
           # Icono adaptativo y pantalla de arranque desde app/assets (los genera app/marca/render.py).
-          npx capacitor-assets generate --android --iconBackgroundColor '#0f2a4a' \
-            --splashBackgroundColor '#0f2a4a' --splashBackgroundColorDark '#0a1e36'
+          npx capacitor-assets generate --android --iconBackgroundColor '#1b1612' \
+            --splashBackgroundColor '#1b1612' --splashBackgroundColorDark '#120f0c'
           npx cap sync android
           # Version que sube sola, Android 16 (API 36) e ID de AdMob en el manifiesto.
           node scripts/preparar-android.mjs ${{ github.run_number }}

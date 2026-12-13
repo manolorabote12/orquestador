@@ -3,8 +3,6 @@ import "@fontsource/big-shoulders-stencil-display/latin-700";
 import "@fontsource/big-shoulders-stencil-display/latin-800";
 import "@fontsource/atkinson-hyperlegible/latin-400";
 import "@fontsource/atkinson-hyperlegible/latin-700";
-import "@fontsource/ibm-plex-mono/latin-400";
-import "@fontsource/ibm-plex-mono/latin-500";
 // Orquestador: la app. Taller (fabricar), Mis juegos, Lanzadera (probadores), Tuercas y Cuenta.
 
 import "./styles.css";

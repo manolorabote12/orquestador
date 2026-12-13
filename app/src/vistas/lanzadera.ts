@@ -52,7 +52,7 @@ export function vistaLanzadera(app: App): VistaHecha {
     return h("section", { class: "sheet" },
       h("div", { class: "stats" },
         h("div", { class: "stat" }, h("img", { class: "stat-ico", src: "objetos/obj_puntos.webp", alt: "" }), h("strong", {}, String(panel.puntos)), h("span", {}, "puntos")),
-        h("div", { class: "stat" }, h("strong", {}, String(panel.probando)), h("span", {}, "probando")),
+        h("div", { class: "stat" }, h("img", { class: "stat-ico", src: "pestanas/galeria.webp", alt: "" }), h("strong", {}, String(panel.probando)), h("span", {}, "probando")),
         h("div", { class: "stat" }, h("img", { class: "stat-ico", src: "objetos/obj_probadores.webp", alt: "" }), h("strong", {}, "12"), h("span", {}, "probadores que pide Google"))),
       h("details", { class: "como" }, h("summary", {}, "¿Cómo funciona?"),
         h("p", { class: "muted" }, "Google pide a las cuentas nuevas 12 probadores jugando 14 días seguidos antes de publicar. " +
@@ -76,7 +76,10 @@ export function vistaLanzadera(app: App): VistaHecha {
     const s = h("section", { class: "sheet" }, h("div", { class: "sheet-head" }, h("h2", {}, "Lo que estoy probando"),
       h("span", { class: "tag" }, `${pruebas.filter((p) => p.estado === "activo").length} activos`)));
     if (!pruebas.length) {
-      s.append(h("p", { class: "muted" }, "Aún nada. Elige un juego de la lista de abajo: cada día que juegas sumas 1 punto, y 5 más al cumplir 14 días."));
+      s.append(h("p", { class: "muted" }, "Aún nada. Elige un juego de la lista de abajo: cada día que juegas sumas 1 punto, y 5 más al cumplir 14 días."),
+        h("button", { class: "btn btn-line", type: "button",
+          onclick: () => s.nextElementSibling?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" }) },
+          "Ver juegos para probar"));
       return s;
     }
     for (const p of pruebas) s.append(tarjetaPrueba(p));

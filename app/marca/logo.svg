@@ -7,8 +7,8 @@
       <stop offset="1" stop-color="#a8701f"/>
     </linearGradient>
     <radialGradient id="hueco" cx=".5" cy=".42" r=".6">
-      <stop offset="0" stop-color="#1a4069"/>
-      <stop offset="1" stop-color="#0a1e36"/>
+      <stop offset="0" stop-color="#3a2d20"/>
+      <stop offset="1" stop-color="#14100c"/>
     </radialGradient>
     <radialGradient id="brillo" cx=".5" cy=".5" r=".5">
       <stop offset="0" stop-color="#fff6d6" stop-opacity=".9"/>

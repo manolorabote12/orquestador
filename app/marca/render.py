@@ -11,12 +11,12 @@ from playwright.async_api import async_playwright
 AQUI = Path(__file__).parent
 SALIDA = AQUI.parent / "assets"
 LOGO = base64.b64encode((AQUI / "logo.svg").read_bytes()).decode()
-FONDO = "#0f2a4a"
+FONDO = "#1b1612"
 ## Big Shoulders Stencil Display (SIL OFL), la misma letra de los titulos de la app.
 FUENTE = base64.b64encode((AQUI / "big-shoulders-800.woff2").read_bytes()).decode()
 ESTILO = ("<style>@font-face{font-family:Marca;font-weight:800;src:url(data:font/woff2;base64,%s) format('woff2')}</style>" % FUENTE)
-REJILLA = ("background-image:linear-gradient(rgba(232,240,250,.07) 2px,transparent 2px),"
-	"linear-gradient(90deg,rgba(232,240,250,.07) 2px,transparent 2px);background-size:{t}px {t}px;background-position:center;")
+REJILLA = ("background-image:linear-gradient(rgba(246,207,122,.06) 2px,transparent 2px),"
+	"linear-gradient(90deg,rgba(246,207,122,.06) 2px,transparent 2px);background-size:{t}px {t}px;background-position:center;")
 
 
 def pagina(w: int, h: int, cuerpo: str, fondo: str = FONDO, rejilla: int = 0) -> str:
@@ -36,10 +36,10 @@ TRABAJOS = {
 	"icon-foreground.png": (1024, 1024, lambda: pagina(1024, 1024, logo(1000), fondo="transparent")),
 	"icon-background.png": (1024, 1024, lambda: pagina(1024, 1024, "", rejilla=64)),
 	"splash.png": (2732, 2732, lambda: pagina(2732, 2732, logo(1100), rejilla=96)),
-	"splash-dark.png": (2732, 2732, lambda: pagina(2732, 2732, logo(1100), fondo="#0a1e36", rejilla=96)),
+	"splash-dark.png": (2732, 2732, lambda: pagina(2732, 2732, logo(1100), fondo="#120f0c", rejilla=96)),
 	"play/icono-512.png": (512, 512, lambda: pagina(512, 512, logo(690), rejilla=32)),
 	"play/grafico-destacado.png": (1024, 500, lambda: pagina(1024, 500,
-		"<div style='margin-left:-60px;margin-right:-40px'>" + logo(520) + "</div><div style='color:#e8f0fa'><div style='font-size:118px;letter-spacing:2px;line-height:.95'>ORQUESTADOR</div>"
+		"<div style='margin-left:-60px;margin-right:-40px'>" + logo(520) + "</div><div style='color:#f4ece0'><div style='font-size:118px;letter-spacing:2px;line-height:.95'>ORQUESTADOR</div>"
 		"<div style='font:700 30px system-ui,sans-serif;color:#f6cf7a;margin-top:16px'>Juegos, apps, música y cómics con IA</div></div>",
 		rejilla=40)),
 }

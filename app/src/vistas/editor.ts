@@ -101,7 +101,7 @@ export async function abrirEditor(app: App, p: Proyecto, alListo: (prop: Propues
     for (let x = 0; x <= w; x++) { g.beginPath(); g.moveTo(x * c + 0.5, 0); g.lineTo(x * c + 0.5, mapa.length * c); g.stroke(); }
     for (let y = 0; y <= mapa.length; y++) { g.beginPath(); g.moveTo(0, y * c + 0.5); g.lineTo(w * c, y * c + 0.5); g.stroke(); }
     const color = new Map(lista.map((pz) => [pz.letra, pz.color]));
-    g.font = `700 ${Math.round(c * 0.55)}px "IBM Plex Mono", monospace`;
+    g.font = `700 ${Math.round(c * 0.55)}px "Atkinson Hyperlegible", sans-serif`;
     g.textAlign = "center";
     g.textBaseline = "middle";
     mapa.forEach((fila, y) => {

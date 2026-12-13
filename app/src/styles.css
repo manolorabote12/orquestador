@@ -19,7 +19,9 @@
   --err: #ff8a7a;
   --display: "Big Shoulders Stencil Display", "Arial Narrow", Impact, sans-serif;
   --body: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
+  /* 13 dic: sin letra de máquina de escribir en la interfaz; cifras alineadas con la misma letra del texto. */
+  --mono: "Atkinson Hyperlegible", system-ui, sans-serif;
+  --codigo: ui-monospace, "Courier New", monospace;
   --radius: 10px;
   color-scheme: dark;
 }
@@ -222,7 +224,7 @@ select { min-height: 48px; max-width: 100%; border-radius: 12px; border: 1px sol
 .canje-ok { color: var(--ok); }
 .canje-no { color: var(--err); }
 .fila-archivo { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.code-input { font-family: var(--mono); font-size: 26px; letter-spacing: 0.4em; text-align: center; }
+.code-input { font-family: var(--codigo); font-size: 26px; letter-spacing: 0.4em; text-align: center; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .chip {
@@ -327,7 +329,7 @@ select { min-height: 48px; max-width: 100%; border-radius: 12px; border: 1px sol
 .game-giros { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 2px; }
 .giro-chip {
   padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 700;
-  color: #7ff0dc; background: rgba(110, 240, 215, 0.1); border: 1px solid rgba(110, 240, 215, 0.35);
+  color: #f6cf7a; background: rgba(246, 207, 122, 0.1); border: 1px solid rgba(246, 207, 122, 0.35);
 }
 /* Secciones plegables del taller: el titulo y un resumen; se abren al tocarlas. */
 details.plegable > summary {
@@ -757,7 +759,7 @@ a.btn { text-decoration: none; }
 .filtro-plantillas .chip[aria-pressed="true"], .usos .chip[aria-pressed="true"], .chips[role="group"] .chip[aria-pressed="true"] { background: var(--brass); color: var(--paper-deep); border-color: var(--brass); }
 .usos { margin-bottom: 10px; }
 [data-seccion] { scroll-margin-top: 96px; }
-.plantilla.con-giro { border-color: rgba(110, 240, 215, 0.4); }
+.plantilla.con-giro { border-color: rgba(246, 207, 122, 0.4); }
 .plantilla .game-giros { margin: 6px 0 2px; }
 
 /* Bienvenida: el mejor juego de la comunidad para jugar antes de crear. */
@@ -774,8 +776,8 @@ a.btn { text-decoration: none; }
 .texto-redes { padding: 10px 12px; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid var(--grid-strong); font-size: 14px; }
 
 /* Reto de la semana. */
-.reto { border-color: rgba(110, 240, 215, 0.45); }
-.reto-tema { margin: 2px 0 6px; font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: 0.03em; color: #7ff0dc; line-height: 1.05; }
+.reto { border-color: rgba(246, 207, 122, 0.45); }
+.reto-tema { margin: 2px 0 6px; font-family: var(--display); font-weight: 800; font-size: 34px; letter-spacing: 0.03em; color: #f6cf7a; line-height: 1.05; }
 .reto-tabla { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 6px; }
 .reto-tabla li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
 .reto-tabla li.mio { outline: 1.5px solid var(--brass); }
@@ -1583,7 +1585,7 @@ details.faq > p { margin: 0 2px 14px; }
 .sheet.plano.fmt-tema:not([data-fmt="juego"]) textarea { background: rgba(11, 9, 8, 0.5); border-color: color-mix(in srgb, var(--fa) 35%, transparent); }
 [data-fmt="pc"]      { --patron: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 18px 18px, linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px) 0 0 / 18px 18px; }
 [data-fmt="app"]     { --patron: radial-gradient(circle at 20% 0%, rgba(236,180,143,.18), transparent 45%); }
-[data-fmt="web"]     { --patron: linear-gradient(rgba(132,230,205,.05) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(132,230,205,.05) 1px, transparent 1px) 0 0 / 28px 28px; }
+[data-fmt="web"]     { --patron: linear-gradient(rgba(169,211,189,.05) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(169,211,189,.05) 1px, transparent 1px) 0 0 / 28px 28px; }
 [data-fmt="flujo"]   { --patron: radial-gradient(rgba(204,243,149,.14) 1.2px, transparent 1.6px) 0 0 / 16px 16px; }
 [data-fmt="cancion"] { --patron: repeating-linear-gradient(180deg, transparent 0 22px, rgba(255,163,207,.07) 22px 23px); }
 [data-fmt="video"]   { --patron: linear-gradient(90deg, rgba(0,0,0,.35) 0 10px, transparent 10px calc(100% - 10px), rgba(0,0,0,.35) calc(100% - 10px)),
@@ -2014,3 +2016,21 @@ html { background-color: #120f0c; }
 .chispa-escribir .btn { width: auto; flex: none; min-height: 44px; padding: 0 14px; font-size: 17px; }
 .chispa-escribir .input { min-height: 44px; }
 .chispa-mision-cab span { white-space: nowrap; }
+
+/* Cifras y etiquetas pequeñas: misma letra que el texto, con números de ancho fijo y algo más de peso. */
+.logo span, .nuts, .tag, .rv-paso, .step .time, .game-genero, .player-state, .reto-puntos, .clasif-pts, .btn-brass .price,
+.compartir-enlace, .grafica .eje { font-variant-numeric: tabular-nums; letter-spacing: 0.01em; }
+.tag, .game-genero, .rv-paso, .reto-puntos { font-weight: 700; }
+
+/* Acabados (13 dic). */
+.insignia { grid-template-columns: 56px 1fr; align-items: center; }
+.insignia > div { min-width: 0; }
+.stat { grid-template-rows: 44px auto auto; align-content: start; }
+.stat-ico { width: 40px; height: 40px; object-fit: contain; }
+/* Mismo marco de luz para todos los dibujos de formato, para que la rejilla se lea como una familia. */
+.fmt-icono { position: relative; }
+.fmt-icono::before { content: ""; position: absolute; inset: -6px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(246, 207, 122, 0.16), transparent 68%); z-index: -1; }
+.fmt { isolation: isolate; background: linear-gradient(180deg, rgba(255, 240, 215, 0.045), rgba(255, 240, 215, 0.015));
+  border: 1px solid rgba(244, 236, 224, 0.1); }
+.fmt:hover { border-color: rgba(232, 176, 75, 0.35); }
