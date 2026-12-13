@@ -1092,9 +1092,10 @@ export function vistaTaller(app: App): VistaHecha {
       localStorage.removeItem("orq-crear");
       if (FORMATOS.some((x) => x.id === f)) { selector.marcar(f as FormatoMenu); elegirFormato(f as FormatoMenu); }
       // Desde Comunidad («Haz uno como este»): la idea de partida ya viene escrita.
-      const idea = localStorage.getItem("orq-idea");
+      const guardada = localStorage.getItem("orq-idea");
       localStorage.removeItem("orq-idea");
-      if (idea) queueMicrotask(() => creacion?.ponerIdea(idea));
+      // 13 dic: también para el juego (Chispa deja la idea escrita en el taller de juegos).
+      if (guardada) queueMicrotask(() => { if (creacion) creacion.ponerIdea(guardada); else { idea.value = guardada; actualizar(); } });
     }
     const g = localStorage.getItem("orq-inspirar");
     if (g) {

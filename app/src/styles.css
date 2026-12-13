@@ -1866,3 +1866,23 @@ h3.con-ico img { width: 34px; height: 34px; }
 .ayuda-msg.yo { align-self: flex-end; background: var(--brass, #c9a227); color: #1b1408; }
 .ayuda-msg.chispa { align-self: flex-start; background: var(--panel-2, rgba(255,255,255,0.08)); }
 .ayuda-hilo + .btn-row .input { flex: 1; min-width: 0; }
+
+/* 13 dic: Chispa compañera, flotante en todas las pantallas. */
+.chispa-guia { position: fixed; right: 14px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 10px; pointer-events: none; }
+.chispa-guia > * { pointer-events: auto; }
+.chispa-flota { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--brass, #c9a227); background: var(--panel, #1c1a24); padding: 4px; box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer; }
+.chispa-flota-img { width: 100%; height: 100%; object-fit: contain; }
+.chispa-flota:active { transform: scale(.94); }
+.chispa-globo { max-width: min(300px, calc(100vw - 40px)); background: var(--panel, #1c1a24); border: 1px solid var(--brass, #c9a227); border-radius: 16px 16px 4px 16px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(0,0,0,.4); animation: chispa-entra .35s ease-out; }
+.chispa-globo p { margin: 0 0 8px; font-size: .92rem; line-height: 1.4; }
+.chispa-panel { width: min(420px, calc(100vw - 28px)); max-height: min(70vh, 620px); display: flex; flex-direction: column; margin: 0; box-shadow: 0 12px 36px rgba(0,0,0,.5); }
+.chispa-hilo { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin: 8px 0; min-height: 80px; }
+.chispa-panel .btn-row .input { flex: 1; min-width: 0; }
+.chispa-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.chispa-confirma { border: 1px dashed var(--brass, #c9a227); border-radius: 12px; padding: 10px; }
+.chispa-atajos { margin-bottom: 8px; }
+@keyframes chispa-entra { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .chispa-globo { animation: none; } }
+.chispa-hilo > * { flex-shrink: 0; }
+.chispa-hilo .ayuda-msg { width: fit-content; max-width: 86%; }
+.chispa-hilo .ayuda-msg { height: auto; min-height: 0; flex: 0 0 auto; }

@@ -1351,11 +1351,14 @@ export class Demo implements Backend {
   }
 
   /** Demo: el editor de encargos completa la idea con lo que se deduce y deja huecos para los datos reales. */
-  async ayuda(pregunta: string, _historial: { de: "yo" | "chispa"; texto: string }[]) {
+  async ayuda(pregunta: string, _historial: { de: "yo" | "chispa"; texto: string }[], _donde?: string) {
     await espera(600);
     const p = pregunta.toLowerCase();
-    if (p.includes("tuerca") || p.includes("devol")) return { respuesta: "Si algo falla, te devolvemos todas las tuercas solas. En tu caso, todo lo que ha fallado ya está devuelto.", a_soporte: false };
-    return { respuesta: "Te lo explico: abre la ficha de lo que creaste y pide el cambio con palabras o a mano. Si no lo ves claro, escribe a soporte.", a_soporte: p.includes("cobro") };
+    if (p.includes("tuerca") || p.includes("devol")) return { respuesta: "Si algo falla, te devolvemos todas las tuercas solas. En tu caso, todo lo que ha fallado ya está devuelto.", a_soporte: false, acciones: [] };
+    if (p.includes("juego")) return { respuesta: "¡Vamos! Te dejo la idea escrita: una prueba rápida sale jugable en minutos y cuesta 120 tuercas.", a_soporte: false,
+      acciones: [{ tipo: "crear" as const, formato: "juego", idea: "Un runner donde una astronauta lidera robots contra zombis lunares", etiqueta: "Crear la prueba del juego" }] };
+    return { respuesta: "Te lo explico: abre la ficha de lo que creaste y pide el cambio con palabras o a mano.", a_soporte: p.includes("cobro"),
+      acciones: [{ tipo: "ir" as const, vista: "juegos", etiqueta: "Ver mis creaciones" }] };
   }
 
   async pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido> {

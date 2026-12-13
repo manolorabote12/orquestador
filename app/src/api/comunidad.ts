@@ -6,6 +6,17 @@ import { ErrorApp } from "../errores";
 import type { Conexion } from "./conexion";
 
 /** Un gancho original: lo que la fábrica sabe hacer, con su marca para encargarlo. */
+/** Lo que Chispa propone hacer con un toque (el servidor solo deja ids y formatos del propio usuario). */
+export interface AccionChispa {
+  tipo: "ir" | "crear" | "cambiar" | "completar";
+  etiqueta: string;
+  vista?: string;
+  proyecto?: string;
+  formato?: string;
+  idea?: string;
+  instruccion?: string;
+}
+
 export interface Gancho { titulo: string; genero: string; giros: string[]; idea: string; por_que: string; marca: string }
 
 /** Un juego del Escaparate (público: nunca lleva quién es el usuario). */
@@ -67,8 +78,8 @@ export interface ApiComunidad {
   ganchos(idea: string): Promise<Gancho[]>;
   /** El editor de encargos pule una idea de cualquier formato y pregunta lo que falta (gratis, con cupo diario). */
   pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido>;
-  /** Ayuda con Chispa (13 dic): respuesta al momento con el contexto del usuario; a_soporte si hace falta una persona. */
-  ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[]): Promise<{ respuesta: string; a_soporte: boolean }>;
+  /** Chispa, compañera de todo el camino (13 dic): respuesta con el contexto del usuario y acciones de un toque. */
+  ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[], donde?: string): Promise<{ respuesta: string; a_soporte: boolean; acciones: AccionChispa[] }>;
   /** Galería de creaciones: por formato (o todas), las que más gustan o las nuevas. */
   galeria(formato?: string, orden?: "top" | "nuevos"): Promise<ItemGaleria[]>;
   /** Si una creación mía está en la galería. */
@@ -112,8 +123,8 @@ export function supaComunidad(con: Conexion): ApiComunidad {
       return r.ganchos;
     },
 
-    async ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[]) {
-      return con.invocar<{ respuesta: string; a_soporte: boolean }>("ayuda", { pregunta, historial },
+    async ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[], donde?: string) {
+      return con.invocar<{ respuesta: string; a_soporte: boolean; acciones: AccionChispa[] }>("ayuda", { pregunta, historial, donde },
         "Ahora no puedo contestar. Escribe a soporte y te respondemos en menos de 24 horas.");
     },
 

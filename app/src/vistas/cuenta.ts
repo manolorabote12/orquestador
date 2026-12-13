@@ -1,5 +1,6 @@
 // Cuenta: quién eres, a qué servidor estás conectado, privacidad, salir y borrar la cuenta.
 
+import { abrirChispa } from "../chispa-guia";
 import type { App } from "../main";
 import { anunciosDisponibles, mostrarPrivacidadAnuncios, privacidadAnunciosRequerida } from "../nativo";
 import { abrir, aviso, h, type VistaHecha } from "../ui";
@@ -117,39 +118,10 @@ export function vistaCuenta(app: App): VistaHecha {
   }).catch(() => perfil.remove());
 
   // 3 - Ayuda: preguntas frecuentes y escribir a soporte (con la versión, para saber qué APK tiene).
-  // 13 dic: Chispa contesta al momento con tus datos (el soporte lento es la queja número uno de Base44).
-  const hilo = h("div", { class: "ayuda-hilo", "aria-live": "polite" });
-  const historial: { de: "yo" | "chispa"; texto: string }[] = [];
-  const campo = h("input", { type: "text", class: "input", maxlength: "1200", placeholder: "Pregúntale a Chispa: «¿por qué falló mi juego?»" }) as HTMLInputElement;
-  const preguntar = h("button", { class: "btn btn-brass", type: "button" }, "Preguntar") as HTMLButtonElement;
-  const burbuja = (de: "yo" | "chispa", texto: string) => h("p", { class: `ayuda-msg ${de}` }, texto);
-  const enviar = async () => {
-    const q = campo.value.trim();
-    if (q.length < 2 || preguntar.disabled) return;
-    campo.value = "";
-    preguntar.disabled = true;
-    hilo.append(burbuja("yo", q));
-    const pensando = burbuja("chispa", "…");
-    hilo.append(pensando);
-    try {
-      const r = await app.api.ayuda(q, historial);
-      historial.push({ de: "yo", texto: q }, { de: "chispa", texto: r.respuesta });
-      pensando.textContent = r.respuesta;
-      if (r.a_soporte && SOPORTE) {
-        hilo.append(h("p", { class: "muted small" }, "Esto lo mira una persona: escribe a soporte con el botón de abajo y te contestamos en menos de 24 horas."));
-      }
-    } catch (e) {
-      pensando.textContent = e instanceof Error ? e.message : "Ahora no puedo contestar.";
-    } finally {
-      preguntar.disabled = false;
-    }
-  };
-  preguntar.addEventListener("click", () => void enviar());
-  campo.addEventListener("keydown", (e) => { if (e.key === "Enter") void enviar(); });
   const ayuda = h("section", { class: "sheet" },
     h("div", { class: "sheet-head" }, h("h2", {}, "Ayuda")),
-    h("p", { class: "muted small" }, "Chispa te contesta al momento y conoce tus encargos. Si hace falta una persona, te respondemos en menos de 24 horas."),
-    hilo, h("div", { class: "btn-row" }, campo, preguntar),
+    h("p", { class: "muted small" }, "Chispa te contesta al momento, conoce tus creaciones y puede hacer las cosas contigo. Si hace falta una persona, te respondemos en menos de 24 horas."),
+    h("button", { class: "btn btn-brass", type: "button", style: "width:100%", onclick: () => abrirChispa() }, "Hablar con Chispa"),
     ...PREGUNTAS.map(([p, r]) => h("details", { class: "faq" }, h("summary", {}, p), h("p", { class: "muted small" }, r))));
   if (SOPORTE) {
     const escribir = h("button", { class: "btn btn-line", style: "width:100%;margin-top:12px" }, "Escribir a soporte");

@@ -9,6 +9,7 @@ import "@fontsource/ibm-plex-mono/latin-500";
 
 import "./styles.css";
 import { crearBackend, type Backend } from "./api";
+import { montarChispaGuia } from "./chispa-guia";
 import { ICONOS, aviso, bloqueError, cartelChispa, h, svg, type Pose, type VistaHecha } from "./ui";
 import { vistaEntrar } from "./vistas/entrar";
 import { activarVibracion, engancharAtras, recordarVista, ultimaVista, vigilarConexion } from "./comodidad";
@@ -238,6 +239,8 @@ async function arrancar(): Promise<void> {
       app.precio = await api.precioJuego();
       await app.refrescarTuercas();
       app.ir(actual);
+      // 13 dic: Chispa acompaña en todas las pantallas (una sola vez por sesión).
+      if (!document.querySelector(".chispa-guia")) document.body.append(montarChispaGuia(app, () => actual));
       // Las otras pestanas se adelantan cuando la primera ya esta en pantalla.
       setTimeout(() => { for (const [v] of PESTANAS) void cargarVista(v).catch(() => undefined); }, 1200);
       let invita: string | null = null;
