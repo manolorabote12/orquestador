@@ -1351,6 +1351,13 @@ export class Demo implements Backend {
   }
 
   /** Demo: el editor de encargos completa la idea con lo que se deduce y deja huecos para los datos reales. */
+  async ayuda(pregunta: string, _historial: { de: "yo" | "chispa"; texto: string }[]) {
+    await espera(600);
+    const p = pregunta.toLowerCase();
+    if (p.includes("tuerca") || p.includes("devol")) return { respuesta: "Si algo falla, te devolvemos todas las tuercas solas. En tu caso, todo lo que ha fallado ya está devuelto.", a_soporte: false };
+    return { respuesta: "Te lo explico: abre la ficha de lo que creaste y pide el cambio con palabras o a mano. Si no lo ves claro, escribe a soporte.", a_soporte: p.includes("cobro") };
+  }
+
   async pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido> {
     await espera(900);
     const t = idea.trim().replace(/[.\s]+$/, "");

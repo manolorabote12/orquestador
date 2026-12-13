@@ -67,6 +67,8 @@ export interface ApiComunidad {
   ganchos(idea: string): Promise<Gancho[]>;
   /** El editor de encargos pule una idea de cualquier formato y pregunta lo que falta (gratis, con cupo diario). */
   pulirIdea(formato: string, idea: string, respuestas: Record<string, string>): Promise<Pulido>;
+  /** Ayuda con Chispa (13 dic): respuesta al momento con el contexto del usuario; a_soporte si hace falta una persona. */
+  ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[]): Promise<{ respuesta: string; a_soporte: boolean }>;
   /** Galería de creaciones: por formato (o todas), las que más gustan o las nuevas. */
   galeria(formato?: string, orden?: "top" | "nuevos"): Promise<ItemGaleria[]>;
   /** Si una creación mía está en la galería. */
@@ -108,6 +110,11 @@ export function supaComunidad(con: Conexion): ApiComunidad {
     async ganchos(idea: string) {
       const r = await con.invocar<{ ganchos: Gancho[] }>("ganchos", { idea }, "Chispa no ha podido proponer ideas ahora.");
       return r.ganchos;
+    },
+
+    async ayuda(pregunta: string, historial: { de: "yo" | "chispa"; texto: string }[]) {
+      return con.invocar<{ respuesta: string; a_soporte: boolean }>("ayuda", { pregunta, historial },
+        "Ahora no puedo contestar. Escribe a soporte y te respondemos en menos de 24 horas.");
     },
 
     async pulirIdea(formato: string, idea: string, respuestas: Record<string, string>) {

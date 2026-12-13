@@ -1859,3 +1859,10 @@ h3.con-ico img { width: 34px; height: 34px; }
 /* 13 dic: garantía a la vista junto a cada botón de crear. */
 .garantia { margin: 8px 0 0; font-size: 0.82rem; color: var(--ok, #6fcf97); display: flex; align-items: center; gap: 6px; }
 .garantia::before { content: "✓"; font-weight: 700; }
+
+/* 13 dic: ayuda con Chispa. */
+.ayuda-hilo { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+.ayuda-msg { margin: 0; padding: 10px 12px; border-radius: 14px; max-width: 88%; font-size: 0.92rem; line-height: 1.4; }
+.ayuda-msg.yo { align-self: flex-end; background: var(--brass, #c9a227); color: #1b1408; }
+.ayuda-msg.chispa { align-self: flex-start; background: var(--panel-2, rgba(255,255,255,0.08)); }
+.ayuda-hilo + .btn-row .input { flex: 1; min-width: 0; }
