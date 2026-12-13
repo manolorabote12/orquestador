@@ -182,3 +182,9 @@ export function cartelChispa(titulo: string, texto: string, pose: Pose, vista = 
     h("div", { class: "cartel-texto" }, h("h1", {}, titulo), h("p", {}, texto)),
     imagenChispa(pose, "cartel-mascota"));
 }
+
+
+/** 13 dic: la queja número uno de Base44 es cobrar lo que sale mal. Aquí, a la vista junto a cada botón de crear. */
+export function garantia(): HTMLElement {
+  return h("p", { class: "garantia" }, "Si sale mal, te devolvemos todas las tuercas. Siempre.");
+}

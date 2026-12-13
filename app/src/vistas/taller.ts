@@ -8,7 +8,7 @@ import { seccionReto } from "./reto";
 import { seccionInspirate } from "./inspirate";
 import { abrirJugador } from "../jugador";
 import { GENERO_NOMBRE, GIROS, PLANTILLAS, type Plantilla } from "../plantillas-datos";
-import { ICONOS, PRECIO_A_MEDIDA, PRECIO_RAPIDO, abrir, aviso, crearChispa, h, imagenChispa, svg, type Pose, type VistaHecha, fotoGenero } from "../ui";
+import { ICONOS, PRECIO_A_MEDIDA, PRECIO_RAPIDO, abrir, aviso, garantia, crearChispa, h, imagenChispa, svg, type Pose, type VistaHecha, fotoGenero } from "../ui";
 import { mensajeError } from "../errores";
 import { encaja, nuevos, type Tipo } from "../catalogo";
 import { USOS, infoUso, type Uso } from "../usos";
@@ -544,7 +544,7 @@ export function vistaTaller(app: App): VistaHecha {
   const form = h("section", { class: "sheet plano composer fmt-tema", "data-fmt": "juego" },
     cabJuego("juego"),
     idea, cajaEntrevista,
-    h("div", { class: "btn-row composer-acciones" }, fabricar), estado, nota);
+    h("div", { class: "btn-row composer-acciones" }, fabricar), garantia(), estado, nota);
   queueMicrotask(() => ponerModo(true));
 
   function actualizar() {

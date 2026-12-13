@@ -1855,3 +1855,7 @@ h3.con-ico img { width: 34px; height: 34px; }
 .editar-vinetas { display: grid; gap: 10px; }
 .editar-vineta { display: grid; gap: 8px; padding: 10px; border-radius: 12px; background: rgba(4, 12, 26, 0.45); border: 1px solid var(--grid-strong); }
 .editar-vineta .sheet-head { margin: 0; }
+
+/* 13 dic: garantía a la vista junto a cada botón de crear. */
+.garantia { margin: 8px 0 0; font-size: 0.82rem; color: var(--ok, #6fcf97); display: flex; align-items: center; gap: 6px; }
+.garantia::before { content: "✓"; font-weight: 700; }

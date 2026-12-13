@@ -29,7 +29,7 @@ const PREGUNTAS: [string, string][] = [
   ["¿Qué son las tuercas?",
     "La moneda del taller. Crear un juego, una canción, un libro o un vídeo, o pedir cambios, cuesta tuercas; antes de confirmar siempre ves cuántas. Se consiguen con packs, con un plan mensual o viendo anuncios con premio."],
   ["Si la fabricación falla, ¿pierdo las tuercas?",
-    "No. Si algo no se puede terminar, las tuercas vuelven solas a tu cuenta (hasta 3 devoluciones al día)."],
+    "No. Si algo no se puede terminar, todas las tuercas vuelven solas a tu cuenta, siempre. Y si una prueba rápida se queda a medias, te entregamos lo que ya funcionaba."],
   ["¿Lo que creo es mío?",
     "Sí. Todo se hace con modelos de uso comercial: puedes vender tus libros en Amazon, subir tus canciones y vídeos a YouTube o a Spotify y publicar tus juegos y apps en Google Play con tu cuenta. De los juegos puedes bajar el proyecto de Godot cuando quieras. Al publicar, declara que está hecho con IA: las tiendas lo piden."],
   ["¿Qué puedo crear?",

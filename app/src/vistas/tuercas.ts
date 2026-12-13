@@ -261,6 +261,10 @@ export function vistaTuercas(app: App): VistaHecha {
     if (t.plan) {
       s.append(h("p", { class: "small" }, `Tienes el plan ${t.plan === "pro" ? "Taller Pro" : "Taller"}. `
         + (t.planEntrega ? `Tus próximas tuercas llegan el ${fecha(t.planEntrega)}.` : "")));
+      // 13 dic: cancelar a un toque (las quejas de Base44: cobros inesperados y planes difíciles de dejar).
+      s.append(h("a", { class: "btn btn-line", style: "width:100%;margin-top:8px", target: "_blank", rel: "noopener",
+        href: "https://play.google.com/store/account/subscriptions?package=com.orquestador.app" }, "Gestionar o cancelar mi plan"),
+        h("p", { class: "muted small" }, "Sin permanencia: si cancelas, conservas el plan hasta el final del periodo pagado."));
     } else {
       s.append(h("p", { class: "muted small" }, "Fabrica cada mes sin pensar en el saldo. Cancela cuando quieras desde Google Play."));
     }

@@ -12,7 +12,7 @@ import type { VistaPrevia } from "../previa";
 import { panelGaleria } from "./inspirate";
 import { SEGUIR_SIN_CAMBIOS } from "../api";
 import type { EstadoFlujo, Evento, Formato, PromoCreacion, Proyecto, PruebaFlujo, PublicacionPlan, Resultado, Trabajo } from "../api";
-import { ICONOS, abrir, aviso, h, svg } from "../ui";
+import { ICONOS, abrir, aviso, garantia, h, svg } from "../ui";
 import { mensajeError } from "../errores";
 import { fanfarria, sonar } from "../sonido";
 import { avisarJuegoListo, cancelarAvisoEspera, prepararAvisos, programarAvisoEspera, vibrar } from "../comodidad";
@@ -725,7 +725,7 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
     cabeceraFormato(formato, def.titulo, info.que, cuenta), ejemploFormato(formato),
     h("h3", { class: "composer-sub" }, def.idea), ideasInicio, idea, ayuda, marcaBox, caja,
     conNiveles ? h("h3", { class: "composer-sub" }, "¿Qué versión quieres?") : "", nivelBox,
-    h("div", { class: "btn-row composer-acciones" }, previaBtn, crear), estado, nota, previaBox);
+    h("div", { class: "btn-row composer-acciones" }, previaBtn, crear), garantia(), estado, nota, previaBox);
   const vivo = h("section", { class: "sheet crear-vivo fmt-tema", "data-fmt": formato, hidden: true, "aria-live": "polite" });
   const el = h("div", { class: "crear" }, form, vivo);
 
