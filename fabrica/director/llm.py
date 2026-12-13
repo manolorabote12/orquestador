@@ -277,7 +277,9 @@ def con_router(sistema: str, usuario: str, herramienta: dict, validar, gasto: Ga
 ## mirar. Ahora se critica cada versión, se reescribe hasta «rondas» veces mientras no llegue al objetivo y se entrega
 ## la que mejor nota sacó (la reescritura no siempre mejora).
 OBJETIVO_CRITICA = float(os.environ.get("ORQ_OBJETIVO_CRITICA", "8.5"))
-RONDAS_CRITICA = int(os.environ.get("ORQ_RONDAS_CRITICA", "2"))
+## 13 dic: una sola reescritura. En las pruebas la segunda casi nunca sube la nota (canción 7,0 → 6,8; cuento 7,5 → 7,5) y
+## costaba 2-4 minutos de espera y su dinero en cada creación.
+RONDAS_CRITICA = int(os.environ.get("ORQ_RONDAS_CRITICA", "1"))
 
 
 ## Lo que dijeron los críticos en este encargo (el trabajador lo guarda en el proyecto: con datos reales se mejoran

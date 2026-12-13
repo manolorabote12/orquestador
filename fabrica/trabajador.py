@@ -203,7 +203,8 @@ def oyente_progreso(sb: "Supabase", job: str, campos: tuple):
 ## Creación en vivo (5 dic): lo que la receta va haciendo llega a la app al momento (miniaturas y textos para leer) y,
 ## en el paso clave, el usuario puede pedir un cambio. Si no contesta en ESPERA_RESPUESTA_S, la fábrica sigue sola.
 CAMPOS_VIVO = ("paso", "estado", "mensaje", "t", "titulo", "foto", "leer", "leer_titulo", "espera")
-ESPERA_RESPUESTA_S = int(os.environ.get("ORQ_ESPERA_RESPUESTA_S") or "120")
+## 13 dic: 75 s (antes 120). Hay botón «Sigue» para no esperar; dos minutos parados en cada canción y pódcast pesaban.
+ESPERA_RESPUESTA_S = int(os.environ.get("ORQ_ESPERA_RESPUESTA_S") or "75")
 SEGUIR = "__seguir__"
 
 
@@ -272,7 +273,7 @@ class EnVivo:
 		u = self._texto(resumen)
 		if not u:
 			return None
-		cadena.evento("espera", "inicio", "Míralo: si quieres cambiar algo, dímelo ahora. Si no, sigo sola en un par de minutos",
+		cadena.evento("espera", "inicio", "Míralo: si quieres cambiar algo, dímelo ahora. Si no, sigo sola en un minuto",
 			leer=u, leer_titulo="Leer el borrador", espera=ESPERA_RESPUESTA_S)
 		fin = time.time() + ESPERA_RESPUESTA_S
 		while time.time() < fin:

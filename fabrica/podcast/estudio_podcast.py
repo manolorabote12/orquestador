@@ -12,6 +12,7 @@
 
 import base64
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -160,24 +161,37 @@ def grabar(g: dict, motores: dict, carpeta: Path, avisar) -> list[dict]:
 	refs = {}
 	for p in g["presentadores"]:
 		refs[p["nombre"]] = motores["disenar"](muestra_de(idioma) or g["titulo"], p["voz"], idioma)
-	salida = []
-	n = sum(len(b["lineas"]) for b in g["bloques"])
-	k = 0
-	for bi, b in enumerate(g["bloques"]):
-		for li, l in enumerate(b["lineas"]):
-			mejor = None
-			for toma in (1, 2, 3):  ## 6 dic: con 2 tomas quedaban frases al 50 % de error
-				ruta = _a_mono(motores["clonar"](l["texto"], refs[l["quien"]], idioma), carpeta / f"l_{bi:02d}_{li:03d}_{toma}.wav")
-				w = ec.wer(l["texto"], motores["transcriptor"](ruta, idioma).get("texto", ""))
-				r = {"ruta": ruta, "wer": round(w, 3), "quien": l["quien"], "texto": l["texto"], "bloque": bi, "dur": ec._duracion(ruta)}
-				if mejor is None or w < mejor["wer"]:
-					mejor = r
-				if w <= MAX_WER:
-					break
-			salida.append(mejor)
-			k += 1
-			if k % 10 == 0 or k == n:
-				avisar("voz", "info", f"Grabadas {k} de {n} intervenciones")
+	## 13 dic: de una en una eran ~15 s por frase (38 frases, 9 minutos). Ahora 4 a la vez; el orden se conserva.
+	from concurrent.futures import ThreadPoolExecutor
+	import threading
+	tareas = [(bi, li, l) for bi, b in enumerate(g["bloques"]) for li, l in enumerate(b["lineas"])]
+	n = len(tareas)
+	hechas = [0]
+	cerrojo = threading.Lock()
+	oido = threading.Lock()
+
+	def una(t: tuple) -> dict:
+		bi, li, l = t
+		mejor = None
+		for toma in (1, 2, 3):  ## 6 dic: con 2 tomas quedaban frases al 50 % de error
+			ruta = _a_mono(motores["clonar"](l["texto"], refs[l["quien"]], idioma), carpeta / f"l_{bi:02d}_{li:03d}_{toma}.wav")
+			with oido:  ## el transcriptor local no se comparte entre hilos; la voz (GPU remota) sí va en paralelo
+				oido_txt = motores["transcriptor"](ruta, idioma).get("texto", "")
+			w = ec.wer(l["texto"], oido_txt)
+			r = {"ruta": ruta, "wer": round(w, 3), "quien": l["quien"], "texto": l["texto"], "bloque": bi, "dur": ec._duracion(ruta)}
+			if mejor is None or w < mejor["wer"]:
+				mejor = r
+			if w <= MAX_WER:
+				break
+		with cerrojo:
+			hechas[0] += 1
+			k = hechas[0]
+		if k % 10 == 0 or k == n:
+			avisar("voz", "info", f"Grabadas {k} de {n} intervenciones")
+		return mejor
+
+	with ThreadPoolExecutor(max_workers=int(os.environ.get("ORQ_VOCES_PARALELO") or "4")) as pool:
+		salida = list(pool.map(una, tareas))
 	return salida
 
 

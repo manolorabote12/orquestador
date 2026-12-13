@@ -16,6 +16,7 @@ import datetime
 import html
 import io
 import json
+import os
 import re
 import shutil
 import sys
@@ -181,8 +182,11 @@ def ilustrar(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) -> tup
 		fichas[p["nombre"].strip().lower()] = (img, ruta)
 	trabajos = [("portada", c["portada"], [c["personajes"][0]["nombre"]])] + [
 		(f"pagina_{i:02d}", p["ilustracion"], list(p.get("personajes") or [])) for i, p in enumerate(c["paginas"])]
-	informe = []
-	for n, (nombre, ilustracion, quienes) in enumerate(trabajos):
+	## 13 dic: las páginas iban de una en una (~2 min cada una: 14 páginas, casi media hora). Ahora 4 a la vez: la GPU
+	## encadena los encargos sin esperar a que el modelo revise cada imagen.
+	from concurrent.futures import ThreadPoolExecutor
+
+	def una(n: int, nombre: str, ilustracion: str, quienes: list) -> dict:
 		avisar("arte", "inicio", "Portada" if nombre == "portada" else f"Página {n} de {len(c['paginas'])}")
 		ref = fichas.get(str(quienes[0]).strip().lower()) if quienes else None
 		prompt = prompt_pagina(c, ilustracion, quienes)
@@ -199,7 +203,9 @@ def ilustrar(c: dict, carpeta: Path, motores: dict, avisar, semilla: int) -> tup
 			avisar("arte", "info", "Portada" if nombre == "portada" else f"Página {n} de {len(c['paginas'])}", foto=carpeta / f"{nombre}.png")
 		except TypeError:
 			pass
-		informe.append({"nombre": nombre, "con_ficha": bool(ref), "nota": rev.get("nota"), "problema": rev.get("problema")})
+		return {"nombre": nombre, "con_ficha": bool(ref), "nota": rev.get("nota"), "problema": rev.get("problema")}
+	with ThreadPoolExecutor(max_workers=int(os.environ.get("ORQ_PAGINAS_PARALELO") or "4")) as pool:
+		informe = list(pool.map(lambda t: una(t[0], *t[1]), enumerate(trabajos)))
 	return {k: v[1] for k, v in fichas.items()}, informe
 
 
