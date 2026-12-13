@@ -28,6 +28,11 @@ PRECIOS = {
 PRECIO_DESCONOCIDO = (5.0, 25.0)
 ## Modelos que rechazan tool_choice forzado (se descubren solos al primer error 400).
 SIN_FORZAR: set[str] = set()
+## 13 dic (medido con CORTES): en esos modelos (Sonnet 5.5) una petición sin «thinking» piensa por su cuenta y el
+## pensamiento se comía todo el max_tokens («bloques: thinking:10409» sin herramienta); se repetía con el doble y así la
+## canción gastaba 0,59 $ de texto y el cómic 1,08 $. Para rellenar una herramienta se pide el pensamiento mínimo
+## («between_tools», el que la documentación da para apagarlo). Si un modelo no lo admite, se apunta aquí y se quita.
+SIN_PENSAR_RECHAZADO: set[str] = set()
 CORTES: list[dict] = []
 
 
@@ -141,6 +146,8 @@ def llamar_herramienta(modelo: str, sistema: str, mensajes: list[dict], herramie
 			cuerpo["tool_choice"] = {"type": "auto"}
 			cuerpo["system"] = [{**cuerpo["system"][0], "text": sistema + "\n\nResponde SIEMPRE llamando a la herramienta "
 				+ herramienta["name"] + ", sin texto aparte."}]
+			if modelo not in SIN_PENSAR_RECHAZADO:
+				cuerpo["thinking"] = {"type": "between_tools"}
 			datos = json.dumps(cuerpo).encode("utf-8")
 		req = urllib.request.Request(API_URL, data=datos, method="POST", headers={
 			"x-api-key": clave(), "anthropic-version": "2023-06-01", "content-type": "application/json",
@@ -158,6 +165,11 @@ def llamar_herramienta(modelo: str, sistema: str, mensajes: list[dict], herramie
 				raise ErrorIA(TEXTO_SIN_SALDO) from e
 			if e.code == 400 and "tool_choice" in ultimo and modelo not in SIN_FORZAR and intento < reintentos - 1:
 				SIN_FORZAR.add(modelo)
+				continue
+			if e.code == 400 and "thinking" in ultimo and "thinking" in cuerpo and intento < reintentos - 1:
+				SIN_PENSAR_RECHAZADO.add(modelo)
+				cuerpo.pop("thinking", None)
+				datos = json.dumps(cuerpo).encode("utf-8")
 				continue
 			## 2 - Saturacion o limite: se espera y se reintenta. Otros errores no se reintentan.
 			if e.code in (429, 500, 502, 503, 529) and intento < reintentos - 1:
