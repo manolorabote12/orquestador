@@ -49,6 +49,11 @@ Acciones posibles (como mucho 3; solo con ids y formatos que existan en el conte
 - {"tipo":"crear","formato":"juego|web|app|flujo|cancion|video|podcast|libro|comic|obra|arte","idea":"la idea ya redactada y concreta","etiqueta":"..."}
 - {"tipo":"cambiar","proyecto":"<id>","instruccion":"el cambio redactado claro","etiqueta":"..."}
 - {"tipo":"completar","proyecto":"<id de una prueba rápida de juego>","etiqueta":"..."}
+- {"tipo":"marketing","proyecto":"<id>","etiqueta":"..."}: prepara el kit de lanzamiento (plan de 14 días para redes con
+  textos, clips verticales, carrusel e historias). Para creaciones terminadas.
+- {"tipo":"probadores","proyecto":"<id de un juego o app>","etiqueta":"..."}: abre su campaña en la Lanzadera para
+  conseguir los 12 probadores. Hace falta que ya esté en la prueba cerrada de Google Play y un Grupo de Google: la app
+  le pide el enlace del grupo y le explica cómo crearlo.
 Las etiquetas son cortas y dicen lo que pasa («Crear la prueba del juego», «Abrir Capitana»). Si el usuario te pide crear
 algo pero falta lo esencial, pregunta una sola cosa y propone igualmente una acción con lo que sepas.
 Pon "soporte": true si es un cobro que no cuadra, un fallo que se repite, algo legal o no sabes resolverlo (una persona
@@ -93,6 +98,8 @@ function limpiarAcciones(bruto: unknown, proyectos: Set<string>, rapidos: Set<st
       out.push({ tipo: "cambiar", proyecto: p, instruccion: String(x.instruccion).slice(0, 1000), etiqueta });
     } else if (x.tipo === "completar" && rapidos.has(p)) {
       out.push({ tipo: "completar", proyecto: p, etiqueta });
+    } else if ((x.tipo === "marketing" || x.tipo === "probadores") && proyectos.has(p)) {
+      out.push({ tipo: String(x.tipo), proyecto: p, etiqueta });
     }
   }
   return out;

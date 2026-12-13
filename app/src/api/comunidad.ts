@@ -8,7 +8,7 @@ import type { Conexion } from "./conexion";
 /** Un gancho original: lo que la fábrica sabe hacer, con su marca para encargarlo. */
 /** Lo que Chispa propone hacer con un toque (el servidor solo deja ids y formatos del propio usuario). */
 export interface AccionChispa {
-  tipo: "ir" | "crear" | "cambiar" | "completar";
+  tipo: "ir" | "crear" | "cambiar" | "completar" | "marketing" | "probadores";
   etiqueta: string;
   vista?: string;
   proyecto?: string;

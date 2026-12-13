@@ -236,10 +236,37 @@ export function montarChispaGuia(app: App, vistaActual: () => Vista): HTMLElemen
       aviso("Te dejo la idea escrita: revísala y pulsa crear cuando quieras.");
       return;
     }
+    if (a.tipo === "probadores") {
+      // Abrir la campaña de la Lanzadera: pide el enlace del Grupo de Google (lo exige Google para la prueba cerrada).
+      const grupo = h("input", { type: "url", class: "input", maxlength: "120", placeholder: "https://groups.google.com/g/tu-grupo",
+        "aria-label": "Enlace de tu Grupo de Google" }) as HTMLInputElement;
+      const abrir = h("button", { class: "btn btn-brass", type: "button" }, "Abrir la campaña") as HTMLButtonElement;
+      const caja = h("div", { class: "chispa-confirma" },
+        h("p", { class: "small" }, "Pega el enlace de tu Grupo de Google (el que añadiste como probadores en la prueba cerrada de Play). Es gratis."),
+        grupo, h("div", { class: "btn-row" }, abrir, h("button", { class: "btn btn-line", type: "button", onclick: () => { panel.hidden = true; app.ir("lanzadera"); } }, "¿Cómo lo creo?")));
+      btn.replaceWith(caja);
+      abrir.addEventListener("click", async () => {
+        if (!/^https:\/\/groups\.google\.com\//.test(grupo.value.trim())) { aviso("El enlace empieza por https://groups.google.com/"); return; }
+        abrir.disabled = true;
+        try {
+          await app.api.lzAbrir(a.proyecto!, grupo.value.trim(), "");
+          caja.replaceChildren(h("p", { class: "small" }, "¡Campaña abierta! Cuando 12 personas lo prueben 14 días, Google te deja publicar. Te voy contando."));
+          historial.push({ de: "chispa", texto: "He abierto la campaña de probadores en la Lanzadera." });
+        } catch (e) {
+          abrir.disabled = false;
+          aviso(e instanceof Error ? e.message : "No se pudo abrir ahora.");
+        }
+      });
+      return;
+    }
     // Lo que cuesta tuercas: confirmación con el precio a la vista.
     const precios = await app.api.precios().catch(() => ({} as Record<string, number>));
-    const coste = a.tipo === "completar" ? (precios.game_completar ?? 630) : (precios.game_cambio_libre ?? 150);
-    const que = a.tipo === "completar" ? "Hacer el juego completo" : `Pedir el cambio: «${(a.instruccion ?? "").slice(0, 120)}»`;
+    const coste = a.tipo === "completar" ? (precios.game_completar ?? 630)
+      : a.tipo === "marketing" ? await app.api.precioMarketing().catch(() => 0) : (precios.game_cambio_libre ?? 150);
+    if (!coste) { panel.hidden = true; app.ir("juegos", a.proyecto); return; }
+    const que = a.tipo === "completar" ? "Hacer el juego completo"
+      : a.tipo === "marketing" ? "Preparar el kit de lanzamiento: plan de 14 días para redes, clips, carrusel e historias"
+      : `Pedir el cambio: «${(a.instruccion ?? "").slice(0, 120)}»`;
     const caja = h("div", { class: "chispa-confirma" },
       h("p", { class: "small" }, `${que}. Cuesta ${coste} tuercas (tienes ${app.tuercas}). Si sale mal, te las devuelvo.`));
     const si = h("button", { class: "btn btn-brass", type: "button", disabled: app.tuercas < coste }, app.tuercas < coste ? `Te faltan ${coste - app.tuercas}` : `Sí, hazlo · ${coste}`) as HTMLButtonElement;
@@ -249,7 +276,8 @@ export function montarChispaGuia(app: App, vistaActual: () => Vista): HTMLElemen
     si.addEventListener("click", async () => {
       si.disabled = true;
       try {
-        const r = a.tipo === "completar" ? await app.api.completarJuego(a.proyecto!) : await app.api.cambiarCreacion(a.proyecto!, a.instruccion!);
+        const r = a.tipo === "completar" ? await app.api.completarJuego(a.proyecto!)
+          : a.tipo === "marketing" ? await app.api.marketing(a.proyecto!) : await app.api.cambiarCreacion(a.proyecto!, a.instruccion!);
         app.ponerTuercas(r.credits);
         caja.replaceChildren(h("p", { class: "small" }, "¡En marcha! Te aviso en cuanto esté, aunque cambies de pantalla."));
         historial.push({ de: "chispa", texto: `He puesto en marcha: ${que}.` });
