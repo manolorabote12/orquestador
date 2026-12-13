@@ -1,6 +1,7 @@
 // «¿Qué creamos hoy?» (30 nov): además de juegos, webs, apps y automatizaciones. El estudio las crea, las prueba
 // (bots de uso, revisor de pantallas, crítico) y las entrega; aquí se piden, se sigue el trabajo en vivo y se ven.
 
+import { hayUniverso, tomarUniverso } from "../universo";
 import { panelEditarLibro } from "./editar_libro";
 import { panelEditarComic } from "./editar_comic";
 import { panelEditarCuento } from "./editar_cuento";
@@ -760,7 +761,9 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
     estado.className = "status";
     estado.textContent = "Encargando…";
     try {
-      const r = await app.api.encargarCreacion(real, idea.value.trim(), { ...valores, ...fijas, ...(previa && previaVigente ? { vista_previa: previa.id } : {}) });
+      const universo = tomarUniverso(real);
+      const r = await app.api.encargarCreacion(real, idea.value.trim(), { ...valores, ...fijas, ...(previa && previaVigente ? { vista_previa: previa.id } : {}),
+        ...(universo ? { universo } : {}) });
       app.ponerTuercas(r.credits);
       sonar("exito");
       vibrar("exito");
@@ -941,6 +944,8 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
   queueMicrotask(() => opciones.decir(def.chispa));
   /** «Haz uno como este» (galería): la idea de partida queda escrita para que la cambie a su gusto. */
   function ponerIdea(texto: string) {
+    const u = hayUniverso(real);
+    if (u && !el.querySelector(".universo-nota")) idea.after(h("p", { class: "muted small universo-nota" }, `Con el mundo de tu creación: ${u.replace(/^Universo de /, "")}`));
     idea.value = texto.slice(0, 1500);
     idea.dispatchEvent(new Event("input"));
     idea.focus();

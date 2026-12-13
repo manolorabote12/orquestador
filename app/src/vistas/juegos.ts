@@ -2,6 +2,7 @@
 // En la ficha hablas con Chispa: le das una instrucción, te dice qué hará y cuánto cuesta, la
 // aplicas y ves el progreso. Cada cambio es una versión y puedes volver a cualquiera.
 
+import { seccionUniverso } from "../universo";
 import { abrirEditor } from "./editor";
 import { fichaCreacion, nombreFormato } from "./crear";
 import { botonDenuncia } from "../denuncia";
@@ -2188,7 +2189,9 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     const enCerrada = Boolean(p.play?.estado && p.play.estado !== "primer_aab" && p.play.pista && p.play.pista !== "internal");
     // 8 dic: una prueba rápida no se publica tal cual; el primer paso del camino es hacerla completa (desde la propia prueba).
     const completar = (p.files as { rapido?: boolean } | null)?.rapido ? seccionCompletar(p, (jobId) => seguir(jobId, "Tu juego completo está listo")) : null;
-    raiz.replaceChildren(volver, cabecera, huellaSeccion, ...(completar ? [completar] : []), camino, ...(enCerrada ? [asesor] : []), barra, ...Object.values(paneles));
+    // 13 dic: universo compartido; el mundo del juego se lleva a un cómic, cuento, canción, vídeo o pódcast.
+    const universo = seccionUniverso(app, p);
+    raiz.replaceChildren(volver, cabecera, huellaSeccion, ...(completar ? [completar] : []), camino, ...(enCerrada ? [asesor] : []), barra, ...Object.values(paneles), universo);
     window.scrollTo({ top: 0 });
 
     function bloquear(si: boolean) {
