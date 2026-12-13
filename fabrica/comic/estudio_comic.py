@@ -442,7 +442,7 @@ def revisar_ia(img, pedido: str, ref, gasto: llm.Gasto) -> dict:
 	from libro.estudio_libro import _jpeg64
 	contenido = ([_jpeg64(ref)] if ref is not None else []) + [_jpeg64(img), {"type": "text", "text": f"Viñeta pedida: {pedido}"}]
 	return llm.llamar_herramienta(llm.MODELOS[0], SISTEMA_OJO, [{"role": "user", "content": contenido}], HERRAMIENTA_OJO, gasto,
-		"ojo_comic", max_tokens=400)
+		"ojo_comic", max_tokens=900)
 
 
 def _personaje(c: dict, nombre: str) -> dict | None:

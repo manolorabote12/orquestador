@@ -38,6 +38,6 @@ def revisar(png: bytes, descripcion: str, estilo: str, gasto: llm.Gasto) -> dict
 		{"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(png).decode("ascii")}},
 		{"type": "text", "text": f"Personaje: {descripcion}\nEstilo: {estilo}\nRevisa la ficha y llama a la herramienta."},
 	]}]
-	r = llm.llamar_herramienta(llm.MODELOS[0], SISTEMA, mensajes, HERRAMIENTA, gasto, "revision_visual", max_tokens=400)
+	r = llm.llamar_herramienta(llm.MODELOS[0], SISTEMA, mensajes, HERRAMIENTA, gasto, "revision_visual", max_tokens=900)
 	ok = bool(r.get("ok")) and not str(r.get("parecido_protegido", "")).strip()
 	return {"ok": ok, "problemas": [str(x) for x in r.get("problemas", [])][:5], "parecido": str(r.get("parecido_protegido", ""))}

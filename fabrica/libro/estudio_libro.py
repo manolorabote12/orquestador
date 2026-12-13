@@ -149,7 +149,7 @@ def _jpeg64(img, lado: int = 640) -> dict:
 def revisar_ia(img, pedido: str, ref, gasto: llm.Gasto) -> dict:
 	contenido = ([_jpeg64(ref)] if ref is not None else []) + [_jpeg64(img), {"type": "text", "text": f"Ilustración pedida: {pedido}"}]
 	return llm.llamar_herramienta(llm.MODELOS[0], SISTEMA_OJO, [{"role": "user", "content": contenido}], HERRAMIENTA_OJO, gasto,
-		"ojo_cuento", max_tokens=400)
+		"ojo_cuento", max_tokens=900)
 
 
 def _personaje(c: dict, nombre: str) -> dict | None:

@@ -145,7 +145,7 @@ def revisar_ia(img, pedido: str, gasto: llm.Gasto) -> dict:
 	contenido = [{"type": "image", "source": {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(b.getvalue()).decode()}},
 		{"type": "text", "text": f"Lo que pidió el cliente: {pedido}"}]
 	return llm.llamar_herramienta(llm.MODELOS[0], SISTEMA_OJO, [{"role": "user", "content": contenido}], HERRAMIENTA_OJO, gasto,
-		"ojo_arte", max_tokens=400)
+		"ojo_arte", max_tokens=900)
 
 
 def ampliar(img, ancho_cm: float, alto_cm: float, ppp: int):
