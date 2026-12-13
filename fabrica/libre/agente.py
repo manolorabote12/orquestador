@@ -631,7 +631,9 @@ class Estudio:
 				det = " ".join(x.strip() for x in lineas[i:i + 3])
 				## Ruido del servidor (sin tarjeta de sonido ni de video), no del juego. 12 dic: «resources still in use at
 				## exit» (recursos vivos al cerrar Godot) no afecta al jugador y costaba turnos y al experto en cada juego.
-				if any(k in det.lower() for k in ("leaked", "objectdb", "still in use at exit", "alsa", "pulseaudio", "audio driver", "audio_driver", "dummy audio", "vulkan", "glx", "xrandr")):
+				## 13 dic: «Lambda capture at index N was freed» (un tween que sobrevive a su etiqueta): Godot pasa null y
+				## sigue; no dice en que archivo esta y el ultimo cambio se perdio entero persiguiendolo.
+				if any(k in det.lower() for k in ("leaked", "objectdb", "still in use at exit", "lambda capture at index", "alsa", "pulseaudio", "audio driver", "audio_driver", "dummy audio", "vulkan", "glx", "xrandr")):
 					continue
 				if det not in err:
 					err.append(det[:300])
