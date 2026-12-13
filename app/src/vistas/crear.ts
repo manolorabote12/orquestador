@@ -451,6 +451,7 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
   // la versión esencial de webs y apps tienen su propio precio.
   let pr: Record<string, number> = {};
   const RESERVA: Record<string, number> = { creacion_video_largo: 600, creacion_web_esencial: 150, creacion_app_esencial: 220,
+    creacion_web_rapida: 60, creacion_app_rapida: 90,
     creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320,
     creacion_comic_webtoon: 450, creacion_comic_manga: 700, creacion_comic_grapa: 850, creacion_comic_album: 2000,
     creacion_podcast_medio: 150, creacion_podcast_largo: 220 };
@@ -474,6 +475,7 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
   let precio = info.precio ?? 0;
   const precioAhora = () => formato === "video" && /min/i.test(valores.duracion ?? "") ? precioDe("creacion_video_largo", 600)
     : conNiveles && valores.nivel === "esencial" ? precioDe(`creacion_${formato}_esencial`, 150)
+    : conNiveles && valores.nivel === "rapida" ? precioDe(`creacion_${formato}_rapida`, formato === "web" ? 60 : 90)
     : porExtension() ? precioDe(porExtension()!, info.precio ?? 0)
     : esAtajo(formato) ? precioDe(ATAJOS[formato].precio, info.precio ?? 0)
     : precioDe(`creacion_${formato}`, info.precio ?? 0);
@@ -626,20 +628,26 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
   const nota = h("p", { class: "muted small crear-nota" });
   const estado = h("p", { class: "status", role: "status" });
 
-  // Webs y apps: dos niveles (esencial / completa) y vista previa gratis antes de pagar (7 dic).
+  // Webs y apps: tres niveles y vista previa gratis antes de pagar (7 dic). 14 dic: «Rápida» (la primera versión en
+  // minutos, como la prueba rápida de los juegos) va primero y marcada; la completa se hace después a partir de ella.
   const NIVELES = {
+    rapida: formato === "web" ? "Funcionando en minutos. Luego la haces completa desde ella" : "Usándola en minutos. Luego la haces completa desde ella",
     esencial: formato === "web" ? "Una página muy cuidada con lo que necesitas" : "3 pantallas que resuelven lo principal",
     completa: formato === "web" ? "Varias páginas, tienda, reservas, idiomas…" : "Cuentas, gráficas, avisos, logros…",
   };
+  const TITULO_NIVEL = { rapida: "Rápida", esencial: "Esencial", completa: "Completa" } as const;
+  if (conNiveles && !valores.nivel) valores.nivel = "rapida";
   const nivelBox = h("div", { class: "nivel-elegir", role: "radiogroup", "aria-label": "Versión", hidden: !conNiveles });
   const pintarNiveles = () => {
-    nivelBox.replaceChildren(...(["esencial", "completa"] as const).map((n) => {
-      const elegido = (valores.nivel === "esencial") === (n === "esencial");
+    nivelBox.replaceChildren(...(["rapida", "esencial", "completa"] as const).map((n) => {
+      const elegido = (valores.nivel ?? "completa") === n;
+      const coste = n === "completa" ? precioDe(`creacion_${formato}`, info.precio ?? 0)
+        : precioDe(`creacion_${formato}_${n}`, n === "rapida" ? (formato === "web" ? 60 : 90) : 150);
       const b = h("button", { class: "nivel-op", type: "button", role: "radio", "aria-checked": String(elegido) },
-        h("span", { class: "nivel-op-tit" }, n === "esencial" ? "Esencial" : "Completa"),
+        h("span", { class: "nivel-op-tit" }, TITULO_NIVEL[n]),
         h("span", { class: "nivel-op-que" }, NIVELES[n]),
-        h("span", { class: "price" }, svg(ICONOS.tuerca), String(n === "esencial" ? precioDe(`creacion_${formato}_esencial`, 150) : precioDe(`creacion_${formato}`, info.precio ?? 0)))) as HTMLButtonElement;
-      b.addEventListener("click", () => { if (n === "esencial") valores.nivel = "esencial"; else delete valores.nivel; pintarNiveles(); actualizar(); });
+        h("span", { class: "price" }, svg(ICONOS.tuerca), String(coste))) as HTMLButtonElement;
+      b.addEventListener("click", () => { if (n === "completa") delete valores.nivel; else valores.nivel = n; pintarNiveles(); actualizar(); });
       return b;
     }));
   };
@@ -678,7 +686,7 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
     const meGusta = h("button", { class: "btn btn-brass", type: "button" }, "Me gusta: créala", h("span", { class: "price" }, svg(ICONOS.tuerca), String(precioAhora()))) as HTMLButtonElement;
     meGusta.addEventListener("click", () => crear.click());
     meGusta.disabled = crear.disabled;
-    const recomienda = p.nivel !== (valores.nivel === "esencial" ? "esencial" : "completa")
+    const recomienda = valores.nivel !== "rapida" && p.nivel !== (valores.nivel === "esencial" ? "esencial" : "completa")
       ? h("p", { class: "previa-nivel" }, `Te recomiendo la versión ${p.nivel}. ${p.por_que_nivel} `,
         h("button", { class: "linklike", type: "button", onclick: () => { if (p.nivel === "esencial") valores.nivel = "esencial"; else delete valores.nivel; pintarNiveles(); actualizar(); pintarPrevia(); } }, `Elegir ${p.nivel}`))
       : p.por_que_nivel ? h("p", { class: "previa-nivel" }, p.por_que_nivel) : "";
@@ -1391,6 +1399,7 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   tarjeta.querySelector(".btn-encender")?.remove();
   tarjeta.querySelector(":scope > h3")?.remove();
   hoja.append(tarjeta);
+  if ((r?.formato === "web" || r?.formato === "app") && (r as { rapida?: boolean }).rapida) hoja.append(panelCompletarCreacion(app, p, r.formato));
   if (r?.formato === "flujo" && r.flujo) hoja.append(panelFlujo(app, p.id, r.flujo));
   if (r?.formato === "cancion") hoja.append(panelVideoclip(app, p));
   if ((r?.formato === "web" || r?.formato === "app") && r.vista && r.fuente) hoja.append(panelRetoques(app, p));
@@ -1405,6 +1414,36 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   if (r?.formato === "app") hoja.append(panelAndroid(app, p));
   if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));
   return hoja;
+}
+
+// ------------------------------------------------------------------ de la primera versión a la completa (14 dic)
+
+function panelCompletarCreacion(app: App, p: Proyecto, formato: "web" | "app"): HTMLElement {
+  const panel = h("section", { class: "promo-panel completar-panel", "aria-live": "polite" },
+    h("h3", {}, "Esta es tu primera versión"),
+    h("p", { class: "muted small" }, formato === "web"
+      ? "Si te gusta, hago la web completa a partir de esta (no empiezo de cero): todas sus páginas, imágenes hechas para ti, textos completos y formulario que funciona. Solo pagas la diferencia."
+      : "Si te gusta, hago la app completa a partir de esta (no empiezo de cero): todas sus pantallas, ajustes, icono e imágenes cuidados y pulido general. Tus datos se mantienen. Solo pagas la diferencia."));
+  const boton = h("button", { class: "btn btn-brass", type: "button", style: "width:100%" }, "Hacer la versión completa") as HTMLButtonElement;
+  void app.api.precios().then((pr) => {
+    const c = pr[`creacion_${formato}_completar`] ?? (formato === "web" ? 230 : 310);
+    boton.replaceChildren(`Hacer la versión completa · ${c} tuercas`);
+    boton.disabled = app.tuercas < c;
+    if (app.tuercas < c) panel.append(h("p", { class: "muted small" }, `Te faltan ${c - app.tuercas} tuercas.`));
+  }).catch(() => undefined);
+  boton.addEventListener("click", async () => {
+    boton.disabled = true;
+    try {
+      const r = await app.api.completarCreacion(p.id);
+      app.ponerTuercas(r.credits);
+      panel.replaceChildren(h("h3", {}, "¡En marcha!"), h("p", { class: "muted small" }, "Chispa te avisa en cuanto esté. Si algo sale mal, te devolvemos las tuercas."));
+    } catch (e) {
+      boton.disabled = false;
+      aviso(e instanceof Error ? e.message : "No se pudo encargar ahora.");
+    }
+  });
+  panel.append(boton);
+  return panel;
 }
 
 // ------------------------------------------------------------------ Google Play para apps (1 dic)
@@ -1663,14 +1702,21 @@ function panelCambio(app: App, p: Proyecto, formato: keyof typeof IDEAS_CAMBIO):
   const clavePrecio = tocaLoQueHay ? "creacion_cambio" : `creacion_${formato}`;
   const precio = h("span", { class: "price" }, svg(ICONOS.tuerca), tocaLoQueHay ? "150" : String(FORMATOS.find((f) => f.id === formato)?.precio ?? ""));
   void app.api.precios().then((pr) => { if (pr[clavePrecio] !== undefined) precio.lastChild!.textContent = String(pr[clavePrecio]); }).catch(() => undefined);
-  const hacer = h("button", { class: "btn btn-brass", type: "button" }, "Hacer el cambio", precio) as HTMLButtonElement;
-  hacer.addEventListener("click", async () => {
+  const hacer = h("button", { class: "btn btn-brass", type: "button" }, tocaLoQueHay ? "Cambio grande" : "Hacer el cambio", precio) as HTMLButtonElement;
+  // Retoque rápido (14 dic): para lo pequeño («el botón más grande», «otro color»), en un par de minutos y muy barato.
+  const precioR = h("span", { class: "price" }, svg(ICONOS.tuerca), "30");
+  void app.api.precios().then((pr) => { if (pr.creacion_retoque !== undefined) precioR.lastChild!.textContent = String(pr.creacion_retoque); }).catch(() => undefined);
+  const retoque = h("button", { class: "btn btn-line", type: "button", hidden: !tocaLoQueHay }, "Retoque rápido", precioR) as HTMLButtonElement;
+  const bloquear = (si: boolean) => { hacer.disabled = retoque.disabled = caja.disabled = si; };
+  hacer.addEventListener("click", () => void encargar(false));
+  retoque.addEventListener("click", () => void encargar(true));
+  async function encargar(pequeno: boolean) {
     const texto = caja.value.trim();
     if (texto.length < 5) { caja.focus(); estado.textContent = "Cuéntame el cambio en una frase o dos."; return; }
-    hacer.disabled = caja.disabled = true;
+    bloquear(true);
     estado.textContent = "En la cola de la fábrica...";
     try {
-      const r = await app.api.cambiarCreacion(p.id, texto);
+      const r = await app.api.cambiarCreacion(p.id, texto, pequeno);
       app.ponerTuercas(r.credits);
       const parar = app.api.seguir(r.job_id, async (t) => {
         const ultimo = t.progress[t.progress.length - 1];
@@ -1680,19 +1726,19 @@ function panelCambio(app: App, p: Proyecto, formato: keyof typeof IDEAS_CAMBIO):
           fanfarria();
           estado.textContent = "Hecho: ya tienes la versión nueva. Vuelve a abrirla para verla.";
           caja.value = "";
-          hacer.disabled = caja.disabled = false;
+          bloquear(false);
         } else if (t.status === "failed") {
           parar();
           estado.textContent = `No ha salido bien. ${explicarFallo(t.error)}` + (t.refunded ? " Te hemos devuelto las tuercas." : "");
-          hacer.disabled = caja.disabled = false;
+          bloquear(false);
         }
       });
     } catch (e) {
       estado.textContent = "";
       aviso(mensajeError(e, "No se pudo encargar el cambio."));
-      hacer.disabled = caja.disabled = false;
+      bloquear(false);
     }
-  });
+  }
   const sugerencias = h("div", { class: "chips", role: "group", "aria-label": "Ideas de cambio" }, ...IDEAS_CAMBIO[formato].map((t) => {
     const b = h("button", { class: "chip", type: "button" }, t) as HTMLButtonElement;
     b.addEventListener("click", () => {
@@ -1707,7 +1753,8 @@ function panelCambio(app: App, p: Proyecto, formato: keyof typeof IDEAS_CAMBIO):
     : "Lo vuelvo a hacer entero siguiendo tu cambio, con tu idea de siempre. Sale como versión nueva: si no te gusta, vuelves a la anterior."),
     sugerencias, caja,
     h("p", { class: "muted small" }, "Truco: di qué quieres y dónde («en la portada, el botón más grande y verde»). Mejor un cambio claro que muchos a la vez."),
-    hacer, estado);
+    tocaLoQueHay ? h("p", { class: "muted small" }, "Retoque rápido: cosas pequeñas (un color, un texto, un botón) en un par de minutos. Cambio grande: páginas, pantallas o funciones nuevas.") : "",
+    h("div", { class: "btn-row" }, retoque, hacer), estado);
   return panel;
 }
 

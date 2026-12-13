@@ -898,14 +898,24 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		rapido = (bool(detalle.get("rapido")) or bool(cambio_libre)) and not pro and not completar
 		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_RAPIDO_USD") or "0.8") if rapido
 			else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "3"))
+		pequeno = bool(cambio_libre) and bool(detalle.get("pequeno")) and not completar
 		if cambio_libre and not completar:
 			tope = float(os.environ.get("ORQ_TOPE_CAMBIO_LIBRE_USD") or "0.6")
+		if pequeno:
+			tope = float(os.environ.get("ORQ_TOPE_RETOQUE_LIBRE_USD") or "0.15")
 		estudio = agente.Estudio(proyecto, idea, titulo, tope, huellas, tmp / "estudio", entrevista=entrevista, subir=subir,
 			boceto=bool(opciones.web), horizontal=horizontal, pro=pro, barato=True if rapido else _barato(detalle))
 		if rapido:
 			estudio.max_turnos = int(os.environ.get("ORQ_TURNOS_RAPIDO") or "45")
 			estudio.max_criticas = 1
 			estudio.max_experto = 1
+		if pequeno:
+			## Retoque rápido (14 dic): el modelo pequeño, sin crítico, experto ni exigencia de jugo (es un retoque, no un
+			## juego nuevo); si no le basta, falla y se devuelven las tuercas.
+			estudio.max_turnos = 20
+			estudio.max_criticas = 0
+			estudio.max_experto = 0
+			estudio.rechazos_jugo = 99
 		estudio.cambio = cambio_libre
 		estudio.completar = completar
 		estudio.rapido = rapido and not cambio_libre
@@ -1119,12 +1129,46 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 					+ (("\nMaqueta de la portada que vio (HTML de referencia; las imagenes eran provisionales):\n"
 						+ str(detalle.get("maqueta") or "")[:20000]) if detalle.get("maqueta") else ""))
 				cadena.evento("diseno", "info", "Sigo el plan que aprobaste en la vista previa")
+			if detalle.get("nivel") == "rapida":
+				## Primera versión rápida (14 dic): la construye el modelo pequeño con el plan del grande, pocos turnos y una
+				## sola crítica; se entrega en cuanto funciona. Tope a la medida de lo que se cobra.
+				from libre import agente
+				estudio.nivel = "rapida"
+				estudio.tope = min(estudio.tope, float(os.environ.get(f"ORQ_TOPE_{formato.upper()}_RAPIDA_USD") or {"web": "0.25", "app": "0.35"}[formato]))
+				if not estudio.pro:
+					estudio.barato = True
+					estudio.modelo = agente.MODELO_BARATO
+					estudio.contexto_max = agente.CONTEXTO_MAX_BARATO
+				estudio.max_turnos = min(estudio.max_turnos, 30 if formato == "web" else 40)
+				estudio.max_criticas = 1
+				estudio.max_experto = 1
+				estudio.rapido = True
 			if detalle.get("nivel") == "esencial":
 				estudio.nivel = "esencial"
 				estudio.tope = min(estudio.tope, float(os.environ.get(f"ORQ_TOPE_{formato.upper()}_ESENCIAL_USD") or {"web": "1.0", "app": "1.6"}[formato]))
 				estudio.max_turnos = min(estudio.max_turnos, 70 if formato == "web" else 100)
 				estudio.max_criticas = min(estudio.max_criticas, 2)
-		if cambio and estudio is not None:
+		if cambio and estudio is not None and detalle.get("completar"):
+			## De la primera versión rápida a la completa (14 dic): parte de ella con el presupuesto y los turnos de la completa.
+			estudio.tope = float(os.environ.get(f"ORQ_TOPE_{formato.upper()}_USD") or {"web": "4", "app": "8"}[formato])
+			pagado_c = detalle.get("tuercas")
+			if isinstance(pagado_c, (int, float)) and pagado_c > 0:
+				estudio.tope = min(estudio.tope, max(0.5, pagado_c * USD_POR_TUERCA * 0.85))
+			estudio.texto_inicio = "Parto de tu primera versión para hacer la completa"
+		elif cambio and estudio is not None and detalle.get("pequeno"):
+			## Retoque rápido (14 dic): un cambio pequeño en un par de minutos y por muy poco. Lo hace el modelo pequeño, sin
+			## crítico ni experto; si no le da para tanto, falla y se devuelven las tuercas.
+			from libre import agente
+			estudio.tope = float(os.environ.get("ORQ_TOPE_RETOQUE_USD") or "0.12")
+			if not estudio.pro:
+				estudio.barato = True
+				estudio.modelo = agente.MODELO_BARATO
+				estudio.contexto_max = agente.CONTEXTO_MAX_BARATO
+			estudio.max_turnos = 16
+			estudio.max_criticas = 0
+			estudio.max_experto = 0
+			estudio.texto_inicio = "Hago tu retoque"
+		elif cambio and estudio is not None:
 			estudio.max_turnos = min(estudio.max_turnos, 50)
 			estudio.max_criticas = 1
 			estudio.texto_inicio = "Leyendo lo que ya tienes para hacer tu cambio"
@@ -1136,6 +1180,8 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		destino = f"{usuario}/{trabajo['project_id']}/v{version}" if cambio else f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardándolo en la nube...")
 		archivos: dict = {"formato": formato, "titulo": titulo, "capturas": [], "version": version, "resumen": str(inf.get("resumen", ""))[:400]}
+		if detalle.get("nivel") == "rapida" and not cambio:
+			archivos["rapida"] = True
 		if formato == "flujo":
 			archivos["flujo"] = sb.subir(f"{destino}/flujo.json", carpeta / "flujo.json")
 		else:

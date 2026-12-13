@@ -126,6 +126,15 @@ NIVEL_ESENCIAL_APP = ("NIVEL ESENCIAL: el cliente eligio la version esencial. 3 
 	"punta (mas ajustes si hace falta), datos guardados en el movil y nada de extras (logros, graficas avanzadas, avisos). "
 	"Que se sienta acabada y pulida: la calidad, la de siempre.")
 
+## Primera versión rápida (14 dic): como la prueba rápida de los juegos. Algo que se usa de verdad en unos minutos y por
+## muy poco; si gusta, «Hacer la versión completa» parte de aquí (no de cero).
+NIVEL_RAPIDA_WEB = ("PRIMERA VERSION RAPIDA: el cliente quiere verla funcionando en pocos minutos. UNA pagina con la portada y 2 o 3 "
+	"secciones clave, textos reales y su llamada a la accion. Como mucho 2 imagenes (encargalas al principio). Nada de extras. "
+	"En cuanto pase las pruebas, termina: luego se hara la version completa a partir de esta.")
+NIVEL_RAPIDA_APP = ("PRIMERA VERSION RAPIDA: el cliente quiere usarla en pocos minutos. 2 pantallas que hagan la tarea principal de "
+	"punta a punta con sus datos guardados (llama a datos() al principio), sin extras ni imagenes salvo el icono. En cuanto los "
+	"bots la usen bien, termina: luego se hara la version completa a partir de esta.")
+
 
 def preparar(carpeta: Path) -> None:
 	for d in ("libre", "assets/libre", "build"):
@@ -191,6 +200,7 @@ class EstudioWeb(agente.Estudio):
 				"detalle, accesibilidad, que funcione de verdad), pero no cambies lo que vio.\n<plan_aprobado>\n" + self.plan_aprobado
 				+ "\n</plan_aprobado>\n\n") if self.plan_aprobado else "")
 			+ ((NIVEL_ESENCIAL_WEB if self.formato_tipo == "web" else NIVEL_ESENCIAL_APP) + "\n\n" if self.nivel == "esencial" else "")
+			+ ((NIVEL_RAPIDA_WEB if self.formato_tipo == "web" else NIVEL_RAPIDA_APP) + "\n\n" if self.nivel == "rapida" else "")
 			+ f"Presupuesto: {self.tope} $ (IA + imagenes). Empieza.", "cache_control": {"type": "ephemeral"}}]
 
 	def t_probar(self, que: str = "todo") -> list:

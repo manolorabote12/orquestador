@@ -2025,11 +2025,30 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
     return { job_id: t.id, credits: this.s.tuercas };
   }
 
-  async cambiarCreacion(proyectoId: string, instruccion: string) {
+  async completarCreacion(proyectoId: string) {
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    const f = p?.files?.formato === "app" ? "app" : "web";
+    const coste = (await this.precios())[`creacion_${f}_completar`] ?? (f === "web" ? 230 : 310);
+    if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
+    this.s.tuercas -= coste;
+    const t = this.nuevoCambio("game", proyectoId, "Versión completa");
+    void (async () => {
+      await espera(400);
+      t.status = "running";
+      this.avisar(t);
+      await espera(1500);
+      t.status = "done";
+      if (p?.files) delete (p.files as { rapida?: boolean }).rapida;
+      this.avisar(t);
+    })();
+    return { job_id: t.id, credits: this.s.tuercas };
+  }
+
+  async cambiarCreacion(proyectoId: string, instruccion: string, pequeno = false) {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
     if (!p?.files?.formato || p.files.formato === "flujo") throw new ErrorApp("Esta creación no admite cambios.");
     if (instruccion.trim().length < 5) throw new ErrorApp("Cuéntame el cambio en una frase o dos.");
-    const coste = ["web", "app"].includes(p.files.formato) ? 150 : ((await this.precios())[`creacion_${p.files.formato}`] ?? 30);
+    const coste = pequeno ? 30 : ["web", "app"].includes(p.files.formato) ? 150 : ((await this.precios())[`creacion_${p.files.formato}`] ?? 30);
     if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= coste;
     const t = this.nuevoCambio("game", proyectoId, instruccion.slice(0, 60));

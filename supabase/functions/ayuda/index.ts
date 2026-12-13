@@ -22,6 +22,8 @@ Hablas en español, cercana, breve (máximo 70 palabras), con el siguiente paso 
 Datos que usas tal cual (no inventes otros):
 - Tuercas: se ve el precio antes de cobrar; si una creación falla se devuelven todas, siempre. Una prueba rápida de
   juego que se queda a medias entrega lo último que funcionaba.
+- Webs y apps: primera versión rápida en minutos (web 60, app 90 tuercas); la completa se hace después a partir de
+  ella pagando la diferencia (web 230, app 310). También hay versión esencial y completa directa.
 - Juegos a medida: prueba rápida 120 tuercas (jugable en minutos), juego completo 750, pasar una prueba a completo 630,
   cambio con palabras 150. Cambios a mano gratis; volver a una versión anterior, gratis.
 - Google Play: «Camino a Google Play» dentro del juego; hace falta cuenta de desarrollador de Google propia. Las cuentas
@@ -47,8 +49,10 @@ Respondes SOLO con JSON válido, sin nada más:
 Acciones posibles (como mucho 3; solo con ids y formatos que existan en el contexto):
 - {"tipo":"ir","vista":"taller|galeria|juegos|lanzadera|tuercas|cuenta","proyecto":"<id opcional>","etiqueta":"..."}
 - {"tipo":"crear","formato":"juego|web|app|flujo|cancion|video|podcast|libro|comic|obra|arte","idea":"la idea ya redactada y concreta","etiqueta":"..."}
-- {"tipo":"cambiar","proyecto":"<id>","instruccion":"el cambio redactado claro","etiqueta":"..."}
-- {"tipo":"completar","proyecto":"<id de una prueba rápida de juego>","etiqueta":"..."}
+- {"tipo":"cambiar","proyecto":"<id>","instruccion":"el cambio redactado claro","pequeno":true|false,"etiqueta":"..."}
+  "pequeno": true para retoques pequeños en webs, apps y juegos a medida (un color, un texto, un tamaño, la velocidad):
+  salen en unos minutos por 30-40 tuercas. false para cambios grandes (contenido o funciones nuevas: 150).
+- {"tipo":"completar","proyecto":"<id de una prueba rápida de juego o de una primera versión rápida de web o app>","etiqueta":"..."}
 - {"tipo":"marketing","proyecto":"<id>","etiqueta":"..."}: prepara el kit de lanzamiento (plan de 14 días para redes con
   textos, clips verticales, carrusel e historias). Para creaciones terminadas.
 - {"tipo":"probadores","proyecto":"<id de un juego o app>","etiqueta":"..."}: abre su campaña en la Lanzadera para
@@ -95,7 +99,7 @@ function limpiarAcciones(bruto: unknown, proyectos: Set<string>, rapidos: Set<st
     } else if (x.tipo === "crear" && FORMATOS.includes(String(x.formato)) && String(x.idea ?? "").trim().length > 3) {
       out.push({ tipo: "crear", formato: String(x.formato), idea: String(x.idea).slice(0, 1200), etiqueta });
     } else if (x.tipo === "cambiar" && proyectos.has(p) && String(x.instruccion ?? "").trim().length > 3) {
-      out.push({ tipo: "cambiar", proyecto: p, instruccion: String(x.instruccion).slice(0, 1000), etiqueta });
+      out.push({ tipo: "cambiar", proyecto: p, instruccion: String(x.instruccion).slice(0, 1000), etiqueta, ...(x.pequeno === true ? { pequeno: "1" } : {}) });
     } else if (x.tipo === "completar" && rapidos.has(p)) {
       out.push({ tipo: "completar", proyecto: p, etiqueta });
     } else if ((x.tipo === "marketing" || x.tipo === "probadores") && proyectos.has(p)) {
@@ -164,10 +168,10 @@ Deno.serve(async (req) => {
     const s = (p.spec ?? {}) as Record<string, unknown>;
     const formato = String(s.formato ?? f.formato ?? (f.libre ? "juego a medida" : "juego"));
     ids.add(String(p.id));
-    if (f.rapido) rapidos.add(String(p.id));
+    if (f.rapido || f.rapida) rapidos.add(String(p.id));
     const play = (p.play ?? null) as Record<string, unknown> | null;
     const enPlay = play?.estado === "subido" ? `en Google Play (${play.pista ?? "prueba"})` : play?.estado ? "preparado para Google Play" : "";
-    const marcas = [f.rapido ? "prueba rápida" : "", f.incompleto ? "entregada a medias" : "", f.apk ? "con APK" : "",
+    const marcas = [f.rapido ? "prueba rápida" : "", f.rapida ? "primera versión rápida" : "", f.incompleto ? "entregada a medias" : "", f.apk ? "con APK" : "",
       `versión ${f.version ?? 1}`, enPlay, p.admob ? "con anuncios AdMob" : "", probadores.get(String(p.id)) ?? ""].filter(Boolean).join(", ");
     return `- id ${p.id}: «${p.title}» (${formato}; ${marcas})`;
   });

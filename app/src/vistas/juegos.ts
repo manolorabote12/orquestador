@@ -2248,31 +2248,38 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
 
     async function tarjetaCambioLibre(texto: string): Promise<HTMLElement> {
       const pr = await app.api.precios().catch(() => ({} as Record<string, number>));
-      const coste = pr.game_cambio_libre ?? 80;
-      const falta = coste - app.tuercas;
-      const aplicar = h("button", { class: "btn btn-brass btn-small" }, "Hacer el cambio ", h("span", { class: "price" }, svg(ICONOS.tuerca), String(coste))) as HTMLButtonElement;
+      const coste = pr.game_cambio_libre ?? 150;
+      const costeR = pr.game_retoque_libre ?? 40;
+      // 14 dic: dos caminos. Retoque rápido para lo pequeño (un color, un texto, más velocidad) en unos minutos y muy
+      // barato; cambio grande para lo que añade contenido (un jefe, un nivel, una tienda).
+      const retoque = h("button", { class: "btn btn-line btn-small" }, "Retoque rápido ", h("span", { class: "price" }, svg(ICONOS.tuerca), String(costeR))) as HTMLButtonElement;
+      const aplicar = h("button", { class: "btn btn-brass btn-small" }, "Cambio grande ", h("span", { class: "price" }, svg(ICONOS.tuerca), String(coste))) as HTMLButtonElement;
       const no = h("button", { class: "btn btn-line btn-small" }, "Mejor no") as HTMLButtonElement;
       const tarjeta = h("div", { class: "msg plan" },
-        h("p", {}, "Abro tu juego, hago solo ese cambio, lo pruebo con el bot y te dejo una versión nueva (unos 15-25 minutos)."),
+        h("p", {}, "Abro tu juego, hago solo ese cambio, lo pruebo con el bot y te dejo una versión nueva."),
+        h("p", { class: "small" }, `Retoque rápido (unos minutos): algo pequeño, como un color, un texto, la velocidad o el tamaño de algo. Cambio grande (15-25 minutos): contenido nuevo, como un jefe, un nivel o una tienda.`),
         lineaCoste(coste, app.tuercas),
-        h("p", { class: "small muted" }, falta > 0 ? "Consigue más en la pestaña Tuercas." : "Si no sale, te devuelvo las tuercas. La versión de ahora no se pierde."),
-        h("div", { class: "btn-row" }, no, aplicar));
-      aplicar.disabled = falta > 0;
+        h("p", { class: "small muted" }, app.tuercas < costeR ? "Consigue más en la pestaña Tuercas." : "Si no sale, te devuelvo las tuercas. La versión de ahora no se pierde."),
+        h("div", { class: "btn-row" }, no, retoque, aplicar));
+      aplicar.disabled = app.tuercas < coste;
+      retoque.disabled = app.tuercas < costeR;
       no.addEventListener("click", () => tarjeta.replaceWith(burbuja("chispa", "Vale, no toco nada.")));
-      aplicar.addEventListener("click", async () => {
-        aplicar.disabled = true;
-        no.disabled = true;
+      const pedir = async (pequeno: boolean) => {
+        aplicar.disabled = retoque.disabled = no.disabled = true;
         try {
-          const r = await app.api.cambiarCreacion(p.id, texto);
+          const r = await app.api.cambiarCreacion(p.id, texto, pequeno);
           app.ponerTuercas(r.credits);
-          tarjeta.replaceWith(burbuja("chispa", "¡Manos a la obra! Te aviso cuando esté."));
+          tarjeta.replaceWith(burbuja("chispa", pequeno ? "¡Voy! Es un retoque: en unos minutos lo tienes." : "¡Manos a la obra! Te aviso cuando esté."));
           seguir(r.job_id);
         } catch (e) {
-          aplicar.disabled = false;
+          aplicar.disabled = app.tuercas < coste;
+          retoque.disabled = app.tuercas < costeR;
           no.disabled = false;
           aviso(mensajeError(e, "No se pudo pedir el cambio."));
         }
-      });
+      };
+      aplicar.addEventListener("click", () => void pedir(false));
+      retoque.addEventListener("click", () => void pedir(true));
       return tarjeta;
     }
 

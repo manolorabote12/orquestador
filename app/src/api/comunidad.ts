@@ -15,6 +15,8 @@ export interface AccionChispa {
   formato?: string;
   idea?: string;
   instruccion?: string;
+  /** "1" = retoque rápido (barato, unos minutos). */
+  pequeno?: string;
 }
 
 /** Un objetivo grande que Chispa acompaña paso a paso («súbelo y consígueme probadores»). */

@@ -261,12 +261,19 @@ export function montarChispaGuia(app: App, vistaActual: () => Vista): HTMLElemen
     }
     // Lo que cuesta tuercas: confirmación con el precio a la vista.
     const precios = await app.api.precios().catch(() => ({} as Record<string, number>));
-    const coste = a.tipo === "completar" ? (precios.game_completar ?? 630)
-      : a.tipo === "marketing" ? await app.api.precioMarketing().catch(() => 0) : (precios.game_cambio_libre ?? 150);
+    // Completar: una prueba rápida de juego o la primera versión de una web o app (cada una con su precio).
+    const formatoP = a.tipo === "completar" || a.tipo === "cambiar" ? (await app.api.proyecto(a.proyecto!).catch(() => null))?.files?.formato : undefined;
+    const webApp = formatoP === "web" || formatoP === "app";
+    const coste = a.tipo === "completar" ? (formatoP === "web" || formatoP === "app"
+        ? (precios[`creacion_${formatoP}_completar`] ?? (formatoP === "web" ? 230 : 310)) : (precios.game_completar ?? 630))
+      : a.tipo === "marketing" ? await app.api.precioMarketing().catch(() => 0)
+      : a.pequeno ? (webApp ? (precios.creacion_retoque ?? 30) : (precios.game_retoque_libre ?? 40))
+      : webApp ? (precios.creacion_cambio ?? 150)
+      : formatoP ? (precios[`creacion_${formatoP}`] ?? 150) : (precios.game_cambio_libre ?? 150);
     if (!coste) { panel.hidden = true; app.ir("juegos", a.proyecto); return; }
-    const que = a.tipo === "completar" ? "Hacer el juego completo"
+    const que = a.tipo === "completar" ? (formatoP === "web" || formatoP === "app" ? "Hacer la versión completa" : "Hacer el juego completo")
       : a.tipo === "marketing" ? "Preparar el kit de lanzamiento: plan de 14 días para redes, clips, carrusel e historias"
-      : `Pedir el cambio: «${(a.instruccion ?? "").slice(0, 120)}»`;
+      : `${a.pequeno ? "Retoque rápido" : "Pedir el cambio"}: «${(a.instruccion ?? "").slice(0, 120)}»`;
     const caja = h("div", { class: "chispa-confirma" },
       h("p", { class: "small" }, `${que}. Cuesta ${coste} tuercas (tienes ${app.tuercas}). Si sale mal, te las devuelvo.`));
     const si = h("button", { class: "btn btn-brass", type: "button", disabled: app.tuercas < coste }, app.tuercas < coste ? `Te faltan ${coste - app.tuercas}` : `Sí, hazlo · ${coste}`) as HTMLButtonElement;
@@ -276,8 +283,8 @@ export function montarChispaGuia(app: App, vistaActual: () => Vista): HTMLElemen
     si.addEventListener("click", async () => {
       si.disabled = true;
       try {
-        const r = a.tipo === "completar" ? await app.api.completarJuego(a.proyecto!)
-          : a.tipo === "marketing" ? await app.api.marketing(a.proyecto!) : await app.api.cambiarCreacion(a.proyecto!, a.instruccion!);
+        const r = a.tipo === "completar" ? (formatoP === "web" || formatoP === "app" ? await app.api.completarCreacion(a.proyecto!) : await app.api.completarJuego(a.proyecto!))
+          : a.tipo === "marketing" ? await app.api.marketing(a.proyecto!) : await app.api.cambiarCreacion(a.proyecto!, a.instruccion!, a.pequeno === "1");
         app.ponerTuercas(r.credits);
         caja.replaceChildren(h("p", { class: "small" }, "¡En marcha! Te aviso en cuanto esté, aunque cambies de pantalla."));
         historial.push({ de: "chispa", texto: `He puesto en marcha: ${que}.` });

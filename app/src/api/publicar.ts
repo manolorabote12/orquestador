@@ -150,9 +150,12 @@ export interface ApiPublicar {
   /** Videoclip de una canción: planos animados con IA al ritmo de la letra. */
   videoclip(proyectoId: string, formato: "horizontal" | "vertical", letra: boolean): Promise<{ job_id: string; credits: number }>;
   /** Cambio en una web o app ya entregada: la fábrica parte de lo que hay y deja una versión nueva. */
-  cambiarCreacion(proyectoId: string, instruccion: string): Promise<{ job_id: string; credits: number }>;
+  /** pequeno: retoque rápido (un par de minutos, muy barato) en webs, apps y juegos a medida. */
+  cambiarCreacion(proyectoId: string, instruccion: string, pequeno?: boolean): Promise<{ job_id: string; credits: number }>;
   /** De la prueba rápida de un juego al juego completo (8 dic): parte de la prueba; sale como versión nueva. */
   completarJuego(proyectoId: string): Promise<{ job_id: string; credits: number }>;
+  /** De la primera versión rápida de una web o app a la completa (parte de ella; cobra la diferencia). */
+  completarCreacion(proyectoId: string): Promise<{ job_id: string; credits: number }>;
   /** Retoques a mano de una web o app (gratis, sin IA): textos cambiados y fotos nuevas. Sale una versión nueva. */
   retocar(proyectoId: string, textos: { de: string; a: string }[], fotos: { ruta: string; archivo: Blob }[]): Promise<{ job_id: string; credits: number }>;
   /** Cambios sobre una creación hecha (7 dic): a mano (gratis) o una parte con IA (reescribir, otra portada). Versión nueva. */
@@ -279,14 +282,26 @@ export function supaPublicar(con: Conexion): ApiPublicar {
       return { job_id: fila.job_id, credits: fila.credits_left };
     },
 
-    async cambiarCreacion(proyectoId: string, instruccion: string) {
-      const { data, error } = await con.sb.rpc("queue_cambio_creacion", { p_project: proyectoId, p_instruccion: instruccion });
+    async cambiarCreacion(proyectoId: string, instruccion: string, pequeno = false) {
+      const { data, error } = await con.sb.rpc("queue_cambio_creacion", { p_project: proyectoId, p_instruccion: instruccion, p_pequeno: pequeno });
       if (error) {
         const m = error.message;
         throw new ErrorApp(m.includes("insufficient_credits") ? "No tienes tuercas suficientes."
           : m.includes("project_busy") ? "Ya se está haciendo un cambio: espera a que termine."
           : m.includes("bad_idea") ? "Cuéntame el cambio en una frase o dos."
           : m.includes("pricing_disabled") || m.includes("disabled") ? "Los cambios aún no están abiertos." : "No se pudo encargar el cambio.");
+      }
+      const fila = (Array.isArray(data) ? data[0] : data) as { job_id: string; credits_left: number };
+      return { job_id: fila.job_id, credits: fila.credits_left };
+    },
+
+    async completarCreacion(proyectoId: string) {
+      const { data, error } = await con.sb.rpc("queue_completar_creacion", { p_project: proyectoId });
+      if (error) {
+        const m = error.message;
+        throw new ErrorApp(m.includes("insufficient_credits") ? "No tienes tuercas suficientes."
+          : m.includes("project_busy") ? "Ya se está haciendo algo en esta creación: espera a que termine."
+          : "No se pudo encargar la versión completa.");
       }
       const fila = (Array.isArray(data) ? data[0] : data) as { job_id: string; credits_left: number };
       return { job_id: fila.job_id, credits: fila.credits_left };
