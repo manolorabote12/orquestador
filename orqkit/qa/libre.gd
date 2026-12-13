@@ -274,11 +274,19 @@ class LibreRunner extends Node:
 		bot.call("jugar", get_tree())
 		var hecho: float = 0.0
 		for i: int in 3:
-			var cuando: float = [2.5, 7.0, 14.0][i]
+			var cuando: float = [2.0, 5.0, 9.0][i]
 			await _esperar(cuando - hecho)
 			hecho = cuando
+			## 14 dic: el bot suele acelerar la partida (Engine.time_scale alto) y a los 14 s reales ya estaba en la pantalla
+			## final: el critico decia que «no aparece ningun cliente» en un juego donde el bot servia a 9 por nivel. Cada
+			## foto se hace a velocidad normal (medio segundo) y luego se devuelve la velocidad del bot.
+			var ts: float = Engine.time_scale
+			Engine.time_scale = 1.0
+			await _esperar(0.5)
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(str(cfg["out"]).path_join("9%d_partida.png" % (i + 1)))
+			Engine.time_scale = ts
+			hecho += 0.5
 
 	func _mono() -> void:
 		await _abrir()

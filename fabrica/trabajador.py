@@ -981,6 +981,9 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		for f in sorted((proyecto / "build" / "libre_fotos").glob("*.png"))[:6]:
 			archivos["capturas"].append(sb.subir(f"{carpeta}/capturas/{f.name}", f))
 		archivos["icono"] = sb.subir(f"{carpeta}/icono.png", proyecto / "icon.png")
+		## Lo que el crítico vio y no dio tiempo a arreglar (14 dic): la ficha y Chispa lo proponen como retoque.
+		if inf.get("pendiente"):
+			archivos["pendiente"] = [str(x)[:160] for x in inf["pendiente"]][:3]
 		## Ficha de Google Play (el boton «Ficha» de la app): capturas con titular, grafico destacado, icono y
 		## textos. No para el juego si algo falla.
 		cadena.evento("ficha", "inicio", "Preparando la ficha para Google Play...")

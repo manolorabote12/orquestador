@@ -1569,6 +1569,14 @@ class Estudio:
 						"auto": True}
 					self.log.append("cierre automatico con pruebas limpias")
 					self._evento("diseno", "ok", "Se acabó el presupuesto con todo funcionando: lo entrego así.")
+					## 14 dic: si el crítico vio algo grave que no dio tiempo a arreglar, se dice (no se esconde) y queda en el
+					## informe para proponer el retoque.
+					graves = [str(x.get("que", ""))[:160] for x in (self.ultima_critica or {}).get("problemas", [])
+						if x.get("gravedad") == "grave"] if not (self.ultima_critica or {}).get("revisada") else []
+					if graves:
+						self.fin["pendiente"] = graves[:3]
+						self._evento("diseno", "aviso", "Me quedó por pulir: " + "; ".join(graves[:2])[:220]
+							+ ". Pídemelo como retoque y lo arreglo.")
 			except Exception as e:  # noqa: BLE001
 				self.log.append(f"cierre automatico fallido: {str(e)[:200]}")
 		if self._pool is not None:

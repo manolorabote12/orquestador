@@ -2189,9 +2189,32 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     const enCerrada = Boolean(p.play?.estado && p.play.estado !== "primer_aab" && p.play.pista && p.play.pista !== "internal");
     // 8 dic: una prueba rápida no se publica tal cual; el primer paso del camino es hacerla completa (desde la propia prueba).
     const completar = (p.files as { rapido?: boolean } | null)?.rapido ? seccionCompletar(p, (jobId) => seguir(jobId, "Tu juego completo está listo")) : null;
+    // 14 dic: lo que el crítico vio y no dio tiempo a arreglar, a la vista y con su arreglo de un toque.
+    const pendiente = ((p.files as { pendiente?: string[] } | null)?.pendiente ?? []).filter(Boolean);
+    let porPulir: HTMLElement | null = null;
+    if (pendiente.length) {
+      const arreglar = h("button", { class: "btn btn-brass", type: "button", style: "width:100%" }, "Arreglarlo con un retoque rápido") as HTMLButtonElement;
+      porPulir = h("section", { class: "sheet" },
+        h("div", { class: "sheet-head" }, h("h2", {}, "Me quedó por pulir")),
+        h("ul", { class: "small" }, ...pendiente.map((x) => h("li", {}, x))),
+        h("p", { class: "muted small" }, "El crítico lo vio al final y se me acabó el tiempo. Si sale mal, te devuelvo las tuercas."), arreglar);
+      void app.api.precios().then((pr) => { arreglar.textContent = `Arreglarlo con un retoque rápido · ${pr.game_retoque_libre ?? 40} tuercas`; }).catch(() => undefined);
+      arreglar.addEventListener("click", async () => {
+        arreglar.disabled = true;
+        try {
+          const r = await app.api.cambiarCreacion(p.id, `Arregla lo que vio el crítico: ${pendiente.join("; ")}`.slice(0, 1100), true);
+          app.ponerTuercas(r.credits);
+          porPulir?.replaceChildren(h("p", {}, "¡Voy! En unos minutos tienes la versión arreglada."));
+          seguir(r.job_id, "Ya lo he arreglado");
+        } catch (e) {
+          arreglar.disabled = false;
+          aviso(mensajeError(e, "No se pudo pedir el arreglo."));
+        }
+      });
+    }
     // 13 dic: universo compartido; el mundo del juego se lleva a un cómic, cuento, canción, vídeo o pódcast.
     const universo = seccionUniverso(app, p);
-    raiz.replaceChildren(volver, cabecera, huellaSeccion, ...(completar ? [completar] : []), camino, ...(enCerrada ? [asesor] : []), barra, ...Object.values(paneles), universo);
+    raiz.replaceChildren(volver, cabecera, huellaSeccion, ...(completar ? [completar] : []), ...(porPulir ? [porPulir] : []), camino, ...(enCerrada ? [asesor] : []), barra, ...Object.values(paneles), universo);
     window.scrollTo({ top: 0 });
 
     function bloquear(si: boolean) {

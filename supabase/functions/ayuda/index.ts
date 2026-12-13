@@ -172,7 +172,7 @@ Deno.serve(async (req) => {
     const play = (p.play ?? null) as Record<string, unknown> | null;
     const enPlay = play?.estado === "subido" ? `en Google Play (${play.pista ?? "prueba"})` : play?.estado ? "preparado para Google Play" : "";
     const marcas = [f.rapido ? "prueba rápida" : "", f.rapida ? "primera versión rápida" : "", f.incompleto ? "entregada a medias" : "", f.apk ? "con APK" : "",
-      `versión ${f.version ?? 1}`, enPlay, p.admob ? "con anuncios AdMob" : "", probadores.get(String(p.id)) ?? ""].filter(Boolean).join(", ");
+      `versión ${f.version ?? 1}`, Array.isArray(f.pendiente) && f.pendiente.length ? `pendiente de pulir: ${(f.pendiente as string[]).join("; ").slice(0, 240)} (propón un retoque)` : "", enPlay, p.admob ? "con anuncios AdMob" : "", probadores.get(String(p.id)) ?? ""].filter(Boolean).join(", ");
     return `- id ${p.id}: «${p.title}» (${formato}; ${marcas})`;
   });
   const lineasT = (trabajos ?? []).map((t: Record<string, unknown>) => {
