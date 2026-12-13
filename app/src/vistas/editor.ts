@@ -94,9 +94,9 @@ export async function abrirEditor(app: App, p: Proyecto, alListo: (prop: Propues
     const g = lienzo.getContext("2d");
     if (!g) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = "#0b1a2e";
+    g.fillStyle = "#16120f";
     g.fillRect(0, 0, w * c, mapa.length * c);
-    g.strokeStyle = "rgba(232,240,250,0.06)";
+    g.strokeStyle = "rgba(244,236,224,0.06)";
     g.lineWidth = 1;
     for (let x = 0; x <= w; x++) { g.beginPath(); g.moveTo(x * c + 0.5, 0); g.lineTo(x * c + 0.5, mapa.length * c); g.stroke(); }
     for (let y = 0; y <= mapa.length; y++) { g.beginPath(); g.moveTo(0, y * c + 0.5); g.lineTo(w * c, y * c + 0.5); g.stroke(); }
@@ -114,7 +114,7 @@ export async function abrirEditor(app: App, p: Proyecto, alListo: (prop: Propues
           g.fillStyle = col;
           g.fillRect(px + 1, py + 1, c - 2, c - 2);
           if (ch === "#" && (y === 0 || mapa[y - 1][x] !== "#")) { g.fillStyle = "rgba(255,255,255,0.35)"; g.fillRect(px + 1, py + 1, c - 2, Math.max(2, c * 0.18)); }
-          if (n.genero === "rompebloques" && ch !== "#") { g.fillStyle = "#0b1a2e"; g.fillText(ch, px + c / 2, py + c / 2 + 1); }
+          if (n.genero === "rompebloques" && ch !== "#") { g.fillStyle = "#16120f"; g.fillText(ch, px + c / 2, py + c / 2 + 1); }
         } else if (ch === "^") {
           g.fillStyle = col;
           g.beginPath(); g.moveTo(px + 2, py + c - 2); g.lineTo(px + c / 2, py + c * 0.3); g.lineTo(px + c - 2, py + c - 2); g.fill();
@@ -127,7 +127,7 @@ export async function abrirEditor(app: App, p: Proyecto, alListo: (prop: Propues
         } else {
           g.fillStyle = col;
           g.beginPath(); g.roundRect(px + 2, py + 2, c - 4, c - 4, c * 0.25); g.fill();
-          g.fillStyle = "#0b1a2e";
+          g.fillStyle = "#16120f";
           g.fillText(ch === "P" ? "▶" : ch === "G" ? "⚑" : ch, px + c / 2, py + c / 2 + 1);
         }
       }

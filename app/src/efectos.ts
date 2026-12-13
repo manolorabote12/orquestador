@@ -62,7 +62,7 @@ export function activarToques(): void {
 }
 
 /** Chispas de latón que saltan desde un punto (también para celebrar). */
-export function chispas(x: number, y: number, n = 14, colores = ["#f6cf7a", "#e8b04b", "#fff3c4", "#6ee6ff"]): void {
+export function chispas(x: number, y: number, n = 14, colores = ["#f6cf7a", "#e8b04b", "#fff3c4", "#ffb35c"]): void {
   if (quieto()) return;
   const capa = document.createElement("div");
   capa.className = "chispas";

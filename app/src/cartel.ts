@@ -28,7 +28,7 @@ export const ANCHO = 1240;
 export const ALTO = 1754;
 
 export function dibujarCartel(c: CanvasRenderingContext2D, d: DatosCartel): void {
-  const fondo = "#0f2a4a", laton = "#e8b04b", papel = "#fdf6e3";
+  const fondo = "#2f2922", laton = "#e8b04b", papel = "#fdf6e3";
   c.fillStyle = fondo;
   c.fillRect(0, 0, ANCHO, ALTO);
   c.fillStyle = laton;

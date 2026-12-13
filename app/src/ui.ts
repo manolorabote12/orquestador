@@ -29,7 +29,7 @@ export function svg(markup: string): SVGElement {
 }
 
 export const ICONOS = {
-  tuerca: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.2 7.2v9.6L12 21.5 3.8 16.8V7.2z" fill="#e8b04b" stroke="#9c6b1f" stroke-width="1.4"/><circle cx="12" cy="12" r="3.6" fill="#0a1e36" stroke="#9c6b1f" stroke-width="1.2"/></svg>`,
+  tuerca: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20.2 7.2v9.6L12 21.5 3.8 16.8V7.2z" fill="#e8b04b" stroke="#9c6b1f" stroke-width="1.4"/><circle cx="12" cy="12" r="3.6" fill="#221d19" stroke="#9c6b1f" stroke-width="1.2"/></svg>`,
   taller: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.2 5.2L3 18l3 3 6.5-6.5a4 4 0 0 0 5.2-5.2l-2.6 2.6-2.4-.6-.6-2.4z"/></svg>`,
   juegos: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1" fill="currentColor"/><circle cx="18" cy="13.5" r="1" fill="currentColor"/></svg>`,
   monedero: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 19.8 7.5v9L12 21l-7.8-4.5v-9z"/><circle cx="12" cy="12" r="3"/></svg>`,
@@ -56,19 +56,19 @@ const CHISPA_SVG = `
   </defs>
   <g class="bob">
     <ellipse cx="60" cy="134" rx="30" ry="4" fill="#000" opacity="0.25"/>
-    <line x1="60" y1="31" x2="60" y2="14" stroke="#e8f0fa" stroke-width="3" stroke-linecap="round"/>
+    <line x1="60" y1="31" x2="60" y2="14" stroke="#f3f1ef" stroke-width="3" stroke-linecap="round"/>
     <g class="spark"><circle cx="60" cy="9" r="11" fill="url(#glow)"/><path d="M62 1 55 10h5l-2 8 7-10h-5z" fill="#f6cf7a" stroke="#9c6b1f" stroke-width="1"/></g>
     <g class="key"><rect x="97" y="69" width="9" height="6" rx="1.5" fill="#d9774a"/><path d="M104 72c0-7 10-7 10 0s-10 7-10 0zm0 0c0 7 10 7 10 0" fill="none" stroke="#d9774a" stroke-width="3.5"/></g>
-    <rect x="36" y="96" width="48" height="28" rx="9" fill="#d9774a" stroke="#0a1e36" stroke-width="2.5"/>
-    <path d="M60 103l6 3.5v7L60 117l-6-3.5v-7z" fill="#f6cf7a" stroke="#0a1e36" stroke-width="1.6"/>
-    <rect x="40" y="122" width="12" height="7" rx="2.5" fill="#0a1e36"/><rect x="68" y="122" width="12" height="7" rx="2.5" fill="#0a1e36"/>
-    <rect x="22" y="30" width="76" height="66" rx="24" fill="url(#brass)" stroke="#0a1e36" stroke-width="2.5"/>
+    <rect x="36" y="96" width="48" height="28" rx="9" fill="#d9774a" stroke="#221d19" stroke-width="2.5"/>
+    <path d="M60 103l6 3.5v7L60 117l-6-3.5v-7z" fill="#f6cf7a" stroke="#221d19" stroke-width="1.6"/>
+    <rect x="40" y="122" width="12" height="7" rx="2.5" fill="#221d19"/><rect x="68" y="122" width="12" height="7" rx="2.5" fill="#221d19"/>
+    <rect x="22" y="30" width="76" height="66" rx="24" fill="url(#brass)" stroke="#221d19" stroke-width="2.5"/>
     <circle cx="30" cy="40" r="2" fill="#9c6b1f"/><circle cx="90" cy="40" r="2" fill="#9c6b1f"/>
-    <rect x="32" y="43" width="56" height="38" rx="15" fill="#0a1e36"/>
+    <rect x="32" y="43" width="56" height="38" rx="15" fill="#221d19"/>
     <circle cx="41" cy="74" r="3.5" fill="#d9774a" opacity="0.8"/><circle cx="79" cy="74" r="3.5" fill="#d9774a" opacity="0.8"/>
-    <g class="eye-open"><circle cx="60" cy="61" r="12.5" fill="#e8f0fa"/><circle class="pupil" cx="60" cy="62" r="5.5" fill="#0a1e36"/><circle cx="63" cy="58" r="1.8" fill="#e8f0fa"/></g>
-    <rect class="lid" x="47" y="48" width="26" height="26" rx="13" fill="#0a1e36"/>
-    <path class="eye-happy" d="M48 66q12-15 24 0" fill="none" stroke="#e8f0fa" stroke-width="4" stroke-linecap="round"/>
+    <g class="eye-open"><circle cx="60" cy="61" r="12.5" fill="#f3f1ef"/><circle class="pupil" cx="60" cy="62" r="5.5" fill="#221d19"/><circle cx="63" cy="58" r="1.8" fill="#f3f1ef"/></g>
+    <rect class="lid" x="47" y="48" width="26" height="26" rx="13" fill="#221d19"/>
+    <path class="eye-happy" d="M48 66q12-15 24 0" fill="none" stroke="#f3f1ef" stroke-width="4" stroke-linecap="round"/>
     <g class="eye-err" stroke="#ff8a7a" stroke-width="4" stroke-linecap="round"><path d="M52 53l16 16M68 53 52 69"/></g>
   </g>
 </svg>`;

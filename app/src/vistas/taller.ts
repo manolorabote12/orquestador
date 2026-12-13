@@ -26,7 +26,7 @@ import type { Formato } from "../api";
 // Dos engranajes de latón engranados (el pequeño gira al revés y más deprisa).
 const DIENTES = (n: number, r: number) => Array.from({ length: n }, (_, i) =>
   `<rect x="-3.2" y="${-r - 5}" width="6.4" height="8" rx="1.4" transform="rotate(${(360 / n) * i})"/>`).join("");
-const ENGRANAJES = `<svg viewBox="0 0 96 60" class="fab-gears"><g transform="translate(34 32)"><g class="gear g1" fill="#e8b04b" stroke="#9c6b1f" stroke-width="1.2">${DIENTES(10, 19)}<circle r="19"/><circle r="7" fill="#0a1e36"/></g></g><g transform="translate(70 19)"><g class="gear g2" fill="#f6cf7a" stroke="#9c6b1f" stroke-width="1.2">${DIENTES(7, 11)}<circle r="11"/><circle r="4.2" fill="#0a1e36"/></g></g></svg>`;
+const ENGRANAJES = `<svg viewBox="0 0 96 60" class="fab-gears"><g transform="translate(34 32)"><g class="gear g1" fill="#e8b04b" stroke="#9c6b1f" stroke-width="1.2">${DIENTES(10, 19)}<circle r="19"/><circle r="7" fill="#14110f"/></g></g><g transform="translate(70 19)"><g class="gear g2" fill="#f6cf7a" stroke="#9c6b1f" stroke-width="1.2">${DIENTES(7, 11)}<circle r="11"/><circle r="4.2" fill="#14110f"/></g></g></svg>`;
 
 /** Celebración: una lluvia breve de tuercas de latón cuando el juego sale de la fábrica. */
 function lluviaDeTuercas(): void {

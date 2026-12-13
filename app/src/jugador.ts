@@ -63,10 +63,10 @@ export function paginaJuego(motor: string, pck: string): string {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <style>
-html,body{margin:0;height:100%;background:#0b0f1a;overflow:hidden;touch-action:none}
+html,body{margin:0;height:100%;background:#13110f;overflow:hidden;touch-action:none}
 #canvas{display:block;width:100%;height:100%;outline:none}
-#carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#e8f0fa;font:600 15px system-ui,sans-serif}
-#barra{width:min(260px,70vw);height:10px;border-radius:6px;background:#16233a;overflow:hidden}
+#carga{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#f3f1ef;font:600 15px system-ui,sans-serif}
+#barra{width:min(260px,70vw);height:10px;border-radius:6px;background:#2b251f;overflow:hidden}
 #barra i{display:block;height:100%;width:0;background:#e8b04b;transition:width .2s}
 #error{color:#ff8a7a;max-width:80vw;text-align:center;display:none}
 </style></head><body>
@@ -190,7 +190,7 @@ function jugarEnNavegador(op: OpcionesJugador): () => void {
   };
   void Browser.addListener("browserFinished", cerrar).then((l) => { quitar = () => void l.remove(); if (cerrado) quitar(); });
   const datos = encodeURIComponent(JSON.stringify({ p: op.pck, t: op.titulo }));
-  void Browser.open({ url: `${WEB}/juego.html#${datos}`, toolbarColor: "#0b0f1a" }).catch(() => cerrar());
+  void Browser.open({ url: `${WEB}/juego.html#${datos}`, toolbarColor: "#13110f" }).catch(() => cerrar());
   return () => { void Browser.close().catch(() => undefined); cerrar(); };
 }
 
