@@ -259,6 +259,26 @@ class LibreRunner extends Node:
 			_revisar_pantalla()
 			await _foto(str(cs.name))
 		print("[LIBRE_RECORRIDO] pantallas=%d pulsados=%d" % [_seen.size(), _pressed.size()])
+		await _fotos_partida()
+
+	## 13 dic: el critico solo veia menus y pantallas quietas (le puso un 3 a un jefe final que no podia ver) y la tienda
+	## no tenia capturas de juego. Tres fotos de una partida real, jugada por el bot del propio juego.
+	func _fotos_partida() -> void:
+		if str(cfg["out"]) == "" or DisplayServer.get_name() == "headless" or not ResourceLoader.exists("res://libre/bot.gd"):
+			return
+		var bot: GDScript = load("res://libre/bot.gd") as GDScript
+		if bot == null:
+			return
+		await _abrir()
+		await _esperar(0.5)
+		bot.call("jugar", get_tree())
+		var hecho: float = 0.0
+		for i: int in 3:
+			var cuando: float = [2.5, 7.0, 14.0][i]
+			await _esperar(cuando - hecho)
+			hecho = cuando
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(str(cfg["out"]).path_join("9%d_partida.png" % (i + 1)))
 
 	func _mono() -> void:
 		await _abrir()

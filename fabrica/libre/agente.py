@@ -1273,11 +1273,15 @@ class Estudio:
 			return "El critico no esta disponible aqui (sin IA): repasa tu mismo las fotos con mirar."
 		if self.criticas >= self.max_criticas:
 			return f"Ya usaste las {self.max_criticas} criticas: arregla lo que quedaba con tu propio criterio y termina."
-		fotos = sorted((self.p / "build" / "libre_fotos").glob("*.png"))[:16]
+		todas = sorted((self.p / "build" / "libre_fotos").glob("*.png"))
+		partida = [f for f in todas if "partida" in f.name]
+		fotos = [f for f in todas if "partida" not in f.name][:16 - len(partida)] + partida
 		if not fotos:
 			return "Primero probar('recorrer') o probar('todo'): el critico revisa sus fotos."
 		self.criticas += 1
-		contexto = f"Obra: {self.titulo}\nIdea: {self.idea[:500]}\n" + (f"Fijate especialmente en: {enfoque[:300]}\n" if enfoque else "")
+		contexto = (f"Obra: {self.titulo}\nIdea: {self.idea[:500]}\n" + (f"Fijate especialmente en: {enfoque[:300]}\n" if enfoque else "")
+			+ (f"Las {len(partida)} ultimas fotos son de una partida real jugada por el bot (a los 2, 7 y 14 segundos): juzga ahi "
+				"el juego en movimiento.\n" if partida else ""))
 		try:
 			r = _criticar_llamada(fotos, contexto, self.gasto, modelo=self.modelo_critico) if self.critico is CRITICO else \
 				_criticar_llamada(fotos, contexto, self.gasto, sistema=self.critico, lado=self.lado_critico, modelo=self.modelo_critico)
