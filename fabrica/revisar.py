@@ -31,6 +31,16 @@ def descargar(pid: str, carpeta: Path) -> str:
 	else:
 		apk_grande.preparar(pid, carpeta / "juego")
 		tipo = "juego"
+	## La ficha de Google Play y el tráiler: es lo primero que ve quien encuentra el juego en la tienda.
+	extra = carpeta / "extra"
+	for clave, nombre in (("ficha", "ficha.zip"), ("trailer", "trailer.mp4")):
+		ruta = files.get(clave)
+		if isinstance(ruta, str) and ruta:
+			try:
+				extra.mkdir(exist_ok=True)
+				(extra / nombre).write_bytes(apk_grande._pedir("GET", f"/storage/v1/object/juegos/{ruta}"))
+			except Exception as e:  # noqa: BLE001
+				print(f"aviso: no se pudo bajar {clave}: {e}")
 	(carpeta / "tipo.txt").write_text(tipo)
 	(carpeta / "files.json").write_text(json.dumps({k: v for k, v in files.items() if k not in ("esquema",)}, ensure_ascii=False, indent=1)[:20000])
 	return tipo
