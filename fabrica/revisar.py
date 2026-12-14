@@ -64,9 +64,10 @@ def sitio(carpeta: Path, salida: Path) -> None:
 			pg.screenshot(path=str(salida / f"{nombre}_0_portada.png"), full_page=True)
 			## Navegación: hasta 5 botones o enlaces internos distintos.
 			vistos = 0
-			for i in range(min(pg.locator("nav a, nav button, [role=tab], .tab, .tabbar button").count(), 5)):
+			botones = pg.locator("nav a, nav button, [role=tab], .tab, .tabbar button, header a[href^='#']").locator("visible=true")
+			for i in range(min(botones.count(), 5)):
 				try:
-					el = pg.locator("nav a, nav button, [role=tab], .tab, .tabbar button").nth(i)
+					el = botones.nth(i)
 					texto = (el.inner_text(timeout=1000) or f"boton{i}").strip()[:20]
 					el.click(timeout=2000)
 					pg.wait_for_timeout(700)
