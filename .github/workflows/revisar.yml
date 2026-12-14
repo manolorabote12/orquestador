@@ -11,7 +11,8 @@ on:
 
 jobs:
   revisar:
-    runs-on: ubuntu-latest
+    # 14 dic: ubuntu-latest ya es 26.04 con Python 3.14 y Playwright aún no lo admite.
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -20,6 +21,9 @@ jobs:
             orqkit
             fabrica/apk_grande.py
             fabrica/revisar.py
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Descargar
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
