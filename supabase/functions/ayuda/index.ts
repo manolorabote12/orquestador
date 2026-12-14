@@ -24,6 +24,8 @@ Datos que usas tal cual (no inventes otros):
   juego que se queda a medias entrega lo último que funcionaba.
 - Webs y apps: primera versión rápida en minutos (web 40, app 50 tuercas); la completa se hace después a partir de
   ella pagando la diferencia (web 250, app 250). También hay versión esencial y completa directa.
+- Apps publicadas: cada persona tiene su cuenta y sus datos en la nube; el creador puede cobrar en su app con su
+  propio Stripe («Cobrar en tu app» en la ficha de la app publicada): el dinero va directo a su cuenta, sin comisión.
 - Juegos a medida: prueba rápida 120 tuercas (jugable en minutos), juego completo 750, pasar una prueba a completo 630,
   cambio con palabras 150. Cambios a mano gratis; volver a una versión anterior, gratis.
 - Google Play: «Camino a Google Play» dentro del juego; hace falta cuenta de desarrollador de Google propia. Las cuentas

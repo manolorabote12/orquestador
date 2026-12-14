@@ -301,6 +301,8 @@ export interface ApiJuegos {
   previaCreacion(formato: "web" | "app", idea: string, respuestas: Record<string, string>, previaId?: string, cambio?: string): Promise<VistaPrevia>;
   /** Sube una web o app creada a su dirección pública (y da de alta la app en la Nube). */
   publicarCreacion(proyectoId: string): Promise<{ url: string; slug: string; primera: boolean }>;
+  /** Cobros en una app publicada: conecta el Stripe del creador (enlace de pago + secreto del webhook); null lo apaga. */
+  cobrosApp(proyectoId: string, enlace: string | null, secreto: string | null): Promise<{ activo: boolean; webhook: string }>;
   /** Automatizaciones: estado, encender o apagar, conectar Telegram y probar en seco. */
   flujo(proyectoId: string, accion: "estado" | "activar" | "telegram", extra?: Record<string, unknown>): Promise<EstadoFlujo>;
   probarFlujo(proyectoId: string, disparador: Record<string, unknown>): Promise<PruebaFlujo>;
@@ -409,6 +411,18 @@ export function supaJuegos(con: Conexion): ApiJuegos {
         throw new ErrorApp(msg);
       }
       return data as { job_id: string; credits: number };
+    },
+
+    async cobrosApp(proyectoId: string, enlace: string | null, secreto: string | null) {
+      const { data, error } = await con.sb.functions.invoke("cobros-app", { body: { project_id: proyectoId, enlace, secreto } });
+      if (error) {
+        let msg = "No se pudieron guardar los cobros.";
+        if (error instanceof FunctionsHttpError) {
+          try { msg = ((await error.context.json()) as { message?: string }).message ?? msg; } catch { /* sin JSON */ }
+        }
+        throw new ErrorApp(msg);
+      }
+      return data as { activo: boolean; webhook: string };
     },
 
     async publicarCreacion(proyectoId: string) {

@@ -995,6 +995,7 @@ export function tarjetaResultado(app: App, titulo: string, r: Resultado | null, 
   }
   if (botones.childElementCount) caja.append(botones);
   if (r?.publicada) caja.append(enlacePublicado(r.publicada.url, r.formato === "app"));
+  if (r?.publicada && r.formato === "app" && proyectoId) caja.append(panelCobros(app, proyectoId, r as Resultado & { cobro?: { activo?: boolean; enlace?: string } }));
   else if (r?.formato === "app") {
     caja.append(h("p", { class: "muted small" }, "En la vista previa todo se guarda solo en este móvil. Al publicarla, cada persona tendrá su cuenta y sus datos en la nube."));
   }
@@ -1414,6 +1415,52 @@ export function fichaCreacion(app: App, p: Proyecto, volver: () => void): HTMLEl
   if (r?.formato === "app") hoja.append(panelAndroid(app, p));
   if (r?.formato && FORMATOS_PROMO.includes(r.formato)) hoja.append(panelPromo(app, p));
   return hoja;
+}
+
+// ------------------------------------------------------------------ cobros en una app publicada (14 dic)
+
+/** El creador conecta SU Stripe: el dinero va directo a su cuenta y la app marca «pro» a quien paga. Sin comisión nuestra. */
+function panelCobros(app: App, proyectoId: string, r: Resultado & { cobro?: { activo?: boolean; enlace?: string } }): HTMLElement {
+  const activo = !!r.cobro?.activo;
+  const enlace = h("input", { type: "url", class: "input", placeholder: "https://buy.stripe.com/...", value: r.cobro?.enlace ?? "",
+    "aria-label": "Enlace de pago de Stripe" }) as HTMLInputElement;
+  const secreto = h("input", { type: "password", class: "input", placeholder: activo ? "(guardado; déjalo vacío para no cambiarlo)" : "whsec_...",
+    autocomplete: "off", "aria-label": "Secreto de firma del webhook" }) as HTMLInputElement;
+  const estado = h("p", { class: "muted small", "aria-live": "polite" }, activo ? "Cobros activos: quien pague pasa a «pro» al momento." : "");
+  const guardar = h("button", { class: "btn btn-brass", type: "button" }, activo ? "Guardar cambios" : "Activar cobros") as HTMLButtonElement;
+  const apagar = h("button", { class: "btn btn-line", type: "button", hidden: !activo }, "Quitar cobros") as HTMLButtonElement;
+  const hacer = async (on: boolean) => {
+    guardar.disabled = apagar.disabled = true;
+    try {
+      const res = await app.api.cobrosApp(proyectoId, on ? enlace.value.trim() : null, on ? (secreto.value.trim() || null) : null);
+      r.cobro = { activo: res.activo, enlace: on ? enlace.value.trim() : undefined };
+      secreto.value = "";
+      apagar.hidden = !res.activo;
+      estado.replaceChildren(res.activo
+        ? h("span", {}, "¡Cobros activos! En Stripe → Desarrolladores → Webhooks, añade este destino con los eventos «checkout.session.completed» y «customer.subscription.deleted»: ",
+            h("code", { class: "copiable" }, res.webhook))
+        : "Cobros quitados: el botón de pagar ya no sale en tu app.");
+    } catch (e) {
+      aviso(mensajeError(e, "No se pudieron guardar los cobros."));
+    } finally {
+      guardar.disabled = apagar.disabled = false;
+    }
+  };
+  guardar.addEventListener("click", () => {
+    if (!enlace.value.trim()) { aviso("Pega el enlace de pago de Stripe."); return; }
+    if (!activo && !secreto.value.trim()) { aviso("Pega también el secreto de firma (whsec_...)."); return; }
+    void hacer(true);
+  });
+  apagar.addEventListener("click", () => void hacer(false));
+  return h("details", { class: "promo-panel cobros-panel", open: activo },
+    h("summary", {}, h("strong", {}, "Cobrar en tu app"), h("span", { class: "muted small" }, activo ? " · activos" : " · con tu Stripe, sin comisión nuestra")),
+    h("ol", { class: "small" },
+      h("li", {}, "En stripe.com crea un «Enlace de pago» (pago único o suscripción) y pégalo aquí."),
+      h("li", {}, "En Stripe → Desarrolladores → Webhooks añade un destino (te doy la dirección al guardar) y pega aquí su «secreto de firma»."),
+      h("li", {}, "Listo: quien pague en tu app pasa a «pro» y el dinero va directo a tu cuenta.")),
+    h("label", { class: "small" }, "Enlace de pago", enlace),
+    h("label", { class: "small" }, "Secreto de firma del webhook", secreto),
+    h("div", { class: "btn-row" }, guardar, apagar), estado);
 }
 
 // ------------------------------------------------------------------ de la primera versión a la completa (14 dic)

@@ -17,7 +17,8 @@
  * Archivos:   orq.archivos.subir(file) -> url
  * IA:         orq.ia.texto(pregunta, {sistema}) / orq.ia.json(pregunta, ejemplo) / orq.ia.leer(file|url, pregunta)
  * Admin:      orq.admin.miembros() / orq.admin.cambiarRol(userId, "admin"|"usuario"|"fuera")
- * Pagos:      orq.pagos.pagar(enlaceDeStripe)  (vuelve con ?pago=ok; el plan lo marca el servidor)
+ * Pagos:      await orq.pagos.disponible(); orq.pagos.pagar()  (el enlace de Stripe lo pone el creador; vuelve con
+ *             ?pago=ok; el plan «pro» lo marca el servidor al llegar el aviso de Stripe: nube-pago)
  *
  * Los errores llegan como Error con un mensaje en espanol que se puede ensenar tal cual.
  */
@@ -120,6 +121,15 @@
 		}
 		usuario() {
 			return this._publico(this._yo(this._bd()));
+		}
+		// Cobros en local (mientras se hace la app y para los bots): hay un enlace de prueba y pagar marca «pro» al momento.
+		async cobro() {
+			return this.cfg.cobro_enlace === null ? null : "https://buy.stripe.com/prueba_local";
+		}
+		async pagoLocal() {
+			const bd = this._bd();
+			const yo = this._yo(bd);
+			if (yo) { yo.plan = "pro"; this._guardar(bd); }
 		}
 		async registrarse(correo, clave, nombre) {
 			correo = String(correo || "").trim().toLowerCase();
@@ -423,6 +433,11 @@
 			}
 			return data.resultado;
 		}
+		async cobro() {
+			if (this._cobro !== undefined) return this._cobro;
+			const { data } = await this.sb.rpc("nube_cobro", { p_app: this.app });
+			return (this._cobro = data || null);
+		}
 		async miembros() {
 			const { data, error: e } = await this.sb.rpc("nube_miembros_lista", { p_app: this.app });
 			if (e) throw traducir(e);
@@ -469,9 +484,18 @@
 			};
 			this.admin = { miembros: () => this.motor.miembros(), cambiarRol: (id, rol) => this.motor.cambiarRol(id, rol) };
 			this.pagos = {
-				pagar: (enlace) => {
+				// 14 dic: el enlace lo pone el creador desde el Orquestador (su Stripe); la app no lo lleva escrito.
+				disponible: async () => !!(await this.motor.cobro()),
+				pagar: async (enlace) => {
 					const u = this.usuario;
 					if (!u) throw error("Entra con tu cuenta para pagar.");
+					enlace = enlace || (await this.motor.cobro());
+					if (!enlace) throw error("Esta app todavía no tiene los pagos activados.");
+					if (this.local) {
+						await this.motor.pagoLocal();
+						location.href = location.pathname + "?pago=ok";
+						return;
+					}
 					const url = new URL(enlace);
 					url.searchParams.set("client_reference_id", `${this.config.app_id}__${u.id}`);
 					if (u.correo) url.searchParams.set("prefilled_email", u.correo);

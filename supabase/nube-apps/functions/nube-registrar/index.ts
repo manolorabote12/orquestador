@@ -19,9 +19,23 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "Solo POST" }, 405);
   const { data: aj } = await admin.from("nube_ajustes").select("v").eq("k", "fabrica").maybeSingle();
   if (!aj?.v || !igual(String(aj.v), req.headers.get("x-fabrica") ?? "")) return json({ error: "no" }, 401);
-  let b: { id?: string; correo?: string; nombre?: string; slug?: string; esquema?: { colecciones?: Record<string, { leer?: string; escribir?: string }> }; url?: string; creditos_ia?: number };
+  let b: { cobro?: { enlace?: string | null; secreto?: string | null }; id?: string; correo?: string; nombre?: string; slug?: string; esquema?: { colecciones?: Record<string, { leer?: string; escribir?: string }> }; url?: string; creditos_ia?: number };
   try { b = await req.json(); } catch { return json({ error: "json" }, 400); }
   const correo = String(b.correo ?? "").trim().toLowerCase();
+  // 14 dic: cobros. Solo el creador (mismo correo) cambia el enlace de pago y el secreto del aviso de Stripe de su app.
+  if (b.cobro && b.id) {
+    const { data: a } = await admin.from("nube_apps").select("id, correo_dueno").eq("id", b.id).maybeSingle();
+    if (!a || (a.correo_dueno ?? "").toLowerCase() !== correo) return json({ error: "no" }, 403);
+    const enlace = b.cobro.enlace ? String(b.cobro.enlace).trim() : null;
+    const secreto = b.cobro.secreto ? String(b.cobro.secreto).trim() : null;
+    if (enlace && !/^https:\/\/(buy|checkout)\.stripe\.com\/[A-Za-z0-9_\/-]{4,200}$/.test(enlace)) return json({ error: "enlace" }, 400);
+    if (secreto && !/^whsec_[A-Za-z0-9]{16,120}$/.test(secreto)) return json({ error: "secreto" }, 400);
+    const cambios: Record<string, string | null> = { cobro_enlace: enlace };
+    if (secreto || !enlace) cambios.cobro_secreto = secreto;
+    const { error } = await admin.from("nube_apps").update(cambios).eq("id", a.id);
+    if (error) return json({ error: error.message }, 500);
+    return json({ app_id: a.id, cobro: !!enlace });
+  }
   const slug = String(b.slug ?? "");
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo) || !/^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(slug)) return json({ error: "datos" }, 400);
   const colecciones: Record<string, unknown> = {};

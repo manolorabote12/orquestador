@@ -48,7 +48,10 @@ Lo que da orq.js (todo devuelve promesas; los errores traen un mensaje en espano
 - IA dentro de la app: orq.ia.texto(pregunta, {sistema}) -> texto; orq.ia.json(pregunta, ejemplo) -> objeto con la
   forma del ejemplo; orq.ia.leer(file|url, pregunta) -> texto (lee fotos y capturas). Cuesta creditos al dueno: usala
   donde aporte de verdad y nunca en bucle. Mientras se prueba responde con un texto de ejemplo.
-- Pagos: orq.pagos.pagar(enlaceDeStripe); orq.pagos.volvioDePagar(); orq.usuario.plan dice si ya pago.
+- Pagos (solo si la idea cobra algo: plan pro, premium, donaciones): await orq.pagos.disponible() dice si el creador ya
+  conecto su Stripe; orq.pagos.pagar() lleva a pagar (SIN enlace: lo pone el creador despues); al volver,
+  orq.pagos.volvioDePagar() da true y orq.usuario.plan === "pro" (puede tardar unos segundos: vuelve a leerlo). Si no
+  esta disponible, el boton de pagar no sale y lo pro se ve como «Proximamente». Nunca escribas enlaces de pago.
 - Panel de administracion ya hecho en orq/admin.html (datos y personas, solo para admins): enlazalo desde la app para
   el dueno y los admins; no lo rehagas.
 

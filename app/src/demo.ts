@@ -739,6 +739,15 @@ export class Demo implements Backend {
     return { job_id: t.id, credits: this.s.tuercas };
   }
 
+  async cobrosApp(proyectoId: string, enlace: string | null, _secreto: string | null) {
+    await espera(600);
+    const p = this.s.proyectos.find((x) => x.id === proyectoId);
+    if (!p?.files.publicada) throw new ErrorApp("Publica la app primero: los cobros van con la app publicada.");
+    (p.files as { cobro?: unknown }).cobro = { activo: !!enlace, enlace };
+    this.guardar();
+    return { activo: !!enlace, webhook: "https://xsyoszhexeacwiyaisof.supabase.co/functions/v1/nube-pago?app=demo" };
+  }
+
   async publicarCreacion(proyectoId: string) {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
     if (!p || !p.files.formato || p.files.formato === "flujo") throw new ErrorApp("Esto no se puede publicar como web.");
