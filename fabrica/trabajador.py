@@ -1185,7 +1185,10 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 		destino = f"{usuario}/{trabajo['project_id']}/v{version}" if cambio else f"{usuario}/{job}/v1"
 		cadena.evento("subida", "inicio", "Guardándolo en la nube...")
 		archivos: dict = {"formato": formato, "titulo": titulo, "capturas": [], "version": version, "resumen": str(inf.get("resumen", ""))[:400]}
-		if detalle.get("nivel") == "rapida" and not cambio:
+		## Sigue siendo «primera versión» tras un retoque o cambio (14 dic: la peluquería perdió su «Hacer la versión
+		## completa» al retocar el botón); deja de serlo al completarla.
+		if (detalle.get("nivel") == "rapida" and not cambio) or (cambio and not detalle.get("completar")
+				and (trabajo.get("project_files") or {}).get("rapida")):
 			archivos["rapida"] = True
 		if formato == "flujo":
 			archivos["flujo"] = sb.subir(f"{destino}/flujo.json", carpeta / "flujo.json")
