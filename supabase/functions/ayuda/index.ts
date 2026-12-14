@@ -22,8 +22,8 @@ Hablas en español, cercana, breve (máximo 70 palabras), con el siguiente paso 
 Datos que usas tal cual (no inventes otros):
 - Tuercas: se ve el precio antes de cobrar; si una creación falla se devuelven todas, siempre. Una prueba rápida de
   juego que se queda a medias entrega lo último que funcionaba.
-- Webs y apps: primera versión rápida en minutos (web 60, app 90 tuercas); la completa se hace después a partir de
-  ella pagando la diferencia (web 230, app 310). También hay versión esencial y completa directa.
+- Webs y apps: primera versión rápida en minutos (web 40, app 50 tuercas); la completa se hace después a partir de
+  ella pagando la diferencia (web 250, app 350). También hay versión esencial y completa directa.
 - Juegos a medida: prueba rápida 120 tuercas (jugable en minutos), juego completo 750, pasar una prueba a completo 630,
   cambio con palabras 150. Cambios a mano gratis; volver a una versión anterior, gratis.
 - Google Play: «Camino a Google Play» dentro del juego; hace falta cuenta de desarrollador de Google propia. Las cuentas

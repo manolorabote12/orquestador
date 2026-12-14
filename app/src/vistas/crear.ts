@@ -451,7 +451,7 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
   // la versión esencial de webs y apps tienen su propio precio.
   let pr: Record<string, number> = {};
   const RESERVA: Record<string, number> = { creacion_video_largo: 600, creacion_web_esencial: 150, creacion_app_esencial: 220,
-    creacion_web_rapida: 60, creacion_app_rapida: 90,
+    creacion_web_rapida: 40, creacion_app_rapida: 50,
     creacion_obra_medio: 220, creacion_obra_largo: 450, creacion_comic_corto: 200, creacion_comic_largo: 320,
     creacion_comic_webtoon: 450, creacion_comic_manga: 700, creacion_comic_grapa: 850, creacion_comic_album: 2000,
     creacion_podcast_medio: 150, creacion_podcast_largo: 220 };
@@ -475,7 +475,7 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
   let precio = info.precio ?? 0;
   const precioAhora = () => formato === "video" && /min/i.test(valores.duracion ?? "") ? precioDe("creacion_video_largo", 600)
     : conNiveles && valores.nivel === "esencial" ? precioDe(`creacion_${formato}_esencial`, 150)
-    : conNiveles && valores.nivel === "rapida" ? precioDe(`creacion_${formato}_rapida`, formato === "web" ? 60 : 90)
+    : conNiveles && valores.nivel === "rapida" ? precioDe(`creacion_${formato}_rapida`, formato === "web" ? 40 : 50)
     : porExtension() ? precioDe(porExtension()!, info.precio ?? 0)
     : esAtajo(formato) ? precioDe(ATAJOS[formato].precio, info.precio ?? 0)
     : precioDe(`creacion_${formato}`, info.precio ?? 0);
@@ -642,7 +642,7 @@ export function compositorCreacion(app: App, formato: Formato | Atajo, opciones:
     nivelBox.replaceChildren(...(["rapida", "esencial", "completa"] as const).map((n) => {
       const elegido = (valores.nivel ?? "completa") === n;
       const coste = n === "completa" ? precioDe(`creacion_${formato}`, info.precio ?? 0)
-        : precioDe(`creacion_${formato}_${n}`, n === "rapida" ? (formato === "web" ? 60 : 90) : 150);
+        : precioDe(`creacion_${formato}_${n}`, n === "rapida" ? (formato === "web" ? 40 : 50) : 150);
       const b = h("button", { class: "nivel-op", type: "button", role: "radio", "aria-checked": String(elegido) },
         h("span", { class: "nivel-op-tit" }, TITULO_NIVEL[n]),
         h("span", { class: "nivel-op-que" }, NIVELES[n]),
@@ -1426,7 +1426,7 @@ function panelCompletarCreacion(app: App, p: Proyecto, formato: "web" | "app"): 
       : "Si te gusta, hago la app completa a partir de esta (no empiezo de cero): todas sus pantallas, ajustes, icono e imágenes cuidados y pulido general. Tus datos se mantienen. Solo pagas la diferencia."));
   const boton = h("button", { class: "btn btn-brass", type: "button", style: "width:100%" }, "Hacer la versión completa") as HTMLButtonElement;
   void app.api.precios().then((pr) => {
-    const c = pr[`creacion_${formato}_completar`] ?? (formato === "web" ? 230 : 310);
+    const c = pr[`creacion_${formato}_completar`] ?? (formato === "web" ? 250 : 350);
     boton.replaceChildren(`Hacer la versión completa · ${c} tuercas`);
     boton.disabled = app.tuercas < c;
     if (app.tuercas < c) panel.append(h("p", { class: "muted small" }, `Te faltan ${c - app.tuercas} tuercas.`));
