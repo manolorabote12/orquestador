@@ -98,6 +98,24 @@
 			this.oyentes = {};
 			this.canal = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(this.clave) : null;
 			if (this.canal) this.canal.onmessage = (ev) => this._avisar(ev.data, false);
+			this._vistaPrevia();
+		}
+		// 14 dic: en la vista previa (el creador mirando su app en el móvil) se entra directamente con una cuenta de
+		// prueba, para ver la app y no un formulario de registro. Los bots (navegador automatizado) siguen viendo el
+		// registro; y si el creador sale, ya no se vuelve a entrar solo.
+		_vistaPrevia() {
+			try {
+				if (navigator.webdriver || this.cfg.vista_previa === false || sessionStorage.getItem(this.clave + ":fuera")) return;
+			} catch (e) {
+				return;
+			}
+			const bd = this._bd();
+			if (bd.sesion || bd.usuarios.length) return;
+			const u = { id: uid(), correo: "tu@vista-previa.app", clave: "", nombre: "Tú (vista previa)", rol: "dueno",
+				alta: new Date().toISOString() };
+			bd.usuarios.push(u);
+			bd.sesion = u.id;
+			this._guardar(bd);
 		}
 		_bd() {
 			try {
@@ -159,6 +177,7 @@
 			const bd = this._bd();
 			bd.sesion = null;
 			this._guardar(bd);
+			try { sessionStorage.setItem(this.clave + ":fuera", "1"); } catch (e) { /* sin almacenamiento */ }
 		}
 		_permiso(col) {
 			const c = this.cols[col];
