@@ -1,0 +1,57 @@
+name: "Revisar creación"
+# 14 dic: baja una creación entregada y deja capturas (artefacto «capturas») para mirarla de verdad: un juego libre se
+# recorre pantalla a pantalla y lo juega su bot (fotos de partida); una web o app se fotografía en móvil y ordenador.
+
+on:
+  workflow_dispatch:
+    inputs:
+      proyecto:
+        description: "Id de la creación (projects.id)"
+        required: true
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            orqkit
+            fabrica/apk_grande.py
+            fabrica/revisar.py
+      - name: Descargar
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          tipo=$(python3 fabrica/revisar.py descargar "${{ inputs.proyecto }}" trabajo | tail -1)
+          echo "TIPO=$tipo" >> "$GITHUB_ENV"
+          mkdir -p capturas && cp trabajo/files.json capturas/
+      - name: Juego
+        if: env.TIPO == 'juego'
+        run: |
+          sudo apt-get install -y -qq xvfb libgl1 > /dev/null
+          V=4.6.3
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_linux.x86_64.zip -O /tmp/g.zip
+          unzip -q /tmp/g.zip -d /tmp/g && sudo mv /tmp/g/Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
+          cd trabajo/juego
+          # Las herramientas de prueba más nuevas (fotos de partida a velocidad normal, etc.).
+          cp -r ../../orqkit/qa/libre.gd qa/libre.gd 2>/dev/null || true
+          timeout 600 godot --headless --path . --import > /dev/null 2>&1 || true
+          res=720x1280; grep -q "viewport_width=1280" project.godot && res=1280x720
+          timeout 300 xvfb-run -a -s "-screen 0 1920x1920x24" godot --path . --resolution $res --rendering-driver opengl3 \
+            res://qa/libre.tscn -- --modo=recorrer --out=$GITHUB_WORKSPACE/capturas/recorrer 2>&1 | tail -15 || true
+          timeout 300 xvfb-run -a -s "-screen 0 1920x1920x24" godot --path . --resolution $res --rendering-driver opengl3 \
+            res://qa/libre.tscn -- --modo=bot --segundos=100 --out=$GITHUB_WORKSPACE/capturas/partida 2>&1 | grep -E "LIBRE|ERROR" | tail -20 || true
+      - name: Web o app
+        if: env.TIPO == 'sitio'
+        run: |
+          pip install -q playwright==1.49.1
+          python3 -m playwright install --with-deps chromium > /dev/null
+          python3 fabrica/revisar.py sitio trabajo/sitio capturas
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas
+          retention-days: 7
