@@ -2028,7 +2028,7 @@ ${partes.slice(1).map((x) => `<section><h2>${x.nombre}</h2><div class="cards"><d
   async completarCreacion(proyectoId: string) {
     const p = this.s.proyectos.find((x) => x.id === proyectoId);
     const f = p?.files?.formato === "app" ? "app" : "web";
-    const coste = (await this.precios())[`creacion_${f}_completar`] ?? (f === "web" ? 250 : 350);
+    const coste = (await this.precios())[`creacion_${f}_completar`] ?? (f === "web" ? 250 : 250);
     if (this.s.tuercas < coste) throw new ErrorApp("No tienes tuercas suficientes.");
     this.s.tuercas -= coste;
     const t = this.nuevoCambio("game", proyectoId, "Versión completa");

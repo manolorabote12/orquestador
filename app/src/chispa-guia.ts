@@ -265,7 +265,7 @@ export function montarChispaGuia(app: App, vistaActual: () => Vista): HTMLElemen
     const formatoP = a.tipo === "completar" || a.tipo === "cambiar" ? (await app.api.proyecto(a.proyecto!).catch(() => null))?.files?.formato : undefined;
     const webApp = formatoP === "web" || formatoP === "app";
     const coste = a.tipo === "completar" ? (formatoP === "web" || formatoP === "app"
-        ? (precios[`creacion_${formatoP}_completar`] ?? (formatoP === "web" ? 250 : 350)) : (precios.game_completar ?? 630))
+        ? (precios[`creacion_${formatoP}_completar`] ?? (formatoP === "web" ? 250 : 250)) : (precios.game_completar ?? 630))
       : a.tipo === "marketing" ? await app.api.precioMarketing().catch(() => 0)
       : a.pequeno ? (webApp ? (precios.creacion_retoque ?? 30) : (precios.game_retoque_libre ?? 40))
       : webApp ? (precios.creacion_cambio ?? 150)

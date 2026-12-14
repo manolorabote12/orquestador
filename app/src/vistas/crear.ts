@@ -42,7 +42,7 @@ interface InfoFormato {
 
 export const FORMATOS: InfoFormato[] = [
   { id: "juego", nombre: "Juego", que: "Para móvil, listo para Google Play" },
-  { id: "app", nombre: "App", que: "Con cuentas, datos e IA", precio: 400 },
+  { id: "app", nombre: "App", que: "Con cuentas, datos e IA", precio: 300 },
   { id: "web", nombre: "Web", que: "Tu negocio o proyecto, en internet", precio: 290 },
   { id: "flujo", nombre: "Automatización", que: "Que la IA haga tareas por ti", precio: 25 },
   { id: "pc", nombre: "Juego de PC", que: "Windows, Linux y navegador" },
@@ -1426,7 +1426,7 @@ function panelCompletarCreacion(app: App, p: Proyecto, formato: "web" | "app"): 
       : "Si te gusta, hago la app completa a partir de esta (no empiezo de cero): todas sus pantallas, ajustes, icono e imágenes cuidados y pulido general. Tus datos se mantienen. Solo pagas la diferencia."));
   const boton = h("button", { class: "btn btn-brass", type: "button", style: "width:100%" }, "Hacer la versión completa") as HTMLButtonElement;
   void app.api.precios().then((pr) => {
-    const c = pr[`creacion_${formato}_completar`] ?? (formato === "web" ? 250 : 350);
+    const c = pr[`creacion_${formato}_completar`] ?? (formato === "web" ? 250 : 250);
     boton.replaceChildren(`Hacer la versión completa · ${c} tuercas`);
     boton.disabled = app.tuercas < c;
     if (app.tuercas < c) panel.append(h("p", { class: "muted small" }, `Te faltan ${c - app.tuercas} tuercas.`));
