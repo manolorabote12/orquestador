@@ -5,6 +5,7 @@ juego, una web o una app (no solo la nota del crítico) y mejorar la fábrica co
 
 	python3 fabrica/revisar.py descargar <projects.id> <carpeta>   -> deja <carpeta>/tipo.txt = juego | sitio
 	python3 fabrica/revisar.py sitio <carpeta_sitio> <salida>      -> capturas de una web o app (móvil y ordenador)
+	python3 fabrica/revisar.py guardar <projects.id> <capturas>     -> hojas de contactos a la tabla privada «revisiones»
 """
 
 from __future__ import annotations
@@ -79,10 +80,54 @@ def sitio(carpeta: Path, salida: Path) -> None:
 	(salida / "errores.txt").write_text("\n".join(errores) or "sin errores")
 
 
+def guardar(pid: str, carpeta: Path) -> None:
+	"""Hojas de contactos (JPEG pequeños) a la tabla privada «revisiones»: una por grupo de capturas."""
+	import base64
+	import io
+
+	from PIL import Image
+
+	grupos: dict[str, list[Path]] = {}
+	for f in sorted(carpeta.rglob("*.png")):
+		clave = f.parent.name if f.parent != carpeta else f.name.split("_")[0]
+		grupos.setdefault(clave, []).append(f)
+	notas = ""
+	for n in ("errores.txt",):
+		if (carpeta / n).exists():
+			notas += (carpeta / n).read_text()[:4000]
+	if not grupos:
+		grupos["vacio"] = []
+	for nombre, fotos in grupos.items():
+		fotos = fotos[:12]
+		ancho = 360
+		miniaturas = []
+		for f in fotos:
+			im = Image.open(f).convert("RGB")
+			im.thumbnail((ancho, 1400))
+			miniaturas.append(im)
+		cols = 4 if len(miniaturas) > 4 else max(1, len(miniaturas))
+		filas = [miniaturas[i:i + cols] for i in range(0, len(miniaturas), cols)] or [[]]
+		alto = sum(max((m.height for m in fila), default=10) for fila in filas)
+		hoja = Image.new("RGB", (ancho * cols, max(alto, 10)), (20, 20, 20))
+		y = 0
+		for fila in filas:
+			for j, m in enumerate(fila):
+				hoja.paste(m, (j * ancho, y))
+			y += max((m.height for m in fila), default=10)
+		buf = io.BytesIO()
+		hoja.save(buf, "JPEG", quality=72)
+		b64 = base64.b64encode(buf.getvalue()).decode()
+		apk_grande._pedir("POST", "/rest/v1/revisiones", {"proyecto": pid, "nombre": nombre[:80], "jpg_b64": b64,
+			"notas": (notas + "\n" + ", ".join(f.name for f in fotos))[:20000]})
+		print(f"guardada {nombre}: {len(fotos)} capturas, {len(b64) // 1024} KB")
+
+
 if __name__ == "__main__":
-	if len(sys.argv) < 4 or sys.argv[1] not in ("descargar", "sitio"):
+	if len(sys.argv) < 4 or sys.argv[1] not in ("descargar", "sitio", "guardar"):
 		sys.exit(__doc__)
-	if sys.argv[1] == "descargar":
+	if sys.argv[1] == "guardar":
+		guardar(sys.argv[2], Path(sys.argv[3]))
+	elif sys.argv[1] == "descargar":
 		print(descargar(sys.argv[2], Path(sys.argv[3])))
 	else:
 		sitio(Path(sys.argv[2]), Path(sys.argv[3]))

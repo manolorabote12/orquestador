@@ -47,11 +47,15 @@ jobs:
       - name: Web o app
         if: env.TIPO == 'sitio'
         run: |
-          pip install -q playwright==1.49.1
+          pip install -q playwright==1.55.0
           python3 -m playwright install --with-deps chromium > /dev/null
           python3 fabrica/revisar.py sitio trabajo/sitio capturas
-      - uses: actions/upload-artifact@v4
-        with:
-          name: capturas
-          path: capturas
-          retention-days: 7
+      # Las capturas se guardan en una tabla privada (revisiones) y no como artefacto ni release: el repositorio es
+      # público y lo que se crea es de los usuarios.
+      - name: Guardar las capturas (privado)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          pip install -q pillow==11.0.0
+          python3 fabrica/revisar.py guardar "${{ inputs.proyecto }}" capturas
