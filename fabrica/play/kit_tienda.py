@@ -54,6 +54,10 @@ def captura(src: Path, titular: str, dst: Path) -> Path:
 	ImageDraw.Draw(mascara).rounded_rectangle((0, 0, sw - 1, sh - 1), 32, fill=255)
 	lienzo.paste(shot.resize((sw, sh), Image.LANCZOS), (x, y), mascara)
 	d = ImageDraw.Draw(lienzo)
+	if not titular.strip():
+		dst.parent.mkdir(parents=True, exist_ok=True)
+		lienzo.convert("RGB").save(dst, quality=92)
+		return dst
 	tam = 78 if apaisada else 84
 	f = _fuente("cinzel700.ttf", tam)
 	lineas = _envolver(d, titular, f, W * 0.9)
@@ -127,10 +131,17 @@ def generar(proyecto: Path, titulo: str, tienda: dict | None, salida: Path) -> d
 	titulares = [str(t)[:60] for t in (tienda.get("titulares") or [])]
 	fotos = [f for f in todas if _vale(f)]
 	hechas: list[Path] = []
-	for i, f in enumerate(todas):
-		texto = (titulares[i].strip() if i < len(titulares) else "") or (titulo if not hechas else "")
-		if not texto or f not in fotos or len(hechas) >= 6:
-			continue
+	## 14 dic (revisión de Gata Ramen): sin titulares del estudio (cierre automático) salía UNA sola captura, y Google
+	## Play pide al menos 2. Ahora: la portada, luego las fotos de partida (lo que más vende) y el resto; el titular es
+	## el del estudio si lo hay, si no el título en la primera, el lema en la segunda y nada en las demás.
+	lema = str(tienda.get("lema") or "").strip()
+	partida = [f for f in fotos if "partida" in f.name]
+	otras = [f for f in fotos if f not in partida]
+	for f in otras[:1] + partida + otras[1:]:
+		if len(hechas) >= 6:
+			break
+		i = todas.index(f)
+		texto = (titulares[i].strip() if i < len(titulares) else "") or (titulo if not hechas else lema if len(hechas) == 1 else "")
 		try:
 			hechas.append(captura(f, texto, salida / f"captura_{len(hechas) + 1:02d}.jpg"))
 		except OSError:
