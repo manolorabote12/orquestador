@@ -466,6 +466,16 @@ FASE = {"escribir": "programar", "anadir": "programar", "editar": "programar", "
 	"retocar": "arte", "hito": "diseno"}
 
 
+_INGLES = {"the", "and", "i'll", "i", "now", "this", "that", "is", "it", "to", "of", "will", "let", "so", "with", "on", "fix", "check", "be"}
+_ESPANOL = {"el", "la", "los", "las", "y", "que", "de", "en", "lo", "un", "una", "para", "con", "ahora", "voy", "se", "es", "del", "al", "por"}
+
+
+def _es_espanol(frase: str) -> bool:
+	"""Heurística barata: más palabras corrientes del español que del inglés."""
+	pal = re.findall(r"[a-záéíóúñü']+", frase.lower())
+	return sum(w in _ESPANOL for w in pal) >= sum(w in _INGLES for w in pal)
+
+
 class Estudio:
 	def __init__(self, proyecto: Path, idea: str, titulo: str, tope_usd: float, huellas: list[dict], salida: Path,
 			entrevista: dict | None = None, subir=None, boceto: bool = False, horizontal: bool = False, pro: bool | None = None,
@@ -534,6 +544,8 @@ class Estudio:
 		## Medidor de jugo (lo que midio el ultimo bot) y prueba rapida (exige menos).
 		self.jugo: dict | None = None
 		self.rechazos_jugo = 0
+		## Retoque rápido (14 dic): sin plan maestro (es un cambio pequeño; el plan con Opus era el 90 % de su coste).
+		self.sin_plan = False
 		self.rapido = False
 		## Diario de hitos (sobrevive a los resumenes), criticas hechas y su ultimo resultado.
 		self.diario: list[str] = []
@@ -1493,7 +1505,7 @@ class Estudio:
 	def ejecutar(self) -> dict:
 		intro = self._intro()
 		self._evento("diseno", "inicio", self.texto_inicio)
-		if self.barato:
+		if self.barato and not self.sin_plan:
 			plan = self._plan_maestro(intro)
 			if plan:
 				intro = intro + [{"type": "text", "text": "PLAN MAESTRO del director técnico (síguelo; si algo no encaja con "
@@ -1526,7 +1538,9 @@ class Estudio:
 					self.log.append(f"[{turno}] " + b["text"].strip()[:400])
 					## Lo que piensa, en una frase, para la app.
 					frase = b["text"].strip().split("\n")[0][:200]
-					if len(frase) > 12:
+					## 14 dic: el modelo pequeño a veces piensa en inglés y la app enseñaba «The desktop render squeezes...».
+					## Solo se enseña lo que está en español.
+					if len(frase) > 12 and _es_espanol(frase):
 						self._evento(FASE.get(usos[0]["name"], "diseno") if (usos := [x for x in contenido if x.get("type") == "tool_use"]) else "diseno", "info", frase)
 			if not usos:
 				mensajes.append({"role": "user", "content": "Sigue trabajando con las herramientas; termina con terminar cuando 'todo' salga limpio."})

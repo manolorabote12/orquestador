@@ -916,6 +916,7 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			estudio.max_criticas = 0
 			estudio.max_experto = 0
 			estudio.rechazos_jugo = 99
+			estudio.sin_plan = True
 		estudio.cambio = cambio_libre
 		estudio.completar = completar
 		estudio.rapido = rapido and not cambio_libre
@@ -1170,6 +1171,7 @@ def atender_creacion(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) 
 			estudio.max_turnos = 16
 			estudio.max_criticas = 0
 			estudio.max_experto = 0
+			estudio.sin_plan = True
 			estudio.texto_inicio = "Hago tu retoque"
 		elif cambio and estudio is not None:
 			estudio.max_turnos = min(estudio.max_turnos, 50)
