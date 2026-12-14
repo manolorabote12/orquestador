@@ -218,6 +218,10 @@ Calidad que se espera (lo minimo para publicar):
 - CIFRAS CON TOPE (12 dic: dos pruebas acabaron con 27.468 y 263 millones de robots, la partida no terminaba y el bot
   tardaba minutos): todo lo que suma o multiplica (ejercito, monedas, dano, puntos) tiene un maximo de diseno que se
   ve en pantalla y el equilibrio se prueba con el bot: cada tramo o nivel se gana o se pierde en menos de un minuto.
+- TEXTO QUE NO ESTORBA (14 dic, visto en las capturas de Gata Ramen: el «Combo x5» tapaba a la protagonista y la ayuda
+  de arriba seguia en pantalla toda la partida): las ayudas e instrucciones salen al empezar y se desvanecen solas en
+  3-4 s (o al primer toque); los textos flotantes (combo, +puntos, «¡Perfecto!») nacen ENCIMA de la accion sin tapar a
+  ningun personaje, con contorno o sombra, suben y se desvanecen en menos de 1 s; nada de texto encima del HUD.
 - Anuncios solo donde no molesten: Ads.show_interstitial("level_end") al acabar un nivel (ya respeta tiempos).
 
 Lecciones del estudio (juegos que ya se probaron en moviles de verdad):
