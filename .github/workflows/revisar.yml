@@ -8,6 +8,10 @@ on:
       proyecto:
         description: "Id de la creación (projects.id)"
         required: true
+      trailer:
+        description: "Probar el tráiler profesional (un plano de IA en la GPU, ~5 céntimos)"
+        required: false
+        default: "false"
 
 jobs:
   revisar:
@@ -21,8 +25,8 @@ jobs:
         with:
           sparse-checkout: |
             orqkit
-            fabrica/apk_grande.py
-            fabrica/revisar.py
+            fabrica
+            nube
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -50,6 +54,30 @@ jobs:
             res://qa/libre.tscn -- --modo=recorrer --out=$GITHUB_WORKSPACE/capturas/recorrer 2>&1 | tail -15 || true
           timeout 300 xvfb-run -a -s "-screen 0 1920x1920x24" godot --path . --resolution $res --rendering-driver opengl3 \
             res://qa/libre.tscn -- --modo=bot --segundos=100 --out=$GITHUB_WORKSPACE/capturas/partida 2>&1 | grep -E "LIBRE|ERROR" | tail -20 || true
+      - name: Tráiler profesional (prueba)
+        if: env.TIPO == 'juego' && inputs.trailer == 'true'
+        continue-on-error: true
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg xvfb) > /dev/null || true
+          pip install -q pillow==11.0.0
+          ep=$(python3 nube/animaciones.py endpoint)
+          cd fabrica && python3 - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          from play import trailer
+          from arte.runpod import cliente
+          import os
+          raiz = Path(os.environ["GITHUB_WORKSPACE"])
+          proyecto = raiz / "trabajo" / "juego"
+          titulo = json.loads((raiz / "capturas" / "files.json").read_text()).get("titulo") or "Mi juego"
+          cli = cliente("runpod://" + os.popen("python3 ../nube/animaciones.py endpoint").read().strip())
+          f = trailer.generar_pro(proyecto, titulo, [], raiz / "capturas" / "trailer_pro", cli=cli)
+          print("tráiler:", f)
+          out = raiz / "capturas" / "trailer_pro"
+          subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(f), "-vf", "fps=1,scale=300:-1", str(out / "t_%02d.png")])
+          PY
       - name: Web o app
         if: env.TIPO == 'sitio'
         run: |

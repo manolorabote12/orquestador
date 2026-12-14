@@ -897,7 +897,8 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 		completar = bool(cambio_libre) and bool(detalle.get("completar"))
 		rapido = (bool(detalle.get("rapido")) or bool(cambio_libre)) and not pro and not completar
 		tope = float((os.environ.get("ORQ_TOPE_PRO_USD") or "25") if pro else (os.environ.get("ORQ_TOPE_RAPIDO_USD") or "0.8") if rapido
-			else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "3"))
+			else (os.environ.get("ORQ_TOPE_LIBRE_USD") or "2.85"))
+		## 15 dic: el completo deja 0,15 $ para el tráiler profesional (plano animado con IA), así el total sigue en 3 $.
 		pequeno = bool(cambio_libre) and bool(detalle.get("pequeno")) and not completar
 		if cambio_libre and not completar:
 			tope = float(os.environ.get("ORQ_TOPE_CAMBIO_LIBRE_USD") or "0.6")
@@ -1015,7 +1016,17 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			cadena.evento("trailer", "inicio", "Montando el tráiler del juego...")
 			try:
 				from play import trailer
-				clip = trailer.generar(proyecto, titulo, kit["capturas"], tmp / "trailer", horizontal=horizontal)
+				if rapido:
+					clip = trailer.generar(proyecto, titulo, kit["capturas"], tmp / "trailer", horizontal=horizontal)
+				else:
+					## Juego completo (15 dic): inicio animado con IA del arte del juego + partida real grabada + cierre.
+					from arte.runpod import cliente as hacer_cliente
+					try:
+						cli_tr = hacer_cliente(_comfy(opciones))
+					except Exception as e:  # noqa: BLE001
+						print(f"[trailer] sin GPU: {e}", flush=True)
+						cli_tr = None
+					clip = trailer.generar_pro(proyecto, titulo, kit["capturas"], tmp / "trailer", horizontal=horizontal, cli=cli_tr)
 				if clip:
 					archivos["trailer"] = sb.subir(f"{carpeta}/trailer.mp4", clip)
 					cadena.evento("trailer", "ok", "Tráiler listo")

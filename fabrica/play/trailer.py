@@ -98,3 +98,141 @@ def generar(proyecto: Path, titulo: str, capturas: list[Path], destino: Path, ho
 		if r.returncode != 0 or not final.exists():
 			raise ErrorTrailer(f"ffmpeg (musica/salida): {r.stderr[-500:]}")
 		return final
+
+
+## ------------------------------------------------------------------ tráiler profesional (15 dic)
+## Incluido en el juego completo: un inicio animado con IA a partir del arte del propio juego (Wan, ~5 céntimos el plano
+## en nuestras GPU), partida REAL grabada (Google Play no admite tráileres que prometan lo que el juego no es) y el
+## cierre con el título y la música del juego. Sin GPU, el inicio es la portada con zoom lento; si no se puede grabar la
+## partida, se vuelve al tráiler de capturas.
+
+PROMPT_INICIO = ("slow cinematic camera push-in, gentle ambient motion: lights flicker softly, characters breathe and move "
+	"slightly, subtle particles in the air; keep the exact same art style, colors and characters")
+
+
+def _a_mp4(ffmpeg: str, entrada: list[str], w: int, h: int, segundos: float, salida: Path, vf_extra: str = "") -> Path:
+	"""Normaliza cualquier entrada a w x h, 30 fps, yuv420p (rellena con la propia imagen desenfocada si no encaja)."""
+	vf = (f"{vf_extra}split[a][b];[a]scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},boxblur=24:2,"
+		f"eq=brightness=-0.12[f];[b]scale={w}:{h}:force_original_aspect_ratio=decrease[c];[f][c]overlay=(W-w)/2:(H-h)/2,"
+		f"fps={FPS},format=yuv420p")
+	r = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", *entrada, "-t", f"{segundos:.2f}",
+		"-filter_complex", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-an", str(salida)],
+		capture_output=True, text=True)
+	if r.returncode != 0 or not salida.exists():
+		raise ErrorTrailer(f"ffmpeg (normalizar {salida.name}): {r.stderr[-400:]}")
+	return salida
+
+
+def _recortar(img: Path, ancho: int, alto: int, dst: Path) -> Path:
+	"""Recorte centrado al formato del vídeo (la portada suele ser apaisada y el tráiler vertical): sin deformar."""
+	im = Image.open(img).convert("RGB")
+	ratio = ancho / alto
+	if im.width / im.height > ratio:
+		nw = int(im.height * ratio)
+		im = im.crop(((im.width - nw) // 2, 0, (im.width - nw) // 2 + nw, im.height))
+	else:
+		nh = int(im.width / ratio)
+		im = im.crop((0, (im.height - nh) // 2, im.width, (im.height - nh) // 2 + nh))
+	im.resize((ancho, alto), Image.LANCZOS).save(dst, quality=92)
+	return dst
+
+
+def _cierre_con_icono(proyecto: Path, titulo: str, w: int, h: int, dst: Path) -> Path:
+	"""El cartel final con el icono del juego encima del título."""
+	_cartel_cierre(titulo, w, h, dst)
+	icono = proyecto / "icon.png"
+	if icono.exists():
+		base = Image.open(dst).convert("RGB")
+		ic = Image.open(icono).convert("RGBA").resize((int(min(w, h) * 0.26),) * 2, Image.LANCZOS)
+		mascara = Image.new("L", ic.size, 0)
+		ImageDraw.Draw(mascara).rounded_rectangle((0, 0, ic.width - 1, ic.height - 1), int(ic.width * 0.22), fill=255)
+		base.paste(ic, ((w - ic.width) // 2, int(h * 0.5 - ic.height - 140)), mascara)
+		base.save(dst, quality=92)
+	return dst
+
+
+def plano_ia(cli, portada: Path, horizontal: bool, tmp: Path) -> Path | None:
+	"""Anima la ilustración del juego (Wan image-to-video) y la deja en un mp4 suelto; None si no se puede."""
+	import json as _json
+	import io
+
+	from arte import animar as an
+	raiz = Path(__file__).resolve().parent.parent
+	wan = _json.loads((raiz / "plantillas" / "runpod" / "animar_wan.json").read_text(encoding="utf-8"))
+	ancho, alto = (832, 480) if horizontal else (480, 832)
+	b = io.BytesIO()
+	Image.open(_recortar(portada, ancho, alto, tmp / "ia_ref.png")).save(b, "PNG")
+	nombre = f"trailer_{portada.stem}.png"
+	cli.subir_imagen(nombre, b.getvalue())
+	vid = cli.generar(wan, {"PROMPT": PROMPT_INICIO, "NEGATIVO": {"text": "static, frozen, text, letters, watermark, logo, blurry, "
+		"low quality, deformed, distorted face, extra limbs, morphing, flicker"}, "SEED": 7, "REF1": nombre,
+		"ANCHO": {"width": ancho, "height": alto, "length": 81}, "SALIDA": {"lossless": False, "quality": 92}})[0]
+	frames = an.frames_webp(vid)
+	if len(frames) < 20:
+		return None
+	carpeta = tmp / "ia"
+	carpeta.mkdir(exist_ok=True)
+	for i, f in enumerate(frames):
+		f.save(carpeta / f"f{i:03d}.png")
+	return carpeta
+
+
+def generar_pro(proyecto: Path, titulo: str, capturas: list[Path], destino: Path, horizontal: bool = False,
+		cli=None, segundos_partida: float = 14.0) -> Path | None:
+	ffmpeg = _ffmpeg()
+	w, h = (1920, 1080) if horizontal else (1080, 1920)
+	destino.mkdir(parents=True, exist_ok=True)
+	with tempfile.TemporaryDirectory(prefix="orq_trailer_pro_") as td:
+		tmp = Path(td)
+		## 1 - partida real grabada (si no se puede, el tráiler de siempre).
+		try:
+			from marketing import montaje
+			avi, datos = montaje.grabar(proyecto, tmp, segundos_partida + 8.0)
+			inicio = max(float(datos.get("saltar", 0.5)), montaje.mejor_ventana(datos) - 1.0)
+		except Exception as e:  # noqa: BLE001
+			print(f"[trailer] sin partida grabada ({e}); tráiler de capturas", flush=True)
+			return generar(proyecto, titulo, capturas, destino, horizontal)
+		partes: list[Path] = []
+		## 2 - inicio: plano animado con IA del arte del juego; si no, la portada con zoom lento.
+		fotos = sorted((proyecto / "build" / "libre_fotos").glob("*.png"))
+		portada = kit_tienda._portada(proyecto, fotos)
+		if portada is not None:
+			hecho = False
+			if cli is not None:
+				try:
+					carpeta = plano_ia(cli, portada, horizontal, tmp)
+					if carpeta:
+						partes.append(_a_mp4(ffmpeg, ["-framerate", "16", "-i", str(carpeta / "f%03d.png")], w, h, 4.5, tmp / "p0.mp4"))
+						hecho = True
+				except Exception as e:  # noqa: BLE001
+					print(f"[trailer] plano IA: {e}", flush=True)
+			if not hecho:
+				partes.append(_escena(ffmpeg, _recortar(portada, w, h, tmp / "portada_rec.jpg"), w, h, 3.2, 1.12, tmp))
+		## 3 - la partida, con un fundido corto de entrada.
+		partes.append(_a_mp4(ffmpeg, ["-ss", f"{inicio:.2f}", "-i", str(avi)], w, h, segundos_partida, tmp / "p1.mp4"))
+		## 4 - cierre.
+		partes.append(_escena(ffmpeg, _cierre_con_icono(proyecto, titulo, w, h, tmp / "cierre.jpg"), w, h, SEG_CIERRE, 1.015, tmp))
+		lista = tmp / "lista.txt"
+		lista.write_text("".join(f"file '{c.as_posix()}'\n" for c in partes), encoding="utf-8")
+		mudo = tmp / "mudo.mp4"
+		r = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(lista),
+			"-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-r", str(FPS), str(mudo)],
+			capture_output=True, text=True)
+		if r.returncode != 0 or not mudo.exists():
+			raise ErrorTrailer(f"ffmpeg (concat pro): {r.stderr[-500:]}")
+		final = destino / "trailer.mp4"
+		duracion = float(subprocess.run([shutil.which("ffprobe") or "ffprobe", "-v", "error", "-show_entries", "format=duration",
+			"-of", "csv=p=0", str(mudo)], capture_output=True, text=True).stdout.strip() or 20)
+		musica = next((m for m in (proyecto / "assets" / "libre" / "musica").glob("*.ogg") if m.stem in ("juego", "menu")), None) \
+			if (proyecto / "assets" / "libre" / "musica").exists() else None
+		if musica:
+			r = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(mudo), "-stream_loop", "-1", "-i", str(musica),
+				"-filter_complex", f"[1:a]atrim=0:{duracion:.2f},afade=t=in:d=0.6,afade=t=out:st={max(0, duracion - 1.5):.2f}:d=1.5,volume=0.8[a]",
+				"-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "128k", "-shortest", str(final)],
+				capture_output=True, text=True)
+		else:
+			r = subprocess.run([ffmpeg, "-y", "-hide_banner", "-loglevel", "error", "-i", str(mudo), "-c", "copy", str(final)],
+				capture_output=True, text=True)
+		if r.returncode != 0 or not final.exists():
+			raise ErrorTrailer(f"ffmpeg (música pro): {r.stderr[-500:]}")
+		return final
