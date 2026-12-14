@@ -177,8 +177,35 @@ def plano_ia(cli, portada: Path, horizontal: bool, tmp: Path) -> Path | None:
 	return carpeta
 
 
+def _ilustracion(proyecto: Path) -> Path | None:
+	"""La mejor ilustración del juego para el inicio: la portada apaisada si la hay; si no, el fondo o escena más grande
+	(en los juegos verticales el fondo suele ser vertical). Nunca piezas de interfaz ni sprites sueltos.
+	15 dic: en Gata Ramen no había portada apaisada y el tráiler empezaba directamente en la partida."""
+	fotos = sorted((proyecto / "build" / "libre_fotos").glob("*.png"))
+	mejor = kit_tienda._portada(proyecto, [])
+	if mejor is not None:
+		return mejor
+	preferidos = ("portada", "titulo", "title", "fondo", "background", "escena", "scene", "calle", "menu", "bg")
+	fuera = ("boton", "button", "panel", "icono", "icon", "hud", "barra", "marco", "frame")
+	cands = []
+	for f in (proyecto / "assets" / "libre").glob("*.png"):
+		n = f.stem.lower()
+		if any(x in n for x in fuera):
+			continue
+		try:
+			with Image.open(f) as im:
+				if min(im.size) < 600 or im.mode == "RGBA" and im.getextrema()[3][0] < 250:
+					continue
+				cands.append((any(x in n for x in preferidos), im.width * im.height, f))
+		except OSError:
+			continue
+	if cands:
+		return max(cands)[2]
+	return fotos[0] if fotos else None
+
+
 def generar_pro(proyecto: Path, titulo: str, capturas: list[Path], destino: Path, horizontal: bool = False,
-		cli=None, segundos_partida: float = 14.0) -> Path | None:
+		cli=None, segundos_partida: float = 11.0) -> Path | None:
 	ffmpeg = _ffmpeg()
 	w, h = (1920, 1080) if horizontal else (1080, 1920)
 	destino.mkdir(parents=True, exist_ok=True)
@@ -194,8 +221,7 @@ def generar_pro(proyecto: Path, titulo: str, capturas: list[Path], destino: Path
 			return generar(proyecto, titulo, capturas, destino, horizontal)
 		partes: list[Path] = []
 		## 2 - inicio: plano animado con IA del arte del juego; si no, la portada con zoom lento.
-		fotos = sorted((proyecto / "build" / "libre_fotos").glob("*.png"))
-		portada = kit_tienda._portada(proyecto, fotos)
+		portada = _ilustracion(proyecto)
 		if portada is not None:
 			hecho = False
 			if cli is not None:
