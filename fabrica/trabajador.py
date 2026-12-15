@@ -294,7 +294,8 @@ class EnVivo:
 
 
 ## Supabase gratis no admite archivos de mas de 50 MB.
-LIMITE_SUBIDA = int(os.environ.get("ORQ_LIMITE_SUBIDA_MB") or "49") * 1024 * 1024
+## 15 dic: con Supabase Pro el límite por archivo sube (se cambia en el bucket y aquí con ORQ_LIMITE_SUBIDA_MB).
+LIMITE_SUBIDA = int(float(os.environ.get("ORQ_LIMITE_SUBIDA_MB") or 49) * 1024 * 1024)
 
 
 def comprimir_proyecto(proyecto: Path, destino: Path) -> Path:

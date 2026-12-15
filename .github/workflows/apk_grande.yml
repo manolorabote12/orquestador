@@ -70,6 +70,12 @@ jobs:
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
         run: |
           id="${{ inputs.proyecto }}"
+          # 15 dic: primero al almacén privado (con Supabase Pro cabe); la release pública solo si no cabe.
+          if python3 fabrica/apk_grande.py subir "$id" "trabajo/$SLUG.apk"; then
+            gh release delete "apk-${id:0:8}" --yes --cleanup-tag -R "${{ github.repository }}" 2>/dev/null || true
+            echo "::notice::APK en el almacén privado"; exit 0
+          fi
+          echo "::warning::El APK no cabe en el almacén (plan gratuito de Supabase): va a una release PÚBLICA del repositorio"
           tag="apk-${id:0:8}"
           gh release delete "$tag" --yes --cleanup-tag -R "${{ github.repository }}" 2>/dev/null || true
           gh release create "$tag" "trabajo/$SLUG.apk" -R "${{ github.repository }}" --title "APK $SLUG" \

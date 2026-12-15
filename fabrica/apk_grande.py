@@ -3,6 +3,7 @@ APK se hacen en GitHub Actions y se dejan como descarga de una «release» del r
 
 	python fabrica/apk_grande.py preparar <project_id> <carpeta>   -> baja el proyecto (o su .pck) y deja un proyecto Godot
 	python fabrica/apk_grande.py guardar <project_id> <url_apk>      -> apunta el enlace en files.apk del juego
+	python fabrica/apk_grande.py subir <project_id> <apk>            -> al almacén privado (Supabase Pro); 3 si no cabe
 
 Si el juego tiene proyecto guardado (files.proyecto) se exporta tal cual. Si solo queda el paquete jugable (files.web, un
 .pck, como Capitana Manguera, que fallo al subir el APK antes de guardar el proyecto), se exporta el kit con el nombre y
@@ -19,6 +20,7 @@ import os
 import re
 import shutil
 import sys
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -43,7 +45,7 @@ def _pedir(metodo: str, ruta: str, cuerpo: dict | None = None) -> bytes:
 
 
 def proyecto(pid: str) -> dict:
-	filas = json.loads(_pedir("GET", f"/rest/v1/projects?id=eq.{pid}&select=id,title,files,spec"))
+	filas = json.loads(_pedir("GET", f"/rest/v1/projects?id=eq.{pid}&select=id,user_id,title,files,spec"))
 	if not filas:
 		sys.exit(f"No existe el juego {pid}")
 	return filas[0]
@@ -222,6 +224,25 @@ def rehacer_indice(apk: Path) -> bool:
 	return True
 
 
+def subir(pid: str, apk: Path) -> str | None:
+	"""15 dic: el APK grande al almacén privado (juegos/<usuario>/<juego>/apk/...), que la app abre con enlace firmado.
+	Con el plan gratuito de Supabase (límite de 50 MB por archivo) no cabe y devuelve None: entonces va a una release."""
+	pr = proyecto(pid)
+	ruta = f"{pr['user_id']}/{pid}/apk/{apk.name}"
+	url = _env("SUPABASE_URL").rstrip("/") + f"/storage/v1/object/juegos/{ruta}"
+	clave = _env("SUPABASE_SERVICE_ROLE_KEY")
+	req = urllib.request.Request(url, method="POST", data=apk.read_bytes(), headers={"apikey": clave,
+		"Authorization": f"Bearer {clave}", "Content-Type": "application/vnd.android.package-archive", "x-upsert": "true"})
+	try:
+		with urllib.request.urlopen(req, timeout=900) as r:
+			r.read()
+	except urllib.error.HTTPError as e:
+		print(f"No cabe en el almacén ({e.code}): {e.read()[:200]!r}")
+		return None
+	print(f"APK en el almacén privado: {ruta}")
+	return ruta
+
+
 def guardar(pid: str, url: str) -> None:
 	pr = proyecto(pid)
 	files = dict(pr.get("files") or {})
@@ -232,8 +253,13 @@ def guardar(pid: str, url: str) -> None:
 
 
 if __name__ == "__main__":
-	if len(sys.argv) < 3 or sys.argv[1] not in ("preparar", "guardar", "inyectar", "indice"):
+	if len(sys.argv) < 3 or sys.argv[1] not in ("preparar", "guardar", "inyectar", "indice", "subir"):
 		sys.exit(__doc__)
+	if sys.argv[1] == "subir":
+		r = subir(sys.argv[2], Path(sys.argv[3]))
+		if r:
+			guardar(sys.argv[2], r)
+		sys.exit(0 if r else 3)
 	if sys.argv[1] == "indice":
 		rehacer_indice(Path(sys.argv[2]))
 		sys.exit(0)
