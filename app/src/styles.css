@@ -988,6 +988,7 @@ html { background-color: var(--night); }
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25); }
 .logo { align-items: center; gap: 9px; }
 .logo .marca { width: 30px; height: 30px; flex: none; color: var(--brass); filter: drop-shadow(0 0 6px rgba(232, 176, 75, 0.35)); }
+.logo .marca-chispa { border-radius: 8px; filter: drop-shadow(0 0 6px rgba(232, 176, 75, 0.3)); }
 .logo b { font-size: 25px; letter-spacing: 0.03em; text-transform: none;
   background: linear-gradient(180deg, #fff6e0, var(--brass-hi) 60%, var(--brass)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .nuts { border-radius: 999px; border: 1.5px solid rgba(246, 207, 122, 0.55);

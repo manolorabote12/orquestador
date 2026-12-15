@@ -11,6 +11,9 @@ from playwright.async_api import async_playwright
 AQUI = Path(__file__).parent
 SALIDA = AQUI.parent / "assets"
 LOGO = base64.b64encode((AQUI / "logo.svg").read_bytes()).decode()
+## 15 dic: el icono es Chispa (render a partir de la mascota, workflow «Arte de la app», que=icono).
+CHISPA = base64.b64encode((AQUI / "chispa-icono.png").read_bytes()).decode()
+ADAPTATIVO = base64.b64encode((AQUI / "chispa-adaptativo.png").read_bytes()).decode()
 FONDO = "#1b1612"
 ## Big Shoulders Stencil Display (SIL OFL), la misma letra de los titulos de la app.
 FUENTE = base64.b64encode((AQUI / "big-shoulders-800.woff2").read_bytes()).decode()
@@ -29,19 +32,35 @@ def logo(px: int) -> str:
 	return f"<img src='data:image/svg+xml;base64,{LOGO}' style='width:{px}px;height:{px}px'>"
 
 
+def chispa(px: int, radio: str = "22%", sombra: bool = True) -> str:
+	s = "box-shadow:0 30px 90px rgba(0,0,0,.55),0 0 0 2px rgba(246,207,122,.18);" if sombra else ""
+	return f"<img src='data:image/png;base64,{CHISPA}' style='width:{px}px;height:{px}px;border-radius:{radio};{s}'>"
+
+
+def lleno(w: int, h: int, b64: str) -> str:
+	return f"<img src='data:image/png;base64,{b64}' style='width:{w}px;height:{h}px;display:block'>"
+
+
 TRABAJOS = {
-	## Icono clasico: logo grande sobre azul (Android lo recorta en circulo o squircle).
-	"icon-only.png": (1024, 1024, lambda: pagina(1024, 1024, logo(1380), rejilla=64)),
-	## Adaptativo: el primer plano en la zona segura (66 %), el fondo aparte.
-	"icon-foreground.png": (1024, 1024, lambda: pagina(1024, 1024, logo(1000), fondo="transparent")),
-	"icon-background.png": (1024, 1024, lambda: pagina(1024, 1024, "", rejilla=64)),
-	"splash.png": (2732, 2732, lambda: pagina(2732, 2732, logo(1100), rejilla=96)),
-	"splash-dark.png": (2732, 2732, lambda: pagina(2732, 2732, logo(1100), fondo="#120f0c", rejilla=96)),
-	"play/icono-512.png": (512, 512, lambda: pagina(512, 512, logo(690), rejilla=32)),
+	## Icono clasico: Chispa a sangre (Android lo recorta en circulo o squircle).
+	"icon-only.png": (1024, 1024, lambda: pagina(1024, 1024, lleno(1024, 1024, CHISPA))),
+	## Adaptativo: Chispa al 70 % sobre su propio fondo ampliado (Android enseña el centro); el primer plano, vacío.
+	"icon-foreground.png": (1024, 1024, lambda: pagina(1024, 1024, "", fondo="transparent")),
+	"icon-background.png": (1024, 1024, lambda: pagina(1024, 1024, lleno(1024, 1024, ADAPTATIVO))),
+	"splash.png": (2732, 2732, lambda: pagina(2732, 2732, chispa(900), rejilla=96)),
+	"splash-dark.png": (2732, 2732, lambda: pagina(2732, 2732, chispa(900), fondo="#120f0c", rejilla=96)),
+	"play/icono-512.png": (512, 512, lambda: pagina(512, 512, lleno(512, 512, CHISPA))),
+	## Gráfico destacado: Chispa se funde con el fondo por la derecha y el nombre al lado.
 	"play/grafico-destacado.png": (1024, 500, lambda: pagina(1024, 500,
-		"<div style='margin-left:-60px;margin-right:-40px'>" + logo(520) + "</div><div style='color:#f4ece0'><div style='font-size:118px;letter-spacing:2px;line-height:.95'>ORQUESTADOR</div>"
-		"<div style='font:700 30px system-ui,sans-serif;color:#f6cf7a;margin-top:16px'>Juegos, apps, música y cómics con IA</div></div>",
-		rejilla=40)),
+		f"<div style='position:absolute;left:0;top:0;width:500px;height:500px;background:url(data:image/png;base64,{CHISPA}) center/cover;"
+		"-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent 98%);mask-image:linear-gradient(90deg,#000 62%,transparent 98%)'></div>"
+		"<div style='position:absolute;left:470px;right:30px;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;color:#f4ece0'>"
+		"<div style='font-size:104px;letter-spacing:2px;line-height:.95'>ORQUESTADOR</div>"
+		"<div style='font:700 29px system-ui,sans-serif;color:#f6cf7a;margin-top:18px;line-height:1.25'>Juegos, apps, webs, música y cómics con IA. Chispa te ayuda.</div></div>",
+		fondo="radial-gradient(ellipse at 25% 50%,#3a2410,#1b1612 70%)")),
+	## Iconos para la web y el favicon.
+	"../public/icono-192.png": (192, 192, lambda: pagina(192, 192, chispa(192, "22%", False), fondo="transparent")),
+	"../public/icono-512.png": (512, 512, lambda: pagina(512, 512, chispa(512, "22%", False), fondo="transparent")),
 }
 
 
@@ -54,9 +73,9 @@ async def main() -> int:
 			await pg.evaluate("document.fonts.ready")
 			destino = SALIDA / nombre
 			destino.parent.mkdir(parents=True, exist_ok=True)
-			await pg.screenshot(path=str(destino), omit_background=nombre == "icon-foreground.png")
+			await pg.screenshot(path=str(destino), omit_background=nombre == "icon-foreground.png" or nombre.startswith("../public/"))
 			await pg.close()
-			print(destino.relative_to(AQUI.parent), w, h)
+			print(destino.resolve().relative_to(AQUI.parent.resolve()), w, h)
 		await b.close()
 	return 0
 
