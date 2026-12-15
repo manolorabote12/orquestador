@@ -232,7 +232,9 @@ def generar_pro(proyecto: Path, titulo: str, capturas: list[Path], destino: Path
 				try:
 					carpeta = plano_ia(cli, portada, horizontal, tmp)
 					if carpeta:
-						partes.append(_a_mp4(ffmpeg, ["-framerate", "16", "-i", str(carpeta / "f%03d.png")], w, h, 4.5, tmp / "p0.mp4"))
+						## Solo los 3 primeros segundos: cuanto más dura el plano, más se inventa Wan (en la prueba, una
+						## silueta asomaba al final).
+						partes.append(_a_mp4(ffmpeg, ["-framerate", "16", "-i", str(carpeta / "f%03d.png")], w, h, 3.0, tmp / "p0.mp4"))
 						hecho = True
 				except Exception as e:  # noqa: BLE001
 					print(f"[trailer] plano IA: {e}", flush=True)
