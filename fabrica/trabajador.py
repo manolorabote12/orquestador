@@ -945,6 +945,16 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 			cadena.evento("fin", "aviso", "No me ha dado tiempo a pulirlo entero: te dejo la última versión que funcionaba. "
 				"Al hacerlo completo termino lo que falta.")
 		titulo = str(inf.get("titulo") or titulo)
+		## 15 dic: el nombre de la ficha es el que se ve en la pantalla de inicio del juego (Gata Ramen salía con dos).
+		if not cambio_libre:
+			try:
+				from libre import titulo as titulo_juego
+				visto = titulo_juego.elegir(proyecto, titulo)
+				if visto != titulo:
+					print(f"[titulo] «{titulo}» -> «{visto}» (el que se ve en el juego)", flush=True)
+					titulo = visto
+			except Exception as e:  # noqa: BLE001
+				print(f"[titulo en pantalla] {e}", flush=True)
 		slug = re.sub(r"[^a-z0-9]+", "_", titulo.lower()).strip("_")[:24] or "juego"
 		cadena.ajustar_proyecto(proyecto, titulo, slug)
 		(proyecto / "fabrica").mkdir(exist_ok=True)
@@ -1026,7 +1036,8 @@ def atender_libre(sb: Supabase, trabajo: dict, opciones: argparse.Namespace) -> 
 					except Exception as e:  # noqa: BLE001
 						print(f"[trailer] sin GPU: {e}", flush=True)
 						cli_tr = None
-					clip = trailer.generar_pro(proyecto, titulo, kit["capturas"], tmp / "trailer", horizontal=horizontal, cli=cli_tr)
+					clip = trailer.generar_pro(proyecto, titulo, kit["capturas"], tmp / "trailer", horizontal=horizontal, cli=cli_tr,
+						protagonista=str(((inf.get("ficha") if isinstance(inf.get("ficha"), dict) else {}) or {}).get("protagonista") or ""))
 				if clip:
 					archivos["trailer"] = sb.subir(f"{carpeta}/trailer.mp4", clip)
 					cadena.evento("trailer", "ok", "Tráiler listo")

@@ -74,6 +74,7 @@ jobs:
           python pruebas/prueba_atender_creaciones.py
           python pruebas/prueba_cancion.py
           python pruebas/prueba_libre_punta.py
+          python pruebas/prueba_titulo_trailer.py
 
   imagenes:
     needs: comprobar

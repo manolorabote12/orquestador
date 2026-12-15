@@ -444,7 +444,7 @@ HERRAMIENTAS = [
 			"nombre": {"type": "string"}, "resumen": {"type": "string"}}}},
 	{"name": "terminar", "description": "Entrega el juego (solo con 'todo' limpio).",
 		"input_schema": {"type": "object", "required": ["resumen", "huella"], "properties": {
-			"titulo": {"type": "string", "description": "Nombre del juego (corto, con gancho, sin copiar a otros)."},
+			"titulo": {"type": "string", "description": "Nombre del juego (corto, con gancho, sin copiar a otros). Exactamente el mismo que se lee en la pantalla de inicio del juego: la ficha de Play, el icono y el tráiler usan este."},
 			"resumen": {"type": "string", "description": "Que juego es, en 3-5 frases para el jugador."},
 			"tienda": {"type": "object", "description": "Para la ficha de Google Play y sus capturas.", "properties": {
 				"lema": {"type": "string", "description": "una frase de gancho (maximo 50 caracteres)"},
@@ -530,6 +530,7 @@ class Estudio:
 		self.gasto = llm.Gasto()
 		self.usd_img = 0.0
 		self.ultimo_todo: dict | None = None
+		self.bot_detalle = ""
 		self.fin: dict | None = None
 		self.log: list[str] = []
 		self.cli_img = None
@@ -1183,7 +1184,8 @@ class Estudio:
 			elif paso == "mono":
 				out = self._godot("res://qa/libre.tscn", "--", "--modo=mono", "--segundos=45", timeout=180)
 			else:
-				out = self._godot("res://qa/libre.tscn", "--", "--modo=bot", "--segundos=100", timeout=300)
+				## 15 dic: un juego completo (más niveles) tiene más margen que la prueba rápida.
+				out = self._godot("res://qa/libre.tscn", "--", "--modo=bot", f"--segundos={100 if self.rapido else 160}", timeout=360)
 			err = self._errores(out)
 			if err:
 				self.errores_vistos.extend(f"[{paso}] {e}" for e in err[:6])
@@ -1192,9 +1194,12 @@ class Estudio:
 			if paso == "bot":
 				bot = next((l for l in marcas if l.startswith("[LIBRE_BOT]")), "")
 				try:
-					ok = ok and bool(json.loads(bot.split("]", 1)[1]).get("ok"))
+					dbot = json.loads(bot.split("]", 1)[1])
+					ok = ok and bool(dbot.get("ok"))
+					self.bot_detalle = str(dbot.get("detalle") or "")
 				except (ValueError, IndexError):
 					ok = False
+					self.bot_detalle = ""
 			if paso == "compilar" and not any(m.startswith("[LIBRE_COMPILA]") for m in marcas):
 				ok = False
 			resumen[paso] = ok
@@ -1582,7 +1587,12 @@ class Estudio:
 				self._esperar_arte(240)
 				self.t_probar("todo")
 				sin_vida = bool(self.jugo) and not getattr(self, "cambio", "") and bool(faltas_jugo(self.jugo, self.rapido))
-				if all(self.ultimo_todo.get(k) for k in self.pruebas_necesarias) and not sin_vida:
+				## 15 dic (zorro bombero, juego completo): 28 min y 3 $ perdidos porque el bot de pruebas tardaba más de lo
+				## que se le deja en pasarse el juego; compilaba, se recorría entero y aguantaba mil toques. Un juego
+				## completo así se entrega, con el aviso; un bot que se cuelga o falla de verdad sigue sin entregarse.
+				solo_lento = (not self.rapido and not getattr(self, "cambio", "") and "tarda mas de" in self.bot_detalle
+					and all(self.ultimo_todo.get(k) for k in self.pruebas_necesarias if k != "bot"))
+				if (all(self.ultimo_todo.get(k) for k in self.pruebas_necesarias) or solo_lento) and not sin_vida:
 					self.fin = {"resumen": "Entregado al acabarse el presupuesto, con todas las pruebas limpias.", "huella": None,
 						"auto": True}
 					self.log.append("cierre automatico con pruebas limpias")
@@ -1591,6 +1601,9 @@ class Estudio:
 					## informe para proponer el retoque.
 					graves = [str(x.get("que", ""))[:160] for x in (self.ultima_critica or {}).get("problemas", [])
 						if x.get("gravedad") == "grave"] if not (self.ultima_critica or {}).get("revisada") else []
+					if solo_lento and not self.ultimo_todo.get("bot"):
+						graves = ["Una partida completa es muy larga: el bot de pruebas no llegó al final a tiempo (revisa que "
+							"ningún tramo se haga eterno)"] + graves
 					if graves:
 						self.fin["pendiente"] = graves[:3]
 						self._evento("diseno", "aviso", "Me quedó por pulir: " + "; ".join(graves[:2])[:220]

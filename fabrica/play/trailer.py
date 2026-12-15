@@ -8,6 +8,7 @@ Pillow, el mismo material que ya genera kit_tienda.
 capturas: las imagenes que ya devolvio kit_tienda.generar()["capturas"] (si estan vacias, no hay trailer).
 """
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -208,8 +209,93 @@ def _ilustracion(proyecto: Path) -> Path | None:
 	return fotos[0] if fotos else None
 
 
+def _llenar(im: Image.Image, w: int, h: int) -> Image.Image:
+	"""Escala y recorta al centro para llenar w x h (el plano de Wan sale a 480x832)."""
+	im = im.convert("RGB")
+	e = max(w / im.width, h / im.height)
+	im = im.resize((int(im.width * e + 0.5), int(im.height * e + 0.5)), Image.LANCZOS)
+	return im.crop(((im.width - w) // 2, (im.height - h) // 2, (im.width - w) // 2 + w, (im.height - h) // 2 + h))
+
+
+def _protagonista(proyecto: Path, nombre: str = "") -> list[Image.Image]:
+	"""Los fotogramas de la animación de reposo (o de correr) del protagonista, recortados a su silueta; [] si no hay.
+	Las hojas de animar son tiras de fotogramas de 256 px (assets/libre/anim/<nombre>_<anim>.png)."""
+	carpeta = proyecto / "assets" / "libre" / "anim"
+	if not carpeta.exists():
+		return []
+	hojas: dict[str, dict[str, Path]] = {}
+	for f in carpeta.glob("*.png"):
+		base, _, anim = f.stem.rpartition("_")
+		if base:
+			hojas.setdefault(base, {})[anim] = f
+	if not hojas:
+		return []
+	clave = re.sub(r"[^a-z0-9]+", "_", nombre.lower()).strip("_")
+	## El nombrado en la ficha si coincide; si no, el que tiene más animaciones (el protagonista siempre las tiene todas).
+	elegido = next((b for b in hojas if clave and (b in clave or clave in b)), None) or max(hojas, key=lambda b: (len(hojas[b]), b))
+	anims = hojas[elegido]
+	hoja_p = anims.get("idle") or anims.get("run") or next(iter(anims.values()))
+	hoja = Image.open(hoja_p).convert("RGBA")
+	n = max(1, hoja.width // max(1, hoja.height))
+	lado = hoja.width // n
+	frames = [hoja.crop((i * lado, 0, (i + 1) * lado, hoja.height)) for i in range(n)]
+	caja = None
+	for fr in frames:
+		b = fr.getbbox()
+		if b:
+			caja = b if caja is None else (min(caja[0], b[0]), min(caja[1], b[1]), max(caja[2], b[2]), max(caja[3], b[3]))
+	return [fr.crop(caja) for fr in frames] if caja else []
+
+
+def _componer_inicio(bases: list[Image.Image], proyecto: Path, titulo: str, w: int, h: int, fps: int, carpeta: Path,
+		protagonista: str = "") -> Path:
+	"""El plano de inicio terminado: la ilustración (animada o con zoom) + el protagonista DEL JUEGO en primer plano,
+	moviéndose con su propia animación, y el título apareciendo. Así el tráiler arranca presentando al personaje y el
+	nombre, sin que la IA de vídeo tenga que inventárselo (Wan deforma a los personajes; aquí se pega el sprite real)."""
+	carpeta.mkdir(parents=True, exist_ok=True)
+	sprite = _protagonista(proyecto, protagonista)
+	if sprite:
+		alto_obj = int(h * (0.30 if h > w else 0.42))
+		esc = alto_obj / sprite[0].height
+		sprite = [fr.resize((max(1, int(fr.width * esc)), alto_obj), Image.NEAREST if fr.height < 96 else Image.LANCZOS) for fr in sprite]
+	f1 = kit_tienda._fuente("cinzel700.ttf", 104 if w < h else 120)
+	medidor = ImageDraw.Draw(Image.new("RGB", (8, 8)))
+	while medidor.textlength(titulo, font=f1) > w * 0.86 and f1.size > 44:
+		f1 = kit_tienda._fuente("cinzel700.ttf", f1.size - 6)
+	for i, base in enumerate(bases):
+		im = base.convert("RGB").resize((w, h), Image.LANCZOS) if base.size != (w, h) else base.convert("RGB")
+		t = i / fps
+		## Viñeta abajo para que el personaje y el título destaquen sobre cualquier fondo.
+		sombra = Image.new("L", (w, h), 0)
+		ImageDraw.Draw(sombra).rectangle((0, int(h * 0.55), w, h), fill=150)
+		from PIL import ImageFilter
+		sombra = sombra.filter(ImageFilter.GaussianBlur(h // 14))
+		im = Image.composite(Image.new("RGB", (w, h), (8, 6, 4)), im, sombra)
+		if sprite:
+			fr = sprite[int(t * 8) % len(sprite)]
+			## Entra deslizándose desde abajo en el primer medio segundo y luego respira.
+			entrada = min(1.0, t / 0.5)
+			y = int(h * 0.80 - fr.height + (1 - entrada) ** 2 * h * 0.25)
+			x = (w - fr.width) // 2
+			piso = Image.new("RGBA", (fr.width, max(8, fr.height // 10)), (0, 0, 0, 0))
+			ImageDraw.Draw(piso).ellipse((0, 0, piso.width - 1, piso.height - 1), fill=(0, 0, 0, 110))
+			im.paste(piso, (x, int(h * 0.80) - piso.height // 2), piso)
+			im.paste(fr, (x, y), fr)
+		if titulo:
+			alfa = max(0.0, min(1.0, (t - 0.6) / 0.6))
+			if alfa > 0:
+				capa = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+				d = ImageDraw.Draw(capa)
+				ty = int(h * (0.83 if h > w else 0.84))
+				d.text(((w - d.textlength(titulo, font=f1)) / 2, ty), titulo, font=f1,
+					fill=(*kit_tienda.COLOR, int(255 * alfa)), stroke_width=5, stroke_fill=(10, 6, 4, int(255 * alfa)))
+				im = Image.alpha_composite(im.convert("RGBA"), capa).convert("RGB")
+		im.save(carpeta / f"c{i:03d}.jpg", quality=90)
+	return carpeta
+
+
 def generar_pro(proyecto: Path, titulo: str, capturas: list[Path], destino: Path, horizontal: bool = False,
-		cli=None, segundos_partida: float = 11.0) -> Path | None:
+		cli=None, segundos_partida: float = 11.0, protagonista: str = "") -> Path | None:
 	ffmpeg = _ffmpeg()
 	w, h = (1920, 1080) if horizontal else (1080, 1920)
 	destino.mkdir(parents=True, exist_ok=True)
@@ -234,12 +320,23 @@ def generar_pro(proyecto: Path, titulo: str, capturas: list[Path], destino: Path
 					if carpeta:
 						## Solo los 3 primeros segundos: cuanto más dura el plano, más se inventa Wan (en la prueba, una
 						## silueta asomaba al final).
-						partes.append(_a_mp4(ffmpeg, ["-framerate", "16", "-i", str(carpeta / "f%03d.png")], w, h, 3.0, tmp / "p0.mp4"))
+						fotos = sorted(carpeta.glob("f*.png"))[:48]
+						bases = [_llenar(Image.open(f), w, h) for f in fotos]
+						hecha = _componer_inicio(bases, proyecto, titulo, w, h, 16, tmp / "inicio", protagonista)
+						partes.append(_a_mp4(ffmpeg, ["-framerate", "16", "-i", str(hecha / "c%03d.jpg")], w, h, 3.0, tmp / "p0.mp4"))
 						hecho = True
 				except Exception as e:  # noqa: BLE001
 					print(f"[trailer] plano IA: {e}", flush=True)
 			if not hecho:
-				partes.append(_escena(ffmpeg, _recortar(portada, w, h, tmp / "portada_rec.jpg"), w, h, 3.2, 1.12, tmp))
+				## Sin GPU: la portada con un zoom lento hecho a mano, con el mismo protagonista y título encima.
+				base = Image.open(_recortar(portada, w, h, tmp / "portada_rec.jpg")).convert("RGB")
+				bases = []
+				for i in range(int(3.2 * 16)):
+					z = 1 + 0.10 * i / (3.2 * 16)
+					cw, ch = int(w / z), int(h / z)
+					bases.append(base.crop(((w - cw) // 2, (h - ch) // 2, (w - cw) // 2 + cw, (h - ch) // 2 + ch)).resize((w, h)))
+				hecha = _componer_inicio(bases, proyecto, titulo, w, h, 16, tmp / "inicio", protagonista)
+				partes.append(_a_mp4(ffmpeg, ["-framerate", "16", "-i", str(hecha / "c%03d.jpg")], w, h, 3.2, tmp / "p0.mp4"))
 		## 3 - la partida, con un fundido corto de entrada.
 		partes.append(_a_mp4(ffmpeg, ["-ss", f"{inicio:.2f}", "-i", str(avi)], w, h, segundos_partida, tmp / "p1.mp4"))
 		## 4 - cierre.
