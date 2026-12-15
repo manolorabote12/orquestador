@@ -7,6 +7,7 @@ la canción, el cuento y el cómic de Lía): «¿Qué creamos hoy?», un juego, 
 cómic y el lanzamiento en redes. Cada pantalla va enmarcada con un titular grande en la letra de la marca."""
 
 import base64
+import re
 import functools
 import http.server
 import sys
@@ -50,12 +51,11 @@ def marco(png: bytes, titulo: str, sub: str) -> str:
 	img = base64.b64encode(png).decode()
 	return f"""<html><head><style>
 @font-face{{font-family:Marca;font-weight:800;src:url(data:font/woff2;base64,{FUENTE}) format('woff2')}}
-body{{margin:0;width:1080px;height:1920px;overflow:hidden;background:#0f2a4a;
-background-image:linear-gradient(rgba(232,240,250,.07) 2px,transparent 2px),linear-gradient(90deg,rgba(232,240,250,.07) 2px,transparent 2px);
-background-size:54px 54px;display:flex;flex-direction:column;align-items:center}}
-h1{{font:800 104px/1 Marca,sans-serif;color:#e8f0fa;margin:92px 40px 0;text-align:center;letter-spacing:1px}}
+body{{margin:0;width:1080px;height:1920px;overflow:hidden;background:#1b1713;
+background-image:radial-gradient(ellipse at 50% 0%,rgba(232,176,75,.16),transparent 60%);display:flex;flex-direction:column;align-items:center}}
+h1{{font:800 104px/1 Marca,sans-serif;color:#f4ece0;margin:92px 40px 0;text-align:center;letter-spacing:1px}}
 p{{font:700 40px/1.25 system-ui,sans-serif;color:#f6cf7a;margin:22px 70px 50px;text-align:center}}
-.tel{{width:760px;border-radius:52px;overflow:hidden;border:14px solid #061427;box-shadow:0 30px 80px rgba(0,0,0,.55);flex:none}}
+.tel{{width:760px;border-radius:52px;overflow:hidden;border:14px solid #0c0a08;box-shadow:0 30px 80px rgba(0,0,0,.55);flex:none}}
 .tel img{{display:block;width:100%}}
 </style></head><body><h1>{titulo}</h1><p>{sub}</p><div class="tel"><img src="data:image/png;base64,{img}"></div></body></html>"""
 
@@ -67,16 +67,25 @@ def recorrer(pg, foto) -> None:
 		pg.wait_for_timeout(1300)
 
 	def tuercas() -> None:
-		pg.evaluate("() => { const k = 'orquestador-demo-v2'; const s = JSON.parse(localStorage.getItem(k)); s.tuercas = 900; localStorage.setItem(k, JSON.stringify(s)); }")
+		pg.evaluate("() => { const k = 'orquestador-demo-v2'; const s = JSON.parse(localStorage.getItem(k)); s.tuercas = 5000; localStorage.setItem(k, JSON.stringify(s)); }")
 
 	def crear(fmt: str, idea: str, chips: tuple[str, ...], nombre: str | None = None, espera: str = ".crear-resultado") -> None:
 		tabbar(0)
 		pg.locator(f"button.fmt[data-fmt={fmt}]").click()
 		pg.locator(".crear-composer textarea").first.fill(idea)
 		for q in chips:
-			pg.locator(".crear-composer button.chip", has_text=q).first.click()
+			c = pg.locator(".crear-composer button.chip:visible", has_text=q)
+			if c.count():
+				c.first.click()
 		if nombre:
 			pg.locator(".crear-composer input").first.fill(nombre)
+		## Preguntas obligatorias nuevas: se contesta la primera opción de las que falten.
+		for grupo in pg.locator(".crear-composer .chips").all():
+			if not pg.locator(".crear-composer p", has_text="Falta").count():
+				break
+			if grupo.is_visible() and not grupo.locator("button[aria-pressed=true]").count():
+				grupo.locator("button.chip").first.click()
+				pg.wait_for_timeout(150)
 		pg.locator(".crear-composer .btn-brass").click()
 		pg.locator(espera).wait_for(timeout=40000)
 		pg.wait_for_timeout(1500)
@@ -85,22 +94,30 @@ def recorrer(pg, foto) -> None:
 	pg.locator(".fmt-seccion").scroll_into_view_if_needed()
 	pg.evaluate("window.scrollBy(0, -70)")
 	foto()
-	## 2 - Un juego (modo rápido con plantilla), mientras se fabrica.
+	## 2 - Un juego: la idea y la entrevista de Chispa.
 	pg.locator("button.fmt[data-fmt=juego]").click()
 	rapido = pg.locator("button.chip", has_text="Rápido con plantilla")
 	if rapido.count():
 		rapido.first.click()
 	pg.locator("textarea[aria-label='Tu idea']").fill("una gata ninja rápida que salta por los tejados de noche y esquiva ratas robot")
-	pg.locator("button.btn-brass", has_text="Fabricar").first.click()
+	pg.wait_for_timeout(600)
+	for grupo in pg.locator(".entrevista > * .chips, .entrevista > .chips").all():
+		if grupo.is_visible() and not grupo.locator("button.chip[aria-pressed=true]").count():
+			grupo.locator("button.chip").first.click()
+			pg.wait_for_timeout(150)
+	## La foto: la idea escrita y las preguntas de Chispa contestadas, justo antes de crear.
+	pg.locator("textarea[aria-label='Tu idea']").evaluate("e => e.scrollIntoView({block: 'start'})")
+	pg.evaluate("window.scrollBy(0, -150)")
+	pg.wait_for_timeout(500)
+	foto()
+	pg.locator("button.btn-brass").filter(has_text=re.compile("Fabricar|Crear la prueba|Crear el juego")).first.click()
 	pg.wait_for_timeout(1200)
-	for t in ["Confirmar", "Sí", "Fabricar por"]:
+	for t in ["Confirmar", "Sí", "Fabricar por", "Crear por"]:
 		l = pg.get_by_role("button", name=t)
 		if l.count():
 			l.first.click()
 			break
-	pg.wait_for_timeout(16000)
-	foto()
-	pg.wait_for_timeout(26000)
+	pg.wait_for_timeout(20000)
 	tuercas()
 	pg.goto(pg.url)
 	pg.wait_for_timeout(1500)
@@ -203,7 +220,7 @@ def main() -> int:
 
 			def foto() -> None:
 				## Sin rastro de la demo ni avisos flotantes en las capturas de la tienda.
-				pg.add_style_tag(content=".demo-band,.toast{display:none!important}")
+				pg.add_style_tag(content=".demo-band,.toast,.chispa-globo{display:none!important}")
 				pg.evaluate("""() => { for (const el of document.querySelectorAll('p, small, div')) {
 					if (el.children.length === 0 && /^(Modo demostraci|Demostraci)/.test(el.textContent || '')) el.remove(); } }""")
 				pg.wait_for_timeout(400)
