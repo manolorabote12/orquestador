@@ -258,6 +258,25 @@ def cliente():
 def flujo() -> dict:
 	return json.loads(FLUJO.read_text(encoding="utf-8"))
 
+## Icono de la app (15 dic): Chispa, la mascota, en composiciones de icono de tienda.
+ICONO = {
+	"cabeza": "close-up portrait of this exact robot character's head and upper chest, facing the viewer, slightly tilted, "
+		"its screen face shows the glowing orange ring eye and a small happy smile, the antenna with a glowing sparkle star "
+		"at its tip, head fills most of the frame and is centered",
+	"saludo": "this exact robot character waving hello with one hand, cheerful pose, framed from the knees up, centered, "
+		"glowing orange ring eye and happy smile on its screen face, sparkle star glowing on its antenna",
+	"chispa": "this exact robot character holding a bright glowing golden spark of light in its two cupped hands in front of "
+		"its chest, looking at the viewer with a happy smile on its screen face, framed from the waist up, centered, the spark "
+		"lights its face with warm glow",
+	"engranaje": "this exact robot character peeking out from behind a big glossy brass gear, only head and hands visible, "
+		"playful, glowing orange ring eye and smile on its screen face, sparkle star on the antenna, centered",
+}
+ICONO_FIN = (", keep the exact same robot design, brass and orange materials, proportions and screen face as the reference, "
+	"premium mobile app icon artwork, smooth warm background gradient from deep amber to dark chocolate brown with a soft "
+	"golden glow behind the character, studio rim light, glossy polished 3D render, crisp edges, simple uncluttered "
+	"composition that reads at small size, square format, no pink, no purple background, no text, no letters, no logo, "
+	"no border, no frame, no rounded corners, no watermark")
+
 
 def generar(cli, prompt: str, w: int, h: int, semilla: int) -> Image.Image:
 	datos = cli.generar(flujo(), {"PROMPT": prompt, "SEED": semilla, "ANCHO": w, "ALTO": h})[0]
@@ -337,6 +356,27 @@ def main(argv: list[str]) -> int:
 				hechos.append(pid)
 			except Exception as e:  # noqa: BLE001
 				fallos.append(f"{pid}: {str(e)[:120]}")
+	elif que == "icono":
+		## 15 dic: el icono de la app con Chispa (Daniel: «más profesional, que salga Chispa bien hecho»). Se parte del
+		## render de Chispa (base.png) para que sea ella exactamente, en varias composiciones de icono.
+		base = RAIZ / "app" / "public" / "mascota" / "base.png"
+		cli.subir_imagen("chispa_base.png", base.read_bytes())
+		wf = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "editar_klein.json").read_text(encoding="utf-8"))
+		destino = RAIZ / "app" / "public" / "mascota" / "icono_candidatos"
+		destino.mkdir(parents=True, exist_ok=True)
+		ids = argv[1].split(",") if len(argv) > 1 and argv[1] else list(ICONO)
+		for k, iid in enumerate(ids):
+			for v in range(2):
+				if getattr(cli, "usd", 0.0) >= tope():
+					break
+				try:
+					datos = cli.generar(wf, {"PROMPT": ICONO[iid] + ICONO_FIN, "SEED": 7300 + k * 31 + v * 7, "REF1": "chispa_base.png"})[0]
+					img = Image.open(io.BytesIO(datos)).convert("RGB")
+					img.save(destino / f"{iid}_{v}.png", optimize=True)
+					hechos.append(f"{iid}_{v}")
+					print(f"ok {iid}_{v} {img.size} ({getattr(cli, 'usd', 0.0):.3f} $)", flush=True)
+				except Exception as e:  # noqa: BLE001
+					fallos.append(f"{iid}_{v}: {str(e)[:120]}")
 	elif que == "objetos":
 		from arte import post
 		destino = RAIZ / "app" / "public" / "objetos"
