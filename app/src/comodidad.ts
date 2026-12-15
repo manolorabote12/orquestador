@@ -155,6 +155,29 @@ export async function recordarPruebas(pruebas: { titulo: string; dias: number; o
   }
 }
 
+const ID_LANZAMIENTO = 7102;
+
+/** Lanzamiento de 7 días (15 dic): un aviso a las 18:00 con el día que toca (o mañana si hoy ya está hecho). */
+export async function recordarLanzamiento(siguiente: { titulo: string; dia: number; objetivo: string; hoy: boolean } | null): Promise<void> {
+  if (!esNativo()) return;
+  try {
+    const { LocalNotifications } = await import("@capacitor/local-notifications");
+    await LocalNotifications.cancel({ notifications: [{ id: ID_LANZAMIENTO }] });
+    if (!siguiente) return;
+    const cuando = new Date();
+    cuando.setHours(18, 0, 0, 0);
+    if (!siguiente.hoy || cuando.getTime() <= Date.now()) cuando.setDate(cuando.getDate() + 1);
+    await LocalNotifications.schedule({ notifications: [{
+      id: ID_LANZAMIENTO,
+      title: `Día ${siguiente.dia} del lanzamiento de «${siguiente.titulo}»`,
+      body: `${siguiente.objetivo}. El vídeo y el texto ya están listos: compártelo en un toque.`,
+      schedule: { at: cuando, allowWhileIdle: true },
+    }] });
+  } catch {
+    /* sin permiso de avisos */
+  }
+}
+
 // ---------------------------------------------------------------- 5 - valoracion
 
 const CLAVE_VALORAR = "orq-valorado";

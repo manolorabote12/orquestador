@@ -10,7 +10,9 @@
 import type { App, Vista } from "./main";
 import type { AccionChispa, MisionChispa } from "./api/comunidad";
 import type { Trabajo } from "./api/juegos";
-import { avisarJuegoListo, vibrar } from "./comodidad";
+import { avisarJuegoListo, recordarLanzamiento, vibrar } from "./comodidad";
+import { fecha, lanzamientosEnMarcha, pendiente } from "./plan-lanzamiento";
+import { abrirSeccion, type PestanaJuego } from "./vistas/juegos";
 import { aviso, h, imagenChispa, type Pose } from "./ui";
 
 type Mensaje = { de: "yo" | "chispa"; texto: string };
@@ -77,6 +79,18 @@ export function siguientePaso(trabajos: Trabajo[]): (Sugerencia & { clave: strin
       accion: { tipo: "ir", vista: "juegos", proyecto: t.project_id, etiqueta: "Abrirlo" } };
   }
   return null;
+}
+
+const OBJETIVOS_LZ = ["Presentarlo", "Enseñar cómo se juega", "Retar", "Contar cómo lo hiciste", "Momento épico", "Pedir opinión", "Lanzamiento"];
+/** El lanzamiento con un día pendiente (el más atrasado primero). */
+function lanzamientoHoy(): { id: string; titulo: string; dia: number; objetivo: string; clave: string } | null {
+  const hoy = new Date();
+  const todos = lanzamientosEnMarcha().map(({ id, p }) => ({ id, p, dia: pendiente(p, hoy) })).filter((x) => x.dia !== null);
+  if (!todos.length) return null;
+  todos.sort((a, b) => (a.dia ?? 0) - (b.dia ?? 0));
+  const x = todos[0];
+  const dia = x.dia as number;
+  return { id: x.id, titulo: x.p.titulo, dia, objetivo: OBJETIVOS_LZ[dia - 1] ?? "Publicar", clave: `lz7-${x.id}-${fecha(hoy)}-${dia}` };
 }
 
 /** El consejo de cada pantalla, la primera vez que entras. */
@@ -226,6 +240,7 @@ export function montarChispaGuia(app: App, vistaActual: () => Vista): HTMLElemen
   async function hacer(a: AccionChispa, btn: HTMLButtonElement): Promise<void> {
     if (a.tipo === "ir") {
       panel.hidden = true;
+      if (a.pestana) abrirSeccion(a.pestana as PestanaJuego, a.seccion ?? "");
       app.ir(a.vista as Vista, a.proyecto);
       return;
     }
@@ -427,6 +442,15 @@ export function montarChispaGuia(app: App, vistaActual: () => Vista): HTMLElemen
     const s = siguientePaso(trabajos);
     if (s && !yaVisto(s.clave)) { marcarVisto(s.clave); decir(s); return; }
     if (!eraPrimera) return;
+    // Lanzamiento de 7 días: el día que toca (una vez al día), y el aviso del móvil para la tarde.
+    const lz = lanzamientoHoy();
+    void recordarLanzamiento(lz ? { titulo: lz.titulo, dia: lz.dia, objetivo: lz.objetivo, hoy: true } : null);
+    if (lz && !yaVisto(lz.clave)) {
+      marcarVisto(lz.clave);
+      decir({ pose: "cohete", texto: `Hoy toca el día ${lz.dia} del lanzamiento de «${lz.titulo}»: ${lz.objetivo.toLowerCase()}. Lo tienes listo para compartir en un toque.`,
+        accion: { tipo: "ir", vista: "juegos", proyecto: lz.id, pestana: "compartir", seccion: "lanzamiento", etiqueta: "Compartirlo" } }, 25000);
+      return;
+    }
     try {
       const m = await app.api.chispaMemoria();
       mision = m.mision;

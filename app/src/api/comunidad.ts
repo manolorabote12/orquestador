@@ -17,6 +17,9 @@ export interface AccionChispa {
   instruccion?: string;
   /** "1" = retoque rápido (barato, unos minutos). */
   pequeno?: string;
+  /** Al abrir un juego: en qué pestaña y sección (p. ej. compartir / lanzamiento). */
+  pestana?: string;
+  seccion?: string;
 }
 
 /** Un objetivo grande que Chispa acompaña paso a paso («súbelo y consígueme probadores»). */

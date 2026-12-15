@@ -2,7 +2,7 @@
 // Google Play», en orden, con cuál toca ahora y a dónde lleva su botón. Sin red: sale del estado del
 // juego (Publicar) y de su campaña de la Lanzadera.
 
-export type AccionPaso = "jugar" | "publicar" | "preparar" | "anuncios" | "lanzadera";
+export type AccionPaso = "jugar" | "publicar" | "preparar" | "anuncios" | "lanzadera" | "lanzar";
 
 export interface DatosLanzamiento {
   /** El autor ya lo ha jugado en la app. */

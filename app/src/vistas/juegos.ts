@@ -13,7 +13,7 @@ import { diagnosticar, MIN_INTENTOS } from "../aprendizaje";
 import { aconsejar, type Accion } from "../asesor";
 import { veredictoAb } from "../ab";
 import { GENERO_NOMBRE, GIROS, MONETIZACION, PERFIL_GENERO } from "../plantillas-datos";
-import { planRedes } from "../redes";
+import { fecha, guardarProgreso, leerProgreso, pendiente, planLanzamiento, type ArchivosJuego } from "../plan-lanzamiento";
 import { pasosLanzamiento, siguientePaso, type AccionPaso } from "../lanzamiento";
 import { sonar } from "../sonido";
 import { seccionGanancias } from "./ganancias";
@@ -353,7 +353,9 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
         puntos,
         sig ? h("div", { class: "lz-siguiente" }, h("strong", {}, sig.titulo), h("p", { class: "muted small" }, sig.ayuda),
           h("button", { class: "btn btn-brass btn-small", type: "button", onclick: () => hacer(sig.accion) }, sig.boton))
-          : h("p", { class: "small" }, "¡Publicado en Google Play! Ahora, a por jugadores: mira la pestaña Compartir."),
+          : h("div", { class: "lz-siguiente" }, h("strong", {}, "¡Publicado en Google Play! Ahora, a por jugadores"),
+            h("p", { class: "muted small" }, "Tu lanzamiento de 7 días: cada día un vídeo o una foto ya hechos para compartir en redes."),
+            h("button", { class: "btn btn-brass btn-small", type: "button", onclick: () => hacer("lanzar") }, "Ver mi lanzamiento")),
         lista);
     };
     pintarCon(null);
@@ -1600,22 +1602,80 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     return caja;
   }
 
-  /** Plan de 7 días para redes: qué grabar y qué texto pegar cada día. */
+  /** Lanzamiento de 7 días (15 dic): cada día con su vídeo o foto ya hecho, compartir de un toque y Chispa recordándolo. */
   function seccionPlanRedes(p: Proyecto): HTMLElement {
     const enlaceWeb = (import.meta.env.VITE_WEB as string | undefined)?.replace(/\/$/, "");
     const tienda = p.play?.estado === "subido" && p.play.paquete ? `https://play.google.com/store/apps/details?id=${p.play.paquete}` : null;
-    const plan = planRedes({ titulo: p.titulo, genero: p.genero, generoNombre: GENERO_NOMBRE[p.genero ?? ""],
+    const plan = planLanzamiento({ titulo: p.titulo, genero: p.genero, generoNombre: GENERO_NOMBRE[p.genero ?? ""],
       giros: (p.giros ?? []).map((g) => GIROS.find((x) => x.id === g)?.nombre ?? g),
-      jugar: enlaceWeb ? `${enlaceWeb}/jugar.html?j=${p.id}` : null, tienda, niveles: p.niveles?.length, idioma: idioma() });
-    const dias = plan.map((d) => h("details", { class: "paso dia-redes" },
-      h("summary", {}, h("span", { class: "tag" }, `Día ${d.dia}`), h("span", {}, d.objetivo)),
-      h("p", { class: "muted small" }, `Qué grabar: ${d.idea}`),
-      h("p", { class: "texto-redes" }, d.texto),
-      h("button", { class: "btn btn-line btn-small", type: "button", onclick: () => void copiarTexto(d.texto) }, "Copiar texto")));
-    return plegable(h("section", { class: "sheet" },
-      h("div", { class: "sheet-head" }, h("h2", {}, "Plan de 7 días para redes")),
-      h("p", { class: "muted small" }, "Una publicación al día durante la primera semana, cada una con un gancho distinto. Es lo que más jugadores trae gratis."),
-      ...dias), "gratis");
+      jugar: enlaceWeb ? `${enlaceWeb}/jugar.html?j=${p.id}` : null, tienda, niveles: p.niveles?.length, idioma: idioma() },
+      p.files as ArchivosJuego | null);
+    const sec = h("section", { class: "sheet plan-lz", "data-seccion": "lanzamiento" });
+    const pintar = () => {
+      const prog = leerProgreso(p.id);
+      const hoy = new Date();
+      const toca = prog ? pendiente(prog, hoy) : null;
+      const hechos = prog?.hechos.length ?? 0;
+      const cab = h("div", { class: "sheet-head" }, h("h2", {}, "Tu lanzamiento en 7 días"),
+        h("span", { class: "tag" }, prog ? `${hechos}/7` : "gratis"));
+      const intro = h("p", { class: "muted small" }, prog
+        ? (toca ? `Hoy toca el día ${toca}. Todo está preparado: compártelo y márcalo.` : hechos >= 7 ? "¡Semana completa! Mira en Jugadores cómo ha ido." : "Vas al día. Mañana te aviso del siguiente.")
+        : "Una publicación al día durante la primera semana, cada una con un gancho distinto. El vídeo o la foto de cada día ya están hechos: solo compartes y pegas el texto.");
+      const barra = h("div", { class: "lz7-barra", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "7", "aria-valuenow": String(hechos) },
+        ...plan.map((d) => h("i", { class: prog?.hechos.includes(d.dia) ? "hecho" : d.dia === toca ? "ahora" : "" })));
+      const dias = plan.map((d) => {
+        const hecho = prog?.hechos.includes(d.dia) ?? false;
+        const caja = h("details", { class: "paso dia-redes" + (hecho ? " hecho" : "") + (d.dia === toca ? " hoy" : "") },
+          h("summary", {}, h("span", { class: "tag" }, hecho ? "Hecho" : `Día ${d.dia}`), h("span", {}, d.objetivo)));
+        if (d.dia === toca) caja.open = true;
+        caja.append(h("p", { class: "muted small" }, d.idea), h("p", { class: "texto-redes" }, d.texto));
+        const fila = h("div", { class: "lz7-acciones" });
+        if (d.recurso) {
+          const r = d.recurso;
+          caja.append(h("button", { class: "btn btn-brass lz7-compartir", type: "button", onclick: async (ev: Event) => {
+            const b = ev.currentTarget as HTMLButtonElement;
+            b.disabled = true;
+            try {
+              const res = await compartir(await app.api.url(r.ruta), r.nombre, d.texto);
+              if (res === "descargado") aviso(r.tipo === "video" ? "Vídeo descargado y texto copiado: súbelo desde la app de la red" : "Imagen descargada y texto copiado");
+              if (res !== "cancelado") marcar(d.dia, true);
+            } catch (e) {
+              aviso(mensajeError(e, "No se pudo preparar para compartir."));
+            } finally {
+              b.disabled = false;
+            }
+          } }, svg(ICONOS.video), r.tipo === "video" ? "Compartir el vídeo y el texto" : "Compartir la foto y el texto"));
+          fila.append(h("button", { class: "btn btn-line btn-small", type: "button", onclick: async () => {
+            try {
+              const u = await app.api.url(r.ruta);
+              if (r.tipo === "video") abrirClip(u, d.objetivo); else abrir(u);
+            } catch { aviso("No se pudo abrir."); }
+          } }, "Ver"));
+        }
+        fila.append(h("button", { class: "btn btn-line btn-small", type: "button", onclick: () => void copiarTexto(d.texto) }, "Copiar texto"));
+        if (prog) fila.append(h("button", { class: "linkish small", type: "button", onclick: () => marcar(d.dia, !hecho) }, hecho ? "Desmarcar" : "Ya lo publiqué"));
+        caja.append(fila);
+        return caja;
+      });
+      const pie = prog
+        ? h("button", { class: "linkish small", type: "button", onclick: () => { if (confirm("¿Empezar el lanzamiento de nuevo desde hoy?")) { guardarProgreso(p.id, { inicio: fecha(new Date()), hechos: [], titulo: p.titulo }); pintar(); } } }, "Empezar de nuevo")
+        : h("button", { class: "btn btn-brass", type: "button", style: "width:100%", onclick: () => {
+          guardarProgreso(p.id, { inicio: fecha(new Date()), hechos: [], titulo: p.titulo });
+          aviso("¡Empezamos! Cada día te recuerdo el que toca.");
+          pintar();
+        } }, "Empezar el lanzamiento hoy");
+      sec.replaceChildren(cab, intro, ...(prog ? [barra] : []), ...(prog ? [] : [pie]), ...dias, ...(prog ? [pie] : []));
+    };
+    const marcar = (dia: number, si: boolean) => {
+      const prog = leerProgreso(p.id) ?? { inicio: fecha(new Date()), hechos: [], titulo: p.titulo };
+      prog.hechos = si ? Array.from(new Set([...prog.hechos, dia])).sort((a, b) => a - b) : prog.hechos.filter((x) => x !== dia);
+      prog.titulo = p.titulo;
+      guardarProgreso(p.id, prog);
+      if (si) sonar("exito");
+      pintar();
+    };
+    pintar();
+    return sec;
   }
 
   /** Anuncios de AdMob del juego: solo van en la versión de tienda y con los ids del usuario. */
@@ -2131,7 +2191,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
         plegable(seccionDibujo(p, alPlan), ""), plegable(funciones, ""),
         plegable(seccionExperto(p, (id) => { mostrar("taller"); seguir(id); }), "Godot"), denuncia),
       publicar: h("div", { class: "panel-juego", role: "tabpanel" }, publicacion, apple, anuncios, seccionCompras(p), seccionGanancias(p, app.api.ingresos(p.id))),
-      compartir: h("div", { class: "panel-juego", role: "tabpanel" }, compartirSec, seccionRegalo(p), seccionItch(p), videos, seccionPlanRedes(p)),
+      compartir: h("div", { class: "panel-juego", role: "tabpanel" }, seccionPlanRedes(p), compartirSec, videos, seccionRegalo(p), seccionItch(p)),
       jugadores: h("div", { class: "panel-juego", role: "tabpanel" }, jugadores, seccionAb(p, alPlan), seccionClasificacion(p), ...(p.genero === "aldea" ? [seccionLiga(p)] : []), seccionIngresos(p), seccionOpiniones(p, (instruccion) => { entrada.value = instruccion; void pedir(); mostrar("taller"); }), seccionResenas(p), seccionEventos(p), seccionPremio(p), seccionClase(p), seccionCharla(p)),
     };
     const botones = new Map<PestanaJuego, HTMLButtonElement>();
@@ -2179,6 +2239,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     const camino = seccionLanzamiento(p, (a) => {
       if (a === "jugar") void jugar(p, (t) => pedirDesdeJuego?.(t));
       else if (a === "lanzadera") app.ir("lanzadera");
+      else if (a === "lanzar") { mostrar("compartir"); paneles.compartir.querySelector(".plan-lz")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
       else if (a === "preparar") { mostrar("publicar"); void publicarJuego("primer_aab", "internal"); }
       else {
         mostrar("publicar");

@@ -2035,3 +2035,17 @@ html { background-color: #120f0c; }
 .fmt { isolation: isolate; background: linear-gradient(180deg, rgba(255, 240, 215, 0.045), rgba(255, 240, 215, 0.015));
   border: 1px solid rgba(244, 236, 224, 0.1); }
 .fmt:hover { border-color: rgba(232, 176, 75, 0.35); }
+
+/* Lanzamiento de 7 días (15 dic): la barra de la semana y el día que toca. */
+.lz7-barra { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 4px 0 12px; }
+.lz7-barra i { height: 8px; border-radius: 4px; background: var(--paper-hi); }
+.lz7-barra i.hecho { background: var(--brass); }
+.lz7-barra i.ahora { background: var(--paper-hi); box-shadow: inset 0 0 0 2px var(--brass); }
+.plan-lz .dia-redes.hoy { border-color: var(--brass); background: rgba(232, 176, 75, 0.07); }
+.plan-lz .dia-redes.hoy > summary .tag { background: var(--brass); color: var(--paper-deep); border-color: var(--brass); }
+.plan-lz .dia-redes.hecho > summary { color: var(--ink-faint); }
+.plan-lz .dia-redes.hecho > summary .tag { color: var(--ok); border-color: rgba(143, 227, 165, 0.45); }
+.plan-lz .lz7-compartir { width: 100%; margin-top: 10px; }
+.plan-lz .lz7-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+.plan-lz .lz7-acciones .btn { flex: 0 0 auto; width: auto; }
+.plan-lz .lz7-acciones .linkish { margin-left: auto; }
