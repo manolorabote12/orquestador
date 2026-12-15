@@ -106,8 +106,13 @@ def generar(proyecto: Path, titulo: str, capturas: list[Path], destino: Path, ho
 ## cierre con el título y la música del juego. Sin GPU, el inicio es la portada con zoom lento; si no se puede grabar la
 ## partida, se vuelve al tráiler de capturas.
 
-PROMPT_INICIO = ("slow cinematic camera push-in, gentle ambient motion: lights flicker softly, characters breathe and move "
-	"slightly, subtle particles in the air; keep the exact same art style, colors and characters")
+## 15 dic (prueba real con Gata Ramen): con el fondo de la calle vacía, Wan se inventó dos mujeres que entraban al
+## puesto. Nada de personas nuevas: solo cámara y ambiente (un tráiler no puede enseñar lo que el juego no tiene).
+PROMPT_INICIO = ("slow cinematic camera push-in, only ambient motion: lights flicker and sway softly, smoke and subtle "
+	"particles drift in the air; nobody enters or leaves the scene, no new people or characters appear; anything already "
+	"in the picture only breathes or moves very slightly; keep the exact same art style and colors")
+NEGATIVO_INICIO = ("static, frozen, text, letters, watermark, logo, blurry, low quality, deformed, morphing, flicker, people, "
+	"person, human, man, woman, girl, boy, crowd, new character, walking person, face appearing")
 
 
 def _a_mp4(ffmpeg: str, entrada: list[str], w: int, h: int, segundos: float, salida: Path, vf_extra: str = "") -> Path:
@@ -164,8 +169,7 @@ def plano_ia(cli, portada: Path, horizontal: bool, tmp: Path) -> Path | None:
 	Image.open(_recortar(portada, ancho, alto, tmp / "ia_ref.png")).save(b, "PNG")
 	nombre = f"trailer_{portada.stem}.png"
 	cli.subir_imagen(nombre, b.getvalue())
-	vid = cli.generar(wan, {"PROMPT": PROMPT_INICIO, "NEGATIVO": {"text": "static, frozen, text, letters, watermark, logo, blurry, "
-		"low quality, deformed, distorted face, extra limbs, morphing, flicker"}, "SEED": 7, "REF1": nombre,
+	vid = cli.generar(wan, {"PROMPT": PROMPT_INICIO, "NEGATIVO": {"text": NEGATIVO_INICIO}, "SEED": 7, "REF1": nombre,
 		"ANCHO": {"width": ancho, "height": alto, "length": 81}, "SALIDA": {"lossless": False, "quality": 92}})[0]
 	frames = an.frames_webp(vid)
 	if len(frames) < 20:
