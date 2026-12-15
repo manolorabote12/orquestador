@@ -531,6 +531,7 @@ class Estudio:
 		self.usd_img = 0.0
 		self.ultimo_todo: dict | None = None
 		self.bot_detalle = ""
+		self.avisado_probar = False
 		self.fin: dict | None = None
 		self.log: list[str] = []
 		self.cli_img = None
@@ -1573,6 +1574,13 @@ class Estudio:
 				resultados.append({"type": "tool_result", "tool_use_id": u["id"], "content": contenido_r})
 			## Arte de la tanda que ha llegado mientras tanto (texto + hoja de contactos), detrás de los resultados.
 			resultados += self._aviso_arte()
+			## 15 dic (zorro bombero, 3.er intento): todo el presupuesto escribiendo, sin compilar ni una vez. A mitad del
+			## presupuesto sin ninguna prueba, se le pide probar antes de seguir escribiendo.
+			if not self.avisado_probar and self.ultimo_todo is None and self.bocetos == 0 and self.usd() > 0.45 * self.tope:
+				self.avisado_probar = True
+				resultados.append({"type": "text", "text": f"AVISO: llevas {self.usd():.2f} $ de {self.tope} $ y aun no has probado nada. "
+					"Para de escribir: deja lo que tengas jugable lo antes posible (aunque sea simple) y pasa probar('compilar') y "
+					"probar('recorrer') YA. Un juego sin probar no se entrega."})
 			mensajes.append({"role": "user", "content": resultados})
 			uso = resp.get("usage", {}) or {}
 			contexto = int(uso.get("input_tokens", 0)) + int(uso.get("cache_read_input_tokens", 0)) + int(uso.get("cache_creation_input_tokens", 0))
@@ -1788,6 +1796,10 @@ def _criticar_llamada(fotos: list[Path], contexto: str, gasto: llm.Gasto, sistem
 				resp = json.loads(r.read().decode("utf-8"))
 		except urllib.error.HTTPError as e:
 			txt = e.read().decode("utf-8", "replace")[:300]
+			if e.code == 400 and "output_config" in cuerpo and ("effort" in txt or "output_config" in txt):
+				SIN_ESFUERZO.add(modelo)
+				cuerpo.pop("output_config", None)
+				continue
 			if e.code == 400 and "credit balance" in txt:
 				llm.SIN_SALDO["ahora"] = True
 				raise llm.ErrorIA(llm.TEXTO_SIN_SALDO) from e
@@ -1869,6 +1881,12 @@ def _llamar_texto(sistema: str, texto: str, gasto: llm.Gasto, modelo: str, max_t
 	raise llm.ErrorIA("sin respuesta")
 
 
+## Esfuerzo del estudio (ORQ_ESFUERZO_ESTUDIO: low, medium, high; vacío = lo que ponga el modelo).
+ESFUERZO = os.environ.get("ORQ_ESFUERZO_ESTUDIO", "medium").strip()
+CON_ESFUERZO = {"claude-sonnet-5-5", "claude-opus-5-5"}
+SIN_ESFUERZO: set[str] = set()
+
+
 def _llamar(mensajes: list[dict], gasto: llm.Gasto, modelo: str | None = None, sistema: str | None = None,
 		herramientas: list | None = None) -> dict:
 	modelo = modelo or MODELO
@@ -1889,6 +1907,11 @@ def _llamar(mensajes: list[dict], gasto: llm.Gasto, modelo: str | None = None, s
 	cuerpo = {"model": modelo, "max_tokens": 16000,
 		"system": [{"type": "text", "text": sistema or SISTEMA, "cache_control": {"type": "ephemeral"}}],
 		"tools": herramientas or HERRAMIENTAS, "messages": mensajes}
+	## 15 dic: sin decir nada, Sonnet/Opus 5.5 piensan en modo adaptativo con esfuerzo «high» y el pensamiento se paga como
+	## salida (zorro bombero: 131.000 tokens de salida en 44 llamadas, varias cortadas a 16.000, y el presupuesto entero
+	## gastado en 17 min sin llegar a probar). La documentación aconseja «medium» para programar con herramientas.
+	if ESFUERZO and modelo in CON_ESFUERZO and modelo not in SIN_ESFUERZO:
+		cuerpo["output_config"] = {"effort": ESFUERZO}
 	for intento in range(5):
 		req = urllib.request.Request(llm.API_URL, data=json.dumps(cuerpo).encode("utf-8"), method="POST", headers={
 			"x-api-key": llm.clave(), "anthropic-version": "2023-06-01", "content-type": "application/json"})
