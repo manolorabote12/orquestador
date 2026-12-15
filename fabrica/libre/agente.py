@@ -1586,13 +1586,16 @@ class Estudio:
 			try:
 				self._esperar_arte(240)
 				self.t_probar("todo")
-				sin_vida = bool(self.jugo) and not getattr(self, "cambio", "") and bool(faltas_jugo(self.jugo, self.rapido))
+				## 15 dic (zorro bombero, 2.º intento): todas las pruebas limpias y el bot pasándose los 3 niveles, y se tiraba
+				## por «pocos sonidos distintos». Al cerrar, lo que le falta de vida va a «pendiente» (se propone como retoque),
+				## no a la basura: un juego que funciona se entrega.
+				faltas_vida = faltas_jugo(self.jugo, self.rapido) if self.jugo and not getattr(self, "cambio", "") else []
 				## 15 dic (zorro bombero, juego completo): 28 min y 3 $ perdidos porque el bot de pruebas tardaba más de lo
 				## que se le deja en pasarse el juego; compilaba, se recorría entero y aguantaba mil toques. Un juego
 				## completo así se entrega, con el aviso; un bot que se cuelga o falla de verdad sigue sin entregarse.
 				solo_lento = (not self.rapido and not getattr(self, "cambio", "") and "tarda mas de" in self.bot_detalle
 					and all(self.ultimo_todo.get(k) for k in self.pruebas_necesarias if k != "bot"))
-				if (all(self.ultimo_todo.get(k) for k in self.pruebas_necesarias) or solo_lento) and not sin_vida:
+				if (all(self.ultimo_todo.get(k) for k in self.pruebas_necesarias) or solo_lento):
 					self.fin = {"resumen": "Entregado al acabarse el presupuesto, con todas las pruebas limpias.", "huella": None,
 						"auto": True}
 					self.log.append("cierre automatico con pruebas limpias")
@@ -1601,6 +1604,8 @@ class Estudio:
 					## informe para proponer el retoque.
 					graves = [str(x.get("que", ""))[:160] for x in (self.ultima_critica or {}).get("problemas", [])
 						if x.get("gravedad") == "grave"] if not (self.ultima_critica or {}).get("revisada") else []
+					if faltas_vida:
+						graves = graves + ["Le falta vida: " + "; ".join(faltas_vida)[:150]]
 					if solo_lento and not self.ultimo_todo.get("bot"):
 						graves = ["Una partida completa es muy larga: el bot de pruebas no llegó al final a tiempo (revisa que "
 							"ningún tramo se haga eterno)"] + graves
