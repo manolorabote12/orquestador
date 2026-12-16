@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist-demo",
-    "test": "esbuild src/logica.ts --bundle --format=esm --outfile=pruebas/.logica.mjs --log-level=error && node pruebas/logica.mjs"
+    "test": "esbuild src/logica.ts --bundle --format=esm --outfile=pruebas/.logica.mjs --log-level=error && node pruebas/logica.mjs && esbuild src/juegos/indice.ts --bundle --format=esm --outfile=pruebas/.juegos.mjs --log-level=error --external:@capacitor/* && node pruebas/juegos.mjs"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.2.1",

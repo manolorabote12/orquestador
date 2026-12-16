@@ -2,8 +2,10 @@
 
 import { createClient } from "@supabase/supabase-js";
 import type { Estado, Metodo, Movimiento } from "./logica";
+import { JUEGOS } from "./juegos/indice";
 
-export interface Juego { project_id: string; titulo: string; autor: string | null; imagen: string | null; web: string | null; original?: boolean }
+export interface Juego { project_id: string; titulo: string; autor: string | null; imagen: string | null; web: string | null; original?: boolean;
+  descripcion?: string; color?: string }
 export interface Nivel { nivel: "bronce" | "plata" | "oro" | "diamante"; bonus: number; siguiente: string | null; falta: number }
 export interface Extra { nivel: Nivel; minutos_hoy: number; minutos_dia: number; monedas_minuto: number }
 export interface Propia { id: string; titulo: string; descripcion: string; monedas: number; imagen: string | null; url: string | null;
@@ -39,7 +41,9 @@ export interface Api {
 const WEB = (import.meta.env.VITE_WEB as string | undefined)?.replace(/\/$/, "") ?? null;
 /** Juegos propios de PlayPaga (van dentro de la app). */
 export const ORIGINALES: Juego[] = [
-  { project_id: "pp-monedas", titulo: "Lluvia de Monedas", autor: "PlayPaga", imagen: "arte/cofre/celebrando.webp", web: null, original: true },
+  ...JUEGOS.map((j) => ({ project_id: j.id, titulo: j.titulo, autor: "PlayPaga", imagen: j.imagen, web: null, original: true, descripcion: j.descripcion, color: j.color })),
+  { project_id: "pp-monedas", titulo: "Lluvia de Monedas", autor: "PlayPaga", imagen: "arte/cofre/celebrando.webp", web: null, original: true,
+    descripcion: "Atrapa monedas con el cofre y esquiva las bombas.", color: "#ff5fa2" },
 ];
 
 function real(url: string, anon: string): Api {

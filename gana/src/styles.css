@@ -291,7 +291,7 @@ select { margin-top: 10px; }
 /* Juegos propios y jugador */
 .juego { position: relative; }
 .juego.original { box-shadow: 0 5px 0 var(--morado-h), 0 8px 18px rgba(91, 63, 217, 0.3); }
-.portada.contener { object-fit: contain; background: linear-gradient(160deg, #9b7bff, #ff86b8); padding: 8px; }
+.portada.contener { object-fit: contain; background: radial-gradient(circle at 50% 30%, rgba(255,255,255,0.45), transparent 60%), var(--fondo-juego, #9b7bff); padding: 10px; }
 .sello { position: absolute; top: 8px; left: 8px; background: var(--amarillo); color: #4a2d00; font: 700 0.7rem var(--titulos);
   padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 0 var(--amarillo-h); }
 .jugador { position: fixed; inset: 0; z-index: 45; background: #2b2350; display: flex; flex-direction: column; }

@@ -9,6 +9,8 @@ import "@fontsource/nunito/latin-800.css";
 import "./styles.css";
 import { crearApi, type Extra, type Juego, type Mision, type Propia } from "./api";
 import { iniciarLluvia } from "./juego-monedas";
+import { JUEGOS } from "./juegos/indice";
+import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
 import { euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
   type Estado, type Metodo, type Movimiento } from "./logica";
@@ -252,7 +254,7 @@ function vistaInicio(e: Estado): HTMLElement {
 // ------------------------------------------------------------------ jugar
 
 function portada(j: Juego): HTMLElement {
-  if (j.imagen) return h("img", { src: j.imagen, alt: "", loading: "lazy", class: "portada" + (j.original ? " contener" : "") });
+  if (j.imagen) return h("img", { src: j.imagen, alt: "", loading: "lazy", class: "portada" + (j.original ? " contener" : ""), style: j.color ? `--fondo-juego:${j.color}` : null });
   let n = 0;
   for (const c of j.titulo) n = (n * 31 + c.charCodeAt(0)) >>> 0;
   return h("span", { class: "portada sin-portada", style: `--tono:${n % 360}` }, j.titulo.slice(0, 1));
@@ -299,7 +301,9 @@ async function abrirJugador(j: Juego): Promise<void> {
   if (j.original) {
     const lienzo = h("canvas", { class: "lienzo" });
     zona.append(lienzo);
-    partida = iniciarLluvia(lienzo, contarToque);
+    const def = JUEGOS.find((d) => d.id === j.project_id);
+    partida = def ? def.crear(lienzo, { c: lienzo.getContext("2d")!, ancho: 0, alto: 0, toque: contarToque, sonar: sonarEf, vibrar: vibrarEf, mejor: () => 0, guardarMejor: () => false })
+      : iniciarLluvia(lienzo, contarToque);
   } else if (j.web) {
     zona.append(h("iframe", { src: j.web, title: j.titulo, allow: "autoplay; fullscreen", class: "marco" }));
   }
@@ -348,7 +352,7 @@ function vistaJugar(e: Estado): HTMLElement {
   void api.juegos().then((js) => {
     rejilla.replaceChildren(...js.map((j) => h("article", { class: "juego" + (j.original ? " original" : "") }, portada(j),
       j.original ? h("span", { class: "sello" }, "PlayPaga") : null,
-      h("div", { class: "juego-txt" }, h("strong", {}, j.titulo), j.autor ? h("span", { class: "mini suave" }, `de ${j.autor}`) : null),
+      h("div", { class: "juego-txt" }, h("strong", {}, j.titulo), h("span", { class: "mini suave" }, j.original ? j.descripcion ?? "" : j.autor ? `de ${j.autor}` : "")),
       h("div", { class: "juego-acc" },
         j.original || j.web ? h("button", { class: "btn morado", onclick: () => { sonar("toque"); void abrirJugador(j); } }, "Jugar y ganar") : null,
         !j.original ? h("button", { class: "btn amarillo", disabled: !quedan, "aria-label": `Ver anuncio por ${e.anuncio_monedas} monedas`, onclick: (ev: Event) => void mirarAnuncio(ev.currentTarget as HTMLElement, j.project_id) },
