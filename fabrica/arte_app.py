@@ -277,6 +277,20 @@ ICONO_FIN = (", keep the exact same robot design, brass and orange materials, pr
 	"composition that reads at small size, square format, no pink, no purple background, no text, no letters, no logo, "
 	"no border, no frame, no rounded corners, no watermark")
 
+## App Gana (16 dic): mascota propia, estilo cartoon colorido. Candidatos para que Daniel elija.
+GANA_MASCOTAS = {
+	"hucha": "a cute chubby piggy bank creature character, glossy mint green body with pink cheeks and snout, a gold coin slot on top "
+		"of its head, big sparkling expressive eyes, tiny arms raised happily, little sneakers",
+	"moneda": "a living shiny gold coin character with a big friendly smile and rosy cheeks, thin cartoon arms and legs, white gloves "
+		"and red sneakers, giving a thumbs up, a star engraved on the coin",
+	"cofre": "a small cute treasure chest creature, wooden chest with gold trim, the open lid is its mouth with a happy grin, glowing "
+		"colorful gems and gold coins inside, big round eyes on the front, tiny legs",
+	"mapache": "a cheerful young raccoon character wearing a purple hoodie and a backpack overflowing with gold coins, big smile, "
+		"waving one hand, holding a gold coin in the other",
+}
+GANA_ESTILO = (", 3D cartoon mobile game mascot, Pixar and Supercell style, vibrant saturated colors, soft studio lighting, "
+	"full body, front view, centered, on a plain soft pastel yellow background, clean simple shapes, no text, no logo, no watermark")
+
 
 def generar(cli, prompt: str, w: int, h: int, semilla: int) -> Image.Image:
 	datos = cli.generar(flujo(), {"PROMPT": prompt, "SEED": semilla, "ANCHO": w, "ALTO": h})[0]
@@ -377,6 +391,19 @@ def main(argv: list[str]) -> int:
 					print(f"ok {iid}_{v} {img.size} ({getattr(cli, 'usd', 0.0):.3f} $)", flush=True)
 				except Exception as e:  # noqa: BLE001
 					fallos.append(f"{iid}_{v}: {str(e)[:120]}")
+	elif que == "gana_mascotas":
+		destino = RAIZ / "app" / "public" / "gana" / "mascotas"
+		ids = argv[1].split(",") if len(argv) > 1 and argv[1] else list(GANA_MASCOTAS)
+		for k, mid in enumerate(ids):
+			for v in range(2):
+				if getattr(cli, "usd", 0.0) >= tope():
+					break
+				try:
+					img = generar(cli, GANA_MASCOTAS[mid] + GANA_ESTILO, 1024, 1024, 8100 + k * 29 + v * 11)
+					guardar(img, destino / f"{mid}_{v}.webp", (768, 768))
+					hechos.append(f"{mid}_{v}")
+				except Exception as e:  # noqa: BLE001
+					fallos.append(f"{mid}_{v}: {str(e)[:120]}")
 	elif que == "objetos":
 		from arte import post
 		destino = RAIZ / "app" / "public" / "objetos"
