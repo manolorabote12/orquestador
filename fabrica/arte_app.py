@@ -295,14 +295,14 @@ GANA_ESTILO = (", 3D cartoon mobile game mascot, Pixar and Supercell style, vibr
 GANA_POSES = {
 	"hola": "the same treasure chest character waving hello with a tiny cartoon hand, happy smile, coins inside",
 	"celebrando": "the same treasure chest character jumping with joy, lid wide open, a fountain of gold coins and colorful gems bursting out, huge smile",
-	"dormido": "the same treasure chest character sleeping, lid closed, eyes closed, small 'z' bubbles above, peaceful",
-	"sorprendido": "the same treasure chest character amazed, eyes wide open, mouth open in an O, sparkles around",
+	"dormido": "the same treasure chest character asleep: its lid is fully CLOSED, the eyes on its front panel are closed with a calm smile, small 'z' letters floating above, nothing visible inside",
+	"sorprendido": "the same treasure chest character amazed: the eyes on its front panel are wide open and its small mouth is an O, gold coins inside, sparkles around; only one face, on the front panel",
 	"pensando": "the same treasure chest character thinking, looking up, one tiny hand on its side, a glowing gold light bulb above",
 	"triste": "the same treasure chest character a bit sad, lid half closed, almost empty inside, small tear, cute",
 	"brillo": "the same treasure chest character with the lid wide open and a bright golden magical light beaming up from inside, stars",
-	"jugando": "the same treasure chest character holding a colorful game controller with tiny hands, playing, excited face",
+	"jugando": "the same treasure chest character holding a colorful game controller with two tiny cartoon hands that come out of its sides, excited face on its front panel, gold coins inside",
 }
-GANA_POSE_FIN = (", keep exactly the same character design, wood and gold colors, eyes and proportions, 3D cartoon render, "
+GANA_POSE_FIN = (", the chest IS the character: no person, no child, no animal inside or behind it, only one face on the front panel, keep exactly the same character design, wood and gold colors, eyes and proportions, 3D cartoon render, "
 	"plain solid flat magenta background (#FF00FF), no shadow, no text")
 GANA_CARTOON = (", 3D cartoon mobile game icon, Supercell style, vibrant saturated colors, glossy, soft studio light, centered, "
 	"plain solid flat magenta background (#FF00FF), no shadow, no text, no logo")
