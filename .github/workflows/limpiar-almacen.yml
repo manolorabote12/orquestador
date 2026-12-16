@@ -1,0 +1,35 @@
+name: Limpiar almacén
+
+# 16 dic: archivos que ningún juego usa (intentos fallidos, versiones viejas) se borran cada día pasados 7 días.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      dias:
+        description: "Antigüedad mínima en días"
+        default: "7"
+      solo_mirar:
+        description: "Solo listar, sin borrar"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  limpiar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: fabrica
+      - name: Limpiar
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          args="--dias ${{ inputs.dias || '7' }}"
+          if [ "${{ inputs.solo_mirar }}" = "true" ]; then args="$args --mirar"; fi
+          python3 fabrica/limpiar_almacen.py $args
