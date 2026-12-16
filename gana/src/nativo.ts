@@ -8,14 +8,17 @@ import { Device } from "@capacitor/device";
 import { Share } from "@capacitor/share";
 
 const BLOQUE = (import.meta.env.VITE_ADMOB_GANA as string | undefined) ?? "";
+/** Anuncio entre partidas: es lo que paga los minutos jugados (como JustPlay). */
+const BLOQUE_INTER = (import.meta.env.VITE_ADMOB_GANA_INTERSTICIAL as string | undefined) ?? "";
 
 export const esNativo = (): boolean => Capacitor.isNativePlatform();
 export const anunciosDisponibles = (): boolean => esNativo() && !!BLOQUE;
+const hayAlgunBloque = (): boolean => !!BLOQUE || !!BLOQUE_INTER;
 
 let listos: Promise<boolean> | null = null;
 
 function iniciar(): Promise<boolean> {
-  if (!anunciosDisponibles()) return Promise.resolve(false);
+  if (!esNativo() || !hayAlgunBloque()) return Promise.resolve(false);
   listos ??= (async () => {
     try {
       const info = await AdMob.requestConsentInfo();
@@ -35,6 +38,18 @@ export async function verAnuncio(usuario: string, juego?: string): Promise<boole
   await AdMob.prepareRewardVideoAd({ adId: BLOQUE, ssv: { userId: usuario, customData: juego ?? "" } });
   const r = await AdMob.showRewardVideoAd();
   return !!r && Number(r.amount) > 0;
+}
+
+/** Anuncio entre partidas (si está configurado). true si se mostró. */
+export async function verIntersticial(): Promise<boolean> {
+  if (!esNativo() || !BLOQUE_INTER || !(await iniciar())) return false;
+  try {
+    await AdMob.prepareInterstitial({ adId: BLOQUE_INTER });
+    await AdMob.showInterstitial();
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Abre una página (muro de ofertas, juego) dentro de la app. */

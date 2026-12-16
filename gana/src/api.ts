@@ -3,7 +3,13 @@
 import { createClient } from "@supabase/supabase-js";
 import type { Estado, Metodo, Movimiento } from "./logica";
 
-export interface Juego { project_id: string; titulo: string; autor: string | null; imagen: string | null; web: string | null }
+export interface Juego { project_id: string; titulo: string; autor: string | null; imagen: string | null; web: string | null; original?: boolean }
+export interface Nivel { nivel: "bronce" | "plata" | "oro" | "diamante"; bonus: number; siguiente: string | null; falta: number }
+export interface Extra { nivel: Nivel; minutos_hoy: number; minutos_dia: number; monedas_minuto: number }
+export interface Propia { id: string; titulo: string; descripcion: string; monedas: number; imagen: string | null; url: string | null;
+  verificacion: "auto_orquestador" | "codigo" | "manual"; estado: "pendiente" | "aprobada" | "rechazada" | null }
+export interface Mision { id: string; periodo: "dia" | "semana"; titulo: string; objetivo: number; premio: number; progreso: number; reclamada: boolean }
+export interface Latido { contado: boolean; segundos: number; monedas: number; minutos_hoy: number; minutos_dia: number }
 
 export interface Api {
   demo: boolean;
@@ -19,11 +25,22 @@ export interface Api {
   pedirRetiro(monedas: number, metodo: Metodo, destino: string, marca?: string): Promise<{ id: number; cent: number }>;
   muro(proveedor: string): Promise<string | null>;
   juegos(): Promise<Juego[]>;
+  extra(): Promise<Extra>;
+  jugarEmpezar(juego: string): Promise<{ sesion: number; anuncio_cada: number; minutos_hoy: number; minutos_dia: number }>;
+  jugarLatido(sesion: number, toques: number): Promise<Latido>;
+  propias(): Promise<Propia[]>;
+  propiaReclamar(id: string, dato?: string): Promise<{ estado: string; monedas: number }>;
+  misiones(): Promise<Mision[]>;
+  misionReclamar(id: string): Promise<{ monedas: number }>;
   /** Solo demo: simula lo que harían el proveedor de ofertas o AdMob desde el servidor. */
   simular?(tipo: "anuncio" | "oferta" | "encuesta", monedas: number, titulo: string): Promise<void>;
 }
 
 const WEB = (import.meta.env.VITE_WEB as string | undefined)?.replace(/\/$/, "") ?? null;
+/** Juegos propios de PlayPaga (van dentro de la app). */
+export const ORIGINALES: Juego[] = [
+  { project_id: "pp-monedas", titulo: "Lluvia de Monedas", autor: "PlayPaga", imagen: "arte/cofre/celebrando.webp", web: null, original: true },
+];
 
 function real(url: string, anon: string): Api {
   const sb = createClient(url, anon, { auth: { persistSession: true, autoRefreshToken: true } });
@@ -53,14 +70,21 @@ function real(url: string, anon: string): Api {
     async juegos() {
       const filas = await rpc<{ project_id: string; formato: string; titulo: string; autor: string | null; imagen: string | null }[]>(
         "galeria_lista", { p_formato: "juego", p_orden: "populares", p_limite: 40, p_desde: 0 });
-      return filas.map((j) => ({ ...j, web: WEB ? `${WEB}/jugar.html?j=${j.project_id}` : null }));
+      return [...ORIGINALES, ...filas.map((j) => ({ ...j, web: WEB ? `${WEB}/jugar.html?j=${j.project_id}` : null }))];
     },
+    extra: () => rpc<Extra>("gana_estado_extra"),
+    jugarEmpezar: (juego) => rpc("gana_jugar_empezar", { p_juego: juego }),
+    jugarLatido: (sesion, toques) => rpc<Latido>("gana_jugar_latido", { p_sesion: sesion, p_toques: toques }),
+    propias: () => rpc<Propia[]>("gana_propias_lista"),
+    propiaReclamar: (id, dato) => rpc("gana_propia_reclamar", { p_oferta: id, p_dato: dato ?? null }),
+    misiones: () => rpc<Mision[]>("gana_misiones_lista"),
+    misionReclamar: (id) => rpc("gana_mision_reclamar", { p_mision: id }),
   };
 }
 
 // ------------------------------------------------------------------ demo (todo en este navegador)
 
-interface DatosDemo { disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
+interface DatosDemo { segundos?: number; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
   retiros: Estado["retiros"]; anunciosHoy: number; invitado: boolean; sesion: boolean }
 
 function demo(): Api {
@@ -132,7 +156,68 @@ function demo(): Api {
     async muro() { return null; },
     async juegos() {
       const t = ["Bajo la Luna Roja", "Gata Ramen", "Manguera Loca", "Reino de Dragones", "Caramelo Defensa", "Torre Orca", "Granja Roja", "Caballerito de Nubes"];
-      return t.map((titulo, i) => ({ project_id: `demo-${i}`, titulo, autor: ["Ana", "Leo", "Daniel", "Sara"][i % 4], imagen: null, web: null }));
+      return [...ORIGINALES, ...t.map((titulo, i) => ({ project_id: `demo-${i}`, titulo, autor: ["Ana", "Leo", "Daniel", "Sara"][i % 4], imagen: null, web: null }))];
+    },
+    async extra() {
+      const d = leer();
+      const g = d.ganado;
+      const nivel: Nivel = g >= 200000 ? { nivel: "diamante", bonus: 15, siguiente: null, falta: 0 } : g >= 50000 ? { nivel: "oro", bonus: 10, siguiente: "diamante", falta: 200000 - g }
+        : g >= 10000 ? { nivel: "plata", bonus: 5, siguiente: "oro", falta: 50000 - g } : { nivel: "bronce", bonus: 0, siguiente: "plata", falta: 10000 - g };
+      return { nivel, minutos_hoy: d.pagados ?? 12, minutos_dia: 60, monedas_minuto: 1 };
+    },
+    async jugarEmpezar() { const d = leer(); return { sesion: 1, anuncio_cada: 180, minutos_hoy: d.pagados ?? 12, minutos_dia: 60 }; },
+    async jugarLatido(_s, toques) {
+      const d = leer();
+      d.pagados ??= 12;
+      d.segundos ??= 0;
+      const contado = toques >= 3;
+      if (contado) d.segundos += 30;
+      let monedas = 0;
+      if (d.segundos >= 60 && d.pagados < 60) { d.segundos -= 60; d.pagados++; monedas = 1; apuntar(d, 1, "juego", "Jugando a Lluvia de Monedas"); }
+      guardar(d);
+      return { contado, segundos: d.segundos, monedas, minutos_hoy: d.pagados, minutos_dia: 60 };
+    },
+    async propias() {
+      const h = leer().propiasHechas ?? {};
+      const base: Propia[] = [
+        { id: "orq_primer_juego", titulo: "Crea tu primer juego con IA", descripcion: "Instala Orquestador, entra con este mismo correo y crea tu primer juego. Se comprueba solo.", monedas: 500, imagen: "arte/jugar.webp", url: null, verificacion: "auto_orquestador", estado: null },
+        { id: "sigue_ig", titulo: "Síguenos en Instagram", descripcion: "Síguenos y mándanos tu usuario: lo revisamos y te llegan las monedas.", monedas: 100, imagen: "arte/invitar.webp", url: null, verificacion: "manual", estado: null },
+        { id: "codigo_video", titulo: "Mira el vídeo y encuentra el código", descripcion: "El código sale al final de nuestro último vídeo.", monedas: 150, imagen: "arte/ofertas.webp", url: null, verificacion: "codigo", estado: null },
+      ];
+      return base.map((p) => ({ ...p, estado: (h[p.id] as Propia["estado"]) ?? null }));
+    },
+    async propiaReclamar(id, dato) {
+      await espera();
+      const d = leer();
+      d.propiasHechas ??= {};
+      if (d.propiasHechas[id]) throw new Error("already_done");
+      if (id === "orq_primer_juego") { d.propiasHechas[id] = "aprobada"; apuntar(d, 500, "propia", "Crea tu primer juego con IA"); guardar(d); return { estado: "aprobada", monedas: 500 }; }
+      if (id === "codigo_video") { if ((dato ?? "").trim().toUpperCase() !== "PLAY2026") throw new Error("bad_code"); d.propiasHechas[id] = "aprobada"; apuntar(d, 150, "propia", "Código del vídeo"); guardar(d); return { estado: "aprobada", monedas: 150 }; }
+      if ((dato ?? "").trim().length < 3) throw new Error("missing_proof");
+      d.propiasHechas[id] = "pendiente"; guardar(d); return { estado: "pendiente", monedas: 0 };
+    },
+    async misiones() {
+      const d = leer();
+      const hechas = d.misionesHechas ?? [];
+      const lista: Mision[] = [
+        { id: "d_cofre", periodo: "dia", titulo: "Abre tu cofre del día", objetivo: 1, premio: 5, progreso: d.ultimo === hoy() ? 1 : 0, reclamada: false },
+        { id: "d_anuncios", periodo: "dia", titulo: "Mira 5 anuncios", objetivo: 5, premio: 15, progreso: Math.min(5, d.anunciosHoy), reclamada: false },
+        { id: "d_minutos", periodo: "dia", titulo: "Juega 15 minutos", objetivo: 15, premio: 15, progreso: Math.min(15, d.pagados ?? 12), reclamada: false },
+        { id: "s_ofertas", periodo: "semana", titulo: "Completa 3 ofertas o encuestas", objetivo: 3, premio: 150, progreso: Math.min(3, d.movs.filter((m) => m.tipo === "oferta" || m.tipo === "encuesta").length), reclamada: false },
+        { id: "s_monedas", periodo: "semana", titulo: "Gana 5.000 monedas esta semana", objetivo: 5000, premio: 200, progreso: Math.min(5000, d.ganado), reclamada: false },
+      ];
+      return lista.map((m) => ({ ...m, reclamada: hechas.includes(m.id) }));
+    },
+    async misionReclamar(id) {
+      await espera();
+      const m = (await this.misiones()).find((x) => x.id === id);
+      if (!m || m.progreso < m.objetivo) throw new Error("not_completed");
+      if (m.reclamada) throw new Error("already_claimed");
+      const d = leer();
+      d.misionesHechas = [...(d.misionesHechas ?? []), id];
+      apuntar(d, m.premio, "mision", "Misión: " + m.titulo);
+      guardar(d);
+      return { monedas: m.premio };
     },
     async simular(tipo, monedas, titulo) {
       const d = leer();

@@ -69,7 +69,7 @@ export function ocultar(destino: string): string {
 export function nombreMovimiento(m: Movimiento): string {
   if (m.titulo) return m.titulo;
   return ({ oferta: "Oferta completada", encuesta: "Encuesta", anuncio: "Anuncio visto", juego: "Jugando", diario: "Racha diaria",
-    referido: "Por tu invitado", retiro: "Retiro", retiro_devuelto: "Retiro devuelto", anulada: "Oferta anulada", ajuste: "Ajuste" } as Record<string, string>)[m.tipo] ?? m.tipo;
+    referido: "Por tu invitado", mision: "Misión cumplida", propia: "Oferta PlayPaga", nivel: "Extra de tu nivel", retiro: "Retiro", retiro_devuelto: "Retiro devuelto", anulada: "Oferta anulada", ajuste: "Ajuste" } as Record<string, string>)[m.tipo] ?? m.tipo;
 }
 
 /** Errores del servidor en palabras de usuario. */
@@ -89,6 +89,10 @@ export function mensajeError(e: unknown): string {
     [/already_invited/, "Ya usaste un código de invitación."],
     [/too_late/, "El código de invitación solo se puede usar la primera semana."],
     [/same_device/, "No se puede usar un código de otra cuenta del mismo móvil."],
+    [/not_completed/, "Todavía no está hecha. ¡Ya casi!"],
+    [/already_done/, "Esta oferta ya la hiciste."],
+    [/missing_proof/, "Escribe la prueba (tu usuario o un enlace)."],
+    [/no_session/, "La partida se cerró. Vuelve a entrar al juego."],
     [/fetch|network|Failed to fetch/i, "Sin conexión. Inténtalo de nuevo."],
   ];
   return tabla.find(([r]) => r.test(t))?.[1] ?? "Algo ha fallado. Inténtalo de nuevo.";

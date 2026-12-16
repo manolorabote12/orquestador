@@ -7,11 +7,12 @@ import "@fontsource/fredoka/latin-700.css";
 import "@fontsource/nunito/latin-600.css";
 import "@fontsource/nunito/latin-800.css";
 import "./styles.css";
-import { crearApi, type Juego } from "./api";
+import { crearApi, type Extra, type Juego, type Mision, type Propia } from "./api";
+import { iniciarLluvia } from "./juego-monedas";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
 import { euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
   type Estado, type Metodo, type Movimiento } from "./logica";
-import { abrir, anunciosDisponibles, compartir, idDispositivo, verAnuncio } from "./nativo";
+import { abrir, anunciosDisponibles, compartir, idDispositivo, verAnuncio, verIntersticial } from "./nativo";
 
 type Hijo = Node | string | null | undefined | false;
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, unknown> = {}, ...hijos: Hijo[]): HTMLElementTagNameMap[K] {
@@ -32,6 +33,7 @@ const raiz = document.getElementById("app")!;
 type Pestana = "inicio" | "jugar" | "ofertas" | "retirar" | "tu";
 let pestana: Pestana = "inicio";
 let estado: Estado | null = null;
+let extra: Extra | null = null;
 let yo: string | null = null;
 
 function aviso(texto: string, tipo: "ok" | "error" = "ok"): void {
@@ -62,7 +64,7 @@ async function celebrar(origen: Element | null, antes: number): Promise<void> {
 
 async function recargar(sinPintar = false): Promise<void> {
   try {
-    estado = await api.estado();
+    [estado, extra] = await Promise.all([api.estado(), api.extra().catch(() => extra)]);
   } catch (e) {
     aviso(mensajeError(e), "error");
   }
@@ -175,9 +177,42 @@ function tarjetaCofre(e: Estado): HTMLElement {
 const FORMAS: { img: string; titulo: string; detalle: (e: Estado) => string; extra: (e: Estado) => string; ir: Pestana; color: string }[] = [
   { img: "arte/ofertas.webp", titulo: "Ofertas", detalle: () => "Instala y juega a apps", extra: () => "hasta 20 €", ir: "ofertas", color: "rosa" },
   { img: "arte/encuestas.webp", titulo: "Encuestas", detalle: () => "Tu opinión, 5-15 min", extra: () => "0,30-2 €", ir: "ofertas", color: "turquesa" },
-  { img: "arte/jugar.webp", titulo: "Juegos", detalle: (e) => `Quedan ${Math.max(0, e.anuncios_dia - e.anuncios_hoy)} anuncios hoy`, extra: (e) => `+${e.anuncio_monedas} cada uno`, ir: "jugar", color: "morado" },
+  { img: "arte/jugar.webp", titulo: "Juegos", detalle: () => extra ? `${extra.minutos_hoy}/${extra.minutos_dia} min pagados hoy` : "Gana mientras juegas", extra: () => `+${extra?.monedas_minuto ?? 1}/min`, ir: "jugar", color: "morado" },
   { img: "arte/invitar.webp", titulo: "Invita", detalle: (e) => `${e.invitados} ${e.invitados === 1 ? "amigo" : "amigos"}`, extra: () => "+10 %", ir: "tu", color: "verde" },
 ];
+
+const NIVELES: Record<string, { nombre: string; color: string }> = {
+  bronce: { nombre: "Bronce", color: "#d98b4a" }, plata: { nombre: "Plata", color: "#9aa7c7" },
+  oro: { nombre: "Oro", color: "#ffc93c" }, diamante: { nombre: "Diamante", color: "#5ee0f0" },
+};
+
+function insignia(): HTMLElement | null {
+  if (!extra) return null;
+  const n = NIVELES[extra.nivel.nivel];
+  return h("span", { class: "insignia", style: `--nivel:${n.color}` }, `${n.nombre}${extra.nivel.bonus ? ` +${extra.nivel.bonus} %` : ""}`);
+}
+
+function seccionMisiones(): HTMLElement {
+  const caja = h("section", { class: "tarjeta misiones" }, h("h2", {}, "Misiones"), h("p", { class: "mini suave" }, "Cargando…"));
+  void api.misiones().then((ms) => {
+    const fila = (m: Mision) => {
+      const lista = m.progreso >= m.objetivo && !m.reclamada;
+      const pct = Math.round((Math.min(m.progreso, m.objetivo) / m.objetivo) * 100);
+      return h("li", { class: m.reclamada ? "hecha" : lista ? "lista" : "" },
+        h("span", { class: "mis-txt" }, h("strong", {}, m.titulo),
+          h("span", { class: "barra fina" }, h("i", { style: `width:${pct}%` })),
+          h("span", { class: "mini suave" }, `${monedas(Math.min(m.progreso, m.objetivo))} / ${monedas(m.objetivo)} · ${m.periodo === "dia" ? "hoy" : "esta semana"}`)),
+        m.reclamada ? h("span", { class: "etiqueta pagado" }, "Hecha")
+          : h("button", { class: "btn " + (lista ? "verde" : "blanco"), disabled: !lista, onclick: async (ev: Event) => {
+            const b = ev.currentTarget as HTMLElement;
+            try { await api.misionReclamar(m.id); await ganar(b); } catch (er) { aviso(mensajeError(er), "error"); }
+          } }, img("arte/moneda.webp", "moneda"), `+${m.premio}`));
+    };
+    caja.replaceChildren(h("div", { class: "fila" }, h("h2", {}, "Misiones"), h("span", { class: "mini suave" }, "Premio fijo, sin suerte")),
+      h("ul", { class: "lista-misiones" }, ...ms.map(fila)));
+  }).catch(() => caja.remove());
+  return caja;
+}
 
 function listaMovimientos(movs: Movimiento[], max: number, porEuro: number): HTMLElement {
   if (!movs.length) return h("div", { class: "vacio" }, img("arte/cofre/triste.webp", "", 110), h("p", { class: "suave" }, "Aún no hay movimientos. ¡Abre tu cofre de hoy!"));
@@ -198,7 +233,7 @@ function vistaInicio(e: Estado): HTMLElement {
   return h("div", { class: "vista" },
     h("section", { class: "saldo" },
       img(falta ? "arte/cofre/hola.webp" : "arte/cofre/celebrando.webp", "saldo-cofre"),
-      h("p", { class: "saldo-etq" }, "Tu tesoro"),
+      h("p", { class: "saldo-etq" }, "Tu tesoro ", insignia()),
       cifra(e.disponible, "grande"),
       h("p", { class: "euros" }, `= ${euros(e.disponible, e.monedas_por_euro)}`),
       e.retenido ? h("p", { class: "mini en-camino" }, `+${monedas(e.retenido)} en camino`) : null,
@@ -206,6 +241,7 @@ function vistaInicio(e: Estado): HTMLElement {
         h("i", { style: `width:${Math.max(4, Math.round(p * 100))}%` }), h("span", {}, falta ? `${Math.round(p * 100)} % para tus ${euros(e.retiro_minimo, e.monedas_por_euro)}` : "¡Listo para cobrar!")),
       !falta ? h("button", { class: "btn verde grande", onclick: () => irA("retirar") }, "Cobrar mi dinero") : null),
     tarjetaCofre(e),
+    seccionMisiones(),
     h("section", {}, h("h2", { class: "titulo-sec" }, "Formas de ganar"),
       h("div", { class: "formas" }, ...FORMAS.map((f) => h("button", { class: `forma ${f.color}`, type: "button", onclick: () => { sonar("toque"); irA(f.ir); } },
         img(f.img, "forma-img"), h("strong", {}, f.titulo), h("span", { class: "mini" }, f.detalle(e)), h("span", { class: "forma-extra" }, f.extra(e)))))),
@@ -216,7 +252,7 @@ function vistaInicio(e: Estado): HTMLElement {
 // ------------------------------------------------------------------ jugar
 
 function portada(j: Juego): HTMLElement {
-  if (j.imagen) return h("img", { src: j.imagen, alt: "", loading: "lazy", class: "portada" });
+  if (j.imagen) return h("img", { src: j.imagen, alt: "", loading: "lazy", class: "portada" + (j.original ? " contener" : "") });
   let n = 0;
   for (const c of j.titulo) n = (n * 31 + c.charCodeAt(0)) >>> 0;
   return h("span", { class: "portada sin-portada", style: `--tono:${n % 360}` }, j.titulo.slice(0, 1));
@@ -240,20 +276,87 @@ async function mirarAnuncio(boton: HTMLElement, juego?: string): Promise<void> {
   } catch (err) { aviso(err instanceof Error ? err.message : mensajeError(err), "error"); }
 }
 
+/** Pantalla de juego: el juego (propio en lienzo, o de la galería en un marco), el reloj de minutos que pagan, un
+ *  latido cada 30 s al servidor con los toques de ese rato y un anuncio entre partidas cada pocos minutos. */
+async function abrirJugador(j: Juego): Promise<void> {
+  let ses: Awaited<ReturnType<typeof api.jugarEmpezar>>;
+  try { ses = await api.jugarEmpezar(j.project_id); } catch (er) { aviso(mensajeError(er), "error"); return; }
+  let toques = 0, segundos = 0, minutos = ses.minutos_hoy, desdeAnuncio = 0, cerrado = false;
+  const anillo = h("span", { class: "anillo", style: "--p:0" });
+  const rotulo = h("span", { class: "hud-txt" }, "");
+  const pintarHud = () => {
+    const lleno = minutos >= ses.minutos_dia;
+    rotulo.replaceChildren(h("strong", {}, lleno ? "Tope de hoy" : `+${extra?.monedas_minuto ?? 1} por minuto`), h("span", { class: "mini" }, `${minutos}/${ses.minutos_dia} min hoy`));
+  };
+  pintarHud();
+  const salir = h("button", { class: "btn blanco", type: "button", "aria-label": "Salir del juego" }, "✕");
+  const hud = h("div", { class: "hud" }, salir, h("strong", { class: "hud-titulo" }, j.titulo), h("span", { class: "hud-reloj" }, anillo, rotulo));
+  const zona = h("div", { class: "jugador-zona" });
+  const capa = h("div", { class: "jugador", role: "dialog", "aria-modal": "true", "aria-label": j.titulo }, hud, zona);
+  document.body.append(capa);
+  let partida: { parar(): void } | null = null;
+  const contarToque = () => { toques++; };
+  if (j.original) {
+    const lienzo = h("canvas", { class: "lienzo" });
+    zona.append(lienzo);
+    partida = iniciarLluvia(lienzo, contarToque);
+  } else if (j.web) {
+    zona.append(h("iframe", { src: j.web, title: j.titulo, allow: "autoplay; fullscreen", class: "marco" }));
+  }
+  const alMensaje = (ev: MessageEvent) => {
+    if (ev.data && ev.data.playpaga === "toques") toques += Number(ev.data.n) || 0;
+  };
+  window.addEventListener("message", alMensaje);
+  const reloj = setInterval(() => {
+    if (document.hidden) return;
+    segundos++;
+    desdeAnuncio++;
+    anillo.style.setProperty("--p", String((segundos % 60) / 60));
+  }, 1000);
+  const latido = setInterval(async () => {
+    if (document.hidden || cerrado) return;
+    const n = toques;
+    toques = 0;
+    try {
+      const r = await api.jugarLatido(ses.sesion, n);
+      minutos = r.minutos_hoy;
+      pintarHud();
+      if (r.monedas > 0) { lluviaMonedasMini(r.monedas); }
+      if (!r.contado && n < 3) rotulo.classList.add("parado"); else rotulo.classList.remove("parado");
+    } catch { /* se reintenta en el siguiente */ }
+    if (desdeAnuncio >= ses.anuncio_cada) { desdeAnuncio = 0; void verIntersticial(); }
+  }, 30000);
+  const lluviaMonedasMini = (m: number) => {
+    sonar("moneda");
+    const pop = h("span", { class: "hud-pop" }, img("arte/moneda.webp", "moneda"), `+${m}`);
+    hud.append(pop);
+    setTimeout(() => pop.remove(), 1600);
+  };
+  salir.onclick = async () => {
+    cerrado = true;
+    clearInterval(reloj); clearInterval(latido);
+    window.removeEventListener("message", alMensaje);
+    partida?.parar();
+    capa.remove();
+    await ganar(null);
+  };
+}
+
 function vistaJugar(e: Estado): HTMLElement {
   const quedan = Math.max(0, e.anuncios_dia - e.anuncios_hoy);
   const rejilla = h("div", { class: "juegos" }, h("p", { class: "suave" }, "Cargando juegos…"));
   void api.juegos().then((js) => {
-    rejilla.replaceChildren(...js.map((j) => h("article", { class: "juego" }, portada(j),
+    rejilla.replaceChildren(...js.map((j) => h("article", { class: "juego" + (j.original ? " original" : "") }, portada(j),
+      j.original ? h("span", { class: "sello" }, "PlayPaga") : null,
       h("div", { class: "juego-txt" }, h("strong", {}, j.titulo), j.autor ? h("span", { class: "mini suave" }, `de ${j.autor}`) : null),
       h("div", { class: "juego-acc" },
-        j.web ? h("button", { class: "btn blanco", onclick: () => void abrir(j.web!) }, "Jugar") : null,
-        h("button", { class: "btn amarillo", disabled: !quedan, onclick: (ev: Event) => void mirarAnuncio(ev.currentTarget as HTMLElement, j.project_id) },
-          img("arte/moneda.webp", "moneda"), `+${e.anuncio_monedas}`)))));
+        j.original || j.web ? h("button", { class: "btn morado", onclick: () => { sonar("toque"); void abrirJugador(j); } }, "Jugar y ganar") : null,
+        !j.original ? h("button", { class: "btn amarillo", disabled: !quedan, "aria-label": `Ver anuncio por ${e.anuncio_monedas} monedas`, onclick: (ev: Event) => void mirarAnuncio(ev.currentTarget as HTMLElement, j.project_id) },
+          img("arte/moneda.webp", "moneda"), `+${e.anuncio_monedas}`) : null))));
   }).catch((err) => rejilla.replaceChildren(h("p", { class: "suave" }, mensajeError(err))));
   return h("div", { class: "vista" },
     h("header", { class: "cab morado" }, img("arte/jugar.webp", "cab-img"), h("div", {}, h("h1", {}, "Juega y gana"),
-      h("p", {}, "Juegos de la comunidad. Cada anuncio que ves entero, monedas para ti."))),
+      h("p", {}, `Cada minuto que juegas de verdad: +${extra?.monedas_minuto ?? 1} moneda (hasta ${extra?.minutos_dia ?? 60} min al día). Y cada anuncio entero, +${e.anuncio_monedas}.`))),
     h("div", { class: "tarjeta fila contador" },
       h("div", {}, h("strong", {}, `${e.anuncios_hoy}/${e.anuncios_dia}`), h("span", { class: "mini suave" }, " anuncios hoy"),
         h("div", { class: "barra fina" }, h("i", { style: `width:${Math.round((e.anuncios_hoy / Math.max(1, e.anuncios_dia)) * 100)}%` }))),
@@ -262,6 +365,32 @@ function vistaJugar(e: Estado): HTMLElement {
 }
 
 // ------------------------------------------------------------------ ofertas
+
+function seccionPropias(): HTMLElement {
+  const caja = h("section", {}, h("h2", { class: "titulo-sec" }, "Ofertas PlayPaga"));
+  void api.propias().then((ps) => {
+    if (!ps.length) { caja.remove(); return; }
+    caja.append(h("div", { class: "propias" }, ...ps.map((p: Propia) => {
+      const entrada = p.verificacion === "auto_orquestador" ? null
+        : h("input", { placeholder: p.verificacion === "codigo" ? "Escribe el código" : "Tu usuario o un enlace de prueba", "aria-label": "Prueba" });
+      const hecha = p.estado === "aprobada", pendiente = p.estado === "pendiente";
+      return h("article", { class: "tarjeta propia" + (hecha ? " hecha" : "") },
+        h("div", { class: "fila" }, img(p.imagen ?? "arte/ofertas.webp", "propia-img", 56),
+          h("div", { class: "propia-txt" }, h("strong", {}, p.titulo), h("span", { class: "mini suave" }, p.descripcion)),
+          h("span", { class: "propia-premio" }, img("arte/moneda.webp", "moneda"), monedas(p.monedas))),
+        hecha ? h("p", { class: "mini ok" }, "¡Hecha y cobrada!") : pendiente ? h("p", { class: "mini aviso-mini" }, "La estamos revisando. Te llegará pronto.")
+          : h("div", { class: "fila propia-acc" }, p.url ? h("button", { class: "btn blanco", onclick: () => void abrir(p.url!) }, "Ir") : null, entrada,
+            h("button", { class: "btn verde", onclick: async (ev: Event) => {
+              const b = ev.currentTarget as HTMLElement;
+              try {
+                const r = await api.propiaReclamar(p.id, entrada?.value);
+                if (r.estado === "aprobada") await ganar(b); else { aviso("¡Recibido! La revisamos y te llegan las monedas."); pintar(); }
+              } catch (er) { aviso(mensajeError(er), "error"); }
+            } }, p.verificacion === "auto_orquestador" ? "Ya lo hice" : "Enviar")));
+    })));
+  }).catch(() => caja.remove());
+  return caja;
+}
 
 function vistaOfertas(e: Estado): HTMLElement {
   const tarjeta = (p: Estado["proveedores"][number], i: number) => h("button", { class: `prov ${["rosa", "turquesa", "morado", "verde"][i % 4]}`, type: "button", onclick: async (ev: Event) => {
@@ -285,6 +414,8 @@ function vistaOfertas(e: Estado): HTMLElement {
     h("header", { class: "cab rosa" }, img("arte/ofertas.webp", "cab-img"), h("div", {}, h("h1", {}, "Ofertas y encuestas"),
       h("p", {}, "Lo que más paga. Mira varios: cada uno tiene ofertas distintas."))),
     !e.proveedores.length ? h("div", { class: "tarjeta vacio" }, img("arte/cofre/sorprendido.webp", "", 110), h("p", {}, "¡Las ofertas llegan muy pronto! Mientras, abre tu cofre y juega.")) : null,
+    seccionPropias(),
+    e.proveedores.length ? h("h2", { class: "titulo-sec" }, "Ofertas y encuestas de nuestros socios") : null,
     h("div", { class: "provs" }, ...e.proveedores.map(tarjeta)),
     h("section", { class: "tarjeta consejos" }, h("h2", {}, "Para que te las paguen"),
       h("ul", {},
@@ -383,6 +514,12 @@ function vistaTu(e: Estado): HTMLElement {
       ev.preventDefault();
       try { await api.usarCodigo(codigo.value); aviso("¡Código guardado!"); await recargar(); } catch (er) { aviso(mensajeError(er), "error"); }
     } }, codigo, h("button", { class: "btn morado", type: "submit" }, "Usar")) : null,
+    extra ? h("section", { class: "tarjeta nivel" }, h("div", { class: "fila" }, h("h2", {}, "Tu nivel"), insignia()),
+      h("p", { class: "mini suave" }, extra.nivel.siguiente
+        ? `Te faltan ${monedas(extra.nivel.falta)} monedas ganadas para ${NIVELES[extra.nivel.siguiente].nombre}: cobrarás un ${extra.nivel.siguiente === "plata" ? 5 : extra.nivel.siguiente === "oro" ? 10 : 15} % más en ofertas y encuestas.`
+        : "Nivel máximo: un 15 % más en todas las ofertas y encuestas."),
+      h("div", { class: "niveles" }, ...(["bronce", "plata", "oro", "diamante"] as const).map((n) =>
+        h("span", { class: n === extra!.nivel.nivel ? "actual" : "", style: `--nivel:${NIVELES[n].color}` }, NIVELES[n].nombre)))) : null,
     h("section", { class: "tarjeta fila" }, h("span", {}, h("strong", {}, "Sonidos"), h("br", {}), h("span", { class: "mini suave" }, "Monedas, cofre y fanfarria")), interruptor),
     h("section", { class: "tarjeta" }, h("h2", {}, "Todo tu historial"), listaMovimientos(e.movimientos, 30, e.monedas_por_euro)),
     h("section", { class: "tarjeta reglas" }, h("h2", {}, "Reglas"),

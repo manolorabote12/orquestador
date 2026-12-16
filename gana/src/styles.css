@@ -259,3 +259,54 @@ select { margin-top: 10px; }
   .fondo-vivo { display: none; }
 }
 @media (max-width: 360px) { .cifra.grande { font-size: 3rem; } .formas, .juegos { grid-template-columns: 1fr; } }
+
+/* Niveles y misiones */
+.insignia { display: inline-block; margin-left: 6px; padding: 1px 10px; border-radius: 999px; background: var(--nivel); color: #2b2350;
+  font: 700 0.75rem var(--titulos); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); vertical-align: middle; }
+.lista-misiones { list-style: none; margin: 6px 0 0; padding: 0; }
+.lista-misiones li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 2px dashed #efeaff; }
+.lista-misiones li:last-child { border-bottom: 0; }
+.lista-misiones li.lista { animation: latido 1.8s ease-in-out infinite; }
+.lista-misiones li.hecha { opacity: 0.6; }
+.mis-txt { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mis-txt .barra.fina { width: 100%; }
+.lista-misiones .btn { min-width: 76px; padding: 8px 10px; }
+.niveles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.niveles span { text-align: center; padding: 6px 0; border-radius: 12px; font: 700 0.8rem var(--titulos); background: #f5f1ff; color: var(--suave); }
+.niveles span.actual { background: var(--nivel); color: var(--tinta); box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15); }
+
+/* Ofertas propias */
+.propias { display: flex; flex-direction: column; gap: 12px; }
+.propia .fila { align-items: flex-start; }
+.propia-img { flex: none; object-fit: contain; }
+.propia-txt { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.propia-txt strong { font: 700 1.05rem var(--titulos); }
+.propia-premio { display: inline-flex; align-items: center; gap: 4px; font: 700 1.1rem var(--titulos); color: var(--verde-h); white-space: nowrap; }
+.propia-acc { margin-top: 10px; align-items: center; }
+.propia-acc input { margin: 0; flex: 1; min-width: 0; }
+.propia.hecha { opacity: 0.7; }
+.ok { color: var(--verde-h); font-weight: 800; margin: 8px 0 0; }
+.aviso-mini { color: var(--amarillo-h); font-weight: 800; margin: 8px 0 0; }
+
+/* Juegos propios y jugador */
+.juego { position: relative; }
+.juego.original { box-shadow: 0 5px 0 var(--morado-h), 0 8px 18px rgba(91, 63, 217, 0.3); }
+.portada.contener { object-fit: contain; background: linear-gradient(160deg, #9b7bff, #ff86b8); padding: 8px; }
+.sello { position: absolute; top: 8px; left: 8px; background: var(--amarillo); color: #4a2d00; font: 700 0.7rem var(--titulos);
+  padding: 2px 8px; border-radius: 999px; box-shadow: 0 2px 0 var(--amarillo-h); }
+.jugador { position: fixed; inset: 0; z-index: 45; background: #2b2350; display: flex; flex-direction: column; }
+.hud { position: relative; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 8px) 12px 8px;
+  background: var(--blanco); box-shadow: 0 4px 0 var(--canto); z-index: 2; }
+.hud .btn { min-height: 40px; padding: 6px 12px; }
+.hud-titulo { flex: 1; font-family: var(--titulos); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hud-reloj { display: flex; align-items: center; gap: 8px; }
+.hud-txt { display: flex; flex-direction: column; line-height: 1.15; text-align: right; }
+.hud-txt strong { font: 700 0.9rem var(--titulos); color: var(--verde-h); }
+.hud-txt.parado strong { color: var(--rojo); }
+.anillo { width: 30px; height: 30px; border-radius: 50%; background: conic-gradient(var(--verde) calc(var(--p) * 360deg), #e8e2fb 0);
+  -webkit-mask: radial-gradient(circle, transparent 9px, #000 10px); mask: radial-gradient(circle, transparent 9px, #000 10px); }
+.hud-pop { position: absolute; right: 18px; top: 100%; display: inline-flex; align-items: center; gap: 4px; background: var(--amarillo);
+  color: #4a2d00; font: 700 1rem var(--titulos); padding: 4px 10px; border-radius: 999px; animation: pop 1.6s ease-out forwards; }
+@keyframes pop { 0% { transform: translateY(-6px) scale(0.6); opacity: 0; } 15% { transform: translateY(6px) scale(1.1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
+.jugador-zona { flex: 1; position: relative; }
+.lienzo, .marco { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; touch-action: none; }

@@ -153,6 +153,19 @@
     document.head.appendChild(s);
   }
 })();
+// PlayPaga (16 dic): dentro de la app de ganar dinero, la página avisa cada 10 s de cuántos toques hubo, para
+// que solo se pague el tiempo jugado de verdad. Fuera de PlayPaga no hace nada.
+(function () {
+  if (window.parent === window) return;
+  var toques = 0;
+  ["pointerdown", "keydown", "touchstart"].forEach(function (ev) {
+    window.addEventListener(ev, function () { toques++; }, { capture: true, passive: true });
+  });
+  setInterval(function () {
+    window.parent.postMessage({ playpaga: "toques", n: toques }, "*");
+    toques = 0;
+  }, 10000);
+})();
 </script>
 </body>
 </html>
