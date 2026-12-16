@@ -1,0 +1,45 @@
+name: "Gana: retiros"
+# App Gana (16 dic). Desde el móvil: app de GitHub -> Actions -> este workflow -> Run workflow.
+#  - estado:    retiros pendientes, a quién pagar, cuánto y de dónde salió lo que ganó (para ver si huele a trampa).
+#  - pagado:    ya pagaste el retiro N (PayPal, banco o tarjeta regalo).
+#  - rechazado: el retiro N no se paga (datos mal o trampa): las monedas vuelven a su saldo.
+#  - abrir / cerrar: activa o para los retiros en la app (abrir solo cuando estés dado de alta para pagar a terceros).
+on:
+  workflow_dispatch:
+    inputs:
+      accion:
+        type: choice
+        options: [estado, pagado, rechazado, abrir, cerrar]
+        default: estado
+      retiro:
+        description: "pagado / rechazado: número del retiro"
+        required: false
+      nota:
+        description: "nota para el usuario (opcional)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  retiros:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nube
+      - name: Retiros
+        env:
+          ACCION: ${{ inputs.accion }}
+          RETIRO: ${{ inputs.retiro }}
+          NOTA: ${{ inputs.nota }}
+        run: |
+          case "$ACCION" in
+            pagado|rechazado) python3 nube/gana_retiros.py "$ACCION" "$RETIRO" $NOTA ;;
+            abrir|cerrar) python3 nube/gana_retiros.py "$ACCION" ;;
+            *) python3 nube/gana_retiros.py estado ;;
+          esac

@@ -37,3 +37,5 @@ $E /home/claude/supabase/functions/_shared/referencias.ts --format=esm --outfile
 echo "== referencias.mjs: $(node /home/claude/supabase/pruebas/referencias.mjs | tail -1)"
 $E /home/claude/supabase/functions/_shared/ganchos.ts --bundle --format=esm --outfile=/home/claude/supabase/pruebas/.ganchos.mjs --log-level=error
 echo "== ganchos.mjs: $(node /home/claude/supabase/pruebas/ganchos.mjs | tail -1)"
+$E /home/claude/supabase/functions/_shared/gana.ts --format=esm --outfile=/home/claude/supabase/pruebas/.gana.mjs --log-level=error
+echo "== gana.mjs: $(node /home/claude/supabase/pruebas/gana.mjs | tail -1)"

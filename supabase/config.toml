@@ -19,3 +19,9 @@ verify_jwt = false
 # El plugin de Godot (modo experto) entra con su codigo de enlace, no con la sesion de la app.
 [functions.experto]
 verify_jwt = false
+
+[functions.gana-oferta]
+verify_jwt = false
+
+[functions.gana-anuncio]
+verify_jwt = false
