@@ -116,7 +116,7 @@ begin
 
   -- 9 - El estado que ve la app no enseña secretos ni el IBAN.
   perform set_config('request.jwt.claim.sub', ana::text, true);
-  insert into public.gana_proveedores (id, nombre, esquema, secreto, activo) values ('ayet', 'ayeT', 'ayet', 'SECRETO-NO', true);
+  update public.gana_proveedores set secreto = 'SECRETO-NO', activo = true where id = 'ayet';
   r := public.gana_estado();
   assert r::text not like '%SECRETO-NO%' and r::text not like '%ES91%', 'sin secretos';
   assert jsonb_array_length(r -> 'proveedores') = 1 and (r ->> 'monedas_por_euro')::int = 1000, r::text;

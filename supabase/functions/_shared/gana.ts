@@ -23,6 +23,7 @@ export interface ParamsProveedor {
   campos_md5?: string[];   // campos que entran en el md5, en orden
   separador_md5?: string;  // separador entre campos y secreto (por defecto "")
   respuesta?: string;      // lo que hay que contestar si va bien (por defecto "OK")
+  prefijo_anulacion?: string; // algunos (ayeT: "r-") anulan mandando la transacción original con un prefijo
 }
 
 export interface Proveedor {
@@ -133,12 +134,14 @@ export async function leerAviso(url: URL, prov: Proveedor, ip: string | null, re
   const tx = (p.get(c.transaccion ?? "tx") ?? "").trim();
   if (!tx || tx.length > 200) throw new Error("transaccion");
   const estado = c.estado ? (p.get(c.estado) ?? "").toLowerCase() : "";
-  const anulada = !!estado && (c.anulada ?? ["reversed", "chargeback", "2", "-1"]).map((x) => x.toLowerCase()).includes(estado);
+  let anulada = !!estado && (c.anulada ?? ["reversed", "chargeback", "2", "-1"]).map((x) => x.toLowerCase()).includes(estado);
+  let txFinal = tx;
+  if (c.prefijo_anulacion && tx.startsWith(c.prefijo_anulacion)) { anulada = true; txFinal = tx.slice(c.prefijo_anulacion.length); }
   const usdTxt = c.pago_usd ? p.get(c.pago_usd) : null;
   const usd = usdTxt != null && usdTxt !== "" && Number.isFinite(Number(usdTxt)) ? Number(usdTxt) : null;
   const monedas = monedasDe(Math.abs(Number(p.get(c.importe ?? "monedas") ?? "")), c.unidad, prov.reparto_pct ?? repartoPorDefecto);
   if (!anulada && monedas <= 0) throw new Error("importe");
   if (monedas > 200_000) throw new Error("importe_excesivo"); // 200 € de una vez: sospechoso, se revisa a mano.
   const titulo = c.titulo ? (p.get(c.titulo) ?? "").slice(0, 120) || null : null;
-  return { uid, tx, monedas, anulada, titulo, usd };
+  return { uid, tx: txFinal, monedas, anulada, titulo, usd };
 }

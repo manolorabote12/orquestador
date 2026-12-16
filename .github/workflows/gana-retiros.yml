@@ -1,4 +1,4 @@
-name: "Gana: retiros"
+name: "PlayPaga: cobros y ofertas propias"
 # App Gana (16 dic). Desde el móvil: app de GitHub -> Actions -> este workflow -> Run workflow.
 #  - estado:    retiros pendientes, a quién pagar, cuánto y de dónde salió lo que ganó (para ver si huele a trampa).
 #  - pagado:    ya pagaste el retiro N (PayPal, banco o tarjeta regalo).
@@ -9,10 +9,10 @@ on:
     inputs:
       accion:
         type: choice
-        options: [estado, pagado, rechazado, abrir, cerrar]
+        options: [estado, pagado, rechazado, abrir, cerrar, propias, aprobar_propia, rechazar_propia]
         default: estado
       retiro:
-        description: "pagado / rechazado: número del retiro"
+        description: "pagado / rechazado: número del retiro; aprobar_propia / rechazar_propia: número de la oferta propia"
         required: false
       nota:
         description: "nota para el usuario (opcional)"
@@ -40,6 +40,7 @@ jobs:
         run: |
           case "$ACCION" in
             pagado|rechazado) python3 nube/gana_retiros.py "$ACCION" "$RETIRO" $NOTA ;;
-            abrir|cerrar) python3 nube/gana_retiros.py "$ACCION" ;;
+            abrir|cerrar|propias) python3 nube/gana_retiros.py "$ACCION" ;;
+            aprobar_propia|rechazar_propia) python3 nube/gana_retiros.py "$ACCION" "$RETIRO" ;;
             *) python3 nube/gana_retiros.py estado ;;
           esac

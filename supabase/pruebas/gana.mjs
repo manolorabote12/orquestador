@@ -39,6 +39,12 @@ ok("hmac: válido, con título", a.monedas === 1200 && a.titulo === "Juego X");
 ok("hmac: la firma puede ir en medio", sinFirma(new URL(`${base}?a=1&sig=x&b=2`), "sig") === `${base}?a=1&b=2`);
 await falla("hmac: URL tocada (más monedas)", () => leerAviso(new URL(`${sinf.replace("1200", "9000")}&sig=${sig}`), hm, null), "firma");
 await falla("sin secreto configurado", () => leerAviso(new URL(`${base}?uid=${U}`), { ...tok, secreto: "" }, null), "sin_secreto");
+// Anulación con prefijo en la transacción (ayeT: «r-» + la original)
+const ay = { id: "ayet", esquema: "token", secreto: "s", reparto_pct: 60, params: { estado: "cb", anulada: ["1"], prefijo_anulacion: "r-", unidad: "usd", importe: "usd", pago_usd: "usd" } };
+a = await leerAviso(new URL(`${base}?clave=s&uid=${U}&tx=r-777&usd=0.5&cb=1`), ay, null);
+ok("prefijo r-: anula la transacción original", a.anulada && a.tx === "777", JSON.stringify(a));
+a = await leerAviso(new URL(`${base}?clave=s&uid=${U}&tx=777&usd=0.5&cb=0`), ay, null);
+ok("sin prefijo: alta normal (0,5 $ → 276)", !a.anulada && a.tx === "777" && a.monedas === 276, JSON.stringify(a));
 ok("euros con reparto 50 %", monedasDe(2, "eur", 50) === 1000);
 console.log(`== ${fallos} fallos ==`);
 process.exit(fallos ? 1 : 0);
