@@ -446,7 +446,7 @@ def main(argv: list[str]) -> int:
 					fallos.append(f"{mid}_{v}: {str(e)[:120]}")
 	elif que == "gana_poses":
 		from arte import post
-		base = RAIZ / "gana" / "public" / "arte" / "cofre_base.png"
+		base = RAIZ / "gana" / "arte_fuente" / "cofre_base.png"
 		cli.subir_imagen("cofre_base.png", base.read_bytes())
 		wf = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "editar_klein.json").read_text(encoding="utf-8"))
 		destino = RAIZ / "app" / "public" / "gana" / "poses"

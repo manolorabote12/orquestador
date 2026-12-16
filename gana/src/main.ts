@@ -1,10 +1,14 @@
-// Orquestador Gana: gana dinero jugando, con ofertas y encuestas. Pantallas: Inicio, Jugar, Ofertas, Retirar y Tú.
+// PlayPaga: gana dinero jugando, con ofertas y encuestas. Pantallas: Inicio, Jugar, Ofertas, Retirar y Tú.
+// Mascota: el cofre. Estilo cartoon colorido, lluvia de monedas, cofre diario, sonidos y vibración.
 
-import "@fontsource/atkinson-hyperlegible/latin-400";
-import "@fontsource/atkinson-hyperlegible/latin-700";
-import "@fontsource/big-shoulders-stencil-display/latin-800";
+import "@fontsource/fredoka/latin-500.css";
+import "@fontsource/fredoka/latin-600.css";
+import "@fontsource/fredoka/latin-700.css";
+import "@fontsource/nunito/latin-600.css";
+import "@fontsource/nunito/latin-800.css";
 import "./styles.css";
 import { crearApi, type Juego } from "./api";
+import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
 import { euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
   type Estado, type Metodo, type Movimiento } from "./logica";
 import { abrir, anunciosDisponibles, compartir, idDispositivo, verAnuncio } from "./nativo";
@@ -21,6 +25,7 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, 
   for (const c of hijos) if (c != null && c !== false) el.append(c);
   return el;
 }
+const img = (src: string, clase = "", tam?: number) => h("img", { src, alt: "", class: clase, width: tam, height: tam, draggable: "false" });
 
 const api = crearApi();
 const raiz = document.getElementById("app")!;
@@ -30,35 +35,45 @@ let estado: Estado | null = null;
 let yo: string | null = null;
 
 function aviso(texto: string, tipo: "ok" | "error" = "ok"): void {
+  if (tipo === "error") { sonar("error"); vibrar("error"); }
   const t = h("div", { class: `aviso ${tipo}`, role: "status" }, texto);
   document.body.append(t);
   setTimeout(() => t.classList.add("fuera"), 2600);
   setTimeout(() => t.remove(), 3100);
 }
 
-/** Moneda dibujada (para no depender de un emoji que cada móvil pinta distinto). */
-function moneda(tam = 20): SVGSVGElement {
-  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  s.setAttribute("viewBox", "0 0 24 24");
-  s.setAttribute("width", String(tam));
-  s.setAttribute("height", String(tam));
-  s.setAttribute("aria-hidden", "true");
-  s.classList.add("moneda");
-  s.innerHTML = '<circle cx="12" cy="12" r="10.5" fill="#f2b84b"/><circle cx="12" cy="12" r="7.6" fill="none" stroke="#a8731c" stroke-width="1.4"/>' +
-    '<path d="M12 7.2l1.5 3.1 3.4.5-2.5 2.4.6 3.4L12 15l-3 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#a8731c"/>';
-  return s;
-}
-
 function cifra(m: number, clase = ""): HTMLElement {
-  return h("span", { class: "cifra " + clase }, moneda(clase.includes("grande") ? 34 : 16), monedas(m));
+  return h("span", { class: "cifra " + clase }, img("arte/moneda.webp", "moneda"), h("span", { class: "num" }, monedas(m)));
 }
 
-async function recargar(): Promise<void> {
+/** Gana monedas con efecto: lluvia desde `origen` hasta el saldo y el número subiendo. */
+async function celebrar(origen: Element | null, antes: number): Promise<void> {
+  const pildora = document.querySelector(".pildora");
+  const ahora = estado?.disponible ?? antes;
+  const ganado = Math.max(0, ahora - antes);
+  if (ganado > 0) {
+    const n = pildora?.querySelector(".num");
+    const p = lluviaMonedas(ganado, origen, pildora);
+    if (n) contar(n, antes, ahora, monedas);
+    document.querySelectorAll(".saldo .num").forEach((el) => contar(el, antes, ahora, monedas));
+    await p;
+  }
+}
+
+async function recargar(sinPintar = false): Promise<void> {
   try {
     estado = await api.estado();
   } catch (e) {
     aviso(mensajeError(e), "error");
   }
+  if (!sinPintar) pintar();
+}
+
+/** Recarga sin repintar de golpe: así se ve la lluvia de monedas y luego se pinta. */
+async function ganar(origen: Element | null): Promise<void> {
+  const antes = estado?.disponible ?? 0;
+  await recargar(true);
+  await celebrar(origen, antes);
   pintar();
 }
 
@@ -69,7 +84,7 @@ function pantallaEntrar(): HTMLElement {
   const caja = h("div", { class: "entrar" });
   const paso1 = () => {
     const input = h("input", { type: "email", placeholder: "tu@correo.com", autocomplete: "email", "aria-label": "Correo" });
-    const boton = h("button", { class: "btn principal", type: "submit" }, "Enviarme el código");
+    const boton = h("button", { class: "btn amarillo grande", type: "submit" }, "Empezar a ganar");
     const form = h("form", { onsubmit: async (ev: Event) => {
       ev.preventDefault();
       email = input.value.trim();
@@ -78,22 +93,23 @@ function pantallaEntrar(): HTMLElement {
       try { await api.pedirCodigo(email); paso2(); } catch (e) { aviso(mensajeError(e), "error"); } finally { boton.disabled = false; }
     } }, input, boton);
     caja.replaceChildren(
-      h("img", { src: "chispa/ganando.webp", alt: "", class: "chispa-entrar", width: "180", height: "216" }),
-      h("h1", {}, "Gana dinero jugando"),
-      h("p", { class: "suave" }, "Juegos, ofertas y encuestas que pagan. Retira desde 5 € por PayPal, banco o tarjetas regalo."),
-      form,
+      h("div", { class: "logo-grande" }, h("span", { class: "play" }, "Play"), h("span", { class: "paga" }, "Paga")),
+      img("arte/cofre/hola.webp", "cofre-entrar"),
+      h("h1", {}, "Juega, cumple retos y cobra"),
+      h("p", { class: "suave" }, "Desde 5 € por PayPal, banco o tarjetas regalo. Sin trucos: 1.000 monedas son 1 €."),
+      h("div", { class: "tarjeta" }, form),
       h("p", { class: "mini suave" }, "Mayores de 18. Una cuenta por persona y móvil."));
-    input.focus();
   };
   const paso2 = () => {
     const input = h("input", { inputmode: "numeric", maxlength: "6", placeholder: "000000", class: "codigo", "aria-label": "Código" });
-    const boton = h("button", { class: "btn principal", type: "submit" }, "Entrar");
-    caja.replaceChildren(h("h1", {}, "Mira tu correo"), h("p", { class: "suave" }, `Te hemos enviado un código a ${email}.${api.demo ? " En la demo es 123456." : ""}`),
-      h("form", { onsubmit: async (ev: Event) => {
+    const boton = h("button", { class: "btn amarillo grande", type: "submit" }, "Entrar");
+    caja.replaceChildren(img("arte/cofre/sorprendido.webp", "cofre-entrar"), h("h1", {}, "Mira tu correo"),
+      h("p", { class: "suave" }, `Te hemos enviado un código a ${email}.${api.demo ? " En la demo es 123456." : ""}`),
+      h("div", { class: "tarjeta" }, h("form", { onsubmit: async (ev: Event) => {
         ev.preventDefault();
         boton.disabled = true;
         try { await api.entrar(email, input.value.trim()); await arrancar(); } catch (e) { aviso(e instanceof Error && e.message.includes("demo") ? e.message : "Código incorrecto o caducado.", "error"); } finally { boton.disabled = false; }
-      } }, input, boton),
+      } }, input, boton)),
       h("button", { class: "btn enlace", type: "button", onclick: paso1 }, "Usar otro correo"));
     input.focus();
   };
@@ -101,45 +117,76 @@ function pantallaEntrar(): HTMLElement {
   return caja;
 }
 
-// ------------------------------------------------------------------ inicio
+// ------------------------------------------------------------------ cofre diario
 
-function racha(e: Estado): HTMLElement {
-  const dias = h("div", { class: "racha-dias", "aria-hidden": "true" },
-    ...Array.from({ length: 7 }, (_, i) => h("i", { class: i < (e.diario_hecho ? e.racha : e.racha) ? "si" : i === e.racha && !e.diario_hecho ? "hoy" : "" })));
-  const boton = h("button", { class: "btn principal", disabled: e.diario_hecho, onclick: async () => {
+/** El cofre del día: el premio es fijo y se dice antes (nada de azar, como pide Google Play). */
+function abrirCofre(e: Estado): void {
+  const premio = e.diario_hoy;
+  const cofre = img("arte/cofre_diario_cerrado.webp", "cofre-dia");
+  const texto = h("p", { class: "premio-texto" }, `Dentro hay ${premio} monedas`);
+  const boton = h("button", { class: "btn amarillo grande" }, "¡Ábrelo!");
+  const modal = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Cofre diario" },
+    h("div", { class: "modal-caja" }, h("h2", {}, "Cofre del día"), h("div", { class: "rayos" }), cofre, texto, boton));
+  const cerrar = () => { modal.classList.add("fuera"); setTimeout(() => modal.remove(), 250); };
+  modal.addEventListener("click", (ev) => { if (ev.target === modal) cerrar(); });
+  boton.onclick = async () => {
     boton.disabled = true;
+    sonar("cofre");
+    vibrar("suave");
+    cofre.classList.add("temblar");
+    const antes = estado?.disponible ?? 0;
     try {
       const r = await api.diario();
-      aviso(`+${r.monedas} monedas. ¡${r.racha} ${r.racha === 1 ? "día" : "días"} seguidos!`);
-      await recargar();
-    } catch (err) { aviso(mensajeError(err), "error"); boton.disabled = false; }
-  } }, e.diario_hecho ? "Vuelve mañana" : `Recoger +${e.diario_hoy}`);
-  return h("section", { class: "tarjeta racha" },
-    h("div", { class: "fila" }, h("div", {}, h("h2", {}, "Racha diaria"),
-      h("p", { class: "suave mini" }, e.racha ? `${e.racha} ${e.racha === 1 ? "día seguido" : "días seguidos"}. Cada día seguido, más monedas.` : "Entra cada día: el premio sube con la racha.")), boton),
-    dias);
+      await new Promise((res) => setTimeout(res, 650));
+      cofre.classList.remove("temblar");
+      cofre.src = "arte/cofre_diario_abierto.webp";
+      cofre.classList.add("abierto");
+      texto.textContent = `+${r.monedas} monedas · ${r.racha} ${r.racha === 1 ? "día" : "días"} seguidos`;
+      fiesta();
+      await recargar(true);
+      boton.textContent = "¡Genial!";
+      boton.disabled = false;
+      boton.onclick = async () => { cerrar(); await celebrar(document.querySelector(".tarjeta.cofre"), antes); pintar(); };
+    } catch (err) {
+      cofre.classList.remove("temblar");
+      aviso(mensajeError(err), "error");
+      cerrar();
+    }
+  };
+  document.body.append(modal);
+  boton.focus();
 }
 
-function formasDeGanar(e: Estado): HTMLElement {
-  const quedan = Math.max(0, e.anuncios_dia - e.anuncios_hoy);
-  const fila = (icono: string, titulo: string, detalle: string, extra: string, ir: Pestana | (() => void)) =>
-    h("button", { class: "forma", type: "button", onclick: () => (typeof ir === "function" ? ir() : irA(ir)) },
-      h("img", { src: icono, alt: "", width: "52", height: "52" }),
-      h("span", { class: "forma-txt" }, h("strong", {}, titulo), h("span", { class: "suave mini" }, detalle)),
-      h("span", { class: "forma-extra" }, extra));
-  return h("section", { class: "formas" }, h("h2", {}, "Formas de ganar"),
-    fila("chispa/tuercas.webp", "Ofertas", "Instala y juega a apps, regístrate en servicios", "Hasta 20 €", "ofertas"),
-    fila("chispa/hola.webp", "Encuestas", "Da tu opinión en 5-15 minutos", "0,30-2 €", "ofertas"),
-    fila("chispa/jugando.webp", "Juega y mira anuncios", quedan ? `Quedan ${quedan} anuncios hoy` : "Vuelve mañana a por más", `+${e.anuncio_monedas} cada uno`, "jugar"),
-    fila("chispa/celebrando.webp", "Invita a amigos", "Te llevas el 10 % de lo que ganen el primer mes", `${e.invitados} ${e.invitados === 1 ? "amigo" : "amigos"}`, "tu"));
+// ------------------------------------------------------------------ inicio
+
+function tarjetaCofre(e: Estado): HTMLElement {
+  const dias = h("div", { class: "racha-dias", "aria-label": `${e.racha} días seguidos` },
+    ...Array.from({ length: 7 }, (_, i) => h("span", { class: i < e.racha ? "si" : i === e.racha && !e.diario_hecho ? "hoy" : "" },
+      i < e.racha ? img("arte/racha.webp", "", 22) : String(i + 1))));
+  return h("section", { class: "tarjeta cofre" + (e.diario_hecho ? " hecho" : "") },
+    img(e.diario_hecho ? "arte/cofre_diario_abierto.webp" : "arte/cofre_diario_cerrado.webp", "cofre-mini" + (e.diario_hecho ? "" : " latido")),
+    h("div", { class: "cofre-txt" },
+      h("h2", {}, e.diario_hecho ? "Vuelve mañana" : "Tu cofre de hoy"),
+      h("p", { class: "mini suave" }, e.diario_hecho ? `Mañana: hasta ${Math.min(e.diario_hoy + 10, 50)} monedas si no rompes la racha.` : `${e.diario_hoy} monedas. Cada día seguido, más.`),
+      dias),
+    !e.diario_hecho ? h("button", { class: "btn amarillo", onclick: () => abrirCofre(e) }, "Abrir") : null);
 }
+
+const FORMAS: { img: string; titulo: string; detalle: (e: Estado) => string; extra: (e: Estado) => string; ir: Pestana; color: string }[] = [
+  { img: "arte/ofertas.webp", titulo: "Ofertas", detalle: () => "Instala y juega a apps", extra: () => "hasta 20 €", ir: "ofertas", color: "rosa" },
+  { img: "arte/encuestas.webp", titulo: "Encuestas", detalle: () => "Tu opinión, 5-15 min", extra: () => "0,30-2 €", ir: "ofertas", color: "turquesa" },
+  { img: "arte/jugar.webp", titulo: "Juegos", detalle: (e) => `Quedan ${Math.max(0, e.anuncios_dia - e.anuncios_hoy)} anuncios hoy`, extra: (e) => `+${e.anuncio_monedas} cada uno`, ir: "jugar", color: "morado" },
+  { img: "arte/invitar.webp", titulo: "Invita", detalle: (e) => `${e.invitados} ${e.invitados === 1 ? "amigo" : "amigos"}`, extra: () => "+10 %", ir: "tu", color: "verde" },
+];
 
 function listaMovimientos(movs: Movimiento[], max: number, porEuro: number): HTMLElement {
-  if (!movs.length) return h("p", { class: "suave vacio" }, "Aún no hay movimientos. Empieza por la racha de hoy.");
+  if (!movs.length) return h("div", { class: "vacio" }, img("arte/cofre/triste.webp", "", 110), h("p", { class: "suave" }, "Aún no hay movimientos. ¡Abre tu cofre de hoy!"));
   return h("ul", { class: "movs" }, ...movs.slice(0, max).map((m) => h("li", { class: m.estado === "anulado" ? "anulado" : "" },
+    img(m.monedas < 0 ? "arte/retirar.webp" : m.tipo === "encuesta" ? "arte/encuestas.webp" : m.tipo === "anuncio" || m.tipo === "juego" ? "arte/jugar.webp"
+      : m.tipo === "diario" ? "arte/racha.webp" : m.tipo === "referido" ? "arte/invitar.webp" : "arte/ofertas.webp", "mov-icono", 36),
     h("span", { class: "mov-txt" }, h("span", {}, nombreMovimiento(m)),
       h("span", { class: "suave mini" }, m.estado === "retenido" && m.libera_en
-        ? `En camino: disponible el ${new Date(m.libera_en).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}`
+        ? `En camino · llega el ${new Date(m.libera_en).toLocaleDateString("es-ES", { day: "numeric", month: "short" })}`
         : new Date(m.created_at).toLocaleString("es-ES", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))),
     h("span", { class: "mov-cant " + (m.monedas < 0 ? "menos" : m.estado === "retenido" ? "camino" : "mas") },
       (m.monedas > 0 ? "+" : "") + monedas(m.monedas), h("small", {}, euros(Math.abs(m.monedas), porEuro))))));
@@ -150,43 +197,43 @@ function vistaInicio(e: Estado): HTMLElement {
   const falta = Math.max(0, e.retiro_minimo - e.disponible);
   return h("div", { class: "vista" },
     h("section", { class: "saldo" },
-      h("p", { class: "suave mini" }, "Tu saldo"),
+      img(falta ? "arte/cofre/hola.webp" : "arte/cofre/celebrando.webp", "saldo-cofre"),
+      h("p", { class: "saldo-etq" }, "Tu tesoro"),
       cifra(e.disponible, "grande"),
       h("p", { class: "euros" }, `= ${euros(e.disponible, e.monedas_por_euro)}`),
-      e.retenido ? h("p", { class: "suave mini" }, `+ ${monedas(e.retenido)} en camino (el anunciante las está confirmando)`) : null,
+      e.retenido ? h("p", { class: "mini en-camino" }, `+${monedas(e.retenido)} en camino`) : null,
       h("div", { class: "barra", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p * 100)) },
-        h("i", { style: `width:${Math.round(p * 100)}%` })),
-      h("p", { class: "mini" }, falta ? `Te faltan ${monedas(falta)} monedas para retirar ${euros(e.retiro_minimo, e.monedas_por_euro)}` : "¡Ya puedes retirar!"),
-      !falta ? h("button", { class: "btn principal", onclick: () => irA("retirar") }, "Retirar mi dinero") : null),
-    racha(e),
-    formasDeGanar(e),
-    h("section", {}, h("div", { class: "fila" }, h("h2", {}, "Actividad"), h("button", { class: "btn enlace", onclick: () => irA("tu") }, "Ver todo")),
+        h("i", { style: `width:${Math.max(4, Math.round(p * 100))}%` }), h("span", {}, falta ? `${Math.round(p * 100)} % para tus ${euros(e.retiro_minimo, e.monedas_por_euro)}` : "¡Listo para cobrar!")),
+      !falta ? h("button", { class: "btn verde grande", onclick: () => irA("retirar") }, "Cobrar mi dinero") : null),
+    tarjetaCofre(e),
+    h("section", {}, h("h2", { class: "titulo-sec" }, "Formas de ganar"),
+      h("div", { class: "formas" }, ...FORMAS.map((f) => h("button", { class: `forma ${f.color}`, type: "button", onclick: () => { sonar("toque"); irA(f.ir); } },
+        img(f.img, "forma-img"), h("strong", {}, f.titulo), h("span", { class: "mini" }, f.detalle(e)), h("span", { class: "forma-extra" }, f.extra(e)))))),
+    h("section", { class: "tarjeta" }, h("div", { class: "fila" }, h("h2", {}, "Lo último"), h("button", { class: "btn enlace", onclick: () => irA("tu") }, "Ver todo")),
       listaMovimientos(e.movimientos, 5, e.monedas_por_euro)));
 }
 
 // ------------------------------------------------------------------ jugar
 
 function portada(j: Juego): HTMLElement {
-  if (j.imagen) return h("img", { src: j.imagen, alt: "", loading: "lazy" });
-  // Sin imagen: un mosaico con la inicial y un color sacado del título.
+  if (j.imagen) return h("img", { src: j.imagen, alt: "", loading: "lazy", class: "portada" });
   let n = 0;
   for (const c of j.titulo) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-  return h("span", { class: "sin-portada", style: `--tono:${n % 360}` }, j.titulo.slice(0, 1));
+  return h("span", { class: "portada sin-portada", style: `--tono:${n % 360}` }, j.titulo.slice(0, 1));
 }
 
-async function mirarAnuncio(juego?: string): Promise<void> {
+async function mirarAnuncio(boton: HTMLElement, juego?: string): Promise<void> {
   const e = estado!;
-  if (e.anuncios_hoy >= e.anuncios_dia) { aviso("Ya has visto todos los anuncios de hoy. Mañana más.", "error"); return; }
+  if (e.anuncios_hoy >= e.anuncios_dia) { aviso("Ya has visto todos los anuncios de hoy. ¡Mañana más!", "error"); return; }
   try {
     if (anunciosDisponibles()) {
       const visto = await verAnuncio(yo!, juego);
       if (!visto) { aviso("Mira el anuncio entero para ganar las monedas.", "error"); return; }
-      aviso(`+${e.anuncio_monedas} monedas en unos segundos`);
-      setTimeout(() => void recargar(), 4000);
+      await new Promise((r) => setTimeout(r, 3000)); // Google avisa al servidor en unos segundos.
+      await ganar(boton);
     } else if (api.simular) {
       await api.simular("anuncio", e.anuncio_monedas, "Anuncio visto");
-      aviso(`+${e.anuncio_monedas} monedas (demo)`);
-      await recargar();
+      await ganar(boton);
     } else {
       aviso("Los anuncios solo funcionan en la app del móvil.", "error");
     }
@@ -198,53 +245,53 @@ function vistaJugar(e: Estado): HTMLElement {
   const rejilla = h("div", { class: "juegos" }, h("p", { class: "suave" }, "Cargando juegos…"));
   void api.juegos().then((js) => {
     rejilla.replaceChildren(...js.map((j) => h("article", { class: "juego" }, portada(j),
-      h("div", { class: "juego-txt" }, h("strong", {}, j.titulo), j.autor ? h("span", { class: "suave mini" }, `de ${j.autor}`) : null),
+      h("div", { class: "juego-txt" }, h("strong", {}, j.titulo), j.autor ? h("span", { class: "mini suave" }, `de ${j.autor}`) : null),
       h("div", { class: "juego-acc" },
-        j.web ? h("button", { class: "btn secundario", onclick: () => void abrir(j.web!) }, "Jugar") : null,
-        h("button", { class: "btn principal", disabled: !quedan, onclick: () => void mirarAnuncio(j.project_id) }, moneda(14), `+${e.anuncio_monedas}`)))));
+        j.web ? h("button", { class: "btn blanco", onclick: () => void abrir(j.web!) }, "Jugar") : null,
+        h("button", { class: "btn amarillo", disabled: !quedan, onclick: (ev: Event) => void mirarAnuncio(ev.currentTarget as HTMLElement, j.project_id) },
+          img("arte/moneda.webp", "moneda"), `+${e.anuncio_monedas}`)))));
   }).catch((err) => rejilla.replaceChildren(h("p", { class: "suave" }, mensajeError(err))));
   return h("div", { class: "vista" },
-    h("header", { class: "cab" }, h("h1", {}, "Juega y gana"),
-      h("p", { class: "suave" }, "Juegos hechos por la comunidad de Orquestador. Cada anuncio que ves entero te da monedas.")),
+    h("header", { class: "cab morado" }, img("arte/jugar.webp", "cab-img"), h("div", {}, h("h1", {}, "Juega y gana"),
+      h("p", {}, "Juegos de la comunidad. Cada anuncio que ves entero, monedas para ti."))),
     h("div", { class: "tarjeta fila contador" },
-      h("span", {}, h("strong", {}, `${e.anuncios_hoy} de ${e.anuncios_dia}`), " anuncios hoy"),
-      h("button", { class: "btn principal", disabled: !quedan, onclick: () => void mirarAnuncio() }, `Ver uno · +${e.anuncio_monedas}`)),
+      h("div", {}, h("strong", {}, `${e.anuncios_hoy}/${e.anuncios_dia}`), h("span", { class: "mini suave" }, " anuncios hoy"),
+        h("div", { class: "barra fina" }, h("i", { style: `width:${Math.round((e.anuncios_hoy / Math.max(1, e.anuncios_dia)) * 100)}%` }))),
+      h("button", { class: "btn amarillo", disabled: !quedan, onclick: (ev: Event) => void mirarAnuncio(ev.currentTarget as HTMLElement) }, img("arte/moneda.webp", "moneda"), `Ver uno · +${e.anuncio_monedas}`)),
     rejilla);
 }
 
 // ------------------------------------------------------------------ ofertas
 
 function vistaOfertas(e: Estado): HTMLElement {
-  const tarjeta = (p: Estado["proveedores"][number]) => h("button", { class: "prov", type: "button", onclick: async () => {
+  const tarjeta = (p: Estado["proveedores"][number], i: number) => h("button", { class: `prov ${["rosa", "turquesa", "morado", "verde"][i % 4]}`, type: "button", onclick: async (ev: Event) => {
+    const b = ev.currentTarget as HTMLElement;
+    sonar("toque");
     try {
       const url = await api.muro(p.id);
       if (url) { await abrir(url); return; }
       if (api.simular) {
         const m = p.tipo === "encuestas" ? 450 : 750;
         await api.simular(p.tipo === "encuestas" ? "encuesta" : "oferta", m, p.tipo === "encuestas" ? "Encuesta completada (demo)" : "Oferta completada (demo)");
-        aviso(`Demo: has completado una ${p.tipo === "encuestas" ? "encuesta" : "oferta"} (+${m})`);
-        await recargar();
+        await ganar(b);
         return;
       }
       aviso("Este proveedor no está disponible ahora.", "error");
     } catch (err) { aviso(mensajeError(err), "error"); }
-  } }, h("span", { class: "prov-icono" }, p.tipo === "encuestas" ? "?" : "+"),
-    h("span", { class: "forma-txt" }, h("strong", {}, p.nombre), h("span", { class: "suave mini" }, p.tipo === "encuestas" ? "Encuestas pagadas" : "Apps, juegos y registros")),
-    h("span", { class: "forma-extra" }, "Abrir"));
-  const ofertas = e.proveedores.filter((p) => p.tipo === "ofertas");
-  const encuestas = e.proveedores.filter((p) => p.tipo === "encuestas");
+  } }, img(p.tipo === "encuestas" ? "arte/encuestas.webp" : "arte/ofertas.webp", "prov-img"),
+    h("span", { class: "prov-txt" }, h("strong", {}, p.nombre), h("span", { class: "mini" }, p.tipo === "encuestas" ? "Encuestas pagadas" : "Apps, juegos y registros")),
+    h("span", { class: "flecha", "aria-hidden": "true" }, "›"));
   return h("div", { class: "vista" },
-    h("header", { class: "cab" }, h("h1", {}, "Ofertas y encuestas"),
-      h("p", { class: "suave" }, "Lo que más paga. Cada proveedor tiene sus propias ofertas: mira varios.")),
-    !e.proveedores.length ? h("p", { class: "tarjeta suave" }, "Las ofertas llegan muy pronto. Mientras, gana con la racha y los juegos.") : null,
-    ofertas.length ? h("section", {}, h("h2", {}, "Ofertas"), ...ofertas.map(tarjeta)) : null,
-    encuestas.length ? h("section", {}, h("h2", {}, "Encuestas"), ...encuestas.map(tarjeta)) : null,
+    h("header", { class: "cab rosa" }, img("arte/ofertas.webp", "cab-img"), h("div", {}, h("h1", {}, "Ofertas y encuestas"),
+      h("p", {}, "Lo que más paga. Mira varios: cada uno tiene ofertas distintas."))),
+    !e.proveedores.length ? h("div", { class: "tarjeta vacio" }, img("arte/cofre/sorprendido.webp", "", 110), h("p", {}, "¡Las ofertas llegan muy pronto! Mientras, abre tu cofre y juega.")) : null,
+    h("div", { class: "provs" }, ...e.proveedores.map(tarjeta)),
     h("section", { class: "tarjeta consejos" }, h("h2", {}, "Para que te las paguen"),
       h("ul", {},
-        h("li", {}, "Haz la oferta desde este móvil y sin VPN."),
+        h("li", {}, "Hazla desde este móvil y sin VPN."),
         h("li", {}, "Instala la app desde el enlace de la oferta, no buscándola en Play."),
         h("li", {}, "Las grandes quedan «en camino» unos días mientras el anunciante las confirma."),
-        h("li", {}, "Si no te llegan, escribe al proveedor desde su propia página: guarda el número de la oferta."))));
+        h("li", {}, "Si no te llega, escribe al proveedor desde su página con el número de la oferta."))));
 }
 
 // ------------------------------------------------------------------ retirar
@@ -259,49 +306,54 @@ function vistaRetirar(e: Estado): HTMLElement {
   const destino = h("input", { type: "email", placeholder: "Correo de tu PayPal", "aria-label": "Destino del pago" });
   const selMarca = h("select", { "aria-label": "Tarjeta regalo", hidden: true, onchange: (ev: Event) => { marca = (ev.target as HTMLSelectElement).value; } },
     ...MARCAS.map((m) => h("option", { value: m }, m)));
-  const boton = h("button", { class: "btn principal ancho", type: "button" });
-  const pintarBoton = () => { boton.textContent = `Retirar ${euros(cant, e.monedas_por_euro)}`; boton.disabled = !e.retiros_activos || !opciones.length; };
-  const metodos = h("div", { class: "segmentos", role: "radiogroup", "aria-label": "Cómo cobrar" },
-    ...([["paypal", "PayPal"], ["banco", "Banco"], ["tarjeta", "Tarjeta regalo"]] as [Metodo, string][]).map(([m, t]) =>
+  const boton = h("button", { class: "btn verde grande ancho", type: "button" });
+  const pintarBoton = () => { boton.textContent = `Cobrar ${euros(cant, e.monedas_por_euro)}`; boton.disabled = !e.retiros_activos || !opciones.length; };
+  const metodos = h("div", { class: "metodos", role: "radiogroup", "aria-label": "Cómo cobrar" },
+    ...([["paypal", "PayPal", "arte/retirar.webp"], ["banco", "Banco", "arte/billetes.webp"], ["tarjeta", "Tarjeta regalo", "arte/tarjeta.webp"]] as [Metodo, string, string][]).map(([m, t, i]) =>
       h("button", { type: "button", role: "radio", "aria-checked": String(m === metodo), onclick: (ev: Event) => {
+        sonar("toque");
         metodo = m;
         metodos.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b === ev.currentTarget)));
         destino.type = m === "banco" ? "text" : "email";
         destino.placeholder = m === "paypal" ? "Correo de tu PayPal" : m === "banco" ? "IBAN (ES00 0000 0000 …)" : "Correo donde recibir la tarjeta";
         selMarca.hidden = m !== "tarjeta";
-      } }, t)));
-  const importes = h("div", { class: "segmentos" }, ...[5, 10, 20, 50].map((x) => {
+      } }, img(i, "", 48), h("span", {}, t))));
+  const importes = h("div", { class: "importes" }, ...[5, 10, 20, 50].map((x) => {
     const m = x * e.monedas_por_euro;
     return h("button", { type: "button", role: "radio", "aria-checked": String(m === cant), disabled: !opciones.includes(m), onclick: (ev: Event) => {
+      sonar("toque");
       cant = m;
       importes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b === ev.currentTarget)));
       pintarBoton();
-    } }, `${x} €`);
+    } }, h("strong", {}, `${x} €`), h("span", { class: "mini" }, monedas(m)));
   }));
   boton.onclick = async () => {
     const err = validarDestino(metodo, destino.value);
     if (err) { aviso(err, "error"); destino.focus(); return; }
-    if (!confirm(`¿Retirar ${euros(cant, e.monedas_por_euro)} por ${metodo === "tarjeta" ? "tarjeta regalo de " + marca : metodo === "banco" ? "transferencia" : "PayPal"}?`)) return;
+    if (!confirm(`¿Cobrar ${euros(cant, e.monedas_por_euro)} por ${metodo === "tarjeta" ? "tarjeta regalo de " + marca : metodo === "banco" ? "transferencia" : "PayPal"}?`)) return;
     boton.disabled = true;
     try {
       await api.pedirRetiro(cant, metodo, destino.value.trim(), metodo === "tarjeta" ? marca : undefined);
+      fiesta();
       aviso("¡Pedido! Lo revisamos y te llega en 1-3 días laborables.");
       await recargar();
     } catch (er) { aviso(mensajeError(er), "error"); pintarBoton(); }
   };
   pintarBoton();
-  const estadoRetiro: Record<string, string> = { pendiente: "En revisión", aprobado: "Aprobado, enviando", pagado: "Pagado", rechazado: "Rechazado" };
+  const estadoRetiro: Record<string, string> = { pendiente: "En revisión", aprobado: "Enviando", pagado: "Pagado", rechazado: "Rechazado" };
+  const falta = Math.max(0, e.retiro_minimo - e.disponible);
   return h("div", { class: "vista" },
-    h("header", { class: "cab" }, h("h1", {}, "Retirar"),
-      h("p", { class: "suave" }, h("span", {}, "Disponible: "), cifra(e.disponible), ` = ${euros(e.disponible, e.monedas_por_euro)}`)),
-    !e.retiros_activos ? h("p", { class: "tarjeta aviso-fijo" }, "Los retiros se abren muy pronto. Todo lo que ganes ahora se queda guardado.") : null,
-    !opciones.length && e.retiros_activos ? h("p", { class: "tarjeta suave" }, `El mínimo es ${euros(e.retiro_minimo, e.monedas_por_euro)}. Te faltan ${monedas(e.retiro_minimo - e.disponible)} monedas.`) : null,
+    h("header", { class: "cab verde" }, img("arte/retirar.webp", "cab-img"), h("div", {}, h("h1", {}, "Cobrar"),
+      h("p", {}, "Tienes ", h("strong", {}, euros(e.disponible, e.monedas_por_euro)), ` (${monedas(e.disponible)} monedas)`))),
+    !e.retiros_activos ? h("div", { class: "tarjeta aviso-fijo" }, img("arte/cofre/brillo.webp", "", 72), h("p", {}, "Los cobros se abren muy pronto. Todo lo que ganes ahora se queda guardado en tu cofre.")) : null,
+    falta && e.retiros_activos ? h("div", { class: "tarjeta aviso-fijo" }, img("arte/cofre/triste.webp", "", 72), h("p", {}, `El mínimo es ${euros(e.retiro_minimo, e.monedas_por_euro)}. Te faltan ${monedas(falta)} monedas: ¡casi!`)) : null,
     h("section", { class: "tarjeta formulario" },
-      h("h2", {}, "Cómo quieres cobrar"), metodos, selMarca,
-      h("h2", {}, "Cuánto"), importes,
-      h("h2", {}, "A dónde"), destino, boton,
-      h("p", { class: "mini suave" }, "Revisamos cada retiro para evitar trampas. Si algo no cuadra, las monedas vuelven a tu saldo.")),
-    e.retiros.length ? h("section", {}, h("h2", {}, "Tus retiros"), h("ul", { class: "movs" }, ...e.retiros.map((r) => h("li", {},
+      h("h2", {}, "¿Cómo quieres cobrar?"), metodos, selMarca,
+      h("h2", {}, "¿Cuánto?"), importes,
+      h("h2", {}, "¿A dónde?"), destino, boton,
+      h("p", { class: "mini suave" }, "Revisamos cada cobro para evitar trampas. Si algo no cuadra, las monedas vuelven a tu cofre.")),
+    e.retiros.length ? h("section", { class: "tarjeta" }, h("h2", {}, "Tus cobros"), h("ul", { class: "movs" }, ...e.retiros.map((r) => h("li", {},
+      img(r.metodo === "tarjeta" ? "arte/tarjeta.webp" : r.metodo === "banco" ? "arte/billetes.webp" : "arte/retirar.webp", "mov-icono", 36),
       h("span", { class: "mov-txt" }, h("span", {}, `${euros(r.monedas, e.monedas_por_euro)} · ${r.metodo === "tarjeta" ? r.marca ?? "Tarjeta" : r.metodo === "banco" ? "Banco" : "PayPal"}`),
         h("span", { class: "suave mini" }, new Date(r.created_at).toLocaleDateString("es-ES") + (r.nota ? ` · ${r.nota}` : ""))),
       h("span", { class: "etiqueta " + r.estado }, estadoRetiro[r.estado] ?? r.estado))))) : null);
@@ -311,39 +363,46 @@ function vistaRetirar(e: Estado): HTMLElement {
 
 function vistaTu(e: Estado): HTMLElement {
   const codigo = h("input", { placeholder: "Código de un amigo", "aria-label": "Código de invitación", autocapitalize: "characters" });
+  const interruptor = h("button", { class: "interruptor", role: "switch", "aria-checked": String(sonidoActivo()), onclick: () => {
+    const si = !sonidoActivo();
+    ponerSonido(si);
+    interruptor.setAttribute("aria-checked", String(si));
+    if (si) sonar("moneda");
+  } }, h("i", {}));
   return h("div", { class: "vista" },
-    h("section", { class: "tarjeta invitar" },
-      h("img", { src: "chispa/celebrando.webp", alt: "", width: "96", height: "115" }),
-      h("div", {}, h("h2", {}, "Invita y gana el 10 %"),
-        h("p", { class: "suave mini" }, "De todo lo que tus amigos ganen en ofertas y encuestas durante su primer mes. A ellos no se les quita nada."),
-        h("p", { class: "codigo-grande" }, e.codigo),
-        h("button", { class: "btn principal", onclick: async () => {
-          const r = await compartir(`Gano dinero extra jugando con Orquestador Gana. Usa mi código ${e.codigo} al entrar:`, "https://orquestador.app/gana");
-          if (r === "copiado") aviso("Copiado: pégalo donde quieras");
-        } }, "Compartir mi código"))),
+    h("section", { class: "invitar" },
+      img("arte/cofre/celebrando.webp", "invitar-cofre"),
+      h("h2", {}, "Invita y gana el 10 %"),
+      h("p", { class: "mini" }, "De lo que tus amigos ganen en ofertas y encuestas su primer mes. A ellos no se les quita nada."),
+      h("p", { class: "codigo-grande" }, e.codigo),
+      h("button", { class: "btn amarillo grande", onclick: async () => {
+        const r = await compartir(`Gano dinero extra jugando con PlayPaga. Usa mi código ${e.codigo} al entrar:`, "https://playpaga.app");
+        if (r === "copiado") aviso("Copiado: pégalo donde quieras");
+      } }, "Compartir mi código")),
     !e.invitado ? h("form", { class: "tarjeta fila", onsubmit: async (ev: Event) => {
       ev.preventDefault();
       try { await api.usarCodigo(codigo.value); aviso("¡Código guardado!"); await recargar(); } catch (er) { aviso(mensajeError(er), "error"); }
-    } }, codigo, h("button", { class: "btn secundario", type: "submit" }, "Usar")) : null,
-    h("section", {}, h("h2", {}, "Todo tu historial"), listaMovimientos(e.movimientos, 30, e.monedas_por_euro)),
+    } }, codigo, h("button", { class: "btn morado", type: "submit" }, "Usar")) : null,
+    h("section", { class: "tarjeta fila" }, h("span", {}, h("strong", {}, "Sonidos"), h("br", {}), h("span", { class: "mini suave" }, "Monedas, cofre y fanfarria")), interruptor),
+    h("section", { class: "tarjeta" }, h("h2", {}, "Todo tu historial"), listaMovimientos(e.movimientos, 30, e.monedas_por_euro)),
     h("section", { class: "tarjeta reglas" }, h("h2", {}, "Reglas"),
       h("ul", {},
-        h("li", {}, h("strong", {}, `${monedas(e.monedas_por_euro)} monedas = 1 €`), ", siempre. No hay sorteos ni premios al azar."),
-        h("li", {}, `Retiro mínimo: ${euros(e.retiro_minimo, e.monedas_por_euro)}. Por PayPal, transferencia o tarjeta regalo.`),
-        h("li", {}, "Las ofertas las pagan los anunciantes: si una oferta se anula, se descuenta."),
+        h("li", {}, h("strong", {}, `${monedas(e.monedas_por_euro)} monedas = 1 €`), ", siempre. El premio del cofre se ve antes de abrirlo: no hay sorteos ni azar."),
+        h("li", {}, `Cobro mínimo: ${euros(e.retiro_minimo, e.monedas_por_euro)}. Por PayPal, transferencia o tarjeta regalo.`),
+        h("li", {}, "Las ofertas las pagan los anunciantes: si una se anula, se descuenta."),
         h("li", {}, "Una cuenta por persona y móvil. Las trampas (VPN, varias cuentas) bloquean la cuenta."),
-        h("li", {}, "Solo mayores de 18 años."))),
+        h("li", {}, "Solo mayores de 18 años. PlayPaga no es un casino: aquí no se apuesta nada."))),
     h("button", { class: "btn enlace", onclick: async () => { await api.salir(); yo = null; estado = null; pintar(); } }, "Cerrar sesión"));
 }
 
 // ------------------------------------------------------------------ marco
 
 const PESTANAS: [Pestana, string, string][] = [
-  ["inicio", "Inicio", "M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"],
-  ["jugar", "Jugar", "M7 8h10a4 4 0 014 4v1a3 3 0 01-5.4 1.8L14.5 13h-5l-1.1 1.8A3 3 0 013 13v-1a4 4 0 014-4zM8 10v3M6.5 11.5h3M16 11h.01M18 12.5h.01"],
-  ["ofertas", "Ofertas", "M4 7h16v4H4zM6 11v9h12v-9M12 7v13M12 7c-2-3-6-3-6 0M12 7c2-3 6-3 6 0"],
-  ["retirar", "Retirar", "M3 7h18v12H3zM3 11h18M7 15h4"],
-  ["tu", "Tú", "M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0"],
+  ["inicio", "Inicio", "arte/cofre/hola.webp"],
+  ["jugar", "Jugar", "arte/jugar.webp"],
+  ["ofertas", "Ofertas", "arte/ofertas.webp"],
+  ["retirar", "Cobrar", "arte/retirar.webp"],
+  ["tu", "Tú", "arte/invitar.webp"],
 ];
 
 function irA(p: Pestana): void {
@@ -353,28 +412,37 @@ function irA(p: Pestana): void {
 }
 
 function pintar(): void {
+  document.body.dataset.pestana = yo ? pestana : "entrar";
   if (!yo) { raiz.replaceChildren(pantallaEntrar()); return; }
-  if (!estado) { raiz.replaceChildren(h("p", { class: "cargando suave" }, "Cargando…")); return; }
+  if (!estado) { raiz.replaceChildren(h("div", { class: "cargando" }, img("arte/cofre/brillo.webp", "latido", 140), h("p", {}, "Abriendo tu cofre…"))); return; }
   const e = estado;
   const vista = pestana === "jugar" ? vistaJugar(e) : pestana === "ofertas" ? vistaOfertas(e) : pestana === "retirar" ? vistaRetirar(e) : pestana === "tu" ? vistaTu(e) : vistaInicio(e);
-  const barra = h("nav", { class: "pestanas", "aria-label": "Secciones" }, ...PESTANAS.map(([id, nombre, d]) => {
-    const b = h("button", { type: "button", "aria-current": id === pestana ? "page" : null, onclick: () => irA(id) });
-    b.innerHTML = `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    b.append(h("span", {}, nombre));
-    return b;
-  }));
+  const barra = h("nav", { class: "pestanas", "aria-label": "Secciones" }, ...PESTANAS.map(([id, nombre, icono]) =>
+    h("button", { type: "button", "aria-current": id === pestana ? "page" : null, onclick: () => { sonar("toque"); irA(id); } }, img(icono, "", 30), h("span", {}, nombre))));
   const cabecera = h("header", { class: "arriba" },
-    h("span", { class: "marca" }, h("img", { src: "marca-chispa.webp", alt: "", width: "28", height: "28" }), h("b", {}, "Gana")),
+    h("span", { class: "marca" }, h("span", { class: "play" }, "Play"), h("span", { class: "paga" }, "Paga")),
     h("button", { class: "pildora", type: "button", onclick: () => irA("retirar"), "aria-label": `Saldo: ${monedas(e.disponible)} monedas` }, cifra(e.disponible)));
-  raiz.replaceChildren(cabecera, h("main", {}, e.bloqueado ? h("p", { class: "tarjeta aviso-fijo" }, "Tu cuenta está en revisión. No puedes ganar ni retirar hasta que la revisemos.") : null, vista), barra);
+  raiz.replaceChildren(cabecera, h("main", {}, e.bloqueado ? h("p", { class: "tarjeta aviso-fijo" }, "Tu cuenta está en revisión. No puedes ganar ni cobrar hasta que la revisemos.") : null, vista), barra);
+}
+
+/** Fondo vivo: el cielo generado con monedas y gemas flotando (CSS; se para con «reducir movimiento»). */
+function fondoVivo(): void {
+  const f = h("div", { class: "fondo-vivo", "aria-hidden": "true" });
+  for (let i = 0; i < 9; i++) {
+    const p = i % 3 === 0 ? h("i", { class: "flota destello" }) : img("arte/moneda.webp", "flota");
+    p.style.cssText = `left:${(i * 37 + 7) % 92}%;--dur:${9 + (i % 4) * 3}s;--ret:-${i * 1.7}s;--tam:${18 + (i % 3) * 10}px`;
+    f.append(p);
+  }
+  document.body.prepend(f);
 }
 
 async function arrancar(): Promise<void> {
   yo = await api.usuario();
   if (yo) {
+    pintar();
     try {
       const d = await api.dispositivo(await huella(await idDispositivo()));
-      if (!d.ok) aviso("Este móvil ya tiene otra cuenta de Gana: solo se paga a la primera.", "error");
+      if (!d.ok) aviso("Este móvil ya tiene otra cuenta de PlayPaga: solo se paga a la primera.", "error");
     } catch { /* no bloquea la entrada */ }
     await recargar();
     return;
@@ -382,5 +450,6 @@ async function arrancar(): Promise<void> {
   pintar();
 }
 
+fondoVivo();
 if (api.demo) document.body.append(h("div", { class: "demo" }, "Demo: nada es real"));
 void arrancar();

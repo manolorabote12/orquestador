@@ -34,7 +34,7 @@ jobs:
           sparse-checkout: |
             fabrica
             app/public/mascota
-            gana/public/arte
+            gana/arte_fuente
             .github/scripts
       - run: pip install pillow numpy && sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq ffmpeg >/dev/null
       - name: Generar

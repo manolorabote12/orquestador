@@ -39,7 +39,7 @@ export async function verAnuncio(usuario: string, juego?: string): Promise<boole
 
 /** Abre una página (muro de ofertas, juego) dentro de la app. */
 export async function abrir(url: string): Promise<void> {
-  if (esNativo()) await Browser.open({ url, presentationStyle: "fullscreen", toolbarColor: "#17130f" });
+  if (esNativo()) await Browser.open({ url, presentationStyle: "fullscreen", toolbarColor: "#7b5cff" });
   else window.open(url, "_blank", "noopener");
 }
 

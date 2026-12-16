@@ -1,6 +1,6 @@
 {
-  "appId": "app.orquestador.gana",
-  "appName": "Orquestador Gana",
+  "appId": "app.playpaga",
+  "appName": "PlayPaga",
   "webDir": "dist",
-  "android": { "backgroundColor": "#17130f" }
+  "android": { "backgroundColor": "#8fe3ea" }
 }
