@@ -291,6 +291,46 @@ GANA_MASCOTAS = {
 GANA_ESTILO = (", 3D cartoon mobile game mascot, Pixar and Supercell style, vibrant saturated colors, soft studio lighting, "
 	"full body, front view, centered, on a plain soft pastel yellow background, clean simple shapes, no text, no logo, no watermark")
 
+## PlayPaga (16 dic): el cofre en poses (a partir de su imagen base) y el arte de la app.
+GANA_POSES = {
+	"hola": "the same treasure chest character waving hello with a tiny cartoon hand, happy smile, coins inside",
+	"celebrando": "the same treasure chest character jumping with joy, lid wide open, a fountain of gold coins and colorful gems bursting out, huge smile",
+	"dormido": "the same treasure chest character sleeping, lid closed, eyes closed, small 'z' bubbles above, peaceful",
+	"sorprendido": "the same treasure chest character amazed, eyes wide open, mouth open in an O, sparkles around",
+	"pensando": "the same treasure chest character thinking, looking up, one tiny hand on its side, a glowing gold light bulb above",
+	"triste": "the same treasure chest character a bit sad, lid half closed, almost empty inside, small tear, cute",
+	"brillo": "the same treasure chest character with the lid wide open and a bright golden magical light beaming up from inside, stars",
+	"jugando": "the same treasure chest character holding a colorful game controller with tiny hands, playing, excited face",
+}
+GANA_POSE_FIN = (", keep exactly the same character design, wood and gold colors, eyes and proportions, 3D cartoon render, "
+	"plain solid flat magenta background (#FF00FF), no shadow, no text")
+GANA_CARTOON = (", 3D cartoon mobile game icon, Supercell style, vibrant saturated colors, glossy, soft studio light, centered, "
+	"plain solid flat magenta background (#FF00FF), no shadow, no text, no logo")
+## id: (prompt, ancho, alto, recortar, tamaño final)
+GANA_ARTE = {
+	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
+		"small floating gold coins and colorful gems scattered far in the distance, gentle hills at the bottom, lots of empty space in the "
+		"middle, bright and happy, 3D cartoon style, no characters, no text", 768, 1344, False, (720, 1260)),
+	"fondo_noche": ("a cozy cartoon night sky for a mobile game menu, deep purple to indigo gradient, twinkling stars, soft glowing "
+		"clouds, a few floating gold coins and gems shining, lots of empty space in the middle, 3D cartoon style, no characters, no text",
+		768, 1344, False, (720, 1260)),
+	"ofertas": ("a gift box with a red ribbon overflowing with gold coins" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	"encuestas": ("a clipboard with a checklist and a pencil, a gold star badge" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	"jugar": ("a colorful game controller surrounded by small gold coins" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	"invitar": ("two cartoon hands doing a high five with sparkles and small hearts" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	"retirar": ("a green wallet with banknotes and gold coins coming out" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	"racha": ("a cartoon fire flame with a happy face, orange and yellow" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	"moneda": ("a single shiny gold coin seen from the front, engraved star in the middle, thick rim, glossy highlights" + GANA_CARTOON,
+		1024, 1024, True, (128, 128)),
+	"gema": ("a single sparkling pink and purple gem, faceted, glossy" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"cofre_diario_cerrado": ("a closed golden treasure chest with purple velvet and a big lock, glowing edges, magical sparkles"
+		+ GANA_CARTOON, 1024, 1024, True, (512, 512)),
+	"cofre_diario_abierto": ("an open golden treasure chest with purple velvet, gold coins inside and a bright beam of golden light "
+		"coming out, sparkles" + GANA_CARTOON, 1024, 1024, True, (512, 512)),
+	"billetes": ("a small stack of green banknotes with a gold coin on top" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	"tarjeta": ("a colorful gift card with a bow and sparkles" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+}
+
 
 def generar(cli, prompt: str, w: int, h: int, semilla: int) -> Image.Image:
 	datos = cli.generar(flujo(), {"PROMPT": prompt, "SEED": semilla, "ANCHO": w, "ALTO": h})[0]
@@ -404,6 +444,51 @@ def main(argv: list[str]) -> int:
 					hechos.append(f"{mid}_{v}")
 				except Exception as e:  # noqa: BLE001
 					fallos.append(f"{mid}_{v}: {str(e)[:120]}")
+	elif que == "gana_poses":
+		from arte import post
+		base = RAIZ / "gana" / "public" / "arte" / "cofre_base.png"
+		cli.subir_imagen("cofre_base.png", base.read_bytes())
+		wf = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "editar_klein.json").read_text(encoding="utf-8"))
+		destino = RAIZ / "app" / "public" / "gana" / "poses"
+		ids = argv[1].split(",") if len(argv) > 1 and argv[1] else list(GANA_POSES)
+		for k, pid in enumerate(ids):
+			if getattr(cli, "usd", 0.0) >= tope():
+				break
+			try:
+				datos = cli.generar(wf, {"PROMPT": GANA_POSES[pid] + GANA_POSE_FIN, "SEED": 6600 + k * 17, "REF1": "cofre_base.png"})[0]
+				img = post.quitar_fondo_seguro(Image.open(io.BytesIO(datos)).convert("RGBA"), (255, 0, 255))
+				caja = img.getbbox()
+				if caja:
+					img = img.crop(caja)
+				img.thumbnail((512, 512), Image.LANCZOS)
+				destino.mkdir(parents=True, exist_ok=True)
+				img.save(destino / f"{pid}.webp", "WEBP", quality=88, method=6)
+				hechos.append(pid)
+			except Exception as e:  # noqa: BLE001
+				fallos.append(f"{pid}: {str(e)[:120]}")
+	elif que == "gana_arte":
+		from arte import post
+		destino = RAIZ / "app" / "public" / "gana" / "arte"
+		ids = argv[1].split(",") if len(argv) > 1 and argv[1] else list(GANA_ARTE)
+		for k, aid in enumerate(ids):
+			if getattr(cli, "usd", 0.0) >= tope():
+				break
+			prompt, w, hh, recortar, tam = GANA_ARTE[aid]
+			try:
+				img = generar(cli, prompt, w, hh, 7300 + k * 23)
+				destino.mkdir(parents=True, exist_ok=True)
+				if recortar:
+					im = post.quitar_fondo_seguro(img.convert("RGBA"), (255, 0, 255))
+					caja = im.getbbox()
+					if caja:
+						im = im.crop(caja)
+					im.thumbnail(tam, Image.LANCZOS)
+					im.save(destino / f"{aid}.webp", "WEBP", quality=88, method=6)
+				else:
+					img.resize(tam, Image.LANCZOS).save(destino / f"{aid}.webp", "WEBP", quality=82, method=6)
+				hechos.append(aid)
+			except Exception as e:  # noqa: BLE001
+				fallos.append(f"{aid}: {str(e)[:120]}")
 	elif que == "objetos":
 		from arte import post
 		destino = RAIZ / "app" / "public" / "objetos"
