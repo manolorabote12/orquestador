@@ -1,0 +1,29 @@
+{
+  "name": "orquestador-gana",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo --outDir dist-demo",
+    "test": "esbuild src/logica.ts --bundle --format=esm --outfile=pruebas/.logica.mjs --log-level=error && node pruebas/logica.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/admob": "^8.2.1",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/device": "^8.0.1",
+    "@capacitor/share": "^8.0.3",
+    "@fontsource/atkinson-hyperlegible": "^5.3.0",
+    "@fontsource/big-shoulders-stencil-display": "^5.3.0",
+    "@supabase/supabase-js": "^2.117.3"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/cli": "^8.5.3",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.4"
+  }
+}

@@ -1,0 +1,65 @@
+// Anuncios con premio (AdMob con verificación en el servidor), abrir muros de ofertas y compartir.
+// Nada se suma en el móvil: las monedas del anuncio las da gana-anuncio cuando Google le avisa.
+
+import { Capacitor } from "@capacitor/core";
+import { AdMob, AdmobConsentStatus } from "@capacitor-community/admob";
+import { Browser } from "@capacitor/browser";
+import { Device } from "@capacitor/device";
+import { Share } from "@capacitor/share";
+
+const BLOQUE = (import.meta.env.VITE_ADMOB_GANA as string | undefined) ?? "";
+
+export const esNativo = (): boolean => Capacitor.isNativePlatform();
+export const anunciosDisponibles = (): boolean => esNativo() && !!BLOQUE;
+
+let listos: Promise<boolean> | null = null;
+
+function iniciar(): Promise<boolean> {
+  if (!anunciosDisponibles()) return Promise.resolve(false);
+  listos ??= (async () => {
+    try {
+      const info = await AdMob.requestConsentInfo();
+      if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) await AdMob.showConsentForm();
+      await AdMob.initialize({ tagForChildDirectedTreatment: false });
+      return true;
+    } catch {
+      return false;
+    }
+  })();
+  return listos;
+}
+
+/** Muestra un anuncio con premio. true si se vio entero (el servidor suma las monedas cuando Google avisa). */
+export async function verAnuncio(usuario: string, juego?: string): Promise<boolean> {
+  if (!(await iniciar())) throw new Error("Los anuncios no están disponibles ahora.");
+  await AdMob.prepareRewardVideoAd({ adId: BLOQUE, ssv: { userId: usuario, customData: juego ?? "" } });
+  const r = await AdMob.showRewardVideoAd();
+  return !!r && Number(r.amount) > 0;
+}
+
+/** Abre una página (muro de ofertas, juego) dentro de la app. */
+export async function abrir(url: string): Promise<void> {
+  if (esNativo()) await Browser.open({ url, presentationStyle: "fullscreen", toolbarColor: "#17130f" });
+  else window.open(url, "_blank", "noopener");
+}
+
+/** Id del dispositivo para «una cuenta por móvil» (en la web, uno aleatorio guardado). */
+export async function idDispositivo(): Promise<string> {
+  if (esNativo()) {
+    try { return (await Device.getId()).identifier; } catch { /* sigue */ }
+  }
+  try {
+    let v = localStorage.getItem("gana-dispositivo");
+    if (!v) { v = crypto.randomUUID(); localStorage.setItem("gana-dispositivo", v); }
+    return v;
+  } catch {
+    return "sin-almacen-" + navigator.userAgent;
+  }
+}
+
+export async function compartir(texto: string, url: string): Promise<"compartido" | "copiado"> {
+  if (esNativo()) { await Share.share({ text: texto, url }); return "compartido"; }
+  if (navigator.share) { try { await navigator.share({ text: texto, url }); return "compartido"; } catch { /* sigue */ } }
+  await navigator.clipboard?.writeText(`${texto} ${url}`);
+  return "copiado";
+}

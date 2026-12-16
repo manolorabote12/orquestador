@@ -1,0 +1,6 @@
+{
+  "appId": "app.orquestador.gana",
+  "appName": "Orquestador Gana",
+  "webDir": "dist",
+  "android": { "backgroundColor": "#17130f" }
+}
