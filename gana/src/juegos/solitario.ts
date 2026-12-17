@@ -147,7 +147,7 @@ export const juegoSolitario: DefJuego = {
             if (r) {
               const subio = r.fundaciones.flat().length > e.fundaciones.flat().length;
               e = r; ctx.sonar(subio ? "moneda" : "toque"); if (subio) ctx.vibrar();
-              if (ganada(e)) { fin = true; e.puntos += Math.max(0, 600 - Math.floor(tiempo)); record = ctx.guardarMejor(e.puntos); ctx.sonar("fanfarria"); ctx.vibrar("exito"); }
+              if (ganada(e)) { fin = true; e.puntos += Math.max(0, 600 - Math.floor(tiempo)); record = ctx.guardarMejor(e.puntos); ctx.sonar("victoria"); ctx.vibrar("exito"); }
             } else { sacudir = { o: JSON.stringify(z.o), t: 0.3 }; ctx.vibrar("error"); }
             return;
           }
@@ -160,7 +160,7 @@ export const juegoSolitario: DefJuego = {
           // Terminar solo cuando ya está todo a la vista.
           if (!fin && todoAbierto(e)) {
             auto -= dt;
-            if (auto <= 0) { const r = pasoFinal(e); if (r) { e = r; ctx.sonar("moneda"); auto = 0.08; if (ganada(e)) { fin = true; e.puntos += Math.max(0, 600 - Math.floor(tiempo)); record = ctx.guardarMejor(e.puntos); ctx.sonar("fanfarria"); } } }
+            if (auto <= 0) { const r = pasoFinal(e); if (r) { e = r; ctx.sonar("moneda"); auto = 0.08; if (ganada(e)) { fin = true; e.puntos += Math.max(0, 600 - Math.floor(tiempo)); record = ctx.guardarMejor(e.puntos); ctx.sonar("victoria"); } } }
           }
           const m = 6, w = Math.min((ancho - m * 8) / 7, 76), h = w * 1.42, x0 = (ancho - (w * 7 + m * 6)) / 2, y0 = 92;
           zonas = [];

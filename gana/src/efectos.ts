@@ -33,7 +33,7 @@ function tono(frec: number, inicio: number, dur: number, vol = 0.18, tipo: Oscil
 // Efectos grabados (RunPod, estilo dibujos de los años 30) en /sonido/s_<nombre>.mp3. Si uno no está o aún no ha
 // cargado, suena la versión sintetizada de siempre.
 export type Sonido = "moneda" | "fanfarria" | "toque" | "cofre" | "error" | "golpe" | "explosion" | "combo" | "subir" | "motor" | "derrape"
-  | "bocina" | "nitro" | "choque" | "tajo" | "rayo" | "monstruo" | "cartas" | "cristal";
+  | "bocina" | "nitro" | "choque" | "tajo" | "rayo" | "monstruo" | "cartas" | "cristal" | "victoria" | "derrota";
 const GRABADO: Partial<Record<Sonido, string>> = { fanfarria: "combo" };
 const muestras = new Map<string, AudioBuffer | null>();
 function cargar(nombre: string): void {
@@ -60,18 +60,18 @@ function audio(): boolean {
 }
 export function sonar(s: Sonido): void {
   if (!audio() || !ctx) return;
-  const nombre = `s_${GRABADO[s] ?? s}`;
+  const nombre = s === "victoria" || s === "derrota" ? `m_${s}` : `s_${GRABADO[s] ?? s}`;
   cargar(nombre);
   const buf = muestras.get(nombre);
   const ahora = performance.now();
   if (ahora - (ultimo.get(s) ?? 0) < 45) return; // que no se amontonen veinte monedas en el mismo instante
   ultimo.set(s, ahora);
-  if (buf) { reproducir(buf, s === "toque" ? 0.5 : 0.8, 0.94 + Math.random() * 0.12); return; }
+  if (buf) { reproducir(buf, s === "toque" ? 0.5 : 0.8, s === "victoria" || s === "derrota" ? 1 : 0.94 + Math.random() * 0.12); return; }
   if (s === "moneda") { tono(1319, 0, 0.12, 0.14, "square"); tono(1976, 0.07, 0.35, 0.12, "square"); }
   else if (s === "toque" || s === "cartas") tono(660, 0, 0.06, 0.08, "triangle");
   else if (s === "error" || s === "choque" || s === "golpe") { tono(330, 0, 0.12, 0.12, "triangle"); tono(247, 0.1, 0.2, 0.12, "triangle"); }
   else if (s === "cofre" || s === "nitro" || s === "subir") { tono(196, 0, 0.18, 0.2, "triangle"); tono(392, 0.12, 0.25, 0.16, "triangle"); tono(784, 0.25, 0.4, 0.12); }
-  else if (s === "fanfarria" || s === "combo") [523, 659, 784, 1047].forEach((f, i) => tono(f, i * 0.11, i === 3 ? 0.6 : 0.16, 0.15, "square"));
+  else if (s === "fanfarria" || s === "combo" || s === "victoria") [523, 659, 784, 1047].forEach((f, i) => tono(f, i * 0.11, i === 3 ? 0.6 : 0.16, 0.15, "square"));
   else tono(220, 0, 0.15, 0.1, "sawtooth");
 }
 /** Carga por adelantado los efectos que va a usar un juego. */
