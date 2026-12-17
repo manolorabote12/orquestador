@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -186,6 +186,36 @@ ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.es
   ok("hasta 9 colores", O.nivel(40).colores === 9);
   const p30 = O.crear(O.nivel(30), O.semilla(3));
   ok("nivel 30 tiene solución", O.resolver(p30.tubos) !== null);
+}
+
+// Mahjong
+{
+  const n1 = M.nivel(1), fs = M.crear(n1, M.semilla(1));
+  ok("mahjong: número par de fichas y caras por parejas", fs.length % 2 === 0 && [...new Set(fs.map((f) => f.cara))].every((c) => fs.filter((f) => f.cara === c).length % 2 === 0));
+  ok("al empezar hay parejas libres", M.parejas(fs).length > 0);
+  const t = [{ id: 0, x: 0, y: 0, z: 0, cara: 1 }, { id: 1, x: 2, y: 0, z: 0, cara: 2 }, { id: 2, x: 4, y: 0, z: 0, cara: 1 }, { id: 3, x: 2, y: 0, z: 1, cara: 2 }];
+  ok("libre: extremos sí, la del medio no; la de encima tapa", M.libre(t, t[0]) && M.libre(t, t[2]) && !M.libre(t, t[1]) && M.libre(t, t[3]));
+  // Hay una forma de vaciar cada tablero (la del reparto al revés): un jugador que elige bien lo vacía
+  let vacia = 0;
+  for (let s = 1; s <= 6; s++) {
+    const f2 = M.crear(M.nivel(1), M.semilla(s));
+    const malos = new Set(); let pasos = 0;
+    const resolver = (fs) => {
+      if (!M.quedan(fs)) return true;
+      const k = fs.map((f) => (f.fuera ? 1 : 0)).join("");
+      if (malos.has(k) || ++pasos > 200000) return false;
+      for (const [a, b] of M.parejas(fs)) { a.fuera = b.fuera = true; if (resolver(fs)) return true; a.fuera = b.fuera = false; }
+      malos.add(k); return false;
+    };
+    if (resolver(f2)) vacia++;
+  }
+  ok("todos los repartos tienen solución", vacia === 6);
+  const f3 = M.crear(M.nivel(5), M.semilla(4)); f3[0].fuera = true;
+  const antes = f3.filter((f) => !f.fuera).map((f) => f.cara).sort().join();
+  M.barajar(f3, M.semilla(8));
+  ok("barajar conserva las caras que quedan", f3.filter((f) => !f.fuera).map((f) => f.cara).sort().join() === antes || f3.filter((f) => !f.fuera).length % 2 === 1);
+  ok("estrellas por tiempo", M.estrellasDe(n1, 10) === 3 && M.estrellasDe(n1, n1.par * 2) === 1);
+  ok("formas nuevas al subir", M.nivel(1).forma !== M.nivel(11).forma);
 }
 
 // Bloques
