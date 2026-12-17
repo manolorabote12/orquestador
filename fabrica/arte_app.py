@@ -390,6 +390,22 @@ GANA_ARTE = {
 	"fondo_gemas": ("a magical old cave interior full of glowing crystals on the walls, dreamy, empty center" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"mapa_gemas": ("a vertical adventure map for a puzzle game, a winding dirt path going up through meadows, crystal hills, "
 		"a small river and round cartoon trees, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	# Burbujas (tipo Bubble Shooter): burbujas redondas que encajan en una rejilla, cañón y fondo.
+	"bu_0": ("a perfectly round glossy red soap bubble ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_1": ("a perfectly round glossy teal blue-green soap bubble ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_2": ("a perfectly round glossy mustard yellow soap bubble ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_3": ("a perfectly round glossy royal blue soap bubble ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_4": ("a perfectly round glossy leaf green soap bubble ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_5": ("a perfectly round glossy purple soap bubble ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_bomba": ("a round black cartoon bomb with a lit sparkling fuse" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_arcoiris": ("a perfectly round glossy bubble ball striped with rainbow colors, a single sphere filling the frame" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_piedra": ("a perfectly round grey stone ball with cracks, a single sphere filling the frame" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bu_canon": ("an old brass circus cannon pointing straight up, seen from the front, on a small wooden base with wheels" + GANA_RETRO_OBJETO, 1024, 1024, True, (220, 220)),
+	"bu_pajaro": ("a small cute cartoon bluebird trapped and sitting, wings folded, full body, facing the viewer" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"bu_fondo": ("an old circus tent interior with striped red and cream canvas, garlands of light bulbs and a starry backdrop, empty center"
+		+ GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"bu_mapa": ("a vertical adventure map for a puzzle game, a winding path up through a cartoon circus fairground with tents, "
+		"carousels, balloons and a ferris wheel, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	# Carreras (carretera en falso 3D): coches vistos por detrás, cosas de la cuneta, cielos panorámicos.
 	"cr_coche": ("a red 1930s cartoon roadster race car seen exactly from behind, rear view, two big rear wheels, round tail light, "
 		"a small exhaust pipe, a little cartoon driver with leather helmet and flying white scarf seen from behind" + GANA_RETRO, 1024, 1024, True, (256, 256)),
