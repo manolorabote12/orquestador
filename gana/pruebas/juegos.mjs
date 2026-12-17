@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -235,6 +235,31 @@ ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.es
   ok("no hay valores rotos tras muchas fusiones", (() => { const e3 = F.nuevo(F.semilla(4)); const a = F.semilla(5); for (let i = 0; i < 60 * 60; i++) { if (e3.enfriar <= 0) F.soltar(e3, a() * F.ANCHO, a); F.avanzar(e3, 1 / 60); if (e3.fin) break; } return e3.frutas.every((f) => Number.isFinite(f.x) && Number.isFinite(f.y)); })());
   const e4 = F.nuevo(az); e4.frutas.push({ id: 1, x: 50, y: 400, vx: 0, vy: 0, n: 0, arriba: 0, nueva: 0 }, { id: 2, x: 150, y: 400, vx: 0, vy: 0, n: 4, arriba: 0, nueva: 0 });
   ok("quitar chicas solo quita las dos primeras de la cadena", F.limpiarPequenas(e4) === 1 && e4.frutas[0].n === 4);
+}
+
+// Tríos
+{
+  const n1 = T.nivel(1), fs = T.crear(n1, T.semilla(1));
+  ok("tríos: fichas en múltiplos de 3 por cara", fs.length % 3 === 0 && [...new Set(fs.map((f) => f.cara))].every((c) => fs.filter((f) => f.cara === c).length % 3 === 0));
+  const t = [{ id: 0, x: 0, y: 0, z: 0, cara: 1 }, { id: 1, x: 1, y: 1, z: 1, cara: 2 }];
+  ok("la de encima tapa a la de abajo", !T.libre(t, t[0]) && T.libre(t, t[1]));
+  const b = { caras: [], ids: [] }, t3 = [0, 1, 2].map((i) => ({ id: i, x: i * 4, y: 0, z: 0, cara: 5 }));
+  ok("tres iguales en la bandeja desaparecen", T.coger(t3, b, t3[0]) === null && T.coger(t3, b, t3[1]) === null && T.coger(t3, b, t3[2]) === 5 && b.caras.length === 0);
+  const b2 = { caras: [1, 2, 3, 4, 5, 6, 7], ids: [0, 1, 2, 3, 4, 5, 6] };
+  ok("bandeja llena", T.llena(b2));
+  const f4 = [{ id: 0, x: 0, y: 0, z: 0, cara: 1 }, { id: 1, x: 4, y: 0, z: 0, cara: 2 }], b4 = { caras: [], ids: [] };
+  T.coger(f4, b4, f4[0]);
+  ok("deshacer devuelve la ficha", T.deshacer(f4, b4, 0) && !f4[0].fuera && b4.caras.length === 0);
+  T.coger(f4, b4, f4[0]); T.coger(f4, b4, f4[1]);
+  ok("sacar devuelve hasta 3 al tablero", T.sacar(f4, b4) === 2 && b4.caras.length === 0 && T.quedan(f4) === 2);
+  // El orden del reparto vacía el tablero sin llenar nunca la bandeja
+  let gana = 0;
+  for (let s = 1; s <= 8; s++) {
+    const f = T.crear(T.nivel(10 + s * 3), T.semilla(s)), bb = { caras: [], ids: [] };
+    for (const x of [...f].sort((a, b) => a.grupo - b.grupo)) { if (!T.libre(f, x)) break; T.coger(f, bb, x); if (T.llena(bb)) break; }
+    if (!T.quedan(f) && !bb.caras.length) gana++;
+  }
+  ok("todos los niveles tienen solución", gana === 8);
 }
 
 // Bloques
