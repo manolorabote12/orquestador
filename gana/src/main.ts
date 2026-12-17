@@ -6,10 +6,11 @@ import "@fontsource/fredoka/latin-600.css";
 import "@fontsource/fredoka/latin-700.css";
 import "@fontsource/nunito/latin-600.css";
 import "@fontsource/nunito/latin-800.css";
+import "@fontsource/luckiest-guy/latin-400.css";
 import "./styles.css";
 import { crearApi, type Extra, type Juego, type Mision, type Propia } from "./api";
 import { iniciarLluvia } from "./juego-monedas";
-import { JUEGOS, precargarGemas } from "./juegos/indice";
+import { JUEGOS, precargarGemas, precargarHorda } from "./juegos/indice";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
 import { euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
@@ -347,7 +348,7 @@ async function abrirJugador(j: Juego): Promise<void> {
 }
 
 function vistaJugar(e: Estado): HTMLElement {
-  precargarGemas();
+  precargarGemas(); precargarHorda();
   const quedan = Math.max(0, e.anuncios_dia - e.anuncios_hoy);
   const rejilla = h("div", { class: "juegos" }, h("p", { class: "suave" }, "Cargando juegos…"));
   void api.juegos().then((js) => {

@@ -3,3 +3,4 @@ dist/
 dist-demo/
 pruebas/.logica.mjs
 pruebas/.juegos.mjs
+pruebas/.hsim.out.mjs

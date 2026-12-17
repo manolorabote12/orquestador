@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -71,6 +71,35 @@ const hielo = G.crear(G.nivel(5), G.semilla(1));
 ok("objetivo hielo: no cumplido con hielo", G.nivel(5).objetivos[0].tipo !== "hielo" || !G.objetivosCumplidos(G.nivel(5), hielo, { puntos: 0, recogidas: [] }));
 ok("objetivo puntos", G.objetivosCumplidos(n1, t, { puntos: n1.objetivos[0].meta, recogidas: [] }) && !G.objetivosCumplidos(n1, t, { puntos: 10, recogidas: [] }));
 ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.estrellas[2]) === 3);
+
+// Horda
+{
+  const az = H.semilla(5);
+  const e = H.nuevo();
+  ok("horda empieza con la espada", e.armas.espada === 1 && e.vida === 100);
+  for (let i = 0; i < 60 * 10; i++) H.avanzar(e, 1 / 60, [1, 0], az);
+  ok("aparecen monstruos y el héroe se mueve", e.monstruos.length > 5 && e.x > 500);
+  const e2 = H.nuevo(); e2.armas = { espada: 1, daga: 1, fuego: 1, aura: 1 };
+  ok("con 4 armas ya no ofrece armas nuevas", H.opciones(e2, az, 10).every((id) => !H.MEJORAS[id].arma || e2.armas[id]));
+  H.elegir(e2, "corazon");
+  ok("corazón sube la vida máxima", e2.vidaMax === 125);
+  e2.pendientes = 1; H.elegir(e2, "daga");
+  ok("elegir sube el nivel del arma y gasta la subida", e2.armas.daga === 2 && e2.pendientes === 0);
+  const e3 = H.nuevo(); e3.xp = H.xpParaSubir(1) - 1; e3.gemas.push({ x: 0, y: 0, xp: 3 });
+  const r3 = H.avanzar(e3, 1 / 60, [0, 0], az);
+  ok("recoger experiencia sube de nivel y pausa", r3.subio && e3.nivel === 2 && e3.pendientes === 1);
+  const antes = e3.t; H.avanzar(e3, 1, [1, 0], az);
+  ok("pausado mientras elige", e3.t === antes);
+  const e4 = H.nuevo(); e4.vida = e4.vidaMax = 1e9; let jefe = false;
+  while (!e4.fin) { const r = H.avanzar(e4, 1 / 30, [Math.cos(e4.t), Math.sin(e4.t)], az); if (r.jefe) jefe = true; if (e4.pendientes) H.elegir(e4, H.opciones(e4, az)[0]); }
+  ok("sale el ogro y a los 5 minutos se gana", jefe && e4.fin === "ganado" && e4.jefes === 2 && e4.puntos > 1000);
+  const e5 = H.nuevo(); e5.monstruos.push({ id: 99, tipo: "slime", x: 30, y: 0, vida: 5, max: 5, golpe: 0, empuje: [0, 0] });
+  for (let i = 0; i < 90; i++) H.avanzar(e5, 1 / 60, [0, 0], az);
+  ok("la espada mata al que está delante y suelta experiencia", e5.muertes >= 1);
+  const e6 = H.nuevo(); e6.vida = 5; e6.monstruos.push({ id: 98, tipo: "ogro", x: 5, y: 0, vida: 999, max: 999, golpe: 0, empuje: [0, 0] });
+  H.avanzar(e6, 1 / 60, [0, 0], az);
+  ok("si te quedas sin vida, fin", e6.fin === "muerto");
+}
 
 // Bloques
 const tb = vacio();
