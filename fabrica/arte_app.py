@@ -347,6 +347,26 @@ GANA_ARTE = {
 	"mapa_gemas": ("a vertical cartoon adventure map for a mobile puzzle game, a winding sandy path going up through green meadows, "
 		"crystal hills, small rivers and candy-colored trees, bright and cheerful, seen from above at an angle, no text, no characters, "
 		"no numbers", 768, 1344, False, (720, 1260)),
+	# Horda (tipo Vampire Survivors): personajes vistos de frente en 3/4, iconos de armas y suelo que se repite.
+	"sv_heroe": ("a cute chibi hero adventurer with a small sword and a red cape, full body, standing, facing the viewer, slight top-down view" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"sv_slime": ("a cute but mischievous green slime monster blob with big eyes, full body" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_murcielago": ("a cute purple cartoon bat monster with spread wings, flying, full body" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_esqueleto": ("a cute chibi cartoon skeleton monster walking, full body, not scary" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_fantasma": ("a cute floating cartoon ghost monster, light blue and translucent looking, full body" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_ogro": ("a big chubby cartoon orc boss monster with a wooden club, green skin, angry but cute, full body" + GANA_CARTOON, 1024, 1024, True, (220, 220)),
+	"sv_xp": ("a small glowing blue experience crystal shard" + GANA_CARTOON, 1024, 1024, True, (64, 64)),
+	"sv_corazon": ("a shiny red cartoon heart, health pickup" + GANA_CARTOON, 1024, 1024, True, (96, 96)),
+	"sv_iman": ("a red and silver horseshoe magnet" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_espada": ("a shiny steel cartoon sword with a golden hilt, diagonal" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_daga": ("a small silver throwing dagger, diagonal" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_fuego": ("a round magic fireball, bright orange flames" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_aura": ("a glowing holy golden magic ring of light, circle seen from above" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_rayo": ("a bright yellow cartoon lightning bolt" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_hacha": ("a spinning cartoon battle axe with a wooden handle" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_bota": ("a winged leather boot, speed power-up" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_escudo": ("a round wooden shield with a golden rim" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
+	"sv_suelo": ("seamless tileable top-down ground texture for a cartoon game, soft green grass with small flowers, little stones and "
+		"dirt patches, flat even lighting, no shadows, no objects, no characters, no text", 1024, 1024, False, (512, 512)),
 }
 
 
