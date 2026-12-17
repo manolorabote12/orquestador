@@ -226,19 +226,19 @@ export const juegoHorda: DefJuego = {
               if (g.muerto) {
                 fx.estallido(g.x, g.y, COLOR_MONSTRUO[g.tipo], g.tipo === "ogro" ? 40 : 7, g.tipo === "ogro" ? 2 : 1);
                 if (g.tipo === "ogro") { fx.humo(g.x, g.y, 14); temblor = 0.6; ctx.sonar("fanfarria"); mostrar("¡Ogro derrotado!"); }
-                else if (reloj - ultimoSonido > 0.08) { ctx.sonar("toque"); ultimoSonido = reloj; }
+                else if (reloj - ultimoSonido > 0.08) { ctx.sonar("monstruo"); ultimoSonido = reloj; }
               }
               if (g.dano >= 20) fx.numero(g.x, g.y - 20, String(g.dano), g.dano >= 40 ? MOSTAZA : PAPEL, 16);
             }
             for (const f of r.efectos) {
               efectos.push({ ...f, t: 0 });
-              if (f.tipo === "rayo") { temblor = Math.max(temblor, 0.15); fx.estallido(f.x, f.y, MOSTAZA, 6); }
+              if (f.tipo === "rayo") { ctx.sonar("rayo"); temblor = Math.max(temblor, 0.15); fx.estallido(f.x, f.y, MOSTAZA, 6); }
             }
             if (r.recogido && reloj - ultimoSonido > 0.06) { ctx.sonar("moneda"); ultimoSonido = reloj; }
             if (r.curado) { fx.numero(e.x, e.y - 40, "+30", "#7cc04a", 22); ctx.sonar("cofre"); }
-            if (r.herido) { temblor = Math.max(temblor, 0.25); ctx.vibrar("error"); fx.estallido(e.x, e.y, ROJO, 6); }
+            if (r.herido) { temblor = Math.max(temblor, 0.25); ctx.vibrar("error"); ctx.sonar("golpe"); fx.estallido(e.x, e.y, ROJO, 6); }
             if (r.jefe) { mostrar("¡Llega el ogro!"); ctx.sonar("error"); ctx.vibrar("error"); }
-            if (r.subio) { ops = opciones(e, Math.random); ctx.sonar("cofre"); fx.estallido(e.x, e.y, TEAL, 20, 1.2); }
+            if (r.subio) { ops = opciones(e, Math.random); ctx.sonar("subir"); fx.estallido(e.x, e.y, TEAL, 20, 1.2); }
             if (e.fin) {
               tFin = 0; record = ctx.guardarMejor(e.puntos);
               if (e.fin === "ganado") { ctx.sonar("fanfarria"); ctx.vibrar("exito"); fx.estallido(e.x, e.y, MOSTAZA, 50, 2); }

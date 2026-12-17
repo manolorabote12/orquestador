@@ -30,18 +30,80 @@ function tono(frec: number, inicio: number, dur: number, vol = 0.18, tipo: Oscil
   o.stop(ctx.currentTime + inicio + dur + 0.05);
 }
 
-export type Sonido = "moneda" | "fanfarria" | "toque" | "cofre" | "error";
-export function sonar(s: Sonido): void {
-  if (!sonidoActivo()) return;
+// Efectos grabados (RunPod, estilo dibujos de los años 30) en /sonido/s_<nombre>.mp3. Si uno no está o aún no ha
+// cargado, suena la versión sintetizada de siempre.
+export type Sonido = "moneda" | "fanfarria" | "toque" | "cofre" | "error" | "golpe" | "explosion" | "combo" | "subir" | "motor" | "derrape"
+  | "bocina" | "nitro" | "choque" | "tajo" | "rayo" | "monstruo" | "cartas" | "cristal";
+const GRABADO: Partial<Record<Sonido, string>> = { fanfarria: "combo" };
+const muestras = new Map<string, AudioBuffer | null>();
+function cargar(nombre: string): void {
+  if (muestras.has(nombre) || !ctx) return;
+  muestras.set(nombre, null);
+  const c = ctx;
+  fetch(`sonido/${nombre}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("falta"))))
+    .then((b) => c.decodeAudioData(b)).then((buf) => { muestras.set(nombre, buf); }).catch(() => { /* se queda el sintetizado */ });
+}
+const ultimo = new Map<string, number>();
+function reproducir(buf: AudioBuffer, volumen: number, tono = 1): void {
+  if (!ctx) return;
+  const f = ctx.createBufferSource(), g = ctx.createGain();
+  f.buffer = buf; f.playbackRate.value = tono; g.gain.value = volumen;
+  f.connect(g).connect(ctx.destination); f.start();
+}
+function audio(): boolean {
+  if (!sonidoActivo()) return false;
   try {
     ctx ??= new AudioContext();
     if (ctx.state === "suspended") void ctx.resume();
-  } catch { return; }
+    return true;
+  } catch { return false; }
+}
+export function sonar(s: Sonido): void {
+  if (!audio() || !ctx) return;
+  const nombre = `s_${GRABADO[s] ?? s}`;
+  cargar(nombre);
+  const buf = muestras.get(nombre);
+  const ahora = performance.now();
+  if (ahora - (ultimo.get(s) ?? 0) < 45) return; // que no se amontonen veinte monedas en el mismo instante
+  ultimo.set(s, ahora);
+  if (buf) { reproducir(buf, s === "toque" ? 0.5 : 0.8, 0.94 + Math.random() * 0.12); return; }
   if (s === "moneda") { tono(1319, 0, 0.12, 0.14, "square"); tono(1976, 0.07, 0.35, 0.12, "square"); }
-  else if (s === "toque") tono(660, 0, 0.06, 0.08, "triangle");
-  else if (s === "error") { tono(330, 0, 0.12, 0.12, "triangle"); tono(247, 0.1, 0.2, 0.12, "triangle"); }
-  else if (s === "cofre") { tono(196, 0, 0.18, 0.2, "triangle"); tono(392, 0.12, 0.25, 0.16, "triangle"); tono(784, 0.25, 0.4, 0.12); }
-  else if (s === "fanfarria") [523, 659, 784, 1047].forEach((f, i) => tono(f, i * 0.11, i === 3 ? 0.6 : 0.16, 0.15, "square"));
+  else if (s === "toque" || s === "cartas") tono(660, 0, 0.06, 0.08, "triangle");
+  else if (s === "error" || s === "choque" || s === "golpe") { tono(330, 0, 0.12, 0.12, "triangle"); tono(247, 0.1, 0.2, 0.12, "triangle"); }
+  else if (s === "cofre" || s === "nitro" || s === "subir") { tono(196, 0, 0.18, 0.2, "triangle"); tono(392, 0.12, 0.25, 0.16, "triangle"); tono(784, 0.25, 0.4, 0.12); }
+  else if (s === "fanfarria" || s === "combo") [523, 659, 784, 1047].forEach((f, i) => tono(f, i * 0.11, i === 3 ? 0.6 : 0.16, 0.15, "square"));
+  else tono(220, 0, 0.15, 0.1, "sawtooth");
+}
+/** Carga por adelantado los efectos que va a usar un juego. */
+export function precargarSonidos(lista: Sonido[]): void { if (audio()) for (const s of lista) cargar(`s_${GRABADO[s] ?? s}`); }
+
+// ------------------------------------------------------------------ música (jazz de los años 30 en bucle)
+
+let musicaActual: { id: string; fuente: AudioBufferSourceNode | null; gan: GainNode } | null = null;
+export function musica(id: string | null): void {
+  if (!audio() || !ctx) return;
+  if (musicaActual?.id === id) return;
+  const c = ctx;
+  if (musicaActual) { // fundido de salida
+    const m = musicaActual;
+    m.gan.gain.setTargetAtTime(0, c.currentTime, 0.4);
+    setTimeout(() => { try { m.fuente?.stop(); } catch { /* ya parada */ } }, 1500);
+    musicaActual = null;
+  }
+  if (!id) return;
+  const nombre = `m_${id}`, gan = c.createGain();
+  gan.gain.value = 0; gan.connect(c.destination);
+  const actual = { id, fuente: null as AudioBufferSourceNode | null, gan };
+  musicaActual = actual;
+  const sonar = (buf: AudioBuffer) => {
+    if (musicaActual !== actual) return;
+    const f = c.createBufferSource(); f.buffer = buf; f.loop = true; f.connect(gan); f.start();
+    actual.fuente = f; gan.gain.setTargetAtTime(0.32, c.currentTime, 0.6);
+  };
+  const buf = muestras.get(nombre);
+  if (buf) { sonar(buf); return; }
+  fetch(`sonido/${nombre}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : Promise.reject(new Error("falta"))))
+    .then((b) => c.decodeAudioData(b)).then((b) => { muestras.set(nombre, b); sonar(b); }).catch(() => { /* sin música */ });
 }
 
 // ------------------------------------------------------------------ vibración

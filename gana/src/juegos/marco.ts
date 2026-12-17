@@ -1,7 +1,7 @@
 // Marco común de los juegos propios de PlayPaga: lienzo nítido, toques (que también cuentan para pagar los
 // minutos), récord, pantalla de fin y dibujo de cosas que se repiten (fichas redondeadas, gemas, texto).
 
-import { sonar, vibrar } from "../efectos";
+import { musica, sonar, vibrar } from "../efectos";
 import { MOSTAZA, PAPEL, PAPEL_OSCURO, TINTA, letras, pelicula, tarjetaFin } from "./estilo";
 
 export interface Partida { parar(): void }
@@ -28,9 +28,12 @@ export interface DefJuego {
 }
 
 /** Prepara el lienzo (con su tamaño real) y llama a `dibujar` en cada fotograma. */
+// Música de cada juego (jazz de los años 30 generado en RunPod).
+const MUSICA_JUEGO: Record<string, string> = { "pp-horda": "horda", "pp-gemas": "gemas", "pp-carrera": "carrera", "pp-solitario": "calma", "pp-bloques": "puzle", "pp-2048": "puzle" };
+
 export function arrancar(lienzo: HTMLCanvasElement, id: string, alTocar: () => void,
-  montar: (ctx: Ctx) => { fotograma(dt: number): void; tocar?(x: number, y: number): void; mover?(x: number, y: number): void;
-    soltar?(x: number, y: number): void; redimensionar?(): void; parar?(): void }): Partida {
+  montar: (ctx: Ctx) => { fotograma(dt: number): void; tocar?(x: number, y: number, dedo?: number): void; mover?(x: number, y: number, dedo?: number): void;
+    soltar?(x: number, y: number, dedo?: number): void; redimensionar?(): void; parar?(): void }): Partida {
   const c = lienzo.getContext("2d")!;
   const ctx: Ctx = {
     c, ancho: 0, alto: 0, toque: alTocar, sonar, vibrar,
@@ -52,12 +55,13 @@ export function arrancar(lienzo: HTMLCanvasElement, id: string, alTocar: () => v
   const juego = montar(ctx);
   ajustar();
   const pos = (ev: PointerEvent): [number, number] => { const r = lienzo.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  const abajo = (ev: PointerEvent) => { ev.preventDefault(); lienzo.setPointerCapture?.(ev.pointerId); alTocar(); juego.tocar?.(...pos(ev)); };
-  const mueve = (ev: PointerEvent) => { if (ev.buttons || ev.pointerType === "touch") juego.mover?.(...pos(ev)); };
-  const arriba = (ev: PointerEvent) => { juego.soltar?.(...pos(ev)); };
+  const abajo = (ev: PointerEvent) => { ev.preventDefault(); lienzo.setPointerCapture?.(ev.pointerId); alTocar(); juego.tocar?.(...pos(ev), ev.pointerId); };
+  const mueve = (ev: PointerEvent) => { if (ev.buttons || ev.pointerType === "touch") juego.mover?.(...pos(ev), ev.pointerId); };
+  const arriba = (ev: PointerEvent) => { juego.soltar?.(...pos(ev), ev.pointerId); };
   lienzo.addEventListener("pointerdown", abajo);
   lienzo.addEventListener("pointermove", mueve);
   lienzo.addEventListener("pointerup", arriba);
+  lienzo.addEventListener("pointercancel", arriba);
   window.addEventListener("resize", ajustar);
   let antes = performance.now(), anim = 0;
   const bucle = (t: number) => {
@@ -68,13 +72,16 @@ export function arrancar(lienzo: HTMLCanvasElement, id: string, alTocar: () => v
     anim = requestAnimationFrame(bucle);
   };
   anim = requestAnimationFrame(bucle);
+  musica(MUSICA_JUEGO[id] ?? "puzle");
   return {
     parar() {
+      musica(null);
       cancelAnimationFrame(anim);
       window.removeEventListener("resize", ajustar);
       lienzo.removeEventListener("pointerdown", abajo);
       lienzo.removeEventListener("pointermove", mueve);
       lienzo.removeEventListener("pointerup", arriba);
+      lienzo.removeEventListener("pointercancel", arriba);
       juego.parar?.();
     },
   };

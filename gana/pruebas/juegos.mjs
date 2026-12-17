@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -99,6 +99,34 @@ ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.es
   const e6 = H.nuevo(); e6.vida = 5; e6.monstruos.push({ id: 98, tipo: "ogro", x: 5, y: 0, vida: 999, max: 999, golpe: 0, empuje: [0, 0] });
   H.avanzar(e6, 1 / 60, [0, 0], az);
   ok("si te quedas sin vida, fin", e6.fin === "muerto");
+}
+
+// Carrera
+{
+  const c1 = C.circuito(1), c1b = C.circuito(1), c12 = C.circuito(12);
+  ok("circuito igual para el mismo nivel", c1.segmentos.length === c1b.segmentos.length && c1.segmentos[500].curva === c1b.segmentos[500].curva);
+  ok("temas por bloques de 4 niveles", C.temaDe(1) === "campo" && C.temaDe(5) === "desierto" && C.temaDe(9) === "noche" && C.temaDe(13) === "campo");
+  ok("circuitos más largos al subir", c12.largo > c1.largo);
+  ok("hay monedas, nitro y cosas en la cuneta", c1.segmentos.some((s) => s.recogibles.some((r) => r.tipo === "moneda")) && c1.segmentos.some((s) => s.recogibles.some((r) => r.tipo === "nitro")) && c1.segmentos.some((s) => s.cosas.length));
+  ok("nivel 1 sin manchas de aceite", !c1.segmentos.some((s) => s.recogibles.some((r) => r.tipo === "mancha")));
+  const e = C.nueva(1, C.garajeNuevo());
+  C.avanzar(e, 1, 0, false);
+  ok("cuenta atrás: no se mueve", e.z === 0 && e.cuenta > 0);
+  for (let i = 0; i < 4 * 60; i++) C.avanzar(e, 1 / 60, 0, false);
+  ok("acelera solo tras la salida", e.vel > 3000 && e.z > 0);
+  const v = e.vel; e.nitro = 1; C.avanzar(e, 1 / 60, 0, true);
+  for (let i = 0; i < 60; i++) C.avanzar(e, 1 / 60, 0, false);
+  ok("el nitro gasta la lata y da velocidad", e.nitro === 0 && e.vel > v);
+  const e2 = C.nueva(1, C.garajeNuevo()); e2.cuenta = 0; e2.vel = 9000; e2.x = 2.2;
+  for (let i = 0; i < 60; i++) C.avanzar(e2, 1 / 60, 0, false);
+  ok("por la cuneta se frena", e2.vel < 6000);
+  const g = { motor: 3, aceleracion: 0, agarre: 0, nitro: 0 };
+  ok("el motor sube la velocidad punta", C.velMax(g) > C.velMax(C.garajeNuevo()));
+  ok("precios crecientes y tope", C.precioMejora(0) < C.precioMejora(4) && C.precioMejora(5) === Infinity);
+  const e3 = C.nueva(1, C.garajeNuevo()); e3.cuenta = 0;
+  while (!e3.fin && e3.t < 300) C.avanzar(e3, 1 / 30, Math.max(-1, Math.min(1, -e3.x * 2 - C.segmentoEn(e3.c, e3.z + 600).curva * 0.05)), true);
+  ok("se llega a la meta con puesto y premio", e3.fin && e3.puesto >= 1 && e3.puesto <= 5 && C.premio(e3) > 0);
+  ok("estrellas por puesto", C.estrellasDe(1) === 3 && C.estrellasDe(3) === 1 && C.estrellasDe(4) === 0);
 }
 
 // Bloques

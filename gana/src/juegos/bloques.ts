@@ -44,7 +44,7 @@ export function tanda(azar = Math.random): Pieza[] {
 }
 
 export const juegoBloques: DefJuego = {
-  id: "pp-bloques", titulo: "Bloques", descripcion: "Encaja piezas y llena filas y columnas.", imagen: "arte/cofre/sorprendido.webp", color: "#22c3c3",
+  id: "pp-bloques", titulo: "Bloques", descripcion: "Encaja piezas y llena filas y columnas.", imagen: "arte/cofre/sorprendido.webp", color: "#2f8f83",
   crear(lienzo, base) {
     return arrancar(lienzo, "pp-bloques", base.toque, (ctx) => {
       let tab = vacio(), piezas: (Pieza | null)[] = tanda(), puntos = 0, combo = 0, fin = false, record = false, boton = { x: 0, y: 0, w: 0, h: 0 };

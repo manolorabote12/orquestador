@@ -142,7 +142,7 @@ export const juegoSolitario: DefJuego = {
           for (let i = zonas.length - 1; i >= 0; i--) {
             const z = zonas[i];
             if (!dentro(x, y, z.r)) continue;
-            if (z.o === "mazo") { e = robar(e); ctx.sonar("toque"); return; }
+            if (z.o === "mazo") { e = robar(e); ctx.sonar("cartas"); return; }
             const r = tocarCarta(e, z.o);
             if (r) {
               const subio = r.fundaciones.flat().length > e.fundaciones.flat().length;

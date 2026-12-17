@@ -117,8 +117,8 @@ export const juegoGemas: DefJuego = {
           const [px, py] = p.quitadas.length ? centro(p.quitadas[0][0], p.quitadas[0][1]) : [ctx.ancho / 2, geo.y0];
           flot.push({ x: px, y: py, t: 0, txt: `+${p.puntos}`, color: cadena > 1 ? MOSTAZA : "#ffffff" });
         }
-        if (p.explosiones.length) { ctx.sonar("cofre"); ctx.vibrar("exito"); }
-        else { ctx.sonar(cadena > 1 ? "fanfarria" : "moneda"); ctx.vibrar(cadena > 1 ? "exito" : "suave"); }
+        if (p.explosiones.length) { ctx.sonar("explosion"); ctx.vibrar("exito"); }
+        else { ctx.sonar(cadena > 1 ? "combo" : "cristal"); ctx.vibrar(cadena > 1 ? "exito" : "suave"); }
         fase = "explota"; reloj = 0.16;
       };
       const asentar = () => {

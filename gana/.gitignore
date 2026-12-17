@@ -4,3 +4,4 @@ dist-demo/
 pruebas/.logica.mjs
 pruebas/.juegos.mjs
 pruebas/.hsim.out.mjs
+pruebas/.csim.out.mjs
