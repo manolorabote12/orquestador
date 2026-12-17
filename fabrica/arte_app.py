@@ -306,6 +306,12 @@ GANA_POSE_FIN = (", the chest IS the character: no person, no child, no animal i
 	"plain solid flat magenta background (#FF00FF), no shadow, no text")
 GANA_CARTOON = (", 3D cartoon mobile game icon, Supercell style, vibrant saturated colors, glossy, soft studio light, centered, "
 	"plain solid flat magenta background (#FF00FF), no shadow, no text, no logo")
+# Estilo común de TODOS los juegos de PlayPaga: dibujos animados de los años 30 («rubber hose»), tinta y acuarela.
+GANA_RETRO = (", 1930s vintage rubber hose cartoon style, hand-inked bold black outlines, pie-cut eyes, white gloves where it has hands, "
+	"flat watercolor colors in a warm limited palette of cream, tomato red, mustard yellow, teal and black, subtle paper texture, "
+	"centered, full object visible, plain solid flat magenta background (#FF00FF), no shadow, no text, no logo")
+GANA_RETRO_FONDO = (", 1930s vintage rubber hose cartoon background painting, hand-inked outlines, watercolor, warm sepia and cream palette "
+	"with teal and red accents, subtle film grain and paper texture, no characters, no text")
 ## id: (prompt, ancho, alto, recortar, tamaño final)
 GANA_ARTE = {
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
@@ -348,25 +354,25 @@ GANA_ARTE = {
 		"crystal hills, small rivers and candy-colored trees, bright and cheerful, seen from above at an angle, no text, no characters, "
 		"no numbers", 768, 1344, False, (720, 1260)),
 	# Horda (tipo Vampire Survivors): personajes vistos de frente en 3/4, iconos de armas y suelo que se repite.
-	"sv_heroe": ("a cute chibi hero adventurer with a small sword and a red cape, full body, standing, facing the viewer, slight top-down view" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"sv_slime": ("a cute but mischievous green slime monster blob with big eyes, full body" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_murcielago": ("a cute purple cartoon bat monster with spread wings, flying, full body" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_esqueleto": ("a cute chibi cartoon skeleton monster walking, full body, not scary" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_fantasma": ("a cute floating cartoon ghost monster, light blue and translucent looking, full body" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_ogro": ("a big chubby cartoon orc boss monster with a wooden club, green skin, angry but cute, full body" + GANA_CARTOON, 1024, 1024, True, (220, 220)),
-	"sv_xp": ("a small glowing blue experience crystal shard" + GANA_CARTOON, 1024, 1024, True, (64, 64)),
-	"sv_corazon": ("a shiny red cartoon heart, health pickup" + GANA_CARTOON, 1024, 1024, True, (96, 96)),
-	"sv_iman": ("a red and silver horseshoe magnet" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_espada": ("a shiny steel cartoon sword with a golden hilt, diagonal" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_daga": ("a small silver throwing dagger, diagonal" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_fuego": ("a round magic fireball, bright orange flames" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_aura": ("a glowing holy golden magic ring of light, circle seen from above" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_rayo": ("a bright yellow cartoon lightning bolt" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_hacha": ("a spinning cartoon battle axe with a wooden handle" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_bota": ("a winged leather boot, speed power-up" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_escudo": ("a round wooden shield with a golden rim" + GANA_CARTOON, 1024, 1024, True, (128, 128)),
-	"sv_suelo": ("seamless tileable top-down ground texture for a cartoon game, soft green grass with small flowers, little stones and "
-		"dirt patches, flat even lighting, no shadows, no objects, no characters, no text", 1024, 1024, False, (512, 512)),
+	"sv_heroe": ("a cheerful little cartoon hero with a big round head, a small sword and a red cape, full body, standing, facing the viewer, slight top-down view" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"sv_slime": ("a cute but mischievous green slime monster blob with big eyes, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_murcielago": ("a cute purple cartoon bat monster with spread wings, flying, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_esqueleto": ("a cute chibi cartoon skeleton monster walking, full body, not scary" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_fantasma": ("a cute floating cartoon ghost monster, light blue and translucent looking, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_ogro": ("a big chubby cartoon orc boss monster with a wooden club, green skin, angry but cute, full body" + GANA_RETRO, 1024, 1024, True, (220, 220)),
+	"sv_xp": ("a small glowing blue experience crystal shard" + GANA_RETRO, 1024, 1024, True, (64, 64)),
+	"sv_corazon": ("a shiny red cartoon heart, health pickup" + GANA_RETRO, 1024, 1024, True, (96, 96)),
+	"sv_iman": ("a red and silver horseshoe magnet" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_espada": ("a shiny steel cartoon sword with a golden hilt, diagonal" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_daga": ("a small silver throwing dagger, diagonal" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_fuego": ("a round magic fireball, bright orange flames" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_aura": ("a glowing holy golden magic ring of light, circle seen from above" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_rayo": ("a bright yellow cartoon lightning bolt" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_hacha": ("a spinning cartoon battle axe with a wooden handle" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_bota": ("a winged leather boot, speed power-up" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_escudo": ("a round wooden shield with a golden rim" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_suelo": ("seamless tileable top-down ground texture, a haunted old graveyard meadow with dry grass, small flowers, little stones "
+		"and dirt patches, flat even lighting, no objects" + GANA_RETRO_FONDO, 1024, 1024, False, (512, 512)),
 }
 
 
