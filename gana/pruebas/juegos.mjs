@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -127,6 +127,45 @@ ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.es
   while (!e3.fin && e3.t < 300) C.avanzar(e3, 1 / 30, Math.max(-1, Math.min(1, -e3.x * 2 - C.segmentoEn(e3.c, e3.z + 600).curva * 0.05)), true);
   ok("se llega a la meta con puesto y premio", e3.fin && e3.puesto >= 1 && e3.puesto <= 5 && C.premio(e3) > 0);
   ok("estrellas por puesto", C.estrellasDe(1) === 3 && C.estrellasDe(3) === 1 && C.estrellasDe(4) === 0);
+}
+
+// Burbujas
+{
+  const az = B.semilla(4);
+  const n1 = B.nivel(1), t = B.crear(n1, az);
+  ok("burbujas: tablero con filas alternas", t.filas.length === n1.filas && t.filas[0].celdas.length === B.COLS && t.filas[1].celdas.length === B.COLS - 1);
+  ok("nivel 1 con 3 colores y objetivo despejar", n1.colores === 3 && n1.objetivo.tipo === "despejar");
+  ok("hay niveles de pájaros y de puntos", [...Array(12)].some((_, i) => B.nivel(i + 1).objetivo.tipo === "pajaros") && [...Array(12)].some((_, i) => B.nivel(i + 1).objetivo.tipo === "puntos"));
+  // Grupo de 3 explota y lo que cuelga cae
+  const t2 = { filas: [{ desplazada: false, celdas: Array(10).fill(null) }, { desplazada: true, celdas: Array(9).fill(null) }] };
+  t2.filas[0].celdas[0] = { tipo: "color", color: 1 }; t2.filas[0].celdas[1] = { tipo: "color", color: 1 };
+  t2.filas[1].celdas[0] = { tipo: "color", color: 2 };
+  const r = B.colocar(t2, 0, 2, { tipo: "color", color: 1 });
+  ok("3 iguales explotan y la que colgaba cae", r.explotan.length === 3 && r.caen.length === 1 && B.cuantas(t2) === 0);
+  const t3 = { filas: [{ desplazada: false, celdas: Array(10).fill(null) }] };
+  t3.filas[0].celdas[0] = { tipo: "color", color: 1 };
+  const r3 = B.colocar(t3, 0, 1, { tipo: "color", color: 2 });
+  ok("2 distintas no explotan", r3.explotan.length === 0 && B.cuantas(t3) === 2);
+  const t4 = B.crear(n1, B.semilla(9));
+  const r4 = B.colocar(t4, 2, 3, { tipo: "bomba", color: -1 });
+  ok("la bomba explota alrededor", r4.explotan.length >= 7 && r4.bomba);
+  const t5 = { filas: [{ desplazada: false, celdas: Array(10).fill(null) }] };
+  t5.filas[0].celdas[0] = { tipo: "color", color: 3 }; t5.filas[0].celdas[1] = { tipo: "color", color: 3 };
+  const r5 = B.colocar(t5, 0, 2, { tipo: "arcoiris", color: -1 });
+  ok("el arcoíris completa el grupo", r5.explotan.length === 3);
+  const tr = B.trayectoria(B.crear(n1, B.semilla(2)), B.ANCHO / 2, 1 + B.FILAS_MAX * B.ALTO_FILA + 2, -1.2);
+  ok("el disparo rebota en la pared y encaja", tr.puntos.length >= 3 && tr.celda !== null);
+  const tr2 = B.trayectoria({ filas: [] }, B.ANCHO / 2, 20, 0);
+  ok("sin burbujas encaja en el techo", tr2.celda && tr2.celda[0] === 0);
+  const t6 = B.crear(B.nivel(10), B.semilla(5)); const filas = t6.filas.length; B.bajarTecho(t6, 4, az);
+  ok("bajar el techo añade una fila arriba", t6.filas.length === filas + 1 && t6.filas[0].desplazada !== t6.filas[1].desplazada);
+  const sig = B.siguiente(t6, 4, az);
+  ok("la siguiente bola es de un color que queda", B.coloresEnJuego(t6).includes(sig.color));
+  const tp = { filas: [{ desplazada: false, celdas: Array(10).fill(null) }, { desplazada: true, celdas: Array(9).fill(null) }] };
+  tp.filas[0].celdas[4] = { tipo: "color", color: 0 }; tp.filas[1].celdas[4] = { tipo: "pajaro", color: -1 };
+  tp.filas[0].celdas[5] = { tipo: "color", color: 0 };
+  const rp = B.colocar(tp, 0, 6, { tipo: "color", color: 0 });
+  ok("el pájaro se libera al caer o al explotar a su lado", rp.pajaros === 1);
 }
 
 // Bloques
