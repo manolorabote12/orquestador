@@ -13,6 +13,8 @@ export interface Propia { id: string; titulo: string; descripcion: string; moned
 export interface Mision { id: string; periodo: "dia" | "semana"; titulo: string; objetivo: number; premio: number; progreso: number; reclamada: boolean }
 export interface Latido { contado: boolean; segundos: number; monedas: number; minutos_hoy: number; minutos_dia: number; multiplicador?: number; racha?: number; doble_hasta?: string | null; hoy?: number }
 /** Racha, x2 y lo ganado hoy (lo que enseña el jugador). */
+export interface OfertaEnCurso { proveedor: string; titulo: string; pasos: number; monedas: number; retenidas: number; libera_en: string | null; anulados: number; ultimo: string;
+  detalle: { titulo: string; monedas: number; estado: string; cuando: string }[] }
 export interface InfoJugar { racha: number; multiplicador: number; doble_hasta: string | null; hoy: number; logros_hoy: number; logros_dia: number }
 
 export interface Api {
@@ -36,6 +38,10 @@ export interface Api {
   logro(juego: string, nivel: number): Promise<{ monedas: number; motivo: string }>;
   jugarInfo(): Promise<InfoJugar>;
   propias(): Promise<Propia[]>;
+  /** Ofertas en curso agrupadas por juego (cada paso pagado es un aviso aparte). */
+  misOfertas(): Promise<OfertaEnCurso[]>;
+  reclamar(proveedor: string, oferta: string, paso: string, nota: string): Promise<{ id: number }>;
+  misReclamaciones(): Promise<{ id: number; proveedor: string; oferta: string; paso: string | null; estado: string; cuando: string }[]>;
   propiaReclamar(id: string, dato?: string): Promise<{ estado: string; monedas: number }>;
   misiones(): Promise<Mision[]>;
   misionReclamar(id: string): Promise<{ monedas: number }>;
@@ -89,6 +95,9 @@ function real(url: string, anon: string): Api {
     logro: (juego, nivel) => rpc("gana_logro", { p_juego: juego, p_nivel: nivel }),
     jugarInfo: () => rpc<InfoJugar>("gana_jugar_info"),
     propias: () => rpc<Propia[]>("gana_propias_lista"),
+    misOfertas: () => rpc<OfertaEnCurso[]>("gana_mis_ofertas"),
+    reclamar: (proveedor, oferta, paso, nota) => rpc("gana_reclamar", { p_proveedor: proveedor, p_oferta: oferta, p_paso: paso, p_nota: nota }),
+    misReclamaciones: () => rpc("gana_mis_reclamaciones"),
     propiaReclamar: (id, dato) => rpc("gana_propia_reclamar", { p_oferta: id, p_dato: dato ?? null }),
     misiones: () => rpc<Mision[]>("gana_misiones_lista"),
     misionReclamar: (id) => rpc("gana_mision_reclamar", { p_mision: id }),
@@ -205,6 +214,20 @@ function demo(): Api {
       const d = leer(), doble = d.dobleHasta && Date.parse(d.dobleHasta) > Date.now();
       return { racha: d.racha, multiplicador: (100 + (d.racha >= 7 ? 25 : d.racha >= 3 ? 10 : 0)) * (doble ? 2 : 1), doble_hasta: doble ? d.dobleHasta! : null, hoy: hoyDemo(d), logros_hoy: 0, logros_dia: 150 };
     },
+    async misOfertas() {
+      const d = leer();
+      const ofertas = d.movs.filter((m) => m.tipo === "oferta" || m.tipo === "encuesta");
+      const grupos = new Map<string, OfertaEnCurso>();
+      for (const m of ofertas) {
+        const t = (m.titulo ?? "Oferta").split(" - ")[0];
+        const g = grupos.get(t) ?? { proveedor: "demo", titulo: t, pasos: 0, monedas: 0, retenidas: 0, libera_en: null, anulados: 0, ultimo: m.created_at, detalle: [] as OfertaEnCurso["detalle"] };
+        g.pasos++; g.monedas += m.monedas; g.detalle.push({ titulo: m.titulo ?? t, monedas: m.monedas, estado: m.estado, cuando: m.created_at });
+        grupos.set(t, g);
+      }
+      return [...grupos.values()];
+    },
+    async reclamar() { return { id: Date.now() }; },
+    async misReclamaciones() { return []; },
     async propias() {
       const h = leer().propiasHechas ?? {};
       const base: Propia[] = [

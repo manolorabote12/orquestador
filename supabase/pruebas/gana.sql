@@ -4,6 +4,7 @@ do $$
 declare
   ana uuid; beto uuid; caro uuid; r jsonb; v_id bigint; n integer; e text;
 begin
+  update public.settings set value = 0 where key = 'gana_bonus_primera_pct'; -- estas pruebas son de antes del +50 % de bienvenida
   insert into auth.users (email, email_confirmed_at, created_at) values ('ana.gana@example.com', now(), now() - interval '10 days') returning id into ana;
   insert into auth.users (email, email_confirmed_at, created_at) values ('beto.gana@example.com', now(), now() - interval '1 day') returning id into beto;
   insert into auth.users (email, email_confirmed_at, created_at) values ('caro.gana@example.com', now(), now() - interval '10 days') returning id into caro;
@@ -124,3 +125,4 @@ begin
   raise notice 'GANA OK';
 end;
 $$;
+update public.settings set value = 50 where key = 'gana_bonus_primera_pct';

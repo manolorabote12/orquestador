@@ -451,6 +451,43 @@ function seccionPropias(): HTMLElement {
   return caja;
 }
 
+/** Ofertas de juegos en curso: cada paso pagado (nivel 5, 10, 20…), lo que falta por liberar y reclamar si no llega. */
+function seccionEnCurso(): HTMLElement {
+  const caja = h("section", { class: "en-curso" });
+  const formulario = (o: { proveedor: string; titulo: string }) => {
+    const paso = h("input", { type: "text", placeholder: "¿Qué paso? (p. ej. «Llega al nivel 20»)", maxlength: "80" }) as HTMLInputElement;
+    const nota = h("textarea", { placeholder: "Cuándo lo hiciste y qué pasó", maxlength: "600", rows: "3" }) as HTMLTextAreaElement;
+    const f = h("form", { class: "reclamar" }, paso, nota,
+      h("button", { class: "btn morado", type: "submit" }, "Enviar reclamación"),
+      h("p", { class: "mini suave" }, "La revisamos con el proveedor. Guarda una captura de tu progreso por si nos la piden."));
+    f.onsubmit = async (ev) => {
+      ev.preventDefault();
+      if (!paso.value.trim()) { aviso("Dinos qué paso no te han pagado.", "error"); return; }
+      try { await api.reclamar(o.proveedor, o.titulo, paso.value.trim(), nota.value.trim()); aviso("Reclamación enviada. Te avisamos con lo que diga el proveedor.", "ok"); f.remove(); }
+      catch (er) { aviso(mensajeError(er), "error"); }
+    };
+    return f;
+  };
+  void api.misOfertas().then((os) => {
+    if (!os.length) return;
+    caja.replaceChildren(h("h2", { class: "titulo-sec" }, "Tus ofertas en curso"),
+      ...os.map((o) => {
+        const tarjeta = h("article", { class: "tarjeta oferta-curso" },
+          h("div", { class: "oc-cab" }, h("strong", {}, o.titulo), h("span", { class: "oc-total" }, `+${euros(o.monedas)}`)),
+          h("ol", { class: "oc-pasos" }, ...o.detalle.map((d) => h("li", { class: d.estado },
+            h("span", {}, d.estado === "anulado" ? "✗" : d.estado === "retenido" ? "⏳" : "✓"),
+            h("span", { class: "oc-paso" }, (d.titulo.split(" - ")[1] ?? d.titulo)),
+            h("span", { class: "oc-m" }, `+${monedas(d.monedas)}`)))),
+          o.retenidas > 0 ? h("p", { class: "mini" }, `⏳ ${monedas(o.retenidas)} monedas en camino${o.libera_en ? `, se liberan el ${new Date(o.libera_en).toLocaleDateString("es-ES")}` : ""}.`) : null);
+        const boton = h("button", { class: "btn enlace", type: "button" }, "¿Te falta un paso? Reclamar");
+        boton.onclick = () => { boton.replaceWith(formulario(o)); };
+        tarjeta.append(boton);
+        return tarjeta;
+      }));
+  }).catch(() => { /* sin seguimiento ahora */ });
+  return caja;
+}
+
 function vistaOfertas(e: Estado): HTMLElement {
   const tarjeta = (p: Estado["proveedores"][number], i: number) => h("button", { class: `prov ${["rosa", "turquesa", "morado", "verde"][i % 4]}`, type: "button", onclick: async (ev: Event) => {
     const b = ev.currentTarget as HTMLElement;
@@ -473,6 +510,11 @@ function vistaOfertas(e: Estado): HTMLElement {
     h("header", { class: "cab rosa" }, img("arte/ofertas.webp", "cab-img"), h("div", {}, h("h1", {}, "Ofertas y encuestas"),
       h("p", {}, "Lo que más paga. Mira varios: cada uno tiene ofertas distintas."))),
     !e.proveedores.length ? h("div", { class: "tarjeta vacio" }, img("arte/cofre/sorprendido.webp", "", 110), h("p", {}, "¡Las ofertas llegan muy pronto! Mientras, abre tu cofre y juega.")) : null,
+    h("section", { class: "tarjeta extras-ofertas" },
+      h("strong", {}, "Te llevas el 75 % de cada oferta, más extras"),
+      h("div", { class: "chips-extra" },
+        h("span", {}, "🎁 Primera oferta +50 %"), h("span", {}, "⭐ Tu nivel hasta +15 %"), h("span", {}, "🔥 Racha hasta +25 %"))),
+    seccionEnCurso(),
     seccionPropias(),
     e.proveedores.length ? h("h2", { class: "titulo-sec" }, "Ofertas y encuestas de nuestros socios") : null,
     h("div", { class: "provs" }, ...e.proveedores.map(tarjeta)),
@@ -481,7 +523,7 @@ function vistaOfertas(e: Estado): HTMLElement {
         h("li", {}, "Hazla desde este móvil y sin VPN."),
         h("li", {}, "Instala la app desde el enlace de la oferta, no buscándola en Play."),
         h("li", {}, "Las grandes quedan «en camino» unos días mientras el anunciante las confirma."),
-        h("li", {}, "Si no te llega, escribe al proveedor desde su página con el número de la oferta."))));
+        h("li", {}, "Si no te llega un paso, reclámalo en «Tus ofertas en curso»: lo tramitamos nosotros."))));
 }
 
 // ------------------------------------------------------------------ retirar

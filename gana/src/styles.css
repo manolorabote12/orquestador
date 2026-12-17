@@ -330,3 +330,17 @@ select { margin-top: 10px; }
 @keyframes premio-sale { to { transform: translate(-50%, -80%) scale(0.8); opacity: 0; } }
 @keyframes girar-moneda { 50% { transform: scaleX(0.2); } }
 @media (prefers-reduced-motion: reduce) { .premio-nivel, .premio-nivel img, .chip-g.doble.activo { animation: none; } }
+
+/* Ofertas: extras y seguimiento por pasos */
+.extras-ofertas { display: flex; flex-direction: column; gap: 8px; background: #fff4d6; }
+.chips-extra { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips-extra span { padding: 4px 10px; border-radius: 999px; background: #fff; border: 2px solid #1d1410; font: 700 0.8rem var(--titulos); }
+.oferta-curso { display: flex; flex-direction: column; gap: 6px; }
+.oc-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.oc-total { font: 700 1.1rem var(--titulos); color: var(--verde-h); }
+.oc-pasos { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.oc-pasos li { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; align-items: center; font-size: 0.9rem; }
+.oc-pasos li.anulado { opacity: 0.55; text-decoration: line-through; }
+.oc-m { font-weight: 800; }
+.reclamar { display: flex; flex-direction: column; gap: 8px; }
+.reclamar input, .reclamar textarea { width: 100%; padding: 10px; border-radius: 12px; border: 2px solid #1d1410; font: inherit; }

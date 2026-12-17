@@ -4,6 +4,7 @@ do $$
 declare
   u uuid; v uuid; r jsonb; ses bigint; n integer; e text;
 begin
+  update public.settings set value = 0 where key = 'gana_bonus_primera_pct'; -- estas pruebas son de antes del +50 % de bienvenida
   insert into auth.users (email, email_confirmed_at, created_at) values ('pp.uno@example.com', now(), now() - interval '10 days') returning id into u;
   insert into auth.users (email, email_confirmed_at, created_at) values ('pp.dos@example.com', now(), now() - interval '10 days') returning id into v;
 
@@ -97,3 +98,4 @@ begin
   raise notice 'PLAYPAGA OK';
 end;
 $$;
+update public.settings set value = 50 where key = 'gana_bonus_primera_pct';
