@@ -390,6 +390,17 @@ GANA_ARTE = {
 	"fondo_gemas": ("a magical old cave interior full of glowing crystals on the walls, dreamy, empty center" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"mapa_gemas": ("a vertical adventure map for a puzzle game, a winding dirt path going up through meadows, crystal hills, "
 		"a small river and round cartoon trees, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	# Ordenar Bolas: tubos de cristal de botica, 3 colores más de bola (los otros 6 son las burbujas) y fondos.
+	"or_6": ("a perfectly round glossy pink ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"or_7": ("a perfectly round glossy cream white ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"or_8": ("a perfectly round glossy orange ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"or_tubo": ("a single tall empty clear glass test tube standing upright, straight vertical, rounded bottom, open top with a lip, "
+		"transparent glass with white highlights, front view" + GANA_RETRO_OBJETO, 768, 1344, True, (160, 480)),
+	"or_misterio": ("a perfectly round dark grey ball with a big white question mark painted on it, a single sphere" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"or_fondo": ("an old apothecary alchemist shop interior with wooden shelves full of glass bottles and potions, warm candle light, "
+		"empty wooden counter in the center" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"or_mapa": ("a vertical adventure map for a puzzle game, a winding path up through an alchemist village with crooked houses, "
+		"bubbling cauldrons, potion shops and a wizard tower, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	# Burbujas (tipo Bubble Shooter): burbujas redondas que encajan en una rejilla, cañón y fondo.
 	"bu_0": ("a perfectly round glossy red soap bubble ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
 	"bu_1": ("a perfectly round glossy teal blue-green soap bubble ball, a single sphere filling the frame, white shine highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
