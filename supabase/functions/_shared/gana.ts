@@ -112,7 +112,7 @@ export function monedasDe(valor: number, unidad: ParamsProveedor["unidad"], repa
 }
 
 /** Comprueba y lee un aviso. Lanza Error con un motivo corto si no vale. */
-export async function leerAviso(url: URL, prov: Proveedor, ip: string | null, repartoPorDefecto = 60): Promise<Aviso> {
+export async function leerAviso(url: URL, prov: Proveedor, ip: string | null, repartoPorDefecto = 75): Promise<Aviso> {
   const p = url.searchParams;
   const c = prov.params ?? {};
   if (!prov.secreto) throw new Error("sin_secreto");
