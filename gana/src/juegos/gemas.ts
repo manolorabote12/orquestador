@@ -2,13 +2,15 @@
 // gemas especiales (rayada, bomba, arcoíris), potenciadores (martillo y barajar) y efectos de partículas.
 // La lógica está en gemas-logica.ts (se prueba con Node); aquí solo el dibujo, las animaciones y los toques.
 
-import { arrancar, dentro, ficha, gema, redondo, texto, type Ctx, type DefJuego } from "./marco";
+import { arrancar, gema, redondo, type Ctx, type DefJuego } from "./marco";
+import { MOSTAZA, PAPEL, ROJO, TEAL, TINTA, dentro, letras, panel, tarjetaFin } from "./estilo";
 import {
   N, ARCOIRIS, BOMBA, RAYA_H, RAYA_V, barajar, caer, celdasArcoiris, crear, esJugadaValida, estrellasDe, explotar, grupos,
   hayJugada, hieloQueda, intercambiar, nivel, objetivosCumplidos, type Nivel, type Progreso, type Tablero,
 } from "./gemas-logica";
 
-const COLOR_GEMA = ["#ff3b5c", "#3b8bff", "#2ecc71", "#ffc93c", "#a05cff", "#ff8a3d"];
+const MADERA = "#6b4428";
+const COLOR_GEMA = ["#ff3b5c", "#3b8bff", "#2ecc71", MOSTAZA, "#a05cff", "#ff8a3d"];
 const imgs = new Map<string, HTMLImageElement>();
 function img(nombre: string): HTMLImageElement | null {
   let i = imgs.get(nombre);
@@ -51,7 +53,7 @@ type Fase = "quieto" | "cambio" | "explota" | "cae" | "final";
 
 export const juegoGemas: DefJuego = {
   id: "pp-gemas", titulo: "Gemas", descripcion: "Cientos de niveles: une gemas, crea bombas y arcoíris y consigue 3 estrellas.",
-  imagen: "arte/gemas/gema_arcoiris.webp", color: "#7b5cff",
+  imagen: "arte/gemas/gema_arcoiris.webp", color: ROJO,
   crear(lienzo, base) {
     return arrancar(lienzo, "pp-gemas", base.toque, (ctx) => {
       let g = leer();
@@ -113,7 +115,7 @@ export const juegoGemas: DefJuego = {
         for (const [x, y] of p.creadas) { const [px, py] = centro(x, y); chispas(px, py, "#ffffff", 14, 1.3); }
         if (p.puntos) {
           const [px, py] = p.quitadas.length ? centro(p.quitadas[0][0], p.quitadas[0][1]) : [ctx.ancho / 2, geo.y0];
-          flot.push({ x: px, y: py, t: 0, txt: `+${p.puntos}`, color: cadena > 1 ? "#ffc93c" : "#ffffff" });
+          flot.push({ x: px, y: py, t: 0, txt: `+${p.puntos}`, color: cadena > 1 ? MOSTAZA : "#ffffff" });
         }
         if (p.explosiones.length) { ctx.sonar("cofre"); ctx.vibrar("exito"); }
         else { ctx.sonar(cadena > 1 ? "fanfarria" : "moneda"); ctx.vibrar(cadena > 1 ? "exito" : "suave"); }
@@ -209,14 +211,14 @@ export const juegoGemas: DefJuego = {
           for (let y = alto - h + off; y > -h; y -= h) c.drawImage(mi, 0, y, ancho, h);
           for (let y = alto - h + off + h; y < alto; y += h) c.drawImage(mi, 0, y, ancho, h);
         } else {
-          const gr = c.createLinearGradient(0, 0, 0, alto); gr.addColorStop(0, "#4a2fb8"); gr.addColorStop(1, "#22c3c3");
+          const gr = c.createLinearGradient(0, 0, 0, alto); gr.addColorStop(0, "#5b3a24"); gr.addColorStop(1, "#c49a5a");
           c.fillStyle = gr; c.fillRect(0, 0, ancho, alto);
         }
         const sep = 96, base = alto - 110;
         const pos = (n: number): [number, number] => [ancho / 2 + Math.sin(n * 0.85) * ancho * 0.27, base - (n - 1) * sep + scroll];
         const ultimo = g.hasta + 6;
         // Camino
-        c.save(); c.lineWidth = 14; c.lineCap = "round"; c.strokeStyle = "rgba(255,255,255,0.55)"; c.setLineDash([2, 22]);
+        c.save(); c.lineWidth = 14; c.lineCap = "round"; c.strokeStyle = "rgba(29,20,16,0.6)"; c.setLineDash([2, 22]);
         c.beginPath();
         for (let n = 1; n <= ultimo; n++) { const [x, y] = pos(n); n === 1 ? c.moveTo(x, y) : c.lineTo(x, y); }
         c.stroke(); c.restore();
@@ -229,30 +231,30 @@ export const juegoGemas: DefJuego = {
           if (actual) { c.beginPath(); c.arc(x, y, r + 10, 0, Math.PI * 2); c.fillStyle = "rgba(255,201,60,0.35)"; c.fill(); }
           c.beginPath(); c.arc(x, y + 4, r, 0, Math.PI * 2); c.fillStyle = "rgba(0,0,0,0.25)"; c.fill();
           c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
-          c.fillStyle = abierto ? (actual ? "#ffc93c" : "#7b5cff") : "#8d86a8"; c.fill();
-          c.lineWidth = 4; c.strokeStyle = "#fff"; c.stroke();
-          if (abierto) texto(c, String(n), x, y + 1, 22, actual ? "#4a2d00" : "#fff");
-          else if (!dibujarImg(c, "candado", x, y, r * 1.2)) texto(c, String(n), x, y + 1, 20, "#e6e2f2");
+          c.fillStyle = abierto ? (actual ? MOSTAZA : ROJO) : "#9a8466"; c.fill();
+          c.lineWidth = 4; c.strokeStyle = TINTA; c.stroke();
+          if (abierto) letras(c, String(n), x, y + 1, 22, actual ? TINTA : "#fff");
+          else if (!dibujarImg(c, "candado", x, y, r * 1.2)) letras(c, String(n), x, y + 1, 20, PAPEL);
           const est = g.estrellas[n] ?? 0;
           for (let i = 0; i < 3; i++) {
             const sx = x + (i - 1) * 20, sy = y - r - 8 - (i === 1 ? 5 : 0);
             c.globalAlpha = i < est ? 1 : 0.3;
-            if (!dibujarImg(c, "estrella", sx, sy, 20)) texto(c, "★", sx, sy, 18, "#ffc93c");
+            if (!dibujarImg(c, "estrella", sx, sy, 20)) letras(c, "★", sx, sy, 18, MOSTAZA);
             c.globalAlpha = 1;
           }
           if (abierto) botones["n" + n] = { x: x - r, y: y - r, w: r * 2, h: r * 2 };
         }
         // Cabecera
-        ficha(c, 12, 12, ancho - 24, 56, "rgba(43,35,80,0.75)", "rgba(0,0,0,0.25)", 18);
-        texto(c, "Gemas", 30, 40, 24, "#fff", "left");
+        panel(c, 12, 12, ancho - 24, 56, MADERA, 18);
+        letras(c, "Gemas", 30, 40, 24, "#fff", "left");
         const total = Object.values(g.estrellas).reduce((s, v) => s + v, 0);
         dibujarImg(c, "estrella", ancho - 112, 40, 26);
-        texto(c, String(total), ancho - 94, 40, 20, "#ffc93c", "left");
-        texto(c, `Nivel ${g.hasta}`, ancho / 2 + 10, 40, 16, "#fff");
+        letras(c, String(total), ancho - 94, 40, 20, MOSTAZA, "left");
+        letras(c, `Nivel ${g.hasta}`, ancho / 2 + 10, 40, 16, "#fff");
         // Botón jugar
         const b = { x: ancho / 2 - 110, y: alto - 74, w: 220, h: 56 };
-        ficha(c, b.x, b.y, b.w, b.h, "#ffc93c", "#e09a12", 20);
-        texto(c, `Jugar nivel ${g.hasta}`, ancho / 2, b.y + b.h / 2, 22, "#4a2d00");
+        panel(c, b.x, b.y, b.w, b.h, MOSTAZA, 20);
+        letras(c, `Jugar nivel ${g.hasta}`, ancho / 2, b.y + b.h / 2, 22, TINTA);
         botones.jugar = b;
       };
 
@@ -261,17 +263,17 @@ export const juegoGemas: DefJuego = {
         for (const o of niv.objetivos) {
           if (o.tipo === "puntos") {
             dibujarImg(c, "estrella", ox + 14, y, 26);
-            texto(c, `${Math.max(0, o.meta - prog.puntos)}`, ox + 32, y, 16, prog.puntos >= o.meta ? "#3ccf7a" : "#fff", "left");
+            letras(c, `${Math.max(0, o.meta - prog.puntos)}`, ox + 32, y, 16, prog.puntos >= o.meta ? TEAL : "#fff", "left");
             ox += 100;
           } else if (o.tipo === "recoger") {
             if (!dibujarImg(c, `gema_${o.color}`, ox + 14, y, 30)) gema(c, ox + 14, y, 12, o.color);
             const falta = Math.max(0, o.cant - (prog.recogidas[o.color] ?? 0));
-            texto(c, falta ? String(falta) : "✓", ox + 34, y, 18, falta ? "#fff" : "#3ccf7a", "left");
+            letras(c, falta ? String(falta) : "✓", ox + 34, y, 18, falta ? "#fff" : TEAL, "left");
             ox += 76;
           } else {
             if (!dibujarImg(c, "hielo", ox + 14, y, 30)) { c.fillStyle = "#cfefff"; c.fillRect(ox, y - 12, 26, 24); }
             const q = hieloQueda(t);
-            texto(c, q ? String(q) : "✓", ox + 34, y, 18, q ? "#fff" : "#3ccf7a", "left");
+            letras(c, q ? String(q) : "✓", ox + 34, y, 18, q ? "#fff" : TEAL, "left");
             ox += 76;
           }
         }
@@ -280,33 +282,33 @@ export const juegoGemas: DefJuego = {
       const dibujarJuego = (ctx: Ctx, dt: number) => {
         const { c, ancho, alto } = ctx;
         if (!cubrir(c, "fondo_gemas", 0, 0, ancho, alto)) {
-          const gr = c.createLinearGradient(0, 0, 0, alto); gr.addColorStop(0, "#3b1f8f"); gr.addColorStop(1, "#1aa3b3");
+          const gr = c.createLinearGradient(0, 0, 0, alto); gr.addColorStop(0, "#3a2516"); gr.addColorStop(1, "#8a5a33");
           c.fillStyle = gr; c.fillRect(0, 0, ancho, alto);
         }
         // Cabecera: movimientos, nivel, objetivos y barra de estrellas
-        ficha(c, 10, 10, ancho - 20, 104, "rgba(43,35,80,0.78)", "rgba(0,0,0,0.3)", 20);
-        ficha(c, 20, 20, 74, 84, "#7b5cff", "#4b2fb0", 16);
-        texto(c, String(movs), 57, 54, 32, movs <= 5 ? "#ffc93c" : "#fff");
-        texto(c, "movs", 57, 86, 12, "#e6e2f2", "center", 600);
-        texto(c, `Nivel ${niv.n}`, 108, 34, 15, "#e6e2f2", "left", 600);
+        panel(c, 10, 10, ancho - 20, 104, MADERA, 20);
+        panel(c, 20, 20, 74, 84, ROJO, 16);
+        letras(c, String(movs), 57, 54, 32, movs <= 5 ? MOSTAZA : "#fff");
+        letras(c, "movs", 57, 86, 12, PAPEL, "center");
+        letras(c, `Nivel ${niv.n}`, 108, 34, 15, PAPEL, "left");
         dibujarObjetivos(c, 106, 64);
         const bx = 108, bw = ancho - 140, by = 92;
         redondo(c, bx, by, bw, 10, 5); c.fillStyle = "rgba(255,255,255,0.18)"; c.fill();
         const lleno = Math.min(1, prog.puntos / niv.estrellas[2]);
-        redondo(c, bx, by, Math.max(10, bw * lleno), 10, 5); c.fillStyle = "#ffc93c"; c.fill();
+        redondo(c, bx, by, Math.max(10, bw * lleno), 10, 5); c.fillStyle = MOSTAZA; c.fill();
         niv.estrellas.forEach((e, i) => {
           const sx = bx + (bw * e) / niv.estrellas[2];
           c.globalAlpha = prog.puntos >= e ? 1 : 0.45;
-          if (!dibujarImg(c, "estrella", Math.min(sx, bx + bw - 8), by + 5, 22)) texto(c, "★", sx, by + 5, 16, "#ffc93c");
+          if (!dibujarImg(c, "estrella", Math.min(sx, bx + bw - 8), by + 5, 22)) letras(c, "★", sx, by + 5, 16, MOSTAZA);
           c.globalAlpha = 1;
-          if (i === 2) texto(c, String(prog.puntos), bx + bw, 34, 18, "#fff", "right");
+          if (i === 2) letras(c, String(prog.puntos), bx + bw, 34, 18, "#fff", "right");
         });
         // Tablero
         const lado = Math.min(ancho - 20, alto - 230, 500);
         let tx = 0, ty = 0;
         if (temblor > 0) { temblor -= dt; tx = (Math.random() - 0.5) * 10 * temblor / 0.3; ty = (Math.random() - 0.5) * 10 * temblor / 0.3; }
         geo = { x0: (ancho - lado) / 2 + tx, y0: 128 + Math.max(0, (alto - 230 - lado) / 2) + ty, celda: lado / N };
-        redondo(c, geo.x0 - 8, geo.y0 - 8, lado + 16, lado + 16, 20); c.fillStyle = "rgba(25,15,70,0.55)"; c.fill();
+        redondo(c, geo.x0 - 8, geo.y0 - 8, lado + 16, lado + 16, 20); c.fillStyle = "rgba(40,24,12,0.6)"; c.fill();
         for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
           c.fillStyle = (x + y) % 2 ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.13)";
           redondo(c, geo.x0 + x * geo.celda + 1, geo.y0 + y * geo.celda + 1, geo.celda - 2, geo.celda - 2, 8); c.fill();
@@ -352,20 +354,20 @@ export const juegoGemas: DefJuego = {
         botones = {};
         const boton = (id: string, x: number, nombre: string, cuantos: number, activo: boolean) => {
           const b = { x, y: pb, w: 72, h: 66 };
-          ficha(c, b.x, b.y, b.w, b.h, activo ? "#ffc93c" : "rgba(43,35,80,0.8)", "rgba(0,0,0,0.3)", 18);
-          if (!dibujarImg(c, nombre, b.x + 36, b.y + 30, 46)) texto(c, nombre === "martillo" ? "🔨" : "🔀", b.x + 36, b.y + 30, 26);
-          c.beginPath(); c.arc(b.x + 62, b.y + 8, 13, 0, Math.PI * 2); c.fillStyle = cuantos ? "#ff5fa2" : "#8d86a8"; c.fill();
-          texto(c, String(cuantos), b.x + 62, b.y + 9, 13, "#fff");
+          panel(c, b.x, b.y, b.w, b.h, activo ? MOSTAZA : MADERA, 18);
+          if (!dibujarImg(c, nombre, b.x + 36, b.y + 30, 46)) letras(c, nombre === "martillo" ? "🔨" : "🔀", b.x + 36, b.y + 30, 26);
+          c.beginPath(); c.arc(b.x + 62, b.y + 8, 13, 0, Math.PI * 2); c.fillStyle = cuantos ? ROJO : "#9a8466"; c.fill();
+          letras(c, String(cuantos), b.x + 62, b.y + 9, 13, "#fff");
           botones[id] = b;
         };
         boton("martillo", ancho / 2 - 84, "martillo", g.martillo, herramienta === "martillo");
         boton("barajar", ancho / 2 + 12, "barajar", g.barajar, false);
         const bm = { x: 16, y: pb + 8, w: 60, h: 50 };
-        ficha(c, bm.x, bm.y, bm.w, bm.h, "rgba(43,35,80,0.8)", "rgba(0,0,0,0.3)", 16);
-        texto(c, "Mapa", bm.x + 30, bm.y + 25, 14, "#fff");
+        panel(c, bm.x, bm.y, bm.w, bm.h, MADERA, 16);
+        letras(c, "Mapa", bm.x + 30, bm.y + 25, 14, "#fff");
         botones.mapa = bm;
-        if (herramienta === "martillo") texto(c, "Toca una gema para romperla", ancho / 2, geo.y0 + lado + 22, 15, "#ffc93c");
-        if (cadena > 1 && (fase === "explota" || fase === "cae")) texto(c, `¡Cadena x${cadena}!`, ancho / 2, geo.y0 - 2, 22 + cadena * 2, "#ffc93c");
+        if (herramienta === "martillo") letras(c, "Toca una gema para romperla", ancho / 2, geo.y0 + lado + 22, 15, MOSTAZA);
+        if (cadena > 1 && (fase === "explota" || fase === "cae")) letras(c, `¡Cadena x${cadena}!`, ancho / 2, geo.y0 - 2, 22 + cadena * 2, MOSTAZA);
       };
 
       const dibujarEfectos = (ctx: Ctx, dt: number) => {
@@ -385,45 +387,20 @@ export const juegoGemas: DefJuego = {
         for (const f of flot) {
           f.t += dt;
           c.globalAlpha = Math.max(0, 1 - f.t / 0.9);
-          texto(c, f.txt, f.x, f.y - f.t * 60, 22 + Math.min(1, f.t * 6) * 4, f.color);
+          letras(c, f.txt, f.x, f.y - f.t * 60, 22 + Math.min(1, f.t * 6) * 4, f.color);
         }
         c.globalAlpha = 1;
         flot = flot.filter((f) => f.t < 0.9);
       };
 
+      const queFalta = (): string => niv.objetivos.map((o) => o.tipo === "puntos" ? `${Math.max(0, o.meta - prog.puntos)} puntos`
+        : o.tipo === "recoger" ? `${Math.max(0, o.cant - (prog.recogidas[o.color] ?? 0))} gemas` : `${hieloQueda(t)} hielos`).join(" y ");
       const dibujarFin = (ctx: Ctx, dt: number) => {
-        const { c, ancho, alto } = ctx;
         reloj += dt;
-        c.fillStyle = "rgba(25,15,70,0.65)"; c.fillRect(0, 0, ancho, alto);
-        const w = Math.min(320, ancho - 32), h = 330, x = (ancho - w) / 2, y = (alto - h) / 2;
-        const sube = Math.min(1, reloj * 4), yy = y + (1 - sube) * 60;
-        c.globalAlpha = sube;
-        ficha(c, x, yy, w, h, "#ffffff", "#dcd3f2", 28);
-        if (ganado) {
-          texto(c, `¡Nivel ${niv.n} superado!`, ancho / 2, yy + 44, 24, "#7b5cff");
-          for (let i = 0; i < 3; i++) {
-            const aparece = Math.max(0, Math.min(1, (reloj - 0.3 - i * 0.3) * 4));
-            const tam = (i === 1 ? 78 : 62) * (i < estrellas ? 0.6 + aparece * 0.4 + Math.sin(Math.min(1, aparece) * Math.PI) * 0.3 : 1);
-            const sx = ancho / 2 + (i - 1) * 76, sy = yy + 112 - (i === 1 ? 12 : 0);
-            c.globalAlpha = sube * (i < estrellas ? Math.max(0.15, aparece) : 0.22);
-            if (!dibujarImg(c, "estrella", sx, sy, tam)) texto(c, "★", sx, sy, tam * 0.7, "#ffc93c");
-            if (i < estrellas && aparece > 0 && aparece < 0.3 && Math.random() < 0.5) chispas(sx, sy, "#ffc93c", 3, 0.8);
-          }
-          c.globalAlpha = sube;
-          texto(c, `${prog.puntos} puntos`, ancho / 2, yy + 176, 22, "#2b2350");
-        } else {
-          texto(c, "¡Casi lo tienes!", ancho / 2, yy + 44, 26, "#ff5fa2");
-          texto(c, "Te quedaste sin movimientos", ancho / 2, yy + 84, 15, "#5a4f86", "center", 600);
-          c.fillStyle = "#2b2350"; redondo(c, x + 24, yy + 108, w - 48, 52, 16); c.fill();
-          dibujarObjetivos(c, x + 40, yy + 134);
-          texto(c, `${prog.puntos} puntos`, ancho / 2, yy + 186, 18, "#2b2350");
-        }
-        const b1 = { x: x + 24, y: yy + 214, w: w - 48, h: 52 }, b2 = { x: x + 24, y: yy + 274, w: w - 48, h: 40 };
-        ficha(c, b1.x, b1.y, b1.w, b1.h, "#ffc93c", "#e09a12", 16);
-        texto(c, ganado ? "Siguiente nivel" : "Reintentar", ancho / 2, b1.y + b1.h / 2, 20, "#4a2d00");
-        texto(c, "Volver al mapa", ancho / 2, b2.y + b2.h / 2, 16, "#7b5cff");
-        c.globalAlpha = 1;
-        botones = { otra: b1, mapa: b2 };
+        const z = tarjetaFin(ctx.c, ctx.ancho, ctx.alto, reloj, ganado
+          ? { titulo: `¡Nivel ${niv.n}!`, estrellas, lineas: [`${prog.puntos} puntos`], record: false, boton: "Siguiente nivel", salir: "Volver al mapa" }
+          : { titulo: "¡Casi lo tienes!", lineas: ["Te quedaste sin movimientos", `Faltaban ${queFalta()}`], record: false, boton: "Reintentar", salir: "Volver al mapa" });
+        botones = { otra: z.otra, mapa: z.salir! };
       };
 
       return {
@@ -495,7 +472,7 @@ export const juegoGemas: DefJuego = {
                 const x = Math.floor(Math.random() * N), y = Math.floor(Math.random() * N);
                 const [px, py] = centro(x, y);
                 chispas(px, py, COLOR_GEMA[Math.floor(Math.random() * 6)], 10, 1.2);
-                flot.push({ x: px, y: py, t: 0, txt: "+250", color: "#ffc93c" });
+                flot.push({ x: px, y: py, t: 0, txt: "+250", color: MOSTAZA });
                 ctx.sonar("moneda");
               } else terminar(true);
             }

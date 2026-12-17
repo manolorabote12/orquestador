@@ -74,12 +74,21 @@ export function letras(c: CanvasRenderingContext2D, t: string, x: number, y: num
   alin: CanvasTextAlign = "center", contorno = true): void {
   c.font = `${tam}px ${LETRA}`;
   c.textAlign = alin; c.textBaseline = "middle";
+  // Letras oscuras: sin contorno de tinta (si no, se convierten en una mancha).
+  if (contorno && oscuro(color)) contorno = false;
   if (contorno) {
     c.lineJoin = "round";
     c.fillStyle = TINTA; c.fillText(t, x + tam * 0.06, y + tam * 0.08);
     c.lineWidth = Math.max(3, tam / 5); c.strokeStyle = TINTA; c.strokeText(t, x, y);
   }
   c.fillStyle = color; c.fillText(t, x, y);
+}
+
+function oscuro(color: string): boolean {
+  if (color.startsWith("rgba")) { const [r, g, b] = color.slice(5).split(",").map(Number); return r * 0.3 + g * 0.59 + b * 0.11 < 90; }
+  if (!color.startsWith("#") || color.length !== 7) return false;
+  const n = parseInt(color.slice(1), 16);
+  return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 < 90;
 }
 
 /** Barra con contorno (vida, experiencia, progreso). */

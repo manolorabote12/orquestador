@@ -7,7 +7,7 @@ import {
   type Estado, type IdMejora, type Efecto,
 } from "./horda-logica";
 import {
-  Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, arte, barra, dentro, goma, letras, panel, pelicula, precargar, sprite, tarjetaFin,
+  Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, arte, barra, dentro, goma, letras, panel, precargar, sprite, tarjetaFin,
   type Zona,
 } from "./estilo";
 
@@ -250,7 +250,6 @@ export const juegoHorda: DefJuego = {
           dibujarMundo(e.pendientes > 0 || e.fin ? dt * 0.3 : dt);
           dibujarHud();
           if (e.pendientes > 0 && !e.fin) { if (!ops.length) ops = opciones(e, Math.random); dibujarMejoras(); }
-          pelicula(c, ancho, alto, reloj);
           if (e.fin) {
             tFin += dt;
             const ganado = e.fin === "ganado", m = Math.floor(e.t / 60), s = String(Math.floor(e.t % 60)).padStart(2, "0");

@@ -49,8 +49,8 @@ export function ponerFicha(g: Rejilla, azar = Math.random): Rejilla {
   return r;
 }
 
-const COLOR: Record<number, string> = { 2: "#fff3d6", 4: "#ffe3a8", 8: "#ffc93c", 16: "#ff8a3d", 32: "#ff5fa2", 64: "#e5418a",
-  128: "#7b5cff", 256: "#5a3ed6", 512: "#22c3c3", 1024: "#3ccf7a", 2048: "#ffd700" };
+const COLOR: Record<number, string> = { 2: "#fbf3df", 4: "#efd9ab", 8: "#e8b33a", 16: "#c8742c", 32: "#d9412b", 64: "#a8321f",
+  128: "#2f8f83", 256: "#1f6b62", 512: "#4f6fa8", 1024: "#7a9a3a", 2048: "#ffd23f" };
 
 export const juego2048: DefJuego = {
   id: "pp-2048", titulo: "Monedas 2048", descripcion: "Desliza y une monedas iguales hasta llegar a 2048.",
@@ -93,18 +93,18 @@ export const juego2048: DefJuego = {
           marcador(ctx, puntos);
           const lado = Math.min(ancho - 32, alto - 160, 460), x0 = (ancho - lado) / 2, y0 = Math.max(100, (alto - lado) / 2 + 20);
           const hueco = lado * 0.03, celda = (lado - hueco * 5) / 4;
-          ficha(c, x0, y0, lado, lado, "rgba(43,35,80,0.28)", "rgba(43,35,80,0.25)", 20);
+          ficha(c, x0, y0, lado, lado, "#6b4428", "", 20);
           for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) {
             const px = x0 + hueco + x * (celda + hueco), py = y0 + hueco + y * (celda + hueco);
-            redondo(c, px, py, celda, celda, 12); c.fillStyle = "rgba(255,255,255,0.18)"; c.fill();
+            redondo(c, px, py, celda, celda, 12); c.fillStyle = "rgba(255,240,210,0.15)"; c.fill();
             const v = g[y][x];
             if (!v) continue;
             const k = nuevas.get(`${x},${y}`);
             const esc = k === undefined ? 1 : Math.min(1, 0.5 + k * 4);
             if (k !== undefined) { nuevas.set(`${x},${y}`, k + dt); if (k > 0.2) nuevas.delete(`${x},${y}`); }
             const s = celda * esc, ox = px + (celda - s) / 2, oy = py + (celda - s) / 2;
-            ficha(c, ox, oy, s, s, COLOR[v] ?? "#2b2350", "rgba(0,0,0,0.25)", 12);
-            texto(c, String(v), ox + s / 2, oy + s / 2, s * (v >= 1024 ? 0.3 : v >= 128 ? 0.36 : 0.44), v <= 4 ? "#7a4a00" : "#fff");
+            ficha(c, ox, oy, s, s, COLOR[v] ?? "#1d1410", "rgba(0,0,0,0.25)", 12);
+            texto(c, String(v), ox + s / 2, oy + s / 2, s * (v >= 1024 ? 0.3 : v >= 128 ? 0.36 : 0.44), v <= 4 ? "#1d1410" : "#fff");
           }
           texto(c, "Desliza para unir monedas", ancho / 2, Math.min(alto - 30, y0 + lado + 30), 15, "#fff", "center", 600);
           if (fin) boton = pantallaFin(ctx, "Sin movimientos", puntos, record);

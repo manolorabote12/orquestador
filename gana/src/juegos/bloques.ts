@@ -100,11 +100,11 @@ export const juegoBloques: DefJuego = {
           marcador(ctx, puntos, combo > 1 ? `Combo x${combo}` : undefined);
           const lado = Math.min(ancho - 32, alto * 0.55, 440);
           geo = { x0: (ancho - lado) / 2, y0: 92, celda: lado / T, bandejaY: 92 + lado + 24 };
-          redondo(c, geo.x0 - 6, geo.y0 - 6, lado + 12, lado + 12, 16); c.fillStyle = "rgba(43,35,80,0.35)"; c.fill();
+          redondo(c, geo.x0 - 6, geo.y0 - 6, lado + 12, lado + 12, 16); c.fillStyle = "#6b4428"; c.fill(); c.lineWidth = 3; c.strokeStyle = "#1d1410"; c.stroke();
           for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
             const v = tab[y][x];
             if (v >= 0) ficha(c, geo.x0 + x * geo.celda + 1.5, geo.y0 + y * geo.celda + 1.5, geo.celda - 3, geo.celda - 3, COLORES[v], "rgba(0,0,0,0.25)", 6);
-            else { redondo(c, geo.x0 + x * geo.celda + 2, geo.y0 + y * geo.celda + 2, geo.celda - 4, geo.celda - 4, 6); c.fillStyle = "rgba(255,255,255,0.12)"; c.fill(); }
+            else { redondo(c, geo.x0 + x * geo.celda + 2, geo.y0 + y * geo.celda + 2, geo.celda - 4, geo.celda - 4, 6); c.fillStyle = "rgba(255,240,210,0.13)"; c.fill(); }
           }
           // Sombra de dónde caería
           if (arrastre) {

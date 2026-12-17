@@ -114,17 +114,21 @@ export const juegoSolitario: DefJuego = {
       let sacudir: { o: string; t: number } | null = null;
       const dibujarCarta = (x: number, y: number, w: number, h: number, c: Carta | null, hueco = false) => {
         const k = ctx.c;
-        if (hueco || !c) { redondo(k, x, y, w, h, 6); k.strokeStyle = "rgba(255,255,255,0.45)"; k.lineWidth = 2; k.stroke(); return; }
+        if (hueco || !c) { redondo(k, x, y, w, h, 6); k.setLineDash([5, 4]); k.strokeStyle = "rgba(29,20,16,0.45)"; k.lineWidth = 2; k.stroke(); k.setLineDash([]); return; }
         redondo(k, x, y + 2, w, h, 6); k.fillStyle = "rgba(0,0,0,0.25)"; k.fill();
         redondo(k, x, y, w, h, 6);
         if (!c.abierta) {
-          const g = k.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#9b7bff"); g.addColorStop(1, "#5a3ed6");
-          k.fillStyle = g; k.fill(); k.strokeStyle = "#fff"; k.lineWidth = 2; k.stroke();
+          const g = k.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, "#d9412b"); g.addColorStop(1, "#9e2a1a");
+          k.fillStyle = g; k.fill(); k.strokeStyle = "#1d1410"; k.lineWidth = 2; k.stroke();
+          // Dorso de naipe antiguo: rombos de color papel
+          k.save(); redondo(k, x + 4, y + 4, w - 8, h - 8, 4); k.clip(); k.strokeStyle = "rgba(243,227,195,0.55)"; k.lineWidth = 1.2;
+          for (let d = -h; d < w + h; d += 8) { k.beginPath(); k.moveTo(x + d, y); k.lineTo(x + d + h, y + h); k.moveTo(x + d + h, y); k.lineTo(x + d, y + h); k.stroke(); }
+          k.restore();
           texto(k, "$", x + w / 2, y + h / 2, w * 0.45, "#ffc93c");
           return;
         }
-        k.fillStyle = "#fff"; k.fill(); k.strokeStyle = "#dcd3f2"; k.lineWidth = 1; k.stroke();
-        const color = roja(c) ? "#e5414f" : "#2b2350";
+        k.fillStyle = "#fbf3df"; k.fill(); k.strokeStyle = "#1d1410"; k.lineWidth = 1.5; k.stroke();
+        const color = roja(c) ? "#c0392b" : "#1d1410";
         k.font = `700 ${w * 0.36}px Fredoka, sans-serif`; k.textAlign = "left"; k.textBaseline = "top"; k.fillStyle = color;
         k.fillText(VALORES[c.valor], x + w * 0.08, y + w * 0.06);
         k.font = `${w * 0.3}px sans-serif`; k.fillText(PALOS[c.palo], x + w * 0.1, y + w * 0.42);
@@ -163,7 +167,7 @@ export const juegoSolitario: DefJuego = {
           const px = (i: number) => x0 + i * (w + m);
           // Mazo y descarte
           dibujarCarta(px(0), y0, w, h, e.mazo.length ? { palo: 0, valor: 1, abierta: false } : null, !e.mazo.length);
-          if (!e.mazo.length) texto(ctx.c, "↻", px(0) + w / 2, y0 + h / 2, w * 0.5, "rgba(255,255,255,0.8)");
+          if (!e.mazo.length) texto(ctx.c, "↻", px(0) + w / 2, y0 + h / 2, w * 0.5, "#e2c99a");
           zonas.push({ r: { x: px(0), y: y0, w, h }, o: "mazo" });
           const d = e.descarte[e.descarte.length - 1];
           dibujarCarta(px(1), y0, w, h, d ?? null, !d);
@@ -171,7 +175,7 @@ export const juegoSolitario: DefJuego = {
           for (let i = 0; i < 4; i++) {
             const f = e.fundaciones[i];
             dibujarCarta(px(3 + i), y0, w, h, f[f.length - 1] ?? null, !f.length);
-            if (!f.length) texto(ctx.c, "A", px(3 + i) + w / 2, y0 + h / 2, w * 0.4, "rgba(255,255,255,0.5)");
+            if (!f.length) texto(ctx.c, "A", px(3 + i) + w / 2, y0 + h / 2, w * 0.4, "#e2c99a");
             else zonas.push({ r: { x: px(3 + i), y: y0, w, h }, o: { tipo: "fundacion", i } });
           }
           // Columnas (se aprietan si no caben)

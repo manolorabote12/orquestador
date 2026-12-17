@@ -2,6 +2,7 @@
 // minutos), récord, pantalla de fin y dibujo de cosas que se repiten (fichas redondeadas, gemas, texto).
 
 import { sonar, vibrar } from "../efectos";
+import { MOSTAZA, PAPEL, PAPEL_OSCURO, TINTA, letras, pelicula, tarjetaFin } from "./estilo";
 
 export interface Partida { parar(): void }
 
@@ -63,6 +64,7 @@ export function arrancar(lienzo: HTMLCanvasElement, id: string, alTocar: () => v
     const dt = Math.min(0.05, (t - antes) / 1000);
     antes = t;
     juego.fotograma(dt);
+    pelicula(c, ctx.ancho, ctx.alto, t / 1000); // todos los juegos con el mismo aire de película antigua
     anim = requestAnimationFrame(bucle);
   };
   anim = requestAnimationFrame(bucle);
@@ -80,13 +82,19 @@ export function arrancar(lienzo: HTMLCanvasElement, id: string, alTocar: () => v
 
 // ------------------------------------------------------------------ dibujo
 
-export const COLORES = ["#ff5fa2", "#7b5cff", "#22c3c3", "#ffc93c", "#3ccf7a", "#ff8a3d"];
+// Paleta común de fichas (años 30): rojo tomate, verde azulado, mostaza, azul tinta, oliva y calabaza.
+export const COLORES = ["#d9412b", "#2f8f83", "#e8b33a", "#4f6fa8", "#7a9a3a", "#c8742c"];
 
-export function fondo(ctx: Ctx, a = "#7b5cff", b = "#ff86b8"): void {
-  const g = ctx.c.createLinearGradient(0, 0, 0, ctx.alto);
-  g.addColorStop(0, a); g.addColorStop(1, b);
-  ctx.c.fillStyle = g;
-  ctx.c.fillRect(0, 0, ctx.ancho, ctx.alto);
+/** Fondo común: papel con rayos de sol que giran despacio (como los carteles de los dibujos antiguos). */
+export function fondo(ctx: Ctx, _a?: string, _b?: string): void {
+  const { c, ancho, alto } = ctx;
+  c.fillStyle = PAPEL; c.fillRect(0, 0, ancho, alto);
+  const cx = ancho / 2, cy = alto * 0.42, r = Math.hypot(ancho, alto), n = 24, giro = performance.now() / 9000;
+  c.fillStyle = PAPEL_OSCURO;
+  for (let i = 0; i < n; i += 2) {
+    const a = giro + (i * Math.PI * 2) / n, b = giro + ((i + 1) * Math.PI * 2) / n;
+    c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); c.lineTo(cx + Math.cos(b) * r, cy + Math.sin(b) * r); c.closePath(); c.fill();
+  }
 }
 
 export function redondo(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
@@ -94,13 +102,12 @@ export function redondo(c: CanvasRenderingContext2D, x: number, y: number, w: nu
   c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
 }
 
-/** Ficha con canto (aspecto de botón cartoon). */
-export function ficha(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string, canto = "rgba(0,0,0,0.22)", r = 10): void {
-  redondo(c, x, y + 3, w, h, r); c.fillStyle = canto; c.fill();
+/** Ficha con contorno de tinta, sombra dura y brillo (todas las fichas y botones de los juegos). */
+export function ficha(c: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, color: string, _canto = "", r = 10): void {
+  redondo(c, x + 2, y + 3, w, h, r); c.fillStyle = TINTA; c.fill();
   redondo(c, x, y, w, h, r); c.fillStyle = color; c.fill();
-  const g = c.createLinearGradient(x, y, x, y + h * 0.5);
-  g.addColorStop(0, "rgba(255,255,255,0.35)"); g.addColorStop(1, "rgba(255,255,255,0)");
-  redondo(c, x + 2, y + 2, w - 4, h * 0.5, r - 2); c.fillStyle = g; c.fill();
+  c.lineWidth = Math.max(1.5, Math.min(3, w / 22)); c.strokeStyle = TINTA; c.stroke();
+  redondo(c, x + w * 0.14, y + h * 0.1, w * 0.5, Math.max(2, h * 0.12), r); c.fillStyle = "rgba(255,250,235,0.45)"; c.fill();
 }
 
 /** Gema facetada de un color (para Gemas y otros). */
@@ -117,7 +124,7 @@ export function gema(c: CanvasRenderingContext2D, cx: number, cy: number, r: num
   const g = c.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.1);
   g.addColorStop(0, "#ffffff"); g.addColorStop(0.25, color); g.addColorStop(1, sombra(color));
   c.fillStyle = g; c.fill();
-  c.lineWidth = Math.max(1.5, r * 0.08); c.strokeStyle = "rgba(255,255,255,0.7)"; c.stroke();
+  c.lineWidth = Math.max(1.5, r * 0.1); c.strokeStyle = TINTA; c.stroke();
   c.beginPath(); c.ellipse(-r * 0.28, -r * 0.35, r * 0.22, r * 0.12, -0.6, 0, Math.PI * 2); c.fillStyle = "rgba(255,255,255,0.7)"; c.fill();
   c.restore();
 }
@@ -128,32 +135,25 @@ export function sombra(hex: string, k = 0.55): string {
   return `rgb(${r},${g},${b})`;
 }
 
-export function texto(c: CanvasRenderingContext2D, t: string, x: number, y: number, tam: number, color = "#fff", alin: CanvasTextAlign = "center", peso = 700): void {
-  c.font = `${peso} ${tam}px Fredoka, Nunito, sans-serif`;
-  c.textAlign = alin; c.textBaseline = "middle";
-  c.lineWidth = Math.max(2, tam / 8); c.strokeStyle = "rgba(43,35,80,0.35)"; c.strokeText(t, x, y);
-  c.fillStyle = color; c.fillText(t, x, y);
+export function texto(c: CanvasRenderingContext2D, t: string, x: number, y: number, tam: number, color = PAPEL, alin: CanvasTextAlign = "center", _peso = 700): void {
+  letras(c, t, x, y, tam, color === "#fff" || color === "#ffffff" ? PAPEL : color, alin);
 }
 
 /** Marcador de arriba: puntos a la izquierda, récord y extra a la derecha. */
 export function marcador(ctx: Ctx, puntos: number, extra?: string): void {
-  texto(ctx.c, String(puntos), 16, 40, 30, "#fff", "left");
-  texto(ctx.c, `Récord ${Math.max(ctx.mejor(), puntos)}`, 16, 66, 13, "#fff", "left", 600);
-  if (extra) texto(ctx.c, extra, ctx.ancho - 16, 40, 20, "#fff", "right");
+  letras(ctx.c, String(puntos), 16, 40, 30, PAPEL, "left");
+  letras(ctx.c, `Récord ${Math.max(ctx.mejor(), puntos)}`, 16, 68, 14, MOSTAZA, "left");
+  if (extra) letras(ctx.c, extra, ctx.ancho - 16, 40, 22, PAPEL, "right");
 }
 
-/** Capa de fin de partida. Devuelve la zona del botón «otra». */
+/** Capa de fin de partida (la tarjeta común). Devuelve la zona del botón «otra». */
+const fin = new WeakMap<Ctx, { inicio: number; ultimo: number }>();
 export function pantallaFin(ctx: Ctx, titulo: string, puntos: number, record: boolean): { x: number; y: number; w: number; h: number } {
-  const { c, ancho, alto } = ctx;
-  c.fillStyle = "rgba(43,35,80,0.6)"; c.fillRect(0, 0, ancho, alto);
-  const w = Math.min(300, ancho - 40), h = 210, x = (ancho - w) / 2, y = (alto - h) / 2;
-  ficha(c, x, y, w, h, "#ffffff", "#dcd3f2", 24);
-  texto(c, record ? "¡Nuevo récord!" : titulo, ancho / 2, y + 46, 28, record ? "#ffc93c" : "#7b5cff");
-  texto(c, `${puntos} puntos`, ancho / 2, y + 92, 22, "#2b2350");
-  const b = { x: x + 30, y: y + 130, w: w - 60, h: 52 };
-  ficha(c, b.x, b.y, b.w, b.h, "#ffc93c", "#e09a12", 16);
-  texto(c, "Jugar otra", ancho / 2, b.y + b.h / 2, 20, "#4a2d00");
-  return b;
+  const ahora = performance.now();
+  let f = fin.get(ctx);
+  if (!f || ahora - f.ultimo > 300) { f = { inicio: ahora, ultimo: ahora }; fin.set(ctx, f); } // nueva partida terminada: entra animada
+  f.ultimo = ahora;
+  return tarjetaFin(ctx.c, ctx.ancho, ctx.alto, (ahora - f.inicio) / 1000, { titulo, lineas: [`${puntos} puntos`], record, boton: "Jugar otra" }).otra;
 }
 
 export const dentro = (x: number, y: number, r: { x: number; y: number; w: number; h: number }) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
