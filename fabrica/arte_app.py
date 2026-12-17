@@ -355,7 +355,7 @@ GANA_ARTE = {
 		"no numbers", 768, 1344, False, (720, 1260)),
 	# Horda (tipo Vampire Survivors): personajes vistos de frente en 3/4, iconos de armas y suelo que se repite.
 	"sv_heroe": ("a cheerful little cartoon hero with a big round head, a small sword and a red cape, full body, standing, facing the viewer, slight top-down view" + GANA_RETRO, 1024, 1024, True, (160, 160)),
-	"sv_slime": ("a cute but mischievous green slime monster blob with big eyes, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"sv_slime": ("a mischievous wobbly green jelly slime blob with two round pie-cut eyes and a wide grin, no legs, no arms, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
 	"sv_murcielago": ("a cute purple cartoon bat monster with spread wings, flying, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
 	"sv_esqueleto": ("a cute chibi cartoon skeleton monster walking, full body, not scary" + GANA_RETRO, 1024, 1024, True, (128, 128)),
 	"sv_fantasma": ("a cute floating cartoon ghost monster, light blue and translucent looking, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
