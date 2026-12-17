@@ -329,6 +329,24 @@ GANA_ARTE = {
 		"coming out, sparkles" + GANA_CARTOON, 1024, 1024, True, (512, 512)),
 	"billetes": ("a small stack of green banknotes with a gold coin on top" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
 	"tarjeta": ("a colorful gift card with a bow and sparkles" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	## Gemas (17 dic): fichas, fondos y objetos del juego.
+	"gema_0": ("a single faceted ruby gem, bright red, cushion cut, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"gema_1": ("a single faceted sapphire gem, bright blue, teardrop shape, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"gema_2": ("a single faceted emerald gem, bright green, square cut, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"gema_3": ("a single faceted topaz gem, bright yellow gold, round brilliant cut, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"gema_4": ("a single faceted amethyst gem, bright purple, hexagon cut, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"gema_5": ("a single faceted orange gem shaped like a heart, bright orange, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"gema_arcoiris": ("a single round sparkling rainbow orb gem with all colors swirling inside, magical glow" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"hielo": ("a single square block of translucent light blue ice, cartoon, frosty edges" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"estrella": ("a single big shiny gold star with a cute shine, thick rounded points" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
+	"martillo": ("a cartoon wooden hammer with a gold head" + GANA_CARTOON, 1024, 1024, True, (192, 192)),
+	"barajar": ("two curved arrows forming a circle, colorful, shuffle icon" + GANA_CARTOON, 1024, 1024, True, (192, 192)),
+	"candado": ("a cute golden padlock" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
+	"fondo_gemas": ("a magical cave interior full of glowing colorful crystals on the walls, soft purple and teal light, dreamy, blurred, "
+		"empty center, 3D cartoon mobile game background, no characters, no text", 768, 1344, False, (720, 1260)),
+	"mapa_gemas": ("a vertical cartoon adventure map for a mobile puzzle game, a winding sandy path going up through green meadows, "
+		"crystal hills, small rivers and candy-colored trees, bright and cheerful, seen from above at an angle, no text, no characters, "
+		"no numbers", 768, 1344, False, (720, 1260)),
 }
 
 
