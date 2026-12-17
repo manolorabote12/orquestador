@@ -1,6 +1,7 @@
 // Los juegos propios de PlayPaga, en el orden en que salen en la app.
 export * from "./j2048";
-export * from "./gemas";
+export * as gemas from "./gemas-logica";
+export { precargarGemas } from "./gemas";
 export * from "./bloques";
 export * from "./solitario";
 import { juego2048 } from "./j2048";

@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, grupos, nuevo, resolver, hayJugada, intercambiar, N,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -19,16 +19,58 @@ ok("tablero bloqueado", !puedeMover([[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [
 ok("ficha nueva en hueco", ponerFicha([[2, 4, 2, 4], [4, 2, 4, 2], [2, 4, 2, 4], [4, 2, 4, 0]], sem(3))[3][3] > 0);
 
 // Gemas
-const az = sem(42);
-const t = nuevo(az);
-ok("tablero nuevo sin grupos hechos y con jugada", grupos(t).size === 0 && hayJugada(t));
-let fila = Array.from({ length: N }, (_, y) => Array.from({ length: N }, (_, x) => (x + y * 2) % 6));
-fila[0][0] = 5; fila[0][1] = 5; fila[0][2] = 5;
-ok("detecta fila de 3", grupos(fila).has("0,0") && grupos(fila).has("2,0"));
-const r = resolver(fila, sem(7));
-ok("resolver quita 3 y rellena", r.quitadas >= 3 && r.tablero.every((f) => f.every((v) => v >= 0 && v < 6)));
-ok("las de arriba caen 1", r.caida[0][0] === 1 || r.caida[0][0] === 0);
-ok("intercambio no muta el original", intercambiar(t, [0, 0], [1, 0]) !== t && t[0][0] === nuevo(sem(42))[0][0]);
+const { N } = G;
+const az = G.semilla(42);
+const n1 = G.nivel(1), n20 = G.nivel(20);
+ok("niveles iguales para el mismo número", JSON.stringify(G.nivel(7)) === JSON.stringify(G.nivel(7)));
+ok("nivel 1 fácil (4 colores, puntos)", n1.colores === 4 && n1.objetivos[0].tipo === "puntos");
+ok("estrellas crecientes", n20.estrellas[0] < n20.estrellas[1] && n20.estrellas[1] < n20.estrellas[2]);
+ok("hay niveles de hielo y de recoger", [...Array(30)].some((_, i) => G.nivel(i + 1).objetivos.some((o) => o.tipo === "hielo")) && [...Array(30)].some((_, i) => G.nivel(i + 1).objetivos.some((o) => o.tipo === "recoger")));
+const t = G.crear(n20, az);
+ok("tablero nuevo sin grupos y con jugada", G.grupos(t).length === 0 && G.hayJugada(t));
+const base = () => { const tg = G.vacio(); for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) tg.tipo[y][x] = (x + y * 2) % 5 + 0; return tg; };
+// sin grupos de partida: patrón (x+2y)%5 no repite 3 seguidos
+ok("patrón base sin grupos", G.grupos(base()).length === 0);
+let tg = base(); tg.tipo[0][0] = 5; tg.tipo[0][1] = 5; tg.tipo[0][2] = 5;
+let p = G.explotar(tg, 1);
+ok("fila de 3 se quita", p.quitadas.length === 3 && tg.tipo[0][1] === -1 && p.creadas.length === 0);
+tg = base(); for (let x = 0; x < 4; x++) tg.tipo[3][x] = 5;
+p = G.explotar(tg, 1, [[1, 3]]);
+ok("4 en fila → rayada vertical donde se movió", p.creadas.length === 1 && tg.esp[3][1] === G.RAYA_V && tg.tipo[3][1] === 5);
+tg = base(); for (let x = 0; x < 5; x++) tg.tipo[2][x] = 5;
+p = G.explotar(tg, 1);
+ok("5 en fila → arcoíris", tg.esp[2][2] === G.ARCOIRIS);
+tg = base(); tg.tipo[2][2] = 5; tg.tipo[2][3] = 5; tg.tipo[2][4] = 5; tg.tipo[3][2] = 5; tg.tipo[4][2] = 5;
+p = G.explotar(tg, 1);
+ok("L → bomba en el cruce", tg.esp[2][2] === G.BOMBA && p.quitadas.length === 5);
+tg = base(); tg.esp[4][4] = G.RAYA_H;
+p = G.explotar(tg, 1, [], [[4, 4]]);
+ok("rayada horizontal borra su fila", p.quitadas.length === N && tg.tipo[4].every((v) => v === -1));
+tg = base(); tg.esp[4][4] = G.BOMBA;
+p = G.explotar(tg, 1, [], [[4, 4]]);
+ok("bomba borra 3x3", p.quitadas.length === 9);
+tg = base(); tg.esp[4][4] = G.BOMBA; tg.esp[3][3] = G.RAYA_V;
+p = G.explotar(tg, 1, [], [[4, 4]]);
+ok("reacción en cadena (bomba activa rayada)", p.explosiones.length === 2 && p.quitadas.length === 9 + N - 3);
+tg = base(); tg.esp[0][0] = G.ARCOIRIS; tg.tipo[0][0] = 9;
+const color = tg.tipo[0][1];
+const cuantas = tg.tipo.flat().filter((v) => v === color).length;
+p = G.explotar(tg, 1, [], G.celdasArcoiris(tg, [0, 0], [1, 0]));
+ok("arcoíris borra todas las de un color", p.quitadas.length === cuantas + 1 && !tg.tipo.flat().includes(color));
+ok("jugada con arcoíris siempre vale", (() => { const b = base(); b.esp[0][0] = G.ARCOIRIS; return G.esJugadaValida(b, [0, 0], [1, 0]); })());
+ok("jugada no vecina no vale", !G.esJugadaValida(base(), [0, 0], [2, 0]));
+tg = base(); tg.hielo[0][1] = 2; tg.tipo[0][0] = 5; tg.tipo[0][1] = 5; tg.tipo[0][2] = 5;
+p = G.explotar(tg, 1);
+ok("hielo pierde una capa", tg.hielo[0][1] === 1 && p.hielo.length === 1);
+const caida = G.caer(tg, 5, G.semilla(3));
+ok("caer rellena todo", tg.tipo.every((f) => f.every((v) => v >= 0)) && caida[0][0] === 1);
+tg = base(); tg.esp[5][5] = G.BOMBA; const bomba = tg.tipo[5][5];
+G.barajar(tg, G.semilla(9));
+ok("barajar conserva la especial y deja jugada", tg.esp.flat().filter((e) => e === G.BOMBA).length === 1 && G.hayJugada(tg) && G.grupos(tg).length === 0 && bomba >= 0);
+const hielo = G.crear(G.nivel(5), G.semilla(1));
+ok("objetivo hielo: no cumplido con hielo", G.nivel(5).objetivos[0].tipo !== "hielo" || !G.objetivosCumplidos(G.nivel(5), hielo, { puntos: 0, recogidas: [] }));
+ok("objetivo puntos", G.objetivosCumplidos(n1, t, { puntos: n1.objetivos[0].meta, recogidas: [] }) && !G.objetivosCumplidos(n1, t, { puntos: 10, recogidas: [] }));
+ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.estrellas[2]) === 3);
 
 // Bloques
 const tb = vacio();
