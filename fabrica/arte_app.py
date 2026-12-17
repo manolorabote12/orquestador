@@ -390,6 +390,11 @@ GANA_ARTE = {
 	"fondo_gemas": ("a magical old cave interior full of glowing crystals on the walls, dreamy, empty center" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"mapa_gemas": ("a vertical adventure map for a puzzle game, a winding dirt path going up through meadows, crystal hills, "
 		"a small river and round cartoon trees, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	# Tríos (tipo Tile Match): mercadillo de fondo y mapa del paseo marítimo; las fichas reutilizan las caras del Mahjong.
+	"tr_fondo": ("a charming 1930s open-air street market with striped awnings, fruit stalls, bunting flags and cobblestones, empty center"
+		+ GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"tr_mapa": ("a vertical adventure map for a puzzle game, a winding path up along a seaside boardwalk with beach huts, a pier, a lighthouse, "
+		"sailboats and an ice cream stand, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	# Fusión (tipo Suika): cocina antigua de fondo; las frutas reutilizan los dibujos del Mahjong.
 	"fu_fondo": ("a cozy 1930s country kitchen with a checkered floor, wooden shelves with jars, a window with curtains and a big empty wooden table in the center"
 		+ GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
