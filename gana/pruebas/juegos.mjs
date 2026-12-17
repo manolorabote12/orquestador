@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -216,6 +216,25 @@ ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.es
   ok("barajar conserva las caras que quedan", f3.filter((f) => !f.fuera).map((f) => f.cara).sort().join() === antes || f3.filter((f) => !f.fuera).length % 2 === 1);
   ok("estrellas por tiempo", M.estrellasDe(n1, 10) === 3 && M.estrellasDe(n1, n1.par * 2) === 1);
   ok("formas nuevas al subir", M.nivel(1).forma !== M.nivel(11).forma);
+}
+
+// Fusión
+{
+  const az = F.semilla(1), e = F.nuevo(az);
+  ok("fusión: empieza vacía y con fruta pequeña", e.frutas.length === 0 && e.actual < 5 && e.proxima < 5);
+  e.actual = 2; F.soltar(e, 100, az); for (let i = 0; i < 120; i++) F.avanzar(e, 1 / 60);
+  ok("la fruta cae al fondo del tarro", e.frutas[0].y > F.ALTO - F.RADIO[2] - 2);
+  e.actual = 2; e.enfriar = 0; F.soltar(e, 100, az);
+  let fus = []; for (let i = 0; i < 180; i++) fus = fus.concat(F.avanzar(e, 1 / 60));
+  ok("dos iguales se funden en la siguiente", fus.length === 1 && fus[0].n === 3 && e.frutas.length === 1 && e.frutas[0].n === 3 && e.puntos === F.puntosDe(3));
+  const e2 = F.nuevo(az); e2.frutas.push({ id: 1, x: 100, y: 40, vx: 0, vy: 0, n: 5, arriba: 0, nueva: 0 }, { id: 2, x: 200, y: 40, vx: 0, vy: 0, n: 5, arriba: 0, nueva: 0 }); e2.sig = 10;
+  // Sujetarlas arriba: suelo falso con frutas grandes debajo
+  for (let k = 0; k < 9; k++) e2.frutas.push({ id: 3 + k, x: 20 + k * 40, y: F.ALTO - 60, vx: 0, vy: 0, n: 10, arriba: 0, nueva: 0 });
+  let t = 0; while (!e2.fin && t < 5) { F.avanzar(e2, 1 / 60); t += 1 / 60; }
+  ok("si se llena por encima de la línea, se acaba", e2.fin);
+  ok("no hay valores rotos tras muchas fusiones", (() => { const e3 = F.nuevo(F.semilla(4)); const a = F.semilla(5); for (let i = 0; i < 60 * 60; i++) { if (e3.enfriar <= 0) F.soltar(e3, a() * F.ANCHO, a); F.avanzar(e3, 1 / 60); if (e3.fin) break; } return e3.frutas.every((f) => Number.isFinite(f.x) && Number.isFinite(f.y)); })());
+  const e4 = F.nuevo(az); e4.frutas.push({ id: 1, x: 50, y: 400, vx: 0, vy: 0, n: 0, arriba: 0, nueva: 0 }, { id: 2, x: 150, y: 400, vx: 0, vy: 0, n: 4, arriba: 0, nueva: 0 });
+  ok("quitar chicas solo quita las dos primeras de la cadena", F.limpiarPequenas(e4) === 1 && e4.frutas[0].n === 4);
 }
 
 // Bloques
