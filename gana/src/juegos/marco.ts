@@ -13,6 +13,8 @@ export interface Ctx {
   /** Avisa de actividad real (cuenta para el latido de los minutos que pagan). */
   toque(): void;
   sonar: typeof sonar;
+  /** Avisa de que se ha superado el nivel n (la app lo cobra en el servidor si toca). */
+  nivel: (n: number) => void;
   vibrar: typeof vibrar;
   mejor(): number;
   guardarMejor(p: number): boolean;
@@ -28,6 +30,10 @@ export interface DefJuego {
 }
 
 /** Prepara el lienzo (con su tamaño real) y llama a `dibujar` en cada fotograma. */
+// Gancho que pone la app para cobrar los niveles superados (premios fijos, el servidor comprueba el tiempo jugado).
+let alNivel: ((juego: string, n: number) => void) | null = null;
+export function alSuperarNivel(f: ((juego: string, n: number) => void) | null): void { alNivel = f; }
+
 // Música de cada juego (jazz de los años 30 generado en RunPod).
 const MUSICA_JUEGO: Record<string, string> = { "pp-horda": "horda", "pp-gemas": "gemas", "pp-carrera": "carrera", "pp-burbujas": "gemas", "pp-bolas": "calma", "pp-mahjong": "calma", "pp-fusion": "puzle", "pp-trios": "gemas", "pp-solitario": "calma", "pp-bloques": "puzle", "pp-2048": "puzle" };
 
@@ -36,7 +42,7 @@ export function arrancar(lienzo: HTMLCanvasElement, id: string, alTocar: () => v
     soltar?(x: number, y: number, dedo?: number): void; redimensionar?(): void; parar?(): void }): Partida {
   const c = lienzo.getContext("2d")!;
   const ctx: Ctx = {
-    c, ancho: 0, alto: 0, toque: alTocar, sonar, vibrar,
+    c, ancho: 0, alto: 0, toque: alTocar, sonar, vibrar, nivel: (n) => alNivel?.(id, n),
     mejor: () => { try { return Number(localStorage.getItem("pp-mejor-" + id) ?? 0); } catch { return 0; } },
     guardarMejor: (p) => {
       if (p <= ctx.mejor()) return false;

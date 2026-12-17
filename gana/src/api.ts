@@ -11,7 +11,9 @@ export interface Extra { nivel: Nivel; minutos_hoy: number; minutos_dia: number;
 export interface Propia { id: string; titulo: string; descripcion: string; monedas: number; imagen: string | null; url: string | null;
   verificacion: "auto_orquestador" | "codigo" | "manual"; estado: "pendiente" | "aprobada" | "rechazada" | null }
 export interface Mision { id: string; periodo: "dia" | "semana"; titulo: string; objetivo: number; premio: number; progreso: number; reclamada: boolean }
-export interface Latido { contado: boolean; segundos: number; monedas: number; minutos_hoy: number; minutos_dia: number }
+export interface Latido { contado: boolean; segundos: number; monedas: number; minutos_hoy: number; minutos_dia: number; multiplicador?: number; racha?: number; doble_hasta?: string | null; hoy?: number }
+/** Racha, x2 y lo ganado hoy (lo que enseña el jugador). */
+export interface InfoJugar { racha: number; multiplicador: number; doble_hasta: string | null; hoy: number; logros_hoy: number; logros_dia: number }
 
 export interface Api {
   demo: boolean;
@@ -30,12 +32,17 @@ export interface Api {
   extra(): Promise<Extra>;
   jugarEmpezar(juego: string): Promise<{ sesion: number; anuncio_cada: number; minutos_hoy: number; minutos_dia: number }>;
   jugarLatido(sesion: number, toques: number): Promise<Latido>;
+  /** Premio fijo por superar un nivel en un juego propio (el servidor comprueba que has jugado ese tiempo). */
+  logro(juego: string, nivel: number): Promise<{ monedas: number; motivo: string }>;
+  jugarInfo(): Promise<InfoJugar>;
   propias(): Promise<Propia[]>;
   propiaReclamar(id: string, dato?: string): Promise<{ estado: string; monedas: number }>;
   misiones(): Promise<Mision[]>;
   misionReclamar(id: string): Promise<{ monedas: number }>;
   /** Solo demo: simula lo que harían el proveedor de ofertas o AdMob desde el servidor. */
   simular?(tipo: "anuncio" | "oferta" | "encuesta", monedas: number, titulo: string): Promise<void>;
+  /** Solo demo: lo que haría AdMob al terminar un anuncio de «Monedas x2». */
+  simularDoble?(): Promise<void>;
 }
 
 const WEB = (import.meta.env.VITE_WEB as string | undefined)?.replace(/\/$/, "") ?? null;
@@ -79,6 +86,8 @@ function real(url: string, anon: string): Api {
     extra: () => rpc<Extra>("gana_estado_extra"),
     jugarEmpezar: (juego) => rpc("gana_jugar_empezar", { p_juego: juego }),
     jugarLatido: (sesion, toques) => rpc<Latido>("gana_jugar_latido", { p_sesion: sesion, p_toques: toques }),
+    logro: (juego, nivel) => rpc("gana_logro", { p_juego: juego, p_nivel: nivel }),
+    jugarInfo: () => rpc<InfoJugar>("gana_jugar_info"),
     propias: () => rpc<Propia[]>("gana_propias_lista"),
     propiaReclamar: (id, dato) => rpc("gana_propia_reclamar", { p_oferta: id, p_dato: dato ?? null }),
     misiones: () => rpc<Mision[]>("gana_misiones_lista"),
@@ -88,7 +97,7 @@ function real(url: string, anon: string): Api {
 
 // ------------------------------------------------------------------ demo (todo en este navegador)
 
-interface DatosDemo { segundos?: number; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
+interface DatosDemo { segundos?: number; dobleHasta?: string; logros?: Record<string, number>; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
   retiros: Estado["retiros"]; anunciosHoy: number; invitado: boolean; sesion: boolean }
 
 function demo(): Api {
@@ -111,6 +120,7 @@ function demo(): Api {
     d.movs.unshift({ monedas, tipo, estado: "hecho", libera_en: null, titulo, created_at: new Date().toISOString() });
   };
   const espera = () => new Promise((r) => setTimeout(r, 250));
+  const hoyDemo = (d: DatosDemo) => d.movs.filter((m) => m.monedas > 0 && m.created_at.slice(0, 10) === hoy()).reduce((s, m) => s + m.monedas, 0);
   return {
     demo: true,
     async usuario() { return leer().sesion ? "demo-0000" : null; },
@@ -177,9 +187,23 @@ function demo(): Api {
       const contado = toques >= 3;
       if (contado) d.segundos += 30;
       let monedas = 0;
-      if (d.segundos >= 60 && d.pagados < 60) { d.segundos -= 60; d.pagados++; monedas = 1; apuntar(d, 1, "juego", "Jugando a Lluvia de Monedas"); }
+      const doble = d.dobleHasta && Date.parse(d.dobleHasta) > Date.now();
+      const mult = (100 + (d.racha >= 7 ? 25 : d.racha >= 3 ? 10 : 0)) * (doble ? 2 : 1);
+      if (d.segundos >= 60 && d.pagados < 60) { d.segundos -= 60; d.pagados++; monedas = Math.round(mult / 100); apuntar(d, monedas, "juego", "Jugando"); }
       guardar(d);
-      return { contado, segundos: d.segundos, monedas, minutos_hoy: d.pagados, minutos_dia: 60 };
+      return { contado, segundos: d.segundos, monedas, minutos_hoy: d.pagados, minutos_dia: 60, multiplicador: mult, racha: d.racha, doble_hasta: doble ? d.dobleHasta! : null, hoy: hoyDemo(d) };
+    },
+    async logro(juego, nivel) {
+      const d = leer(); d.logros ??= {};
+      const k = `${juego}-${nivel}`;
+      if (d.logros[k]) return { monedas: 0, motivo: "ya_cobrado" };
+      const m = 3 + (nivel % 10 === 0 ? 30 : 0);
+      d.logros[k] = m; apuntar(d, m, "logro", `Nivel ${nivel}`); guardar(d);
+      return { monedas: m, motivo: "ok" };
+    },
+    async jugarInfo() {
+      const d = leer(), doble = d.dobleHasta && Date.parse(d.dobleHasta) > Date.now();
+      return { racha: d.racha, multiplicador: (100 + (d.racha >= 7 ? 25 : d.racha >= 3 ? 10 : 0)) * (doble ? 2 : 1), doble_hasta: doble ? d.dobleHasta! : null, hoy: hoyDemo(d), logros_hoy: 0, logros_dia: 150 };
     },
     async propias() {
       const h = leer().propiasHechas ?? {};
@@ -222,6 +246,11 @@ function demo(): Api {
       apuntar(d, m.premio, "mision", "Misión: " + m.titulo);
       guardar(d);
       return { monedas: m.premio };
+    },
+    async simularDoble() {
+      const d = leer();
+      const base = d.dobleHasta && Date.parse(d.dobleHasta) > Date.now() ? Date.parse(d.dobleHasta) : Date.now();
+      d.dobleHasta = new Date(base + 15 * 60e3).toISOString(); d.anunciosHoy++; guardar(d);
     },
     async simular(tipo, monedas, titulo) {
       const d = leer();

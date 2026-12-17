@@ -78,7 +78,7 @@ export const juegoBolas: DefJuego = {
           estrellas = estrellasDe(movs, solucion);
           g.estrellas[niv.n] = Math.max(g.estrellas[niv.n] ?? 0, estrellas);
           if (g.hasta === niv.n) { g.hasta++; if (niv.n % 3 === 0) g.pistas++; if (niv.n % 5 === 0) g.tubos++; }
-          guardar(g); ctx.guardarMejor(niv.n);
+          guardar(g); ctx.guardarMejor(niv.n); ctx.nivel(niv.n);
           setTimeout(() => { modo = "fin"; tFin = 0; ctx.sonar("victoria"); ctx.vibrar("exito"); for (let i = 0; i < 50; i++) fx.estallido(ctx.ancho / 2, ctx.alto * 0.35, COLOR[i % 9], 1, 2); }, 700);
         }
       };

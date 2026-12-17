@@ -135,6 +135,7 @@ export const juegoGemas: DefJuego = {
           if (g.hasta === niv.n) { g.hasta++; if (niv.n % 3 === 0) g.martillo++; if (niv.n % 4 === 0) g.barajar++; }
           guardar(g);
           ctx.guardarMejor(prog.puntos);
+          ctx.nivel(niv.n);
           ctx.sonar("victoria"); ctx.vibrar("exito");
           for (let i = 0; i < 60; i++) chispas(ctx.ancho / 2, ctx.alto * 0.35, COLOR_GEMA[i % 6], 1, 2);
         } else { ctx.sonar("derrota"); ctx.vibrar("error"); }

@@ -241,6 +241,7 @@ export const juegoHorda: DefJuego = {
             if (r.subio) { ops = opciones(e, Math.random); ctx.sonar("subir"); fx.estallido(e.x, e.y, TEAL, 20, 1.2); }
             if (e.fin) {
               tFin = 0; record = ctx.guardarMejor(e.puntos);
+              if (e.fin === "ganado") { const v = Number(localStorage.getItem("pp-horda-victorias") ?? 0) + 1; try { localStorage.setItem("pp-horda-victorias", String(v)); } catch { /* nada */ } ctx.nivel(v); }
               if (e.fin === "ganado") { ctx.sonar("victoria"); ctx.vibrar("exito"); fx.estallido(e.x, e.y, MOSTAZA, 50, 2); }
               else { ctx.sonar("derrota"); ctx.vibrar("error"); fx.humo(e.x, e.y, 12); }
             }

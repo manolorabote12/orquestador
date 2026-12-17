@@ -55,7 +55,7 @@ export const juegoMahjong: DefJuego = {
           estrellas = estrellasDe(niv, tiempo);
           g.estrellas[niv.n] = Math.max(g.estrellas[niv.n] ?? 0, estrellas);
           if (g.hasta === niv.n) { g.hasta++; if (niv.n % 2 === 0) g.pistas++; if (niv.n % 4 === 0) g.barajas++; }
-          guardar(g); ctx.guardarMejor(puntos);
+          guardar(g); ctx.guardarMejor(puntos); ctx.nivel(niv.n);
           setTimeout(() => { modo = "fin"; tFin = 0; ctx.sonar("victoria"); ctx.vibrar("exito"); for (let i = 0; i < 50; i++) fx.estallido(ctx.ancho / 2, ctx.alto * 0.35, [MOSTAZA, TEAL, "#d9412b"][i % 3], 1, 2); }, 500);
         } else if (!parejas(fs).length) {
           // Atascado: se baraja gratis (en estos juegos no se pierde)

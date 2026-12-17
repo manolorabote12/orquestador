@@ -263,6 +263,7 @@ export const juegoCarrera: DefJuego = {
         if (e.puesto <= 3 && elegido === g.hasta) g.hasta++;
         guardar(g);
         ctx.guardarMejor(ganadas);
+        if (e.puesto <= 3) ctx.nivel(elegido);
         if (e.puesto <= 3) { ctx.sonar("victoria"); ctx.vibrar("exito"); for (let i = 0; i < 40; i++) fx.estallido(ctx.ancho / 2, ctx.alto * 0.4, [MOSTAZA, ROJO, TEAL][i % 3], 1, 2); }
         else { ctx.sonar("derrota"); ctx.vibrar("error"); }
       };

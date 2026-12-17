@@ -58,7 +58,7 @@ export const juegoTrios: DefJuego = {
           estrellas = estrellasDe(tiempo, total);
           g.estrellas[niv.n] = Math.max(g.estrellas[niv.n] ?? 0, estrellas);
           if (g.hasta === niv.n) { g.hasta++; if (niv.n % 2 === 0) g.deshacer++; if (niv.n % 3 === 0) g.sacar++; if (niv.n % 4 === 0) g.barajar++; }
-          guardar(g); ctx.guardarMejor(niv.n);
+          guardar(g); ctx.guardarMejor(niv.n); ctx.nivel(niv.n);
           ctx.sonar("victoria"); ctx.vibrar("exito");
           for (let i = 0; i < 50; i++) fx.estallido(ctx.ancho / 2, ctx.alto * 0.35, [MOSTAZA, TEAL, ROJO][i % 3], 1, 2);
         } else { ctx.sonar("derrota"); ctx.vibrar("error"); }
