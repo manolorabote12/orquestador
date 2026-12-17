@@ -336,23 +336,21 @@ GANA_ARTE = {
 	"billetes": ("a small stack of green banknotes with a gold coin on top" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
 	"tarjeta": ("a colorful gift card with a bow and sparkles" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
 	## Gemas (17 dic): fichas, fondos y objetos del juego.
-	"gema_0": ("a single faceted ruby gem, bright red, cushion cut, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"gema_1": ("a single faceted sapphire gem, bright blue, teardrop shape, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"gema_2": ("a single faceted emerald gem, bright green, square cut, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"gema_3": ("a single faceted topaz gem, bright yellow gold, round brilliant cut, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"gema_4": ("a single faceted amethyst gem, bright purple, hexagon cut, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"gema_5": ("a single faceted orange gem shaped like a heart, bright orange, glossy candy-like shine" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"gema_arcoiris": ("a single round sparkling rainbow orb gem with all colors swirling inside, magical glow" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"hielo": ("a single square block of translucent light blue ice, cartoon, frosty edges" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"estrella": ("a single big shiny gold star with a cute shine, thick rounded points" + GANA_CARTOON, 1024, 1024, True, (256, 256)),
-	"martillo": ("a cartoon wooden hammer with a gold head" + GANA_CARTOON, 1024, 1024, True, (192, 192)),
-	"barajar": ("two curved arrows forming a circle, colorful, shuffle icon" + GANA_CARTOON, 1024, 1024, True, (192, 192)),
-	"candado": ("a cute golden padlock" + GANA_CARTOON, 1024, 1024, True, (160, 160)),
-	"fondo_gemas": ("a magical cave interior full of glowing colorful crystals on the walls, soft purple and teal light, dreamy, blurred, "
-		"empty center, 3D cartoon mobile game background, no characters, no text", 768, 1344, False, (720, 1260)),
-	"mapa_gemas": ("a vertical cartoon adventure map for a mobile puzzle game, a winding sandy path going up through green meadows, "
-		"crystal hills, small rivers and candy-colored trees, bright and cheerful, seen from above at an angle, no text, no characters, "
-		"no numbers", 768, 1344, False, (720, 1260)),
+	"gema_0": ("a single faceted ruby gem, bright red, cushion cut, shiny with ink-drawn facets and a white highlight" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"gema_1": ("a single faceted sapphire gem, bright blue, teardrop shape, shiny with ink-drawn facets and a white highlight" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"gema_2": ("a single faceted emerald gem, bright green, square cut, shiny with ink-drawn facets and a white highlight" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"gema_3": ("a single faceted topaz gem, bright yellow gold, round brilliant cut, shiny with ink-drawn facets and a white highlight" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"gema_4": ("a single faceted amethyst gem, bright purple, hexagon cut, shiny with ink-drawn facets and a white highlight" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"gema_5": ("a single faceted orange gem shaped like a heart, bright orange, shiny with ink-drawn facets and a white highlight" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"gema_arcoiris": ("a single round sparkling rainbow orb gem with all colors swirling inside, magical glow" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"hielo": ("a single square block of translucent light blue ice, cartoon, frosty edges" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"estrella": ("a single big shiny gold star with a cute shine, thick rounded points" + ", no face, no eyes" + GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"martillo": ("a cartoon wooden hammer with a gold head" + GANA_RETRO, 1024, 1024, True, (192, 192)),
+	"barajar": ("two curved arrows forming a circle, colorful, shuffle icon" + GANA_RETRO, 1024, 1024, True, (192, 192)),
+	"candado": ("a cute golden padlock" + GANA_RETRO, 1024, 1024, True, (160, 160)),
+	"fondo_gemas": ("a magical old cave interior full of glowing crystals on the walls, dreamy, empty center" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"mapa_gemas": ("a vertical adventure map for a puzzle game, a winding dirt path going up through meadows, crystal hills, "
+		"a small river and round cartoon trees, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	# Horda (tipo Vampire Survivors): personajes vistos de frente en 3/4, iconos de armas y suelo que se repite.
 	"sv_heroe": ("a cheerful little cartoon hero with a big round head, a small sword and a red cape, full body, standing, facing the viewer, slight top-down view" + GANA_RETRO, 1024, 1024, True, (160, 160)),
 	"sv_slime": ("a mischievous wobbly green jelly slime blob with two round pie-cut eyes and a wide grin, no legs, no arms, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
