@@ -390,6 +390,9 @@ GANA_ARTE = {
 	"fondo_gemas": ("a magical old cave interior full of glowing crystals on the walls, dreamy, empty center" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"mapa_gemas": ("a vertical adventure map for a puzzle game, a winding dirt path going up through meadows, crystal hills, "
 		"a small river and round cartoon trees, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	# Fusión (tipo Suika): cocina antigua de fondo; las frutas reutilizan los dibujos del Mahjong.
+	"fu_fondo": ("a cozy 1930s country kitchen with a checkered floor, wooden shelves with jars, a window with curtains and a big empty wooden table in the center"
+		+ GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	# Mahjong: caras de las fichas (dibujitos propios en vez de los símbolos chinos), fondo y mapa.
 	"mj_manzana": ("a shiny red apple, simple bold icon" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
 	"mj_pera": ("a green pear, simple bold icon" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
