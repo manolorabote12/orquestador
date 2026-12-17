@@ -215,6 +215,41 @@ FONDOS = {
 
 
 ## Musica de la app (ACE-Step en RunPod): tema de los menus, la de mientras se fabrica y la fanfarria.
+# PlayPaga: jazz de los años 30 (big band, ragtime, swing) para todos los juegos, en bucle.
+GANA_JAZZ = ", 1930s vintage big band jazz, old cartoon soundtrack feel, lively brass, clarinet, upright bass, brushed drums, " \
+	"slightly vintage recording warmth, seamless loop, instrumental, no vocals, high quality mix"
+GANA_MUSICA = {
+	"menu": (48, 112, "F major", "cheerful swing tune for a game menu, walking bass, muted trumpet melody, friendly and inviting" + GANA_JAZZ),
+	"horda": (60, 168, "D minor", "frantic hot jazz chase, fast galloping rhythm, wild trumpets and trombone slides, spooky but fun, high energy" + GANA_JAZZ),
+	"gemas": (60, 104, "C major", "playful ragtime piano with light clarinet, sparkly and relaxing, bouncy stride piano" + GANA_JAZZ),
+	"carrera": (60, 176, "G major", "fast speedy racing jazz galop, driving drums, honking brass, exciting and joyful, cartoon car chase" + GANA_JAZZ),
+	"calma": (60, 84, "Bb major", "slow relaxed lounge jazz for a card game, soft piano and brushed drums, cozy and calm" + GANA_JAZZ),
+	"puzle": (60, 120, "Eb major", "bouncy upbeat swing for a puzzle game, pizzicato bass, playful clarinet and xylophone" + GANA_JAZZ),
+	"victoria": (8, 132, "F major", "short triumphant big band fanfare sting, brass hits and cymbal crash, celebration, 1930s cartoon, instrumental"),
+	"derrota": (5, 90, "F minor", "short sad trombone wah wah wah fail sting, comedic, 1930s cartoon, instrumental"),
+}
+GANA_SFX_ESTILO = "1930s vintage cartoon sound effect, foley, slightly lo-fi old film recording"
+GANA_SFX = {
+	"moneda": ("coin pickup ding, bright metallic bell with a sparkle", 0.6),
+	"toque": ("soft wooden click of a game piece, short", 0.25),
+	"golpe": ("cartoon bonk hit, punchy thump with a springy wobble", 0.45),
+	"explosion": ("cartoon bomb explosion, puffy boom with debris", 1.2),
+	"combo": ("ascending slide whistle and bell ding, rewarding", 0.9),
+	"subir": ("level up magical harp glissando with chimes", 1.3),
+	"error": ("comedic buzzer honk, short", 0.5),
+	"cofre": ("treasure chest creak opening with a magical shimmer", 1.2),
+	"motor": ("old car engine revving, putt putt sputter of a vintage jalopy", 1.6),
+	"derrape": ("car tires screeching skid", 0.8),
+	"bocina": ("old car horn ahooga", 0.8),
+	"nitro": ("rocket whoosh boost with a fizzy burst", 1.0),
+	"choque": ("cartoon car crash, metal clang and boing springs", 0.9),
+	"tajo": ("quick sword swoosh slash", 0.35),
+	"rayo": ("electric zap thunder crack", 0.7),
+	"monstruo": ("small cartoon monster squeak and poof when defeated", 0.4),
+	"cartas": ("playing card flip and slide on a table", 0.3),
+	"cristal": ("glass crystal shatter, tinkling shards", 0.6),
+}
+
 MUSICA_APP = {
 	"menu": (60, 92, "D major", "epic orchestral adventure theme for a game menu, warm brass, soft strings, light percussion, "
 		"magical bells, hopeful and inspiring, calm enough to keep in the background, seamless loop, instrumental, no vocals, high quality mix"),
@@ -355,6 +390,35 @@ GANA_ARTE = {
 	"fondo_gemas": ("a magical old cave interior full of glowing crystals on the walls, dreamy, empty center" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"mapa_gemas": ("a vertical adventure map for a puzzle game, a winding dirt path going up through meadows, crystal hills, "
 		"a small river and round cartoon trees, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	# Carreras (carretera en falso 3D): coches vistos por detrás, cosas de la cuneta, cielos panorámicos.
+	"cr_coche": ("a red 1930s cartoon roadster race car seen exactly from behind, rear view, two big rear wheels, round tail light, "
+		"a small exhaust pipe, a little cartoon driver with leather helmet and flying white scarf seen from behind" + GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"cr_rival_0": ("a teal 1930s cartoon race car seen exactly from behind, rear view, two big rear wheels, a cartoon dog driver seen from behind "
+		"with floppy ears and goggles" + GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"cr_rival_1": ("a mustard yellow 1930s cartoon race car seen exactly from behind, rear view, two big rear wheels, a cartoon cat driver "
+		"seen from behind with pointy ears and a cap" + GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"cr_rival_2": ("a blue 1930s cartoon hot rod seen exactly from behind, rear view, two big rear wheels, a cartoon bear driver seen from behind "
+		"with round ears and a scarf" + GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"cr_rival_3": ("a green 1930s cartoon jalopy car seen exactly from behind, rear view, two big rear wheels, a cartoon frog driver seen "
+		"from behind wearing a top hat" + GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"cr_arbol": ("a round leafy cartoon tree with a curvy trunk" + GANA_RETRO_OBJETO, 1024, 1024, True, (320, 320)),
+	"cr_pino": ("a tall cartoon pine tree" + GANA_RETRO_OBJETO, 1024, 1024, True, (320, 320)),
+	"cr_cartel": ("a big blank wooden roadside billboard sign on two posts, empty cream board" + GANA_RETRO_OBJETO, 1024, 1024, True, (320, 320)),
+	"cr_casa": ("a small cozy cartoon farmhouse with a red roof and chimney" + GANA_RETRO_OBJETO, 1024, 1024, True, (320, 320)),
+	"cr_molino": ("an old wooden windmill with four sails" + GANA_RETRO_OBJETO, 1024, 1024, True, (320, 320)),
+	"cr_roca": ("a big rounded cartoon boulder rock" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"cr_cactus": ("a tall cartoon saguaro cactus" + GANA_RETRO_OBJETO, 1024, 1024, True, (320, 320)),
+	"cr_farola": ("an old iron street lamp post with a glowing lamp" + GANA_RETRO_OBJETO, 1024, 1024, True, (320, 320)),
+	"cr_nitro": ("a red fuel can with a yellow lightning bolt painted on it, nitro boost pickup" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"cr_moneda": ("a shiny gold coin seen from the front with a star embossed" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"cr_mancha": ("a black oil puddle splat seen from above, glossy" + GANA_RETRO_OBJETO, 1024, 1024, True, (200, 200)),
+	"cr_meta": ("a wooden finish line arch banner with black and white checkered flag pattern spanning across" + GANA_RETRO_OBJETO, 1344, 768, True, (512, 300)),
+	"cr_cielo_campo": ("a wide panoramic landscape of green rolling hills, distant farms and fluffy clouds under a warm sky, horizon at the bottom third"
+		+ GANA_RETRO_FONDO, 1344, 768, False, (1344, 768)),
+	"cr_cielo_desierto": ("a wide panoramic desert landscape with mesas, sand dunes and a big setting sun, horizon at the bottom third"
+		+ GANA_RETRO_FONDO, 1344, 768, False, (1344, 768)),
+	"cr_cielo_noche": ("a wide panoramic night landscape with a city skyline of 1930s buildings, a big moon and stars, horizon at the bottom third"
+		+ GANA_RETRO_FONDO, 1344, 768, False, (1344, 768)),
 	# Horda (tipo Vampire Survivors): personajes vistos de frente en 3/4, iconos de armas y suelo que se repite.
 	"sv_heroe": ("a cheerful little cartoon hero with a big round head, a small sword and a red cape, full body, standing, facing the viewer, slight top-down view" + GANA_RETRO, 1024, 1024, True, (160, 160)),
 	"sv_slime": ("a mischievous wobbly green jelly slime blob with two round pie-cut eyes and a wide grin, no legs, no arms, full body" + GANA_RETRO, 1024, 1024, True, (128, 128)),
@@ -589,6 +653,49 @@ def main(argv: list[str]) -> int:
 					hechos.append(f"{mid}_{v}")
 				except Exception as e:  # noqa: BLE001
 					fallos.append(f"{mid}_{v}: {str(e)[:160]}")
+	elif que == "gana_sonido":
+		import subprocess
+		from arte import musica_ia, sfx_ia
+		base = Path(__file__).parent / "plantillas" / "runpod"
+		wf_m = json.loads((base / "musica_acestep.json").read_text(encoding="utf-8"))
+		wf_s = json.loads((base / "sfx_stableaudio.json").read_text(encoding="utf-8"))
+		destino = RAIZ / "app" / "public" / "gana" / "sonido"
+		destino.mkdir(parents=True, exist_ok=True)
+		solo_s = argv[1].split(",") if len(argv) > 1 and argv[1] else list(GANA_MUSICA) + list(GANA_SFX)
+
+		def mp3(a, ruta, canales):
+			r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(musica_ia.SR), "-ac", str(canales),
+				"-i", "pipe:0", "-c:a", "libmp3lame", "-b:a", "128k" if canales == 2 else "96k", str(ruta)], input=a.astype("float32").tobytes(), capture_output=True, timeout=120)
+			if r.returncode != 0:
+				raise RuntimeError(r.stderr.decode("utf-8", "replace")[:200])
+
+		for k, (mid, (seg, bpm, clave, tags)) in enumerate(GANA_MUSICA.items()):
+			if mid not in solo_s:
+				continue
+			try:
+				enc = {"etiquetas": tags + f", {bpm} BPM", "segundos": seg, "bpm": bpm, "tonalidad": clave, "semilla": 4400 + k * 31}
+				a = musica_ia.decodificar(cli.generar(wf_m, musica_ia.valores(enc, 0))[0])
+				a = musica_ia.igualar(musica_ia.cierre(a) if mid in ("victoria", "derrota") else musica_ia.bucle(a))
+				mp3(a, destino / f"m_{mid}.mp3", 2)
+				hechos.append(f"m_{mid}")
+			except Exception as e:  # noqa: BLE001
+				fallos.append(f"m_{mid}: {str(e)[:160]}")
+		for k, (sid, (desc, seg)) in enumerate(GANA_SFX.items()):
+			if sid not in solo_s:
+				continue
+			enc = {"id": sid, "prompt": f"{desc}, {GANA_SFX_ESTILO}, isolated, no music, no voice. Length: 2 seconds",
+				"segundos_modelo": max(2.0, round(seg + 0.8, 1)), "segundos": seg, "semilla": 5100 + 37 * k}
+			for intento in range(2):
+				try:
+					m = sfx_ia.recortar(musica_ia.decodificar(cli.generar(wf_s, sfx_ia.valores(enc, intento))[0]), seg)
+					if sfx_ia.revisar(m, seg):
+						continue
+					mp3(m, destino / f"s_{sid}.mp3", 1)
+					hechos.append(f"s_{sid}")
+					break
+				except Exception as e:  # noqa: BLE001
+					fallos.append(f"s_{sid}: {str(e)[:160]}")
+					break
 	print(f"::notice::Arte de la app ({que}): {len(hechos)} hechos, {len(fallos)} fallos, {getattr(cli, 'usd', 0.0):.2f} $")
 	for f in fallos[:20]:
 		print("  FALLO", f)
