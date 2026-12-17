@@ -3,7 +3,8 @@
 // La lógica está en gemas-logica.ts (se prueba con Node); aquí solo el dibujo, las animaciones y los toques.
 
 import { arrancar, gema, redondo, type Ctx, type DefJuego } from "./marco";
-import { MOSTAZA, PAPEL, ROJO, TEAL, TINTA, dentro, letras, panel, tarjetaFin } from "./estilo";
+import { MapaNiveles } from "./mapa";
+import { MOSTAZA, PAPEL, ROJO, TEAL, dentro, letras, panel, tarjetaFin } from "./estilo";
 import {
   N, ARCOIRIS, BOMBA, RAYA_H, RAYA_V, barajar, caer, celdasArcoiris, crear, esJugadaValida, estrellasDe, explotar, grupos,
   hayJugada, hieloQueda, intercambiar, nivel, objetivosCumplidos, type Nivel, type Progreso, type Tablero,
@@ -59,7 +60,7 @@ export const juegoGemas: DefJuego = {
       let g = leer();
       let modo: "mapa" | "juego" | "fin" = "mapa";
       // Mapa
-      let scroll = 0, arrastre: { y: number; s: number; movido: boolean } | null = null;
+      const mapa = new MapaNiveles({ fondo: "gemas/mapa_gemas", titulo: "Gemas" });
       // Partida
       let niv: Nivel = nivel(1), t: Tablero = crear(niv, Math.random), prog: Progreso = { puntos: 0, recogidas: [] };
       let movs = 0, fase: Fase = "quieto", reloj = 0, cadena = 0, caida: number[][] = [], ganado = false, estrellas = 0;
@@ -200,63 +201,6 @@ export const juegoGemas: DefJuego = {
           c.beginPath(); c.arc(0, 0, tam * 0.44, 0, Math.PI * 1.2); c.stroke();
           c.restore();
         }
-      };
-
-      const dibujarMapa = (ctx: Ctx) => {
-        const { c, ancho, alto } = ctx;
-        // Fondo del mapa: la imagen se repite hacia arriba según el desplazamiento.
-        const mi = img("mapa_gemas");
-        if (mi) {
-          const h = (mi.naturalHeight * ancho) / mi.naturalWidth;
-          const off = ((scroll % h) + h) % h;
-          for (let y = alto - h + off; y > -h; y -= h) c.drawImage(mi, 0, y, ancho, h);
-          for (let y = alto - h + off + h; y < alto; y += h) c.drawImage(mi, 0, y, ancho, h);
-        } else {
-          const gr = c.createLinearGradient(0, 0, 0, alto); gr.addColorStop(0, "#5b3a24"); gr.addColorStop(1, "#c49a5a");
-          c.fillStyle = gr; c.fillRect(0, 0, ancho, alto);
-        }
-        const sep = 96, base = alto - 110;
-        const pos = (n: number): [number, number] => [ancho / 2 + Math.sin(n * 0.85) * ancho * 0.27, base - (n - 1) * sep + scroll];
-        const ultimo = g.hasta + 6;
-        // Camino
-        c.save(); c.lineWidth = 14; c.lineCap = "round"; c.strokeStyle = "rgba(29,20,16,0.6)"; c.setLineDash([2, 22]);
-        c.beginPath();
-        for (let n = 1; n <= ultimo; n++) { const [x, y] = pos(n); n === 1 ? c.moveTo(x, y) : c.lineTo(x, y); }
-        c.stroke(); c.restore();
-        botones = {};
-        for (let n = 1; n <= ultimo; n++) {
-          const [x, y] = pos(n);
-          if (y < -60 || y > alto + 60) continue;
-          const abierto = n <= g.hasta, actual = n === g.hasta;
-          const r = actual ? 34 + Math.sin(performance.now() / 250) * 2 : 28;
-          if (actual) { c.beginPath(); c.arc(x, y, r + 10, 0, Math.PI * 2); c.fillStyle = "rgba(255,201,60,0.35)"; c.fill(); }
-          c.beginPath(); c.arc(x, y + 4, r, 0, Math.PI * 2); c.fillStyle = "rgba(0,0,0,0.25)"; c.fill();
-          c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2);
-          c.fillStyle = abierto ? (actual ? MOSTAZA : ROJO) : "#9a8466"; c.fill();
-          c.lineWidth = 4; c.strokeStyle = TINTA; c.stroke();
-          if (abierto) letras(c, String(n), x, y + 1, 22, actual ? TINTA : "#fff");
-          else if (!dibujarImg(c, "candado", x, y, r * 1.2)) letras(c, String(n), x, y + 1, 20, PAPEL);
-          const est = g.estrellas[n] ?? 0;
-          for (let i = 0; i < 3; i++) {
-            const sx = x + (i - 1) * 20, sy = y - r - 8 - (i === 1 ? 5 : 0);
-            c.globalAlpha = i < est ? 1 : 0.3;
-            if (!dibujarImg(c, "estrella", sx, sy, 20)) letras(c, "★", sx, sy, 18, MOSTAZA);
-            c.globalAlpha = 1;
-          }
-          if (abierto) botones["n" + n] = { x: x - r, y: y - r, w: r * 2, h: r * 2 };
-        }
-        // Cabecera
-        panel(c, 12, 12, ancho - 24, 56, MADERA, 18);
-        letras(c, "Gemas", 30, 40, 24, "#fff", "left");
-        const total = Object.values(g.estrellas).reduce((s, v) => s + v, 0);
-        dibujarImg(c, "estrella", ancho - 112, 40, 26);
-        letras(c, String(total), ancho - 94, 40, 20, MOSTAZA, "left");
-        letras(c, `Nivel ${g.hasta}`, ancho / 2 + 10, 40, 16, "#fff");
-        // Botón jugar
-        const b = { x: ancho / 2 - 110, y: alto - 74, w: 220, h: 56 };
-        panel(c, b.x, b.y, b.w, b.h, MOSTAZA, 20);
-        letras(c, `Jugar nivel ${g.hasta}`, ancho / 2, b.y + b.h / 2, 22, TINTA);
-        botones.jugar = b;
       };
 
       const dibujarObjetivos = (c: CanvasRenderingContext2D, x: number, y: number) => {
@@ -406,10 +350,7 @@ export const juegoGemas: DefJuego = {
 
       return {
         tocar(x, y) {
-          if (modo === "mapa") {
-            arrastre = { y, s: scroll, movido: false };
-            return;
-          }
+          if (modo === "mapa") { mapa.tocar(x, y); return; }
           if (modo === "fin") {
             if (reloj < 0.4) return;
             if (dentro(x, y, botones.otra)) empezar(ganado ? niv.n + 1 : niv.n);
@@ -437,12 +378,7 @@ export const juegoGemas: DefJuego = {
           sel = c; ctx.sonar("toque");
         },
         mover(x, y) {
-          if (modo === "mapa" && arrastre) {
-            const d = y - arrastre.y;
-            if (Math.abs(d) > 8) arrastre.movido = true;
-            scroll = Math.max(0, Math.min((g.hasta + 4) * 96, arrastre.s + d));
-            return;
-          }
+          if (modo === "mapa") { mapa.mover(x, y, g); return; }
           if (modo !== "juego" || !desde || fase !== "quieto") return;
           const dx = x - desde[0], dy = y - desde[1];
           if (Math.max(Math.abs(dx), Math.abs(dy)) < geo.celda * 0.4) return;
@@ -453,14 +389,10 @@ export const juegoGemas: DefJuego = {
         },
         soltar(x, y) {
           desde = null;
-          if (modo === "mapa" && arrastre && !arrastre.movido) {
-            if (dentro(x, y, botones.jugar)) empezar(g.hasta);
-            else for (const [k, b] of Object.entries(botones)) if (k.startsWith("n") && dentro(x, y, b)) { empezar(Number(k.slice(1))); break; }
-          }
-          arrastre = null;
+          if (modo === "mapa") { const n = mapa.soltar(x, y, g); if (n) empezar(n); }
         },
         fotograma(dt) {
-          if (modo === "mapa") { dibujarMapa(ctx); dibujarEfectos(ctx, dt); return; }
+          if (modo === "mapa") { mapa.dibujar(ctx.c, ctx.ancho, ctx.alto, g); dibujarEfectos(ctx, dt); return; }
           if (fase === "cambio") { reloj -= dt; if (reloj <= 0) finCambio(); }
           else if (fase === "explota") { reloj -= dt; if (reloj <= 0) { caida = caer(t, niv.colores, Math.random); fase = "cae"; reloj = 0.3; } }
           else if (fase === "cae") { reloj -= dt; if (reloj <= 0) paso(); }

@@ -310,3 +310,23 @@ select { margin-top: 10px; }
 @keyframes pop { 0% { transform: translateY(-6px) scale(0.6); opacity: 0; } 15% { transform: translateY(6px) scale(1.1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(-10px); opacity: 0; } }
 .jugador-zona { flex: 1; position: relative; }
 .lienzo, .marco { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; touch-action: none; }
+
+/* Barra de ganancias del jugador: hoy, racha y x2 */
+.barra-ganas { display: flex; gap: 8px; padding: 6px 12px 8px; background: var(--fondo-hud, #fff7e6); border-bottom: 2px solid rgba(29,20,16,0.12); overflow-x: auto; }
+.chip-g { display: inline-flex; align-items: center; gap: 5px; flex: none; padding: 4px 10px; border-radius: 999px; background: #fff; border: 2px solid #1d1410;
+  font: 700 0.82rem var(--titulos); color: #1d1410; white-space: nowrap; }
+.chip-g img { width: 18px; height: 18px; }
+.chip-g.racha { background: #ffe9c2; }
+.chip-g.doble { background: #e8b33a; cursor: pointer; box-shadow: 2px 3px 0 #1d1410; }
+.chip-g.doble.activo { background: #2f8f83; color: #fff; animation: latir 1.2s ease-in-out infinite; }
+@keyframes latir { 50% { transform: scale(1.06); } }
+.premio-nivel { position: fixed; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 60; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 18px 26px; border-radius: 22px; background: #f3e3c3; border: 4px solid #1d1410; box-shadow: 5px 6px 0 #1d1410;
+  animation: premio-entra 0.5s cubic-bezier(.2,1.6,.4,1) both, premio-sale 0.4s ease-in 2.2s both; pointer-events: none; }
+.premio-nivel img { width: 64px; height: 64px; animation: girar-moneda 1s ease-in-out infinite; }
+.premio-nivel strong { font: 400 2.2rem 'Luckiest Guy', var(--titulos); color: #e8b33a; -webkit-text-stroke: 2px #1d1410; }
+.premio-nivel span { font: 700 1rem var(--titulos); color: #1d1410; }
+@keyframes premio-entra { from { transform: translate(-50%, -50%) scale(0.3); opacity: 0; } }
+@keyframes premio-sale { to { transform: translate(-50%, -80%) scale(0.8); opacity: 0; } }
+@keyframes girar-moneda { 50% { transform: scaleX(0.2); } }
+@media (prefers-reduced-motion: reduce) { .premio-nivel, .premio-nivel img, .chip-g.doble.activo { animation: none; } }

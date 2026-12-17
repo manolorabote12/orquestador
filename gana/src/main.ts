@@ -10,6 +10,7 @@ import "@fontsource/luckiest-guy/latin-400.css";
 import "./styles.css";
 import { crearApi, type Extra, type Juego, type Mision, type Propia } from "./api";
 import { iniciarLluvia } from "./juego-monedas";
+import { alSuperarNivel } from "./juegos/marco";
 import { JUEGOS, precargarBolas, precargarFusion, precargarTrios, precargarMahjong, precargarBurbujas, precargarCarrera, precargarGemas, precargarHorda } from "./juegos/indice";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
@@ -285,17 +286,66 @@ async function abrirJugador(j: Juego): Promise<void> {
   let ses: Awaited<ReturnType<typeof api.jugarEmpezar>>;
   try { ses = await api.jugarEmpezar(j.project_id); } catch (er) { aviso(mensajeError(er), "error"); return; }
   let toques = 0, segundos = 0, minutos = ses.minutos_hoy, desdeAnuncio = 0, cerrado = false;
+  let info = { hoy: 0, racha: 0, multiplicador: 100, doble_hasta: null as string | null };
   const anillo = h("span", { class: "anillo", style: "--p:0" });
   const rotulo = h("span", { class: "hud-txt" }, "");
   const pintarHud = () => {
     const lleno = minutos >= ses.minutos_dia;
-    rotulo.replaceChildren(h("strong", {}, lleno ? "Tope de hoy" : `+${extra?.monedas_minuto ?? 1} por minuto`), h("span", { class: "mini" }, `${minutos}/${ses.minutos_dia} min hoy`));
+    const mult = info.multiplicador / 100;
+    rotulo.replaceChildren(h("strong", {}, lleno ? "Tope de hoy" : `+${Math.round((extra?.monedas_minuto ?? 1) * mult * 10) / 10} por minuto${mult > 1 ? ` (x${mult})` : ""}`), h("span", { class: "mini" }, `${minutos}/${ses.minutos_dia} min hoy`));
   };
   pintarHud();
   const salir = h("button", { class: "btn blanco", type: "button", "aria-label": "Salir del juego" }, "✕");
   const hud = h("div", { class: "hud" }, salir, h("strong", { class: "hud-titulo" }, j.titulo), h("span", { class: "hud-reloj" }, anillo, rotulo));
   const zona = h("div", { class: "jugador-zona" });
   const capa = h("div", { class: "jugador", role: "dialog", "aria-modal": "true", "aria-label": j.titulo }, hud, zona);
+  // Barra de ganancias: lo ganado hoy, la racha de días y las monedas x2 por anuncio (que se note que ganas)
+  const chipHoy = h("span", { class: "chip-g" }, ""), chipRacha = h("span", { class: "chip-g racha" }, "");
+  const botonDoble = h("button", { class: "chip-g doble", type: "button" }, "");
+  const barraG = h("div", { class: "barra-ganas" }, chipHoy, chipRacha, botonDoble);
+  hud.after(barraG);
+  const pintarGanas = () => {
+    // El multiplicador local sigue al reloj del x2 (el servidor lo confirma en cada latido)
+    const x2 = info.doble_hasta && Date.parse(info.doble_hasta) > Date.now();
+    info.multiplicador = (100 + (info.racha >= 7 ? 25 : info.racha >= 3 ? 10 : 0)) * (x2 ? 2 : 1);
+    pintarHud();
+    chipHoy.replaceChildren(img("arte/moneda.webp", ""), `Hoy +${monedas(info.hoy)}`);
+    chipRacha.textContent = info.racha >= 3 ? `🔥 ${info.racha} días · +${info.racha >= 7 ? 25 : 10} %` : `🔥 ${info.racha} ${info.racha === 1 ? "día" : "días"}`;
+    chipRacha.title = "Juega días seguidos: desde 3 días +10 % y desde 7 días +25 % por minuto";
+    const quedaX2 = info.doble_hasta ? Math.max(0, Date.parse(info.doble_hasta) - Date.now()) : 0;
+    botonDoble.classList.toggle("activo", quedaX2 > 0);
+    botonDoble.textContent = quedaX2 > 0 ? `x2 · ${Math.floor(quedaX2 / 60000)}:${String(Math.floor(quedaX2 / 1000) % 60).padStart(2, "0")}` : "x2 con anuncio";
+  };
+  void api.jugarInfo().then((i) => { info = { ...info, ...i }; pintarGanas(); }).catch(() => pintarGanas());
+  botonDoble.onclick = async () => {
+    try {
+      if (anunciosDisponibles()) {
+        const visto = await verAnuncio(yo!, "doble");
+        if (!visto) { aviso("Mira el anuncio entero para activar las monedas x2.", "error"); return; }
+        await new Promise((r) => setTimeout(r, 3000)); // Google avisa al servidor
+      } else if (api.simularDoble) await api.simularDoble();
+      else { aviso("Los anuncios solo funcionan en la app del móvil.", "error"); return; }
+      info = { ...info, ...(await api.jugarInfo()) };
+      pintarGanas(); fiesta(); sonar("fanfarria");
+      aviso("¡Monedas x2 durante 15 minutos!", "ok");
+    } catch (er) { aviso(mensajeError(er), "error"); }
+  };
+  // Premio fijo al superar un nivel (el servidor comprueba que has jugado de verdad)
+  const premioNivel = (monedasNivel: number, n: number) => {
+    const caja = h("div", { class: "premio-nivel" }, img("arte/moneda.webp", ""), h("strong", {}, `+${monedas(monedasNivel)}`), h("span", {}, `¡Premio por el nivel ${n}!`));
+    capa.append(caja);
+    sonar("cofre"); vibrar("exito");
+    void lluviaMonedas(Math.min(18, 6 + monedasNivel / 3), caja, chipHoy);
+    info.hoy += monedasNivel; pintarGanas();
+    setTimeout(() => caja.remove(), 2600);
+  };
+  alSuperarNivel((juego, n) => {
+    void api.logro(juego, n).then((r) => {
+      if (r.monedas > 0) premioNivel(r.monedas, n);
+      else if (r.motivo === "tope_dia") aviso("Ya cobraste todos los premios de nivel de hoy. ¡Mañana más!", "ok");
+    }).catch(() => { /* sin premio, no pasa nada */ });
+  });
+  const relojX2 = setInterval(() => { if (info.doble_hasta) pintarGanas(); }, 1000);
   document.body.append(capa);
   let partida: { parar(): void } | null = null;
   const contarToque = () => { toques++; };
@@ -303,7 +353,7 @@ async function abrirJugador(j: Juego): Promise<void> {
     const lienzo = h("canvas", { class: "lienzo" });
     zona.append(lienzo);
     const def = JUEGOS.find((d) => d.id === j.project_id);
-    partida = def ? def.crear(lienzo, { c: lienzo.getContext("2d")!, ancho: 0, alto: 0, toque: contarToque, sonar: sonarEf, vibrar: vibrarEf, mejor: () => 0, guardarMejor: () => false })
+    partida = def ? def.crear(lienzo, { c: lienzo.getContext("2d")!, ancho: 0, alto: 0, toque: contarToque, sonar: sonarEf, vibrar: vibrarEf, mejor: () => 0, guardarMejor: () => false, nivel: () => {} })
       : iniciarLluvia(lienzo, contarToque);
   } else if (j.web) {
     zona.append(h("iframe", { src: j.web, title: j.titulo, allow: "autoplay; fullscreen", class: "marco" }));
@@ -326,6 +376,8 @@ async function abrirJugador(j: Juego): Promise<void> {
       const r = await api.jugarLatido(ses.sesion, n);
       minutos = r.minutos_hoy;
       pintarHud();
+      info = { hoy: r.hoy ?? info.hoy + r.monedas, racha: r.racha ?? info.racha, multiplicador: r.multiplicador ?? info.multiplicador, doble_hasta: r.doble_hasta ?? null };
+      pintarGanas();
       if (r.monedas > 0) { lluviaMonedasMini(r.monedas); }
       if (!r.contado && n < 3) rotulo.classList.add("parado"); else rotulo.classList.remove("parado");
     } catch { /* se reintenta en el siguiente */ }
@@ -339,7 +391,8 @@ async function abrirJugador(j: Juego): Promise<void> {
   };
   salir.onclick = async () => {
     cerrado = true;
-    clearInterval(reloj); clearInterval(latido);
+    clearInterval(reloj); clearInterval(latido); clearInterval(relojX2);
+    alSuperarNivel(null);
     window.removeEventListener("message", alMensaje);
     partida?.parar();
     capa.remove();

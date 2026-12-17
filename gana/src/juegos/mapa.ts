@@ -46,10 +46,18 @@ export class MapaNiveles {
         if (!sprite(c, "comun/estrella", sx, sy, 20)) letras(c, "★", sx, sy, 18, MOSTAZA);
         c.globalAlpha = 1;
       }
+      // Premio de nivel (se cobra en monedas reales): cada 10 niveles, el gordo
+      if (n % 10 === 0 && n >= p.hasta) {
+        const bx = x + r * 0.95, by = y - r * 0.55 + Math.sin(performance.now() / 300 + n) * 2;
+        c.beginPath(); c.roundRect(bx - 4, by - 13, 58, 26, 13); c.fillStyle = MOSTAZA; c.fill(); c.lineWidth = 2.5; c.strokeStyle = TINTA; c.stroke();
+        sprite(c, "moneda", bx + 8, by, 20);
+        letras(c, "+33", bx + 20, by + 1, 14, TINTA, "left", false);
+      }
       if (abierto) this.zonas["n" + n] = { x: x - r, y: y - r, w: r * 2, h: r * 2 };
     }
     panel(c, 12, 12, ancho - 24, 56, this.o.madera ?? "#6b4428", 18);
-    letras(c, this.o.titulo, 30, 41, 24, PAPEL, "left");
+    letras(c, this.o.titulo, 30, 34, 22, PAPEL, "left");
+    letras(c, "Cada nivel +3 monedas · cada 10, +33", 30, 56, 11, MOSTAZA, "left", false);
     const total = Object.values(p.estrellas).reduce((s, v) => s + v, 0);
     sprite(c, "comun/estrella", ancho - 112, 40, 26);
     letras(c, String(total), ancho - 94, 41, 20, MOSTAZA, "left");
