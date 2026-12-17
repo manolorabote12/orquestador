@@ -29,7 +29,7 @@ export interface DefJuego {
 
 /** Prepara el lienzo (con su tamaño real) y llama a `dibujar` en cada fotograma. */
 // Música de cada juego (jazz de los años 30 generado en RunPod).
-const MUSICA_JUEGO: Record<string, string> = { "pp-horda": "horda", "pp-gemas": "gemas", "pp-carrera": "carrera", "pp-burbujas": "gemas", "pp-solitario": "calma", "pp-bloques": "puzle", "pp-2048": "puzle" };
+const MUSICA_JUEGO: Record<string, string> = { "pp-horda": "horda", "pp-gemas": "gemas", "pp-carrera": "carrera", "pp-burbujas": "gemas", "pp-bolas": "calma", "pp-solitario": "calma", "pp-bloques": "puzle", "pp-2048": "puzle" };
 
 export function arrancar(lienzo: HTMLCanvasElement, id: string, alTocar: () => void,
   montar: (ctx: Ctx) => { fotograma(dt: number): void; tocar?(x: number, y: number, dedo?: number): void; mover?(x: number, y: number, dedo?: number): void;

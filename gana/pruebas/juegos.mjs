@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -166,6 +166,26 @@ ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.es
   tp.filas[0].celdas[5] = { tipo: "color", color: 0 };
   const rp = B.colocar(tp, 0, 6, { tipo: "color", color: 0 });
   ok("el pájaro se libera al caer o al explotar a su lado", rp.pajaros === 1);
+}
+
+// Ordenar Bolas
+{
+  const n1 = O.nivel(1), p1 = O.crear(n1, O.semilla(1));
+  ok("bolas: 3 colores + 2 tubos vacíos", p1.tubos.length === 5 && p1.tubos.filter((t) => !t.length).length === 2);
+  ok("ningún tubo empieza hecho", !p1.tubos.some((t) => t.length && O.completo(t)));
+  const sol = O.resolver(p1.tubos);
+  const copia = p1.tubos.map((t) => [...t]); for (const [a, b] of sol) O.mover(copia, a, b);
+  ok("la solución del solucionador resuelve el nivel", O.resuelto(copia));
+  const ts = [[0, 1, 1], [1], [], [0, 0, 0]];
+  ok("mover lleva las iguales de arriba que quepan", O.mover(ts, 0, 1) === 2 && ts[1].length === 3 && ts[0].length === 1);
+  ok("no se puede poner encima de otro color", !O.puede([[0], [1]], 0, 1) && O.puede([[0], []], 0, 1));
+  ok("no cabe en un tubo lleno", !O.puede([[0], [0, 0, 0, 0]], 0, 1));
+  ok("pista devuelve un movimiento válido", (() => { const p = O.pista(p1.tubos); return p && O.puede(p1.tubos, p[0], p[1]); })());
+  ok("estrellas por movimientos", O.estrellasDe(10, 10) === 3 && O.estrellasDe(14, 10) === 2 && O.estrellasDe(30, 10) === 1);
+  ok("niveles con bolas ocultas", O.nivel(15).misterio && !O.nivel(16).misterio && O.nivel(24).misterio);
+  ok("hasta 9 colores", O.nivel(40).colores === 9);
+  const p30 = O.crear(O.nivel(30), O.semilla(3));
+  ok("nivel 30 tiene solución", O.resolver(p30.tubos) !== null);
 }
 
 // Bloques
