@@ -9,7 +9,6 @@ import "@fontsource/nunito/latin-800.css";
 import "@fontsource/luckiest-guy/latin-400.css";
 import "./styles.css";
 import { crearApi, type Extra, type Juego, type Mision, type Propia } from "./api";
-import { iniciarLluvia } from "./juego-monedas";
 import { alSuperarNivel } from "./juegos/marco";
 import { JUEGOS, precargarBolas, precargarFusion, precargarTrios, precargarMahjong, precargarBurbujas, precargarCarrera, precargarGemas, precargarHorda } from "./juegos/indice";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
@@ -354,7 +353,7 @@ async function abrirJugador(j: Juego): Promise<void> {
     zona.append(lienzo);
     const def = JUEGOS.find((d) => d.id === j.project_id);
     partida = def ? def.crear(lienzo, { c: lienzo.getContext("2d")!, ancho: 0, alto: 0, toque: contarToque, sonar: sonarEf, vibrar: vibrarEf, mejor: () => 0, guardarMejor: () => false, nivel: () => {} })
-      : iniciarLluvia(lienzo, contarToque);
+      : null;
   } else if (j.web) {
     zona.append(h("iframe", { src: j.web, title: j.titulo, allow: "autoplay; fullscreen", class: "marco" }));
   }

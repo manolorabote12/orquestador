@@ -56,8 +56,6 @@ const WEB = (import.meta.env.VITE_WEB as string | undefined)?.replace(/\/$/, "")
 /** Juegos propios de PlayPaga (van dentro de la app). */
 export const ORIGINALES: Juego[] = [
   ...JUEGOS.map((j) => ({ project_id: j.id, titulo: j.titulo, autor: "PlayPaga", imagen: j.imagen, web: null, original: true, descripcion: j.descripcion, color: j.color })),
-  { project_id: "pp-monedas", titulo: "Lluvia de Monedas", autor: "PlayPaga", imagen: "arte/cofre/celebrando.webp", web: null, original: true,
-    descripcion: "Atrapa monedas con el cofre y esquiva las bombas.", color: "#ff5fa2" },
 ];
 
 function real(url: string, anon: string): Api {
