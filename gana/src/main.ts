@@ -10,7 +10,7 @@ import "@fontsource/luckiest-guy/latin-400.css";
 import "./styles.css";
 import { crearApi, type Extra, type Juego, type Mision, type Propia } from "./api";
 import { alSuperarNivel } from "./juegos/marco";
-import { JUEGOS, precargarBolas, precargarFusion, precargarTrios, precargarMahjong, precargarBurbujas, precargarCarrera, precargarGemas, precargarHorda } from "./juegos/indice";
+import { JUEGOS, precargarBolas, precargarCartas, precargarFusion, precargarTrios, precargarMahjong, precargarBurbujas, precargarCarrera, precargarGemas, precargarHorda } from "./juegos/indice";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
 import { euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
@@ -400,7 +400,7 @@ async function abrirJugador(j: Juego): Promise<void> {
 }
 
 function vistaJugar(e: Estado): HTMLElement {
-  precargarGemas(); precargarHorda(); precargarCarrera(); precargarBurbujas(); precargarBolas(); precargarMahjong(); precargarFusion(); precargarTrios();
+  precargarGemas(); precargarHorda(); precargarCarrera(); precargarBurbujas(); precargarBolas(); precargarMahjong(); precargarFusion(); precargarCartas(); precargarTrios();
   const quedan = Math.max(0, e.anuncios_dia - e.anuncios_hoy);
   const rejilla = h("div", { class: "juegos" }, h("p", { class: "suave" }, "Cargando juegos…"));
   void api.juegos().then((js) => {

@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -260,6 +260,22 @@ ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.es
     if (!T.quedan(f) && !bb.caras.length) gana++;
   }
   ok("todos los niveles tienen solución", gana === 8);
+}
+
+// TriPeaks, Golf y Pirámide
+{
+  const m = K.crear("picos", 1);
+  ok("tripeaks: 28 en la mesa, 23 en el mazo y 1 en el montón", m.cartas.length === 28 && m.mazo.length === 23 && m.monton.length === 1);
+  ok("abajo libres, arriba tapadas", K.libre(m, 27) && !K.libre(m, 0));
+  ok("todos los repartos tienen salida", [1, 2, 3].every((n) => K.resolver(K.crear("picos", n))) && K.resolver(K.crear("piramide", 2)) && K.resolver(K.crear("golf", 2)));
+  const t = { modo: "picos", cartas: [{ palo: 0, valor: 1, pos: { x: 0, y: 0, fila: 0 }, fuera: false }], tapan: [[]], mazo: [], monton: [{ palo: 1, valor: 13 }], vueltas: 0, racha: 0, puntos: 0 };
+  ok("en TriPeaks la K y el A encajan", K.jugar(t, 0) && K.ganada(t));
+  const g = { ...t, modo: "golf", cartas: [{ palo: 0, valor: 1, pos: { x: 0, y: 0, fila: 0 }, fuera: false }], monton: [{ palo: 1, valor: 13 }] };
+  ok("en Golf no da la vuelta", !K.jugar(g, 0));
+  const p = { modo: "piramide", cartas: [{ palo: 0, valor: 6, pos: { x: 0, y: 0, fila: 0 }, fuera: false }, { palo: 1, valor: 7, pos: { x: 2, y: 0, fila: 0 }, fuera: false }, { palo: 2, valor: 13, pos: { x: 4, y: 0, fila: 0 }, fuera: false }], tapan: [[], [], []], mazo: [], monton: [], vueltas: 0, racha: 0, puntos: 0 };
+  ok("pirámide: 6+7 se van y la K sola", K.parejaPiramide(p, 0, 1) && K.parejaPiramide(p, 2, null) && K.ganada(p));
+  const r = { ...p, cartas: [], mazo: [], monton: [{ palo: 0, valor: 2 }], vueltas: 0 };
+  ok("pirámide: con el mazo vacío se le da la vuelta (2 veces)", K.robar(r) && r.vueltas === 1 && r.mazo.length === 1);
 }
 
 // Bloques
