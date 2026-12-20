@@ -40,6 +40,7 @@ export interface Api {
   propias(): Promise<Propia[]>;
   /** Ofertas en curso agrupadas por juego (cada paso pagado es un aviso aparte). */
   misOfertas(): Promise<OfertaEnCurso[]>;
+  confianza(): Promise<{ confianza: boolean; retiros_pagados: number; necesarios: number }>;
   reclamar(proveedor: string, oferta: string, paso: string, nota: string): Promise<{ id: number }>;
   misReclamaciones(): Promise<{ id: number; proveedor: string; oferta: string; paso: string | null; estado: string; cuando: string }[]>;
   propiaReclamar(id: string, dato?: string): Promise<{ estado: string; monedas: number }>;
@@ -96,6 +97,7 @@ function real(url: string, anon: string): Api {
     jugarInfo: () => rpc<InfoJugar>("gana_jugar_info"),
     propias: () => rpc<Propia[]>("gana_propias_lista"),
     misOfertas: () => rpc<OfertaEnCurso[]>("gana_mis_ofertas"),
+    confianza: () => rpc("gana_confianza"),
     reclamar: (proveedor, oferta, paso, nota) => rpc("gana_reclamar", { p_proveedor: proveedor, p_oferta: oferta, p_paso: paso, p_nota: nota }),
     misReclamaciones: () => rpc("gana_mis_reclamaciones"),
     propiaReclamar: (id, dato) => rpc("gana_propia_reclamar", { p_oferta: id, p_dato: dato ?? null }),
@@ -227,6 +229,7 @@ function demo(): Api {
       return [...grupos.values()];
     },
     async reclamar() { return { id: Date.now() }; },
+    async confianza() { return { confianza: false, retiros_pagados: leer().retiros.filter((r) => r.estado === "pagado").length, necesarios: 3 }; },
     async misReclamaciones() { return []; },
     async propias() {
       const h = leer().propiasHechas ?? {};

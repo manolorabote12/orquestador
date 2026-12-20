@@ -344,3 +344,7 @@ select { margin-top: 10px; }
 .oc-m { font-weight: 800; }
 .reclamar { display: flex; flex-direction: column; gap: 8px; }
 .reclamar input, .reclamar textarea { width: 100%; padding: 10px; border-radius: 12px; border: 2px solid #1d1410; font: inherit; }
+
+.confianza { display: flex; flex-direction: column; gap: 4px; background: #e9f7f3; }
+.barra-conf { height: 10px; border-radius: 6px; background: rgba(29,20,16,0.12); overflow: hidden; border: 2px solid #1d1410; }
+.barra-conf span { display: block; height: 100%; background: #2f8f83; }

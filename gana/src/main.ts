@@ -530,6 +530,20 @@ function vistaOfertas(e: Estado): HTMLElement {
 
 const MARCAS = ["Amazon", "Google Play", "Steam", "Decathlon", "Zalando"];
 
+/** Cobro rápido: tras unos retiros pagados, las ofertas llegan al momento (sin días de espera). */
+function chipConfianza(): HTMLElement {
+  const caja = h("div", { class: "tarjeta confianza" });
+  caja.hidden = true;
+  void api.confianza().then((c) => {
+    caja.hidden = false;
+    caja.replaceChildren(h("strong", {}, c.confianza ? "⚡ Cobro rápido activado" : "⚡ Cobro rápido"),
+      h("p", { class: "mini" }, c.confianza ? "Eres de confianza: tus ofertas llegan al momento, sin días de espera."
+        : `Con ${c.necesarios} retiros cobrados, tus ofertas llegarán al momento. Llevas ${Math.min(c.retiros_pagados, c.necesarios)} de ${c.necesarios}.`),
+      ...(c.confianza ? [] : [h("div", { class: "barra-conf" }, h("span", { style: `width:${Math.min(100, (c.retiros_pagados / c.necesarios) * 100)}%` }))]));
+  }).catch(() => { /* sin dato */ });
+  return caja;
+}
+
 function vistaRetirar(e: Estado): HTMLElement {
   let metodo: Metodo = "paypal";
   let marca = MARCAS[0];
@@ -577,6 +591,7 @@ function vistaRetirar(e: Estado): HTMLElement {
   return h("div", { class: "vista" },
     h("header", { class: "cab verde" }, img("arte/retirar.webp", "cab-img"), h("div", {}, h("h1", {}, "Cobrar"),
       h("p", {}, "Tienes ", h("strong", {}, euros(e.disponible, e.monedas_por_euro)), ` (${monedas(e.disponible)} monedas)`))),
+    chipConfianza(),
     !e.retiros_activos ? h("div", { class: "tarjeta aviso-fijo" }, img("arte/cofre/brillo.webp", "", 72), h("p", {}, "Los cobros se abren muy pronto. Todo lo que ganes ahora se queda guardado en tu cofre.")) : null,
     falta && e.retiros_activos ? h("div", { class: "tarjeta aviso-fijo" }, img("arte/cofre/triste.webp", "", 72), h("p", {}, `El mínimo es ${euros(e.retiro_minimo, e.monedas_por_euro)}. Te faltan ${monedas(falta)} monedas: ¡casi!`)) : null,
     h("section", { class: "tarjeta formulario" },
