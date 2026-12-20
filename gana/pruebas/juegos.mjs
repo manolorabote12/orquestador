@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -276,6 +276,30 @@ ok("estrellas por puntos", G.estrellasDe(n1, 0) === 1 && G.estrellasDe(n1, n1.es
   ok("pirámide: 6+7 se van y la K sola", K.parejaPiramide(p, 0, 1) && K.parejaPiramide(p, 2, null) && K.ganada(p));
   const r = { ...p, cartas: [], mazo: [], monton: [{ palo: 0, valor: 2 }], vueltas: 0 };
   ok("pirámide: con el mazo vacío se le da la vuelta (2 veces)", K.robar(r) && r.vueltas === 1 && r.mazo.length === 1);
+}
+
+// Spider y FreeCell
+{
+  const s1 = CO.nuevoSpider(1);
+  ok("spider: 54 en la mesa y 50 en el mazo, 1 palo al principio", s1.columnas.flat().length === 54 && s1.mazo.length === 50 && s1.palos === 1 && CO.palosDe(20) === 2 && CO.palosDe(40) === 4);
+  ok("spider: solo la de arriba de cada columna boca arriba", s1.columnas.every((c) => c[c.length - 1].abierta && c.slice(0, -1).every((x) => !x.abierta)));
+  const ab = (palo, valor) => ({ palo, valor, abierta: true });
+  const s2 = { tipo: "spider", columnas: [[ab(0, 13), ab(0, 12), ab(0, 11), ab(0, 10), ab(0, 9), ab(0, 8), ab(0, 7), ab(0, 6), ab(0, 5), ab(0, 4), ab(0, 3), ab(0, 2)], [ab(1, 9), ab(0, 1)], [], [], [], [], [], [], [], []], mazo: [], hechas: 0, movs: 0, palos: 2 };
+  const m2 = CO.mejorDestino(s2, "col", 1, 1);
+  ok("spider: el As va sobre el 2 y la escalera K…A se va", m2 && m2.j === 0 && CO.mover(s2, m2) === 1 && s2.hechas === 1 && s2.columnas[0].length === 0);
+  ok("spider: escalera de palos mezclados no se mueve junta", !CO.escalera(s2, [ab(0, 5), ab(1, 4)], 0) && CO.escalera(s2, [ab(0, 5), ab(0, 4)], 0));
+  const s3 = CO.nuevoSpider(2); const antes = s3.mazo.length;
+  ok("spider: repartir da una carta a cada columna", CO.repartir(s3) && s3.mazo.length === antes - 10);
+  const f = CO.nuevoFreeCell(1);
+  ok("freecell: 52 cartas boca arriba en 8 columnas", f.columnas.flat().length === 52 && f.columnas.flat().every((c) => c.abierta) && f.columnas[0].length === 7 && f.columnas[7].length === 6);
+  ok("freecell: con 4 huecos se mueven 5; con una columna vacía, 10", CO.maxMovibles(f, false) === 5 && (() => { const g = { ...f, columnas: [...f.columnas.slice(0, 7), []] }; return CO.maxMovibles(g, false) === 10 && CO.maxMovibles(g, true) === 5; })());
+  const f2 = { tipo: "freecell", columnas: [[ab(0, 5), ab(1, 1)], [ab(0, 1)], [], [], [], [], [], []], huecos: [null, null, null, null], pilas: [[], [], [], []], movs: 0 };
+  ok("freecell: los Ases suben solos a las pilas", CO.autoSubir(f2) === 2 && f2.pilas.flat().length === 2);
+  const f3 = { tipo: "freecell", columnas: [[ab(0, 9), ab(1, 4)], [ab(3, 8)], [ab(2, 12)], [ab(0, 11)], [ab(1, 10)], [ab(3, 13)], [ab(2, 2)], [ab(0, 7)]], huecos: [null, null, null, null], pilas: [[], [], [], []], movs: 0 };
+  const m3 = CO.mejorDestino(f3, "col", 0, 1);
+  ok("freecell: sin sitio, la carta va a un hueco libre", m3 && m3.a === "hueco");
+  const m4 = CO.mejorDestino(f3, "col", 3, 0);
+  ok("freecell: la J negra va sobre la Q roja", m4 && m4.a === "col" && m4.j === 2);
 }
 
 // Bloques
