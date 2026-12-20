@@ -1,0 +1,97 @@
+# Compila PlayPaga para Android en GitHub: APK de prueba siempre y .aab firmado para Google Play si hay llave.
+# Secretos: SUPABASE_URL, SUPABASE_ANON_KEY (la pública; nunca la service_role)
+#           PP_KEYSTORE_B64, PP_KEYSTORE_PASS (opcionales; si faltan, usa la llave de subida de Orquestador)
+# Variables: PP_ADMOB_APP_ID, PP_ADMOB_PREMIO, PP_ADMOB_INTERSTICIAL (sin ellas, anuncios de prueba de Google)
+name: PlayPaga Android
+
+on:
+  push:
+    branches: [main]
+    paths: ["gana/**", ".github/workflows/gana-android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gana-android
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: gana
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      VITE_ADMOB_GANA: ${{ vars.PP_ADMOB_PREMIO }}
+      VITE_ADMOB_GANA_INTERSTICIAL: ${{ vars.PP_ADMOB_INTERSTICIAL }}
+      VITE_WEB: ${{ vars.ORQ_WEB }}
+      ADMOB_APP_ID: ${{ vars.PP_ADMOB_APP_ID }}
+      HAY_LLAVE: ${{ secrets.PP_KEYSTORE_B64 != '' || secrets.ORQ_APP_KEYSTORE_B64 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: gana/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Pruebas
+        run: npm test
+      - name: Compilar la web de la app
+        run: npm run build
+      - name: Proyecto Android (Capacitor)
+        run: |
+          npx cap add android
+          # Icono adaptativo (el cofre) y pantalla de arranque desde gana/assets.
+          npx capacitor-assets generate --android --iconBackgroundColor '#8fe3ea' \
+            --splashBackgroundColor '#8fe3ea' --splashBackgroundColorDark '#8fe3ea'
+          npx cap sync android
+          # Versión que sube sola, Android 16 (API 36) e ID de AdMob en el manifiesto (mismo script que Orquestador).
+          node ../app/scripts/preparar-android.mjs ${{ github.run_number }}
+      - name: APK de prueba
+        working-directory: gana/android
+        run: |
+          mkdir -p ~/.android && cp ../../app/marca/debug.keystore ~/.android/debug.keystore
+          ./gradlew --no-daemon assembleDebug
+      ## El último APK siempre en el mismo enlace: .../releases/download/playpaga-ultima/PlayPaga.apk
+      - name: Publicar el APK en «playpaga-ultima»
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/*.apk "$RUNNER_TEMP/PlayPaga.apk"
+          gh release view playpaga-ultima -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create playpaga-ultima -R "$GITHUB_REPOSITORY" --prerelease --title "PlayPaga de prueba (la última)" \
+              --notes "APK de prueba de PlayPaga. Se reemplaza en cada compilación."
+          gh release upload playpaga-ultima "$RUNNER_TEMP/PlayPaga.apk" -R "$GITHUB_REPOSITORY" --clobber
+          echo "::notice::APK en https://github.com/$GITHUB_REPOSITORY/releases/download/playpaga-ultima/PlayPaga.apk"
+      - name: AAB firmado para Google Play
+        if: env.HAY_LLAVE == 'true'
+        env:
+          LLAVE: ${{ secrets.PP_KEYSTORE_B64 != '' && secrets.PP_KEYSTORE_B64 || secrets.ORQ_APP_KEYSTORE_B64 }}
+          CLAVE: ${{ secrets.PP_KEYSTORE_PASS != '' && secrets.PP_KEYSTORE_PASS || secrets.ORQ_APP_KEYSTORE_PASS }}
+        working-directory: gana/android
+        run: |
+          echo "$LLAVE" | base64 -d > "$RUNNER_TEMP/subida.jks"
+          ./gradlew --no-daemon bundleRelease \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/subida.jks" \
+            -Pandroid.injected.signing.store.password="$CLAVE" \
+            -Pandroid.injected.signing.key.alias=subida \
+            -Pandroid.injected.signing.key.password="$CLAVE"
+          rm -f "$RUNNER_TEMP/subida.jks"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: playpaga-android-${{ github.run_number }}
+          path: |
+            gana/android/app/build/outputs/apk/debug/*.apk
+            gana/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: warn
