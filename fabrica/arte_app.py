@@ -390,6 +390,19 @@ GANA_ARTE = {
 	"fondo_gemas": ("a magical old cave interior full of glowing crystals on the walls, dreamy, empty center" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"mapa_gemas": ("a vertical adventure map for a puzzle game, a winding dirt path going up through meadows, crystal hills, "
 		"a small river and round cartoon trees, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	# Cartas (TriPeaks, Pirámide, Golf, Spider, FreeCell y Solitario): figuras, dorso, tapete y mapa.
+	"ca_rey": ("a jolly cartoon king bust portrait with a golden crown, curly mustache and red royal robe, smiling, facing the viewer, head and shoulders only"
+		+ GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"ca_reina": ("a kind cartoon queen bust portrait with a small golden crown, rosy cheeks and a teal royal dress, smiling, facing the viewer, head and shoulders only"
+		+ GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"ca_jota": ("a cheeky cartoon young page boy bust portrait with a feathered cap and mustard tunic, grinning, facing the viewer, head and shoulders only"
+		+ GANA_RETRO, 1024, 1024, True, (256, 256)),
+	"ca_dorso": ("the back of a vintage playing card, ornate symmetrical pattern of red and cream diamonds and swirls with a small round cartoon chest emblem in the center, "
+		"flat front view filling the whole frame, rounded corners" + GANA_RETRO_OBJETO, 768, 1088, True, (256, 364)),
+	"ca_mesa": ("a top-down view of a green felt card table with a carved wooden rim, soft warm light, cozy 1930s card room, empty, no cards"
+		+ GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"ca_mapa": ("a vertical adventure map for a card game, a winding path up through a riverboat town with a paddle steamer, a casino-free card club, "
+		"a theater and a hotel, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	# Tríos (tipo Tile Match): mercadillo de fondo y mapa del paseo marítimo; las fichas reutilizan las caras del Mahjong.
 	"tr_fondo": ("a charming 1930s open-air street market with striped awnings, fruit stalls, bunting flags and cobblestones, empty center"
 		+ GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
