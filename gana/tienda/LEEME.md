@@ -15,5 +15,5 @@ Todo sale de la demo con `npm run build:demo && python3 tienda/capturas.py`.
 
 ## Antes de subir
 - Los cobros tienen que estar abiertos (`gana_retiros_activos = 1`) y con un método de pago real conectado:
-  la ficha dice «Cobra desde 5 €».
+  la ficha dice «Cobra desde 1 €».
 - AdMob propio de PlayPaga (variables `PP_ADMOB_APP_ID`, `PP_ADMOB_PREMIO`, `PP_ADMOB_INTERSTICIAL`).

@@ -6,6 +6,7 @@ ok("euros: 1.234 monedas = 1,23 €", euros(1234).replace(/\s/g, " ") === "1,23 
 ok("euros redondea hacia abajo", euros(999).startsWith("0,99"), euros(999));
 ok("progreso", progresoRetiro({ disponible: 2500, retiro_minimo: 5000 }) === 0.5);
 ok("importes que caben", JSON.stringify(importesRetiro({ disponible: 12000, retiro_minimo: 5000, monedas_por_euro: 1000 })) === "[5000,10000]");
+ok("importes desde el mínimo del método", JSON.stringify(importesRetiro({ disponible: 2500, retiro_minimo: 1000, monedas_por_euro: 1000 }, 1000)) === "[1000,2000]");
 ok("IBAN válido", ibanValido("ES9121000418450200051332"));
 ok("IBAN con un número cambiado", !ibanValido("ES9121000418450200051333"));
 ok("banco: IBAN con espacios", validarDestino("banco", "es91 2100 0418 4502 0005 1332") === null);

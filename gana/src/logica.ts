@@ -30,9 +30,13 @@ export function progresoRetiro(e: Pick<Estado, "disponible" | "retiro_minimo">):
 }
 
 /** Importes de retiro que se ofrecen (5, 10, 20, 50 €) que caben en el saldo. */
-export function importesRetiro(e: Pick<Estado, "disponible" | "retiro_minimo" | "monedas_por_euro">): number[] {
-  return [5, 10, 20, 50].map((x) => x * e.monedas_por_euro).filter((m) => m >= e.retiro_minimo && m <= e.disponible);
+export const IMPORTES = [1, 2, 5, 10, 20, 50];
+/** Cantidades que se pueden cobrar con lo que tienes (desde el mínimo del método elegido). */
+export function importesRetiro(e: Pick<Estado, "disponible" | "retiro_minimo" | "monedas_por_euro">, minimo = e.retiro_minimo): number[] {
+  return IMPORTES.map((x) => x * e.monedas_por_euro).filter((m) => m >= minimo && m <= e.disponible);
 }
+/** Mínimos por método (el servidor manda los suyos; estos son los de por defecto). */
+export const MINIMOS: Record<Metodo, number> = { tarjeta: 1000, paypal: 2000, banco: 5000 };
 
 /** Valida el destino antes de mandarlo (el servidor vuelve a comprobarlo). Devuelve el error o null. */
 export function validarDestino(metodo: Metodo, destino: string): string | null {

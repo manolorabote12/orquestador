@@ -41,6 +41,8 @@ export interface Api {
   /** Ofertas en curso agrupadas por juego (cada paso pagado es un aviso aparte). */
   misOfertas(): Promise<OfertaEnCurso[]>;
   confianza(): Promise<{ confianza: boolean; retiros_pagados: number; necesarios: number }>;
+  minimos(): Promise<Record<"tarjeta" | "paypal" | "banco", number>>;
+  cobrosRecientes(): Promise<{ quien: string; cent: number; metodo: string; marca: string | null; cuando: string }[]>;
   reclamar(proveedor: string, oferta: string, paso: string, nota: string): Promise<{ id: number }>;
   misReclamaciones(): Promise<{ id: number; proveedor: string; oferta: string; paso: string | null; estado: string; cuando: string }[]>;
   propiaReclamar(id: string, dato?: string): Promise<{ estado: string; monedas: number }>;
@@ -96,6 +98,8 @@ function real(url: string, anon: string): Api {
     propias: () => rpc<Propia[]>("gana_propias_lista"),
     misOfertas: () => rpc<OfertaEnCurso[]>("gana_mis_ofertas"),
     confianza: () => rpc("gana_confianza"),
+    minimos: () => rpc("gana_minimos"),
+    cobrosRecientes: () => rpc("gana_cobros_recientes"),
     reclamar: (proveedor, oferta, paso, nota) => rpc("gana_reclamar", { p_proveedor: proveedor, p_oferta: oferta, p_paso: paso, p_nota: nota }),
     misReclamaciones: () => rpc("gana_mis_reclamaciones"),
     propiaReclamar: (id, dato) => rpc("gana_propia_reclamar", { p_oferta: id, p_dato: dato ?? null }),
@@ -143,7 +147,7 @@ function demo(): Api {
       return { disponible: d.disponible, retenido: d.retenido, ganado: d.ganado, racha: sigue ? d.racha : (d.ultimo ? 0 : d.racha),
         diario_hecho: d.ultimo === hoy(), diario_hoy: Math.min(10 * ((d.ultimo === ayer || !d.ultimo ? d.racha : 0) + 1), 50),
         codigo: "CHISPA7", invitado: d.invitado, invitados: 3, anuncios_hoy: d.anunciosHoy, anuncios_dia: 30, anuncio_monedas: 8,
-        monedas_por_euro: 1000, retiro_minimo: 5000, retiros_activos: true, bloqueado: false,
+        monedas_por_euro: 1000, retiro_minimo: 1000, retiros_activos: true, bloqueado: false,
         proveedores: [{ id: "ayet", nombre: "Ofertas de juegos", tipo: "ofertas" }, { id: "torox", nombre: "Ofertas variadas", tipo: "ofertas" },
           { id: "bitlabs", nombre: "Encuestas", tipo: "encuestas" }],
         movimientos: d.movs.slice(0, 30), retiros: d.retiros };
@@ -227,6 +231,11 @@ function demo(): Api {
       return [...grupos.values()];
     },
     async reclamar() { return { id: Date.now() }; },
+    async minimos() { return { tarjeta: 1000, paypal: 2000, banco: 5000 }; },
+    async cobrosRecientes() {
+      const nombres = ["M***", "L***", "A***", "J***", "C***", "S***"], ahora = Date.now();
+      return nombres.map((q, i) => ({ quien: q, cent: [100, 500, 200, 1000, 500, 2000][i], metodo: ["tarjeta", "paypal", "paypal", "banco", "tarjeta", "paypal"][i], marca: i % 4 === 0 ? "Amazon" : null, cuando: new Date(ahora - (i + 1) * 47 * 60000).toISOString() }));
+    },
     async confianza() { return { confianza: false, retiros_pagados: leer().retiros.filter((r) => r.estado === "pagado").length, necesarios: 3 }; },
     async misReclamaciones() { return []; },
     async propias() {

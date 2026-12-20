@@ -13,7 +13,7 @@ import { alSuperarNivel } from "./juegos/marco";
 import { JUEGOS, precargarBolas, precargarCartas, precargarFusion, precargarTrios, precargarMahjong, precargarBurbujas, precargarCarrera, precargarGemas, precargarHorda } from "./juegos/indice";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
-import { euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
+import { IMPORTES, MINIMOS, euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
   type Estado, type Metodo, type Movimiento } from "./logica";
 import { abrir, anunciosDisponibles, compartir, idDispositivo, verAnuncio, verIntersticial } from "./nativo";
 
@@ -230,6 +230,23 @@ function listaMovimientos(movs: Movimiento[], max: number, porEuro: number): HTM
       (m.monedas > 0 ? "+" : "") + monedas(m.monedas), h("small", {}, euros(Math.abs(m.monedas), porEuro))))));
 }
 
+/** Cobros recientes de otros jugadores (solo retiros pagados de verdad; nombre abreviado). */
+function cobrosRecientes(): HTMLElement {
+  const caja = h("section", { class: "tarjeta cobros-recientes" });
+  caja.hidden = true;
+  void api.cobrosRecientes().then((cs) => {
+    if (!cs.length) return;
+    const hace = (f: string) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(f)) / 60000)); return m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} d`; };
+    const fila = h("div", { class: "cr-fila" }, ...[...cs, ...cs].map((c) => h("span", { class: "cr" },
+      img(c.metodo === "paypal" ? "arte/retirar.webp" : c.metodo === "banco" ? "arte/billetes.webp" : "arte/tarjeta.webp", "", 22),
+      h("strong", {}, c.quien), ` cobró ${(c.cent / 100).toLocaleString("es-ES", { minimumFractionDigits: c.cent % 100 ? 2 : 0 })} €`,
+      h("span", { class: "mini" }, ` · ${c.metodo === "tarjeta" ? c.marca ?? "tarjeta" : c.metodo === "paypal" ? "PayPal" : "banco"} · ${hace(c.cuando)}`))));
+    caja.replaceChildren(h("h2", {}, "Cobros recientes"), h("div", { class: "cr-ventana" }, fila));
+    caja.hidden = false;
+  }).catch(() => { /* sin cobros todavía */ });
+  return caja;
+}
+
 function vistaInicio(e: Estado): HTMLElement {
   const p = progresoRetiro(e);
   const falta = Math.max(0, e.retiro_minimo - e.disponible);
@@ -245,6 +262,7 @@ function vistaInicio(e: Estado): HTMLElement {
       !falta ? h("button", { class: "btn verde grande", onclick: () => irA("retirar") }, "Cobrar mi dinero") : null),
     tarjetaCofre(e),
     seccionMisiones(),
+    cobrosRecientes(),
     h("section", {}, h("h2", { class: "titulo-sec" }, "Formas de ganar"),
       h("div", { class: "formas" }, ...FORMAS.map((f) => h("button", { class: `forma ${f.color}`, type: "button", onclick: () => { sonar("toque"); irA(f.ir); } },
         img(f.img, "forma-img"), h("strong", {}, f.titulo), h("span", { class: "mini" }, f.detalle(e)), h("span", { class: "forma-extra" }, f.extra(e)))))),
@@ -546,8 +564,9 @@ function chipConfianza(): HTMLElement {
 function vistaRetirar(e: Estado): HTMLElement {
   let metodo: Metodo = "paypal";
   let marca = MARCAS[0];
-  const opciones = importesRetiro(e);
-  let cant = opciones[0] ?? e.retiro_minimo;
+  let minimos = { ...MINIMOS };
+  let opciones = importesRetiro(e, minimos[metodo]);
+  let cant = opciones[0] ?? minimos[metodo];
   const destino = h("input", { type: "email", placeholder: "Correo de tu PayPal", "aria-label": "Destino del pago" });
   const selMarca = h("select", { "aria-label": "Tarjeta regalo", hidden: true, onchange: (ev: Event) => { marca = (ev.target as HTMLSelectElement).value; } },
     ...MARCAS.map((m) => h("option", { value: m }, m)));
@@ -562,16 +581,25 @@ function vistaRetirar(e: Estado): HTMLElement {
         destino.type = m === "banco" ? "text" : "email";
         destino.placeholder = m === "paypal" ? "Correo de tu PayPal" : m === "banco" ? "IBAN (ES00 0000 0000 …)" : "Correo donde recibir la tarjeta";
         selMarca.hidden = m !== "tarjeta";
-      } }, img(i, "", 48), h("span", {}, t))));
-  const importes = h("div", { class: "importes" }, ...[5, 10, 20, 50].map((x) => {
-    const m = x * e.monedas_por_euro;
-    return h("button", { type: "button", role: "radio", "aria-checked": String(m === cant), disabled: !opciones.includes(m), onclick: (ev: Event) => {
-      sonar("toque");
-      cant = m;
-      importes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b === ev.currentTarget)));
-      pintarBoton();
-    } }, h("strong", {}, `${x} €`), h("span", { class: "mini" }, monedas(m)));
-  }));
+        pintarImportes();
+      } }, img(i, "", 48), h("span", {}, t), h("span", { class: "mini" }, `desde ${MINIMOS[m] / e.monedas_por_euro} €`))));
+  // Las cantidades dependen del método (tarjeta desde 1 €, PayPal desde 2 €, banco desde 5 €)
+  const importes = h("div", { class: "importes" });
+  const pintarImportes = () => {
+    opciones = importesRetiro(e, minimos[metodo]);
+    if (!opciones.includes(cant)) cant = opciones[0] ?? minimos[metodo];
+    importes.replaceChildren(...IMPORTES.filter((x) => x * e.monedas_por_euro >= minimos[metodo]).map((x) => {
+      const m = x * e.monedas_por_euro;
+      return h("button", { type: "button", role: "radio", "aria-checked": String(m === cant), disabled: !opciones.includes(m), onclick: (ev: Event) => {
+        sonar("toque");
+        cant = m;
+        importes.querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b === ev.currentTarget)));
+        pintarBoton();
+      } }, h("strong", {}, `${x} €`), h("span", { class: "mini" }, monedas(m)));
+    }));
+    pintarBoton();
+  };
+  void api.minimos().then((mn) => { minimos = mn; pintarImportes(); }).catch(() => { /* los de por defecto */ });
   boton.onclick = async () => {
     const err = validarDestino(metodo, destino.value);
     if (err) { aviso(err, "error"); destino.focus(); return; }
@@ -584,7 +612,7 @@ function vistaRetirar(e: Estado): HTMLElement {
       await recargar();
     } catch (er) { aviso(mensajeError(er), "error"); pintarBoton(); }
   };
-  pintarBoton();
+  pintarImportes();
   const estadoRetiro: Record<string, string> = { pendiente: "En revisión", aprobado: "Enviando", pagado: "Pagado", rechazado: "Rechazado" };
   const falta = Math.max(0, e.retiro_minimo - e.disponible);
   return h("div", { class: "vista" },
@@ -640,7 +668,7 @@ function vistaTu(e: Estado): HTMLElement {
     h("section", { class: "tarjeta reglas" }, h("h2", {}, "Reglas"),
       h("ul", {},
         h("li", {}, h("strong", {}, `${monedas(e.monedas_por_euro)} monedas = 1 €`), ", siempre. El premio del cofre se ve antes de abrirlo: no hay sorteos ni azar."),
-        h("li", {}, `Cobro mínimo: ${euros(e.retiro_minimo, e.monedas_por_euro)}. Por PayPal, transferencia o tarjeta regalo.`),
+        h("li", {}, "Cobra desde 1 € en tarjeta regalo, 2 € por PayPal o 5 € por transferencia."),
         h("li", {}, "Las ofertas las pagan los anunciantes: si una se anula, se descuenta."),
         h("li", {}, "Una cuenta por persona y móvil. Las trampas (VPN, varias cuentas) bloquean la cuenta."),
         h("li", {}, "Solo mayores de 18 años. PlayPaga no es un casino: aquí no se apuesta nada."))),

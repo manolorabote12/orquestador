@@ -24,7 +24,7 @@ TITULARES = [
 	("Premios por nivel", "Cada nivel suma monedas; cada 10, un premio gordo"),
 	("Partidas rápidas", "5 minutos de acción contra la horda"),
 	("Ofertas que pagan más", "Te llevas el 75 %, más extras por tu racha y tu nivel"),
-	("Cobra desde 5 €", "PayPal, banco o tarjetas regalo. 1.000 monedas = 1 €"),
+	("Cobra desde 1 €", "Tarjetas regalo, PayPal o banco. 1.000 monedas = 1 €"),
 	("Sin pagar nada", "Todo gratis: los anuncios pagan tus monedas"),
 ]
 

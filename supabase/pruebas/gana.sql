@@ -81,7 +81,7 @@ begin
     raise exception 'debia fallar';
   exception when others then assert sqlerrm like '%withdrawals_closed%', sqlerrm; end;
   update public.settings set value = 1 where key = 'gana_retiros_activos';
-  foreach e in array array['4000|paypal|ana@correo.es|below_minimum', '5000|paypal|ana-sin-arroba|bad_destination',
+  foreach e in array array['1500|paypal|ana@correo.es|below_minimum', '5000|paypal|ana-sin-arroba|bad_destination',
       '5000|banco|1234|bad_destination', '9000|paypal|ana@correo.es|insufficient'] loop
     begin
       perform public.gana_pedir_retiro(split_part(e, '|', 1)::bigint, split_part(e, '|', 2), split_part(e, '|', 3));
