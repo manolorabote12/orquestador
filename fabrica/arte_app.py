@@ -380,6 +380,8 @@ GANA_ARTE = {
 		", 1930s vintage rubber hose cartoon style, hand-inked bold black outlines, flat watercolor colors, no text", 1024, 1024, False, (600, 600)),
 	"de_cuadro_3": ("a happy cartoon scene of a circus big top tent with flags, balloons and a ferris wheel, full picture, colorful"
 		", 1930s vintage rubber hose cartoon style, hand-inked bold black outlines, flat watercolor colors, no text", 1024, 1024, False, (600, 600)),
+	"pa_mapa": ("a vertical adventure map for a word puzzle game, a winding path up through a little town of newspaper kiosks, "
+		"print shops, a post office and a library, seen from above at an angle, no letters, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"pa_fondo": ("a 1930s newspaper printing room with a big printing press, stacks of newspapers, wooden letter type cases and a desk lamp, "
 		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
