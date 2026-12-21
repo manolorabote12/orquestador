@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -332,5 +332,65 @@ const casi = { mazo: [], descarte: [], puntos: 0, fundaciones: [0, 1, 2, 3].map(
   columnas: [[{ palo: 0, valor: 13, abierta: true }], [{ palo: 1, valor: 13, abierta: true }], [{ palo: 2, valor: 13, abierta: true }], [{ palo: 3, valor: 13, abierta: true }], [], [], []] };
 let k = casi, pasos = 0; while (todoAbierto(k) && !ganada(k) && pasos < 10) { k = pasoFinal(k); pasos++; }
 ok("se termina sola", ganada(k) && pasos === 4);
+
+// Sudoku
+{
+  const t0 = Date.now(), s1 = SU.crear(1), s40 = SU.crear(40);
+  const dados = (r) => r.filter(Boolean).length;
+  ok("sudoku: solución válida", s1.solucion.every((v, i) => v >= 1 && SU.choques(s1.solucion, i, v).length === 0));
+  ok("sudoku: única solución", SU.contar(s1.inicial, 2) === 1 && SU.contar(s40.inicial, 2) === 1);
+  ok("sudoku: lo dado coincide con la solución", s40.inicial.every((v, i) => !v || v === s40.solucion[i]));
+  ok("sudoku: más difícil arriba", dados(s1.inicial) >= 42 && dados(s40.inicial) <= 32, `${dados(s1.inicial)} / ${dados(s40.inicial)}`);
+  ok("sudoku: mismo nivel, mismo tablero", SU.crear(7).inicial.join() === SU.crear(7).inicial.join());
+  ok("sudoku: la pista apunta a una casilla vacía", s40.inicial[SU.pista(s40.inicial, s40.solucion)] === 0);
+  ok("sudoku: genera rápido", Date.now() - t0 < 3000, `${Date.now() - t0} ms`);
+}
+// Buscaminas
+{
+  let buenos = 0;
+  for (let n = 1; n <= 30; n += 3) {
+    const nv = MI.nivel(n), az = MI.semilla(n), primera = Math.floor(nv.filas / 2) * nv.cols + 3;
+    const t = MI.crear(nv, az, primera);
+    const ab = Array(nv.filas * nv.cols).fill(false);
+    const hechas = MI.abrir(nv, t, ab, primera);
+    if (!t.minas[primera] && t.numeros[primera] === 0 && hechas.length > 1 && t.minas.filter(Boolean).length === nv.minas && MI.sinAdivinar(nv, t, primera)) buenos++;
+  }
+  ok("minas: primer toque abre zona y se resuelve sin adivinar", buenos === 10, buenos + "/10");
+  const nv = { n: 1, filas: 3, cols: 3, minas: 1 }, t = { minas: [true, false, false, false, false, false, false, false, false], numeros: [0, 1, 0, 1, 1, 0, 0, 0, 0] };
+  const ab = Array(9).fill(false); MI.abrir(nv, t, ab, 8);
+  ok("minas: la cascada abre todo menos la mina", MI.ganada(t, ab));
+}
+// Nonogramas
+{
+  ok("nono: pistas", NO.pistas([true, true, false, true]).join() === "2,1" && NO.pistas([false, false]).join() === "0");
+  ok("nono: deducir línea llena", NO.deducirLinea([5], [-1, -1, -1, -1, -1]).join() === "1,1,1,1,1");
+  ok("nono: deducir solape", NO.deducirLinea([4], [-1, -1, -1, -1, -1]).join() === "-1,1,1,1,-1");
+  let unicos = 0;
+  for (const n of [1, 5, 12, 22, 30, 40, 55]) {
+    const p = NO.crear(n), r = NO.resolver(p.filas, p.cols);
+    if (r.every((f, i) => f.every((v, j) => v === (p.sol[i][j] ? 1 : 0))) && p.tam === NO.tamDe(n)) unicos++;
+  }
+  ok("nono: todos se resuelven con lógica", unicos === 7, unicos + "/7");
+}
+// Deslizante
+{
+  const nv = DE.nivel(1), t = DE.crear(nv, DE.semilla(5));
+  ok("desliza: barajado y no resuelto", t.length === 9 && !DE.resuelto(t));
+  const u = [0, 1, 2, 3, 4, 5, 6, 7, 8]; DE.deslizar(u, 3, 6);
+  ok("desliza: desliza dos de golpe", u.join() === "0,1,2,3,4,5,8,6,7");
+  let r = [...t], pasos = 0;
+  while (!DE.resuelto(r) && pasos < 60) { DE.deslizar(r, 3, DE.pista(r, 3)); pasos++; }
+  ok("desliza: siguiendo la pista se resuelve", DE.resuelto(r), pasos + " pasos");
+}
+// Palabra
+{
+  const e = (a, b) => PA.evaluar(a, b).map((x) => x[0]).join("");
+  ok("palabra: todo bien", e("perro", "perro") === "bbbbb");
+  ok("palabra: repetidas (las E de más salen grises)", e("eeeaa", "perla") === "nbnnb" && e("perro", "pecho") === "bbnnb", e("perro", "pecho"));
+  ok("palabra: en otro sitio", e("lapiz", "pizza") === "neeee" && e("zzzzz", "pizza") === "nnbbn", e("zzzzz", "pizza"));
+  ok("palabra: tildes fuera, ñ se queda", PA.normalizar("Árbol") === "arbol" && PA.normalizar("Sueño") === "sueño");
+  const vistas = new Set([...Array(PA.SOLUCIONES.length)].map((_, i) => PA.solucionDe(i + 1)));
+  ok("palabra: recorre todas sin repetir", vistas.size === PA.SOLUCIONES.length && PA.SOLUCIONES.every((w) => w.length === 5));
+}
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
