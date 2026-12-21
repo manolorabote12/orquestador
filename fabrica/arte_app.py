@@ -353,6 +353,35 @@ GANA_RETRO_FONDO = (", 1930s vintage rubber hose cartoon background painting, ha
 	"with teal and red accents, subtle film grain and paper texture, no characters, no text")
 ## id: (prompt, ancho, alto, recortar, tamaño final)
 GANA_ARTE = {
+	# Lote lógica: Sudoku, Buscaminas, Nonogramas, Puzle deslizante y Palabra del día.
+	"su_fondo": ("a cozy 1930s detective study room with a big wooden desk, a green banker lamp, pinned notes and a chalkboard full of numbers, "
+		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"su_mapa": ("a vertical adventure map for a number puzzle game, a winding path up through a little town of clock towers, "
+		"libraries and observatories, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"mi_fondo": ("an old wooden mine tunnel interior with support beams, rails, lanterns and a few sparkling gems in the rock walls, "
+		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"mi_mapa": ("a vertical adventure map for a minesweeper puzzle game, a winding path up through a mountain mining camp with mine carts, "
+		"tunnels, wooden bridges and gem caves, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"mi_mina": ("a round black cartoon bomb with a short lit fuse and a tiny spark, a single object" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"mi_bandera": ("a small red triangular flag on a short wooden pole stuck in a little dirt mound, a single object" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"no_fondo": ("a 1930s artist painter studio with easels, canvases, paint pots and a big window with soft light, "
+		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"no_mapa": ("a vertical adventure map for a picture logic puzzle game, a winding path up through an artists village with easels, "
+		"painted houses, a museum and paint rivers, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"de_fondo": ("a 1930s toy workshop interior with wooden shelves of wind-up toys, tools on the wall and a big workbench, "
+		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"de_mapa": ("a vertical adventure map for a sliding tile puzzle game, a winding path up through a toy town with toy soldiers, "
+		"wooden blocks houses and a carousel, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"de_cuadro_0": ("a happy cartoon scene of a steam train crossing a red bridge over a river with hills and clouds, full picture, colorful"
+		", 1930s vintage rubber hose cartoon style, hand-inked bold black outlines, flat watercolor colors, no text", 1024, 1024, False, (600, 600)),
+	"de_cuadro_1": ("a happy cartoon scene of a lighthouse on a rocky island with sailboats and seagulls at sunset, full picture, colorful"
+		", 1930s vintage rubber hose cartoon style, hand-inked bold black outlines, flat watercolor colors, no text", 1024, 1024, False, (600, 600)),
+	"de_cuadro_2": ("a happy cartoon scene of a hot air balloon over a village of red roofs and a windmill, full picture, colorful"
+		", 1930s vintage rubber hose cartoon style, hand-inked bold black outlines, flat watercolor colors, no text", 1024, 1024, False, (600, 600)),
+	"de_cuadro_3": ("a happy cartoon scene of a circus big top tent with flags, balloons and a ferris wheel, full picture, colorful"
+		", 1930s vintage rubber hose cartoon style, hand-inked bold black outlines, flat watercolor colors, no text", 1024, 1024, False, (600, 600)),
+	"pa_fondo": ("a 1930s newspaper printing room with a big printing press, stacks of newspapers, wooden letter type cases and a desk lamp, "
+		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
