@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -504,6 +504,30 @@ ok("se termina sola", ganada(k) && pasos === 4);
       if (r.choque) { choque = true; break; }
     }
     ok(`corredor ${n}: se llega a la meta saltando bien`, !choque && c.distancia >= c.meta, `${Math.round(c.distancia)}/${c.meta}`);
+  }
+}
+
+// Lote 6
+{
+  let parejasOk = true;
+  for (let n = 1; n <= 40; n++) { const p = L6.nivelParejas(n), cnt = {}; p.cartas.forEach((c) => (cnt[c] = (cnt[c] ?? 0) + 1)); if (p.cartas.length !== p.cols * p.filas || Object.values(cnt).some((v) => v !== 2)) parejasOk = false; }
+  ok("parejas: 40 niveles, cada icono dos veces", parejasOk);
+  let toposOk = true;
+  for (const n of [1, 10, 30]) { const t = L6.nivelTopos(n); for (const a of t.asomos) for (const b of t.asomos) if (a !== b && a.hoyo === b.hoyo && a.t < b.t && b.t < a.t + a.dur) toposOk = false; if (t.objetivo <= 0 || t.objetivo > t.asomos.length) toposOk = false; }
+  ok("topos: nunca dos a la vez en el mismo agujero y objetivo alcanzable", toposOk);
+  ok("frutas: el trazo corta el círculo", L6.cortaCirculo(0, 0, 100, 0, 50, 10, 12) && !L6.cortaCirculo(0, 0, 100, 0, 50, 30, 12));
+  { const f = L6.nivelFrutas(5), l = f.lanzadas[0]; const [, y0] = L6.posFruta(l, l.t), [, ym] = L6.posFruta(l, l.t + -l.vy / L6.GRAV_F); ok("frutas: suben a la pantalla y caen", y0 > 640 && ym < 300 && ym > 40, `${y0} ${ym}`); }
+  // Conecta 4: la máquina gana si puede y tapa si le van a ganar
+  { const t = L6.vacio4(); [0, 1, 2].forEach((c) => L6.soltar4(t, c, 2)); ok("conecta 4: la máquina remata", L6.jugadaMaquina(t, 20, L6.semilla(1)) === 3); }
+  { const t = L6.vacio4(); [0, 1, 2].forEach((c) => L6.soltar4(t, c, 1)); L6.soltar4(t, 6, 2); ok("conecta 4: la máquina tapa", L6.jugadaMaquina(t, 20, L6.semilla(2)) === 3); }
+  { const t = L6.vacio4(); for (const c of [3, 3, 3, 3]) L6.soltar4(t, c, 1); ok("conecta 4: cuatro en vertical", L6.ganador4(t)?.quien === 1); }
+  { const t0 = Date.now(); const t = L6.vacio4(); L6.jugadaMaquina(t, 40, L6.semilla(3)); ok("conecta 4: piensa rápido en el nivel más difícil", Date.now() - t0 < 1500, Date.now() - t0 + " ms"); }
+  // Hundir la flota: barcos sin tocarse y la máquina remata lo que toca
+  { let bien = true; for (let k = 0; k < 20; k++) { const m = L6.colocarFlota(k % 2 ? 10 : 8, L6.semilla(k + 1)); const todas = m.barcos.flatMap((b) => b.celdas); if (new Set(todas).size !== todas.length || m.barcos.length !== L6.flotaDe(m.tam).length) bien = false; } ok("flota: barcos bien colocados", bien); }
+  for (const n of [1, 10]) {
+    const m = L6.colocarFlota(8, L6.semilla(n + 50)), az = L6.semilla(n);
+    let tiros = 0; while (!L6.flotaHundida(m) && tiros < 64) { L6.disparar(m, L6.disparoMaquina(m, n, az)); tiros++; }
+    ok(`flota: la máquina de nivel ${n} hunde todo en ${tiros} tiros`, L6.flotaHundida(m) && tiros <= 64);
   }
 }
 console.log(`== ${f} fallos ==`);
