@@ -353,7 +353,7 @@ GANA_RETRO_FONDO = (", 1930s vintage rubber hose cartoon background painting, ha
 	"with teal and red accents, subtle film grain and paper texture, no characters, no text")
 ## id: (prompt, ancho, alto, recortar, tamaño final)
 GANA_ARTE = {
-	"evento/navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
+	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
 		"small floating gold coins and colorful gems scattered far in the distance, gentle hills at the bottom, lots of empty space in the "
