@@ -364,14 +364,14 @@ GANA_ARTE = {
 		"tunnels, wooden bridges and gem caves, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"mi_mina": ("a round black cartoon bomb with a short lit fuse and a tiny spark, a single object" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
 	"mi_bandera": ("a small red triangular flag on a short wooden pole stuck in a little dirt mound, a single object" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
-	"no_fondo": ("a 1930s artist painter studio with easels, canvases, paint pots and a big window with soft light, "
-		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"no_fondo": ("a 1930s artist painter studio with easels, blank canvases, paint pots and a big window with soft light, plain bare walls with no posters, "
+		"no pictures on the walls, no drawings of animals or characters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"no_mapa": ("a vertical adventure map for a picture logic puzzle game, a winding path up through an artists village with easels, "
 		"painted houses, a museum and paint rivers, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"de_fondo": ("a 1930s toy workshop interior with wooden shelves of wind-up toys, tools on the wall and a big workbench, "
 		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
-	"de_mapa": ("a vertical adventure map for a sliding tile puzzle game, a winding path up through a toy town with toy soldiers, "
-		"wooden blocks houses and a carousel, seen from above at an angle, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"de_mapa": ("a vertical illustrated landscape painting of a toy town seen from above at an angle, a winding dirt path climbing up through it, "
+		"wooden block houses, a carousel, toy trains and trees, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"de_cuadro_0": ("a happy cartoon scene of a steam train crossing a red bridge over a river with hills and clouds, full picture, colorful"
 		", 1930s vintage rubber hose cartoon style, hand-inked bold black outlines, flat watercolor colors, no text", 1024, 1024, False, (600, 600)),
 	"de_cuadro_1": ("a happy cartoon scene of a lighthouse on a rocky island with sailboats and seagulls at sunset, full picture, colorful"
@@ -383,7 +383,7 @@ GANA_ARTE = {
 	"pa_mapa": ("a vertical adventure map for a word puzzle game, a winding path up through a little town of newspaper kiosks, "
 		"print shops, a post office and a library, seen from above at an angle, no letters, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"pa_fondo": ("a 1930s newspaper printing room with a big printing press, stacks of newspapers, wooden letter type cases and a desk lamp, "
-		"empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+		"plain bare walls with no posters, no pictures, no drawings of animals or characters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
