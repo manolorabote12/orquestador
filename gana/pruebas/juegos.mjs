@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -460,6 +460,50 @@ ok("se termina sola", ganada(k) && pasos === 4);
       if (libreYa) if (AR.lanzarCuchillo(e).choca) { fallo = true; break; }
     }
     ok(`cuchillos ${n}: se puede terminar`, e.quedan === 0 && !fallo, `quedan ${e.quedan}`);
+  }
+}
+
+// Lote 5
+{
+  let bien = true;
+  for (let n = 1; n <= 60; n++) { const s = L5.nivelSopa(n); if (s.letras.length !== s.tam * s.tam || s.palabras.some((w) => w.celdas.map((c) => s.letras[c]).join("") !== w.p)) bien = false; }
+  ok("sopa: 60 niveles con sus palabras bien puestas", bien);
+  const s = L5.nivelSopa(25), w = s.palabras[0];
+  ok("sopa: se encuentra al derecho y al revés", L5.buscar(s, w.celdas, new Set()) === w.p && L5.buscar(s, [...w.celdas].reverse(), new Set()) === w.p);
+  ok("sopa: línea recta sí, torcida no", L5.linea(8, 0, 27)?.join() === "0,9,18,27" && L5.linea(8, 0, 10) === null);
+  let unirOk = true;
+  for (let n = 1; n <= 50; n += 7) {
+    const u = L5.nivelUnir(n), todas = u.solucion.flat();
+    const r = L5.unirResuelto(u, u.solucion);
+    if (new Set(todas).size !== u.tam * u.tam || todas.length !== u.tam * u.tam || r.unidos !== u.pares.length || !r.lleno || u.solucion.some((c) => c.length < 3)) unirOk = false;
+  }
+  ok("unir: la solución llena el tablero sin cruzarse", unirOk);
+  ok("dardos: diana, triple 20 y doble", L5.puntuar(0, 0, 100).puntos === 50 && L5.puntuar(0, -60, 100).puntos === 60 && L5.puntuar(0, -97, 100).puntos === 40 && L5.puntuar(30, 0, 100).puntos === 6);
+  ok("dardos: fuera", L5.puntuar(0, 120, 100).puntos === 0);
+  // Golf: la bola nunca se escapa del campo y el hoyo se puede meter
+  let dentroCampo = true, metidos = 0;
+  for (let n = 1; n <= 10; n++) {
+    const h = L5.nivelGolf(n), az = L5.semilla(n);
+    for (let k = 0; k < 15; k++) {
+      const b = { x: h.salida[0], y: h.salida[1], vx: (az() - 0.5) * 1600, vy: (az() - 0.5) * 1600 };
+      for (let t = 0; t < 12; t++) { const r = L5.pasoGolf(h, b, 0.05); if (r.dentro || r.parada) break; }
+      if (!L5.dentroPoligono(h.poligono, b.x, b.y)) dentroCampo = false;
+    }
+    if (n % 5 === 1) { const b = { x: h.salida[0], y: h.salida[1], vx: 0, vy: 0 }; const dx = h.hoyo[0] - b.x, dy = h.hoyo[1] - b.y, d = Math.hypot(dx, dy); b.vx = dx / d * Math.sqrt(2 * 260 * d) * 1.02; b.vy = dy / d * Math.sqrt(2 * 260 * d) * 1.02; for (let t = 0; t < 100; t++) { const r = L5.pasoGolf(h, b, 0.05); if (r.dentro) { metidos++; break; } if (r.parada) break; } }
+  }
+  ok("golf: la bola nunca sale del campo", dentroCampo);
+  ok("golf: hoyo en uno en los rectos", metidos === 2, metidos);
+  // Corredor: saltando a tiempo se llega a la meta
+  for (const n of [1, 10, 30]) {
+    const c = L5.nivelCorredor(n); let t = 0, choque = false;
+    while (c.distancia < c.meta && t < 120) {
+      const o = c.obstaculos.find((o) => o.x + o.w > L5.JUGADOR_X - 20);
+      if (o && o.tipo !== "pajaro" && c.saltos === 0) { const d = o.x - L5.JUGADOR_X; if (d < c.velocidad * 0.28 + (o.tipo === "hoyo" ? 0 : 0)) L5.saltar(c); }
+      if (o && o.tipo === "caja2" && c.saltos === 1 && c.vy > -150 && o.x - L5.JUGADOR_X < 40) L5.saltar(c);
+      const r = L5.pasoCorredor(c, 1 / 60); t += 1 / 60;
+      if (r.choque) { choque = true; break; }
+    }
+    ok(`corredor ${n}: se llega a la meta saltando bien`, !choque && c.distancia >= c.meta, `${Math.round(c.distancia)}/${c.meta}`);
   }
 }
 console.log(`== ${f} fallos ==`);
