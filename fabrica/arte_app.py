@@ -448,7 +448,7 @@ GANA_ARTE = {
 	"si_amarillo": ("a big round glossy yellow arcade push button seen from above, brass ring around it" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
 	"pi_flipper": ("a single pinball flipper paddle seen from above, long rounded tapered shape, white with a red rubber edge, horizontal" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
 	"pi_tope": ("a round pinball pop bumper seen from above, red cap with a white star in the middle and a chrome ring" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
-	"pi_bola": ("a shiny chrome steel ball sphere with a bright highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	"pi_bola": ("a perfectly round polished chrome ball bearing sphere, plain metal, no cap, no hook, no string, mirror reflections" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
 	"bo_bolo": ("a single white bowling pin with two red stripes on the neck, standing upright, front view" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
 	"bo_bola": ("a glossy dark blue bowling ball with three finger holes, round" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
 	"bi_mesa": ("a pool billiard table seen straight from above, green felt, dark wooden rails with diamond markers, six black pockets at the four corners and the middle of the long sides, empty table, no balls" + GANA_RETRO_OBJETO, 768, 1344, True, (600, 1000)),
