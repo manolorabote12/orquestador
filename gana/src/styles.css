@@ -358,3 +358,13 @@ select { margin-top: 10px; }
 @keyframes cr-desliza { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .cr-fila { animation: none; } }
 .metodos .mini { display: block; opacity: .75; }
+
+/* Evento de temporada */
+.evento-banner { display: flex; gap: 12px; align-items: center; margin: 12px 0; padding: 12px 14px; border-radius: 20px;
+  background: linear-gradient(135deg, #1f6f5c, #2a8a6e); color: #fff8e7; border: 3px solid #2b1d14; box-shadow: 0 5px 0 #2b1d14; }
+.evento-banner.en-marcha { background: linear-gradient(135deg, #c2362b, #e0553f); }
+.evento-banner strong { font-family: "Luckiest Guy", system-ui, sans-serif; font-size: 1.25rem; letter-spacing: .5px; }
+.evento-banner p { margin: 2px 0 4px; font-size: .92rem; line-height: 1.3; }
+.evento-banner .mini { display: inline-block; padding: 2px 10px; border-radius: 999px; background: rgba(0,0,0,.25); font-weight: 700; }
+.evento-img { width: 72px; height: 72px; object-fit: contain; flex: none; }
+.chip-g.evento { background: #c2362b; color: #fff8e7; }

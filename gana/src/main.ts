@@ -8,7 +8,8 @@ import "@fontsource/nunito/latin-600.css";
 import "@fontsource/nunito/latin-800.css";
 import "@fontsource/luckiest-guy/latin-400.css";
 import "./styles.css";
-import { crearApi, type Extra, type Juego, type Mision, type Propia } from "./api";
+import { premiosMapa } from "./juegos/mapa";
+import { crearApi, extraEvento, type Evento, type Extra, type Juego, type Mision, type Propia } from "./api";
 import { alSuperarNivel } from "./juegos/marco";
 import { JUEGOS, precargarBolas, precargarCartas, precargarFusion, precargarTrios, precargarMahjong, precargarBurbujas, precargarCarrera, precargarGemas, precargarHorda } from "./juegos/indice";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
@@ -247,6 +248,33 @@ function cobrosRecientes(): HTMLElement {
   return caja;
 }
 
+function quedaTexto(ms: number): string {
+  const min = Math.max(1, Math.round(ms / 60000)), d = Math.floor(min / 1440), hh = Math.floor((min % 1440) / 60);
+  return d ? `${d} d ${hh} h` : hh ? `${hh} h ${min % 60} min` : `${min} min`;
+}
+
+/** Aviso del evento de temporada (en marcha o en los próximos 7 días). */
+function bannerEvento(): HTMLElement {
+  const caja = h("section", { class: "evento-banner", hidden: true });
+  void api.evento().then((ev) => {
+    if (!ev) return;
+    const ahora = Date.now(), en = ahora >= Date.parse(ev.desde);
+    const op = { timeZone: "Europe/Madrid" } as const;
+    const rango = (a: Date, b: Date) => {
+      const mes = (d: Date) => d.toLocaleDateString("es-ES", { ...op, month: "long" }), dia = (d: Date) => d.toLocaleDateString("es-ES", { ...op, day: "numeric" });
+      return mes(a) === mes(b) ? `Del ${dia(a)} al ${dia(b)} de ${mes(b)}` : `Del ${dia(a)} de ${mes(a)} al ${dia(b)} de ${mes(b)}`;
+    };
+    const fin = new Date(Date.parse(ev.hasta) - 1);
+    caja.replaceChildren(img("arte/evento/navidad.webp", "evento-img"),
+      h("div", {}, h("strong", {}, en ? `¡${ev.nombre} en marcha!` : `Llega ${ev.nombre}`),
+        h("p", {}, en ? ev.texto : `${rango(new Date(ev.desde), fin)}: ${ev.texto.charAt(0).toLowerCase() + ev.texto.slice(1)}.`),
+        h("span", { class: "mini" }, en ? `Termina en ${quedaTexto(Date.parse(ev.hasta) - ahora)}` : `Empieza en ${quedaTexto(Date.parse(ev.desde) - ahora)}`)));
+    caja.classList.toggle("en-marcha", en);
+    caja.hidden = false;
+  }).catch(() => { /* sin evento */ });
+  return caja;
+}
+
 function vistaInicio(e: Estado): HTMLElement {
   const p = progresoRetiro(e);
   const falta = Math.max(0, e.retiro_minimo - e.disponible);
@@ -260,6 +288,7 @@ function vistaInicio(e: Estado): HTMLElement {
       h("div", { class: "barra", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p * 100)) },
         h("i", { style: `width:${Math.max(4, Math.round(p * 100))}%` }), h("span", {}, falta ? `${Math.round(p * 100)} % para tus ${euros(e.retiro_minimo, e.monedas_por_euro)}` : "¡Listo para cobrar!")),
       !falta ? h("button", { class: "btn verde grande", onclick: () => irA("retirar") }, "Cobrar mi dinero") : null),
+    bannerEvento(),
     tarjetaCofre(e),
     seccionMisiones(),
     cobrosRecientes(),
@@ -303,7 +332,7 @@ async function abrirJugador(j: Juego): Promise<void> {
   let ses: Awaited<ReturnType<typeof api.jugarEmpezar>>;
   try { ses = await api.jugarEmpezar(j.project_id); } catch (er) { aviso(mensajeError(er), "error"); return; }
   let toques = 0, segundos = 0, minutos = ses.minutos_hoy, desdeAnuncio = 0, cerrado = false;
-  let info = { hoy: 0, racha: 0, multiplicador: 100, doble_hasta: null as string | null };
+  let info = { hoy: 0, racha: 0, multiplicador: 100, doble_hasta: null as string | null, evento: null as Evento | null | undefined };
   const anillo = h("span", { class: "anillo", style: "--p:0" });
   const rotulo = h("span", { class: "hud-txt" }, "");
   const pintarHud = () => {
@@ -319,14 +348,20 @@ async function abrirJugador(j: Juego): Promise<void> {
   // Barra de ganancias: lo ganado hoy, la racha de días y las monedas x2 por anuncio (que se note que ganas)
   const chipHoy = h("span", { class: "chip-g" }, ""), chipRacha = h("span", { class: "chip-g racha" }, "");
   const botonDoble = h("button", { class: "chip-g doble", type: "button" }, "");
-  const barraG = h("div", { class: "barra-ganas" }, chipHoy, chipRacha, botonDoble);
+  const chipEvento = h("span", { class: "chip-g evento", hidden: true }, "");
+  const barraG = h("div", { class: "barra-ganas" }, chipHoy, chipRacha, chipEvento, botonDoble);
   hud.after(barraG);
   const pintarGanas = () => {
     // El multiplicador local sigue al reloj del x2 (el servidor lo confirma en cada latido)
     const x2 = info.doble_hasta && Date.parse(info.doble_hasta) > Date.now();
-    info.multiplicador = (100 + (info.racha >= 7 ? 25 : info.racha >= 3 ? 10 : 0)) * (x2 ? 2 : 1);
+    info.multiplicador = Math.round((100 + (info.racha >= 7 ? 25 : info.racha >= 3 ? 10 : 0)) * (x2 ? 2 : 1) * (100 + extraEvento(info.evento, "minutos")) / 100);
     pintarHud();
     chipHoy.replaceChildren(img("arte/moneda.webp", ""), `Hoy +${monedas(info.hoy)}`);
+    const exNiv = extraEvento(info.evento, "niveles");
+    premiosMapa.nivel = Math.floor(3 * (100 + exNiv) / 100); premiosMapa.diez = Math.floor(33 * (100 + exNiv) / 100);
+    const exMin = extraEvento(info.evento, "minutos");
+    chipEvento.hidden = !exMin;
+    if (exMin && info.evento) { chipEvento.textContent = `🎄 ${info.evento.nombre} · +${exMin} %`; chipEvento.title = info.evento.texto; }
     chipRacha.textContent = info.racha >= 3 ? `🔥 ${info.racha} días · +${info.racha >= 7 ? 25 : 10} %` : `🔥 ${info.racha} ${info.racha === 1 ? "día" : "días"}`;
     chipRacha.title = "Juega días seguidos: desde 3 días +10 % y desde 7 días +25 % por minuto";
     const quedaX2 = info.doble_hasta ? Math.max(0, Date.parse(info.doble_hasta) - Date.now()) : 0;
@@ -393,7 +428,7 @@ async function abrirJugador(j: Juego): Promise<void> {
       const r = await api.jugarLatido(ses.sesion, n);
       minutos = r.minutos_hoy;
       pintarHud();
-      info = { hoy: r.hoy ?? info.hoy + r.monedas, racha: r.racha ?? info.racha, multiplicador: r.multiplicador ?? info.multiplicador, doble_hasta: r.doble_hasta ?? null };
+      info = { ...info, hoy: r.hoy ?? info.hoy + r.monedas, racha: r.racha ?? info.racha, multiplicador: r.multiplicador ?? info.multiplicador, doble_hasta: r.doble_hasta ?? null };
       pintarGanas();
       if (r.monedas > 0) { lluviaMonedasMini(r.monedas); }
       if (!r.contado && n < 3) rotulo.classList.add("parado"); else rotulo.classList.remove("parado");
@@ -433,6 +468,7 @@ function vistaJugar(e: Estado): HTMLElement {
   return h("div", { class: "vista" },
     h("header", { class: "cab morado" }, img("arte/jugar.webp", "cab-img"), h("div", {}, h("h1", {}, "Juega y gana"),
       h("p", {}, `Cada minuto que juegas de verdad: +${extra?.monedas_minuto ?? 1} moneda (hasta ${extra?.minutos_dia ?? 60} min al día). Y cada anuncio entero, +${e.anuncio_monedas}.`))),
+    bannerEvento(),
     h("div", { class: "tarjeta fila contador" },
       h("div", {}, h("strong", {}, `${e.anuncios_hoy}/${e.anuncios_dia}`), h("span", { class: "mini suave" }, " anuncios hoy"),
         h("div", { class: "barra fina" }, h("i", { style: `width:${Math.round((e.anuncios_hoy / Math.max(1, e.anuncios_dia)) * 100)}%` }))),

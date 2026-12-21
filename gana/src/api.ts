@@ -15,7 +15,19 @@ export interface Latido { contado: boolean; segundos: number; monedas: number; m
 /** Racha, x2 y lo ganado hoy (lo que enseña el jugador). */
 export interface OfertaEnCurso { proveedor: string; titulo: string; pasos: number; monedas: number; retenidas: number; libera_en: string | null; anulados: number; ultimo: string;
   detalle: { titulo: string; monedas: number; estado: string; cuando: string }[] }
-export interface InfoJugar { racha: number; multiplicador: number; doble_hasta: string | null; hoy: number; logros_hoy: number; logros_dia: number }
+export interface Evento { id: string; nombre: string; texto: string; desde: string; hasta: string; pct_minutos: number; pct_niveles: number; en_marcha: boolean }
+export interface InfoJugar { racha: number; multiplicador: number; doble_hasta: string | null; hoy: number; logros_hoy: number; logros_dia: number; evento?: Evento | null }
+/** Evento de temporada de la demo (las mismas fechas que el servidor). */
+export function eventoDemo(ahora = Date.now()): Evento | null {
+  const desde = "2026-12-24T00:00:00+01:00", hasta = "2027-01-01T00:00:00+01:00";
+  if (ahora >= Date.parse(hasta) || Date.parse(desde) - ahora > 7 * 86400000) return null;
+  return { id: "navidad-2026", nombre: "Navidad", texto: "Premios de nivel x2 y +50 % por minuto jugado", desde, hasta, pct_minutos: 50, pct_niveles: 100, en_marcha: ahora >= Date.parse(desde) };
+}
+/** Extra del evento en marcha (en %), o 0. */
+export function extraEvento(ev: Evento | null | undefined, que: "minutos" | "niveles"): number {
+  if (!ev || Date.now() < Date.parse(ev.desde) || Date.now() >= Date.parse(ev.hasta)) return 0;
+  return que === "minutos" ? ev.pct_minutos : ev.pct_niveles;
+}
 
 export interface Api {
   demo: boolean;
@@ -37,6 +49,7 @@ export interface Api {
   /** Premio fijo por superar un nivel en un juego propio (el servidor comprueba que has jugado ese tiempo). */
   logro(juego: string, nivel: number): Promise<{ monedas: number; motivo: string }>;
   jugarInfo(): Promise<InfoJugar>;
+  evento(): Promise<Evento | null>;
   propias(): Promise<Propia[]>;
   /** Ofertas en curso agrupadas por juego (cada paso pagado es un aviso aparte). */
   misOfertas(): Promise<OfertaEnCurso[]>;
@@ -95,6 +108,7 @@ function real(url: string, anon: string): Api {
     jugarLatido: (sesion, toques) => rpc<Latido>("gana_jugar_latido", { p_sesion: sesion, p_toques: toques }),
     logro: (juego, nivel) => rpc("gana_logro", { p_juego: juego, p_nivel: nivel }),
     jugarInfo: () => rpc<InfoJugar>("gana_jugar_info"),
+    evento: () => rpc<Evento | null>("gana_evento"),
     propias: () => rpc<Propia[]>("gana_propias_lista"),
     misOfertas: () => rpc<OfertaEnCurso[]>("gana_mis_ofertas"),
     confianza: () => rpc("gana_confianza"),
@@ -201,7 +215,7 @@ function demo(): Api {
       if (contado) d.segundos += 30;
       let monedas = 0;
       const doble = d.dobleHasta && Date.parse(d.dobleHasta) > Date.now();
-      const mult = (100 + (d.racha >= 7 ? 25 : d.racha >= 3 ? 10 : 0)) * (doble ? 2 : 1);
+      const mult = Math.round((100 + (d.racha >= 7 ? 25 : d.racha >= 3 ? 10 : 0)) * (doble ? 2 : 1) * (100 + extraEvento(eventoDemo(), "minutos")) / 100);
       if (d.segundos >= 60 && d.pagados < 60) { d.segundos -= 60; d.pagados++; monedas = Math.round(mult / 100); apuntar(d, monedas, "juego", "Jugando"); }
       guardar(d);
       return { contado, segundos: d.segundos, monedas, minutos_hoy: d.pagados, minutos_dia: 60, multiplicador: mult, racha: d.racha, doble_hasta: doble ? d.dobleHasta! : null, hoy: hoyDemo(d) };
@@ -210,14 +224,16 @@ function demo(): Api {
       const d = leer(); d.logros ??= {};
       const k = `${juego}-${nivel}`;
       if (d.logros[k]) return { monedas: 0, motivo: "ya_cobrado" };
-      const m = 3 + (nivel % 10 === 0 ? 30 : 0);
+      const m = Math.floor((3 + (nivel % 10 === 0 ? 30 : 0)) * (100 + extraEvento(eventoDemo(), "niveles")) / 100);
       d.logros[k] = m; apuntar(d, m, "logro", `Nivel ${nivel}`); guardar(d);
       return { monedas: m, motivo: "ok" };
     },
     async jugarInfo() {
       const d = leer(), doble = d.dobleHasta && Date.parse(d.dobleHasta) > Date.now();
-      return { racha: d.racha, multiplicador: (100 + (d.racha >= 7 ? 25 : d.racha >= 3 ? 10 : 0)) * (doble ? 2 : 1), doble_hasta: doble ? d.dobleHasta! : null, hoy: hoyDemo(d), logros_hoy: 0, logros_dia: 150 };
+      const ev = eventoDemo();
+      return { racha: d.racha, multiplicador: Math.round((100 + (d.racha >= 7 ? 25 : d.racha >= 3 ? 10 : 0)) * (doble ? 2 : 1) * (100 + extraEvento(ev, "minutos")) / 100), doble_hasta: doble ? d.dobleHasta! : null, hoy: hoyDemo(d), logros_hoy: 0, logros_dia: Math.round(150 * (100 + extraEvento(ev, "niveles")) / 100), evento: ev };
     },
+    async evento() { return eventoDemo(); },
     async misOfertas() {
       const d = leer();
       const ofertas = d.movs.filter((m) => m.tipo === "oferta" || m.tipo === "encuesta");
