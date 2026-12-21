@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -529,6 +529,35 @@ ok("se termina sola", ganada(k) && pasos === 4);
     let tiros = 0; while (!L6.flotaHundida(m) && tiros < 64) { L6.disparar(m, L6.disparoMaquina(m, n, az)); tiros++; }
     ok(`flota: la máquina de nivel ${n} hunde todo en ${tiros} tiros`, L6.flotaHundida(m) && tiros <= 64);
   }
+}
+
+// Lote 7
+{
+  let ah = true; for (let n = 1; n <= 40; n++) { const a = L7.nivelAhorcado(n); if (![...a.palabra].every((l) => L7.ABC.includes(l))) ah = false; }
+  ok("ahorcado: palabras con letras del teclado (Ñ incluida)", ah);
+  ok("ahorcado: fallos y adivinada", L7.fallos("GATO", new Set(["G", "X", "Z"])) === 2 && L7.adivinada("GATO", new Set(["G", "A", "T", "O"])));
+  ok("simón: la secuencia crece con el nivel", L7.nivelSimon(1).meta === 4 && L7.nivelSimon(30).meta === 20 && L7.nivelSimon(5).secuencia.every((x) => x >= 0 && x < 4));
+  // Pinball: la bola no se escapa de la caja y el flipper la lanza hacia arriba
+  { const p = L7.nivelPinball(1), az = L7.semilla(3); L7.lanzarPinball(p, az); let escapa = false;
+    for (let k = 0; k < 60 * 20; k++) { p.flippers.forEach((f) => (f.pulsado = p.bola.y > 500)); L7.pasoPinball(p, 1 / 60); if (p.lanzando) L7.lanzarPinball(p, az); if (p.bola.x < 10 || p.bola.x > 350 || p.bola.y < 40) escapa = true; }
+    ok("pinball: la bola no se escapa en 20 s", !escapa);
+    const q = L7.nivelPinball(1); q.lanzando = false; q.bola.x = 150; q.bola.y = 530; q.bola.vx = 0; q.bola.vy = 50;
+    for (let k = 0; k < 10; k++) L7.pasoPinball(q, 1 / 60);
+    q.flippers[0].pulsado = true; for (let k = 0; k < 6; k++) L7.pasoPinball(q, 1 / 60);
+    ok("pinball: el flipper lanza la bola hacia arriba", q.bola.vy < -300, Math.round(q.bola.vy)); }
+  // Bolos: tiro recto al centro tumba casi todo; al canal no tumba nada
+  { const tr = L7.tirar(L7.bolosIniciales(), 180, 0, -700, 0); let r; for (let k = 0; k < 600; k++) { r = L7.pasoBolos(tr, 1 / 60); if (r.fin) break; } ok("bolos: tiro al centro tumba 7 o más", tr.caidos.size >= 7, tr.caidos.size);
+    const t2 = L7.tirar(L7.bolosIniciales(), 125, -40, -700, 0); for (let k = 0; k < 600; k++) { if (L7.pasoBolos(t2, 1 / 60).fin) break; } ok("bolos: al canal no tumba ninguno", t2.caidos.size === 0, t2.caidos.size); }
+  ok("bolos: puntuación con pleno y semipleno", L7.puntuarCuadros([[10], [7, 3], [5, 2]]) === 20 + 15 + 7);
+  // Billar: tiro directo mete la bola en la tronera
+  { const b = L7.nivelBillar(1); b.bolas = [{ ...b.bolas[0], x: 180, y: 500 }, { x: 60, y: 120, vx: 0, vy: 0, r: L7.R_BILLAR, m: 1, id: 1 }];
+    const bl = b.bolas[0], ob = b.bolas[1], [tx, ty] = L7.TRONERAS[0];
+    // Apunta la blanca al punto de impacto detrás de la bola, en línea con la tronera
+    const dx = ob.x - tx, dy = ob.y - ty, dd = Math.hypot(dx, dy), ix = ob.x + dx / dd * 2 * L7.R_BILLAR, iy = ob.y + dy / dd * 2 * L7.R_BILLAR;
+    const ax = ix - bl.x, ay = iy - bl.y, ad = Math.hypot(ax, ay); bl.vx = ax / ad * 900; bl.vy = ay / ad * 900;
+    let metida = false; for (let k = 0; k < 600 && !L7.quietas(b) || k < 5; k++) { if (L7.pasoBillar(b, 1 / 60).metidas.includes(1)) metida = true; }
+    ok("billar: tiro bien apuntado mete la bola", metida); }
+  { let bien = true; for (let n = 1; n <= 30; n++) { const b = L7.nivelBillar(n); if (b.bolas.length < 3 || b.tiros < b.objetivo) bien = false; for (const x of b.bolas) if (x.x < L7.MESA.x || x.x > L7.MESA.x + L7.MESA.w) bien = false; } ok("billar: 30 niveles con bolas dentro de la mesa", bien); }
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);

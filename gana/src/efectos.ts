@@ -194,3 +194,12 @@ export function fiesta(): void {
   }
   setTimeout(() => capa.remove(), 3400);
 }
+
+/** Nota musical (semitonos sobre el do): el sonido grabado de cristal afinado, o un tono si aún no ha cargado. */
+export function nota(semitonos: number, dur = 0.35): void {
+  if (!audio() || !ctx) return;
+  cargar("s_cristal");
+  const buf = muestras.get("s_cristal"), k = Math.pow(2, semitonos / 12);
+  if (buf) reproducir(buf, 0.8, k * 0.75);
+  else { tono(262 * k, 0, dur, 0.16, "triangle"); tono(524 * k, 0.01, dur * 0.6, 0.05, "sine"); }
+}
