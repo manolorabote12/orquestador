@@ -199,7 +199,7 @@ export const juegoNonograma: DefJuego = {
             tFin += dt;
             const z = ganado
               ? tarjetaFin(c, ancho, alto, tFin, { titulo: `¡Nivel ${n}!`, estrellas: estrellasDe(errores), lineas: [errores ? `${errores} ${errores === 1 ? "fallo" : "fallos"}` : "Sin fallos"], record: false, boton: "Siguiente nivel", salir: "Volver al mapa" })
-              : tarjetaFin(c, ancho, alto, tFin, { titulo: "Sin vidas", estrellas: 0, lineas: ["Tres fallos: vuelve a intentarlo"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
+              : tarjetaFin(c, ancho, alto, tFin, { titulo: "Sin vidas", lineas: ["Tres fallos: vuelve a intentarlo"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
             zonas.otra = z.otra; zonas.salir = z.salir!;
           }
         },

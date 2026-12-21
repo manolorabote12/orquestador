@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -391,6 +391,76 @@ ok("se termina sola", ganada(k) && pasos === 4);
   ok("palabra: tildes fuera, ñ se queda", PA.normalizar("Árbol") === "arbol" && PA.normalizar("Sueño") === "sueño");
   const vistas = new Set([...Array(PA.SOLUCIONES.length)].map((_, i) => PA.solucionDe(i + 1)));
   ok("palabra: recorre todas sin repetir", vistas.size === PA.SOLUCIONES.length && PA.SOLUCIONES.every((w) => w.length === 5));
+}
+
+// Arcade
+{
+  // Ladrillos: con la pala siguiendo la bola, el nivel 1 se limpia y la física no se rompe
+  for (const n of [1, 6, 12]) {
+    const e = AR.nivelLadrillos(n), total = e.ladrillos.length;
+    AR.lanzar(e);
+    let t = 0, malo = false;
+    while (t < 240 && !AR.ladrillosRotos(e) && e.vidas > 0) {
+      const b = e.bolas.reduce((m, x) => (x.y > m.y ? x : m), e.bolas[0]); if (b) e.pala.x = Math.max(e.pala.w / 2, Math.min(AR.ANCHO - e.pala.w / 2, b.x + Math.sin(t * 0.37) * 30));
+      AR.pasoLadrillos(e, 1 / 60); t += 1 / 60;
+      if (e.bolas.some((b) => !isFinite(b.x) || !isFinite(b.y))) { malo = true; break; }
+      if (e.bolas.some((b) => b.pegada)) AR.lanzar(e);
+    }
+    ok(`ladrillos ${n}: se limpia (${total} ladrillos)`, !malo && AR.ladrillosRotos(e) && total > 10, `quedan ${e.ladrillos.filter((l) => !l.duro && l.vida > 0).length} en ${Math.round(t)} s`);
+  }
+  // Serpiente
+  const s = AR.nivelSerpiente(1);
+  AR.girar(s, "abajo"); ok("serpiente: no se da la vuelta", s.cola.length === 0);
+  AR.girar(s, "izq"); AR.girar(s, "arriba"); ok("serpiente: guarda 2 giros", s.cola.length === 2);
+  const s2 = AR.nivelSerpiente(1); let largo = s2.cuerpo.length, r;
+  for (let k = 0; k < 40; k++) { const [hx, hy] = s2.cuerpo[0]; s2.comida = [hx, (hy - 1 + s2.filas) % s2.filas]; r = AR.pasoSerpiente(s2); if (r === "ganar") break; }
+  ok("serpiente: come, crece y gana", r === "ganar" && s2.cuerpo.length > largo, r);
+  const s3 = AR.nivelSerpiente(1); s3.cuerpo = [[5, 5], [5, 6], [6, 6], [6, 5], [6, 4]]; s3.dir = "der"; s3.comida = [0, 0];
+  ok("serpiente: chocar consigo misma", AR.pasoSerpiente(s3) === "chocar");
+  // Torre
+  const t = AR.nivelTorre(1); t.movil.x = t.pisos[0].x + 2;
+  ok("torre: perfecto no corta", AR.soltarTorre(t).perfecto && t.pisos[1].w === 180);
+  t.movil.x = t.pisos[1].x + 40; const r2 = AR.soltarTorre(t);
+  ok("torre: recorta lo que sobra", !r2.perfecto && t.pisos[2].w === 140 && r2.recorte.w === 40);
+  t.movil.x = 1000; ok("torre: fuera, se cae", AR.soltarTorre(t).cae);
+  // Pájaro: un piloto sencillo pasa el nivel 1 y el 10
+  { // Justo en todos los niveles: hueco amplio y saltos entre puertas que se pueden hacer
+    let justo = true;
+    for (let n = 1; n <= 80; n++) {
+      const p = AR.nivelPajaro(n);
+      for (let k = 0; k < 60; k++) AR.pasoPajaro(Object.assign(p, { y: 300, vy: 0 }), 0.1, 0);
+      const qs = [...p.puertas];
+      if (qs.some((q) => q.alto < 150) || qs.some((q, i) => i && Math.abs(q.hueco - qs[i - 1].hueco) > 110.01)) justo = false;
+    }
+    ok("pájaro: huecos de 150+ y saltos de 110 máx. en 80 niveles", justo);
+  }
+  for (const n of [1, 5, 10, 30]) {
+    const p = AR.nivelPajaro(n); let tt = 0, res = "";
+    while (p.pasadas < p.objetivo && tt < 200) {
+      const qs = p.puertas.filter((q) => q.x > AR.PAJARO_X - 48), q = qs[0];
+      // Dentro de una puerta, ya se va acercando a la altura de la siguiente sin salirse del hueco
+      const dentroDe = Math.abs(q.x - AR.PAJARO_X) < 48, c0 = AR.centroPuerta(q, tt), c1 = qs[1] ? AR.centroPuerta(qs[1], tt) : c0;
+      const meta = dentroDe ? Math.max(c0 - 12, Math.min(c0 + 12, c1)) : c0;
+      if (p.y > meta + 12 && p.vy > 0) AR.aletear(p);
+      res = AR.pasoPajaro(p, 1 / 60, tt); tt += 1 / 60;
+      if (res === "chocar") break;
+    }
+    ok(`pájaro ${n}: se puede pasar`, p.pasadas >= p.objetivo, `${p.pasadas}/${p.objetivo} ${res}`);
+  }
+  // Cuchillos
+  const d = AR.nivelCuchillos(1); d.clavados = [];
+  ok("cuchillos: el primero entra", !AR.lanzarCuchillo(d).choca);
+  ok("cuchillos: el segundo en el mismo sitio choca", AR.lanzarCuchillo(d).choca);
+  for (const n of [1, 5, 10, 20]) {
+    const e = AR.nivelCuchillos(n); let tt = 0, fallo = false;
+    while (e.quedan > 0 && tt < 120) {
+      AR.moverDiana(e, 1 / 60); tt += 1 / 60;
+      const donde = ((Math.PI / 2 - e.angulo) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2);
+      const libreYa = e.clavados.every((a) => { const x = Math.abs(((a - donde) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2)); return Math.min(x, Math.PI * 2 - x) > 0.24; });
+      if (libreYa) if (AR.lanzarCuchillo(e).choca) { fallo = true; break; }
+    }
+    ok(`cuchillos ${n}: se puede terminar`, e.quedan === 0 && !fallo, `quedan ${e.quedan}`);
+  }
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);

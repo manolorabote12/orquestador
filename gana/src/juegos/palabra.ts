@@ -201,7 +201,7 @@ export const juegoPalabra: DefJuego = {
             tFin += dt;
             const z = ganado
               ? tarjetaFin(c, ancho, alto, tFin, { titulo: `¡Nivel ${n}!`, estrellas: estrellasDe(intentos.length), lineas: [`«${sol.toUpperCase()}» en ${intentos.length} ${intentos.length === 1 ? "intento" : "intentos"}`], record: false, boton: "Siguiente nivel", salir: "Volver al mapa" })
-              : tarjetaFin(c, ancho, alto, tFin, { titulo: "¡Casi!", estrellas: 0, lineas: [`Era «${sol.toUpperCase()}»`, "Prueba otra vez el nivel"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
+              : tarjetaFin(c, ancho, alto, tFin, { titulo: "¡Casi!", lineas: [`Era «${sol.toUpperCase()}»`, "Prueba otra vez el nivel"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
             zonas.otra = z.otra; zonas.salir = z.salir!;
           }
         },

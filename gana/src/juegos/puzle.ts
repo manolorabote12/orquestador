@@ -72,3 +72,17 @@ export class Temblor {
 
 /** Rebote al aparecer: 0 → 1 con un pequeño pasado (para fichas que se colocan). */
 export const rebote = (t: number) => (t >= 1 ? 1 : 1 + Math.sin(t * Math.PI) * 0.25 * (1 - t));
+
+/** Mundo fijo de los arcade (360 × 640) escalado y centrado en la pantalla. */
+export class Mundo {
+  k = 1; ox = 0; oy = 0;
+  constructor(public w = 360, public h = 640) {}
+  ajustar(ancho: number, alto: number, arriba = 0): void {
+    this.k = Math.min(ancho / this.w, (alto - arriba) / this.h);
+    this.ox = (ancho - this.w * this.k) / 2; this.oy = arriba + (alto - arriba - this.h * this.k) / 2;
+  }
+  /** Dibuja en coordenadas del mundo hasta el restore. */
+  entrar(c: CanvasRenderingContext2D): void { c.save(); c.translate(this.ox, this.oy); c.scale(this.k, this.k); }
+  x(px: number): number { return (px - this.ox) / this.k; }
+  y(py: number): number { return (py - this.oy) / this.k; }
+}

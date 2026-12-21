@@ -195,7 +195,7 @@ export const juegoSudoku: DefJuego = {
             const mm = Math.floor(tiempo / 60), ss = Math.floor(tiempo % 60);
             const z = ganado
               ? tarjetaFin(c, ancho, alto, tFin, { titulo: `¡Nivel ${n}!`, estrellas: estrellasDe(errores, pistasUsadas), lineas: [`Tiempo ${mm}:${String(ss).padStart(2, "0")}`, errores ? `${errores} ${errores === 1 ? "fallo" : "fallos"}` : "Sin fallos"], record: false, boton: "Siguiente nivel", salir: "Volver al mapa" })
-              : tarjetaFin(c, ancho, alto, tFin, { titulo: "Sin vidas", estrellas: 0, lineas: ["Tres fallos: vuelve a intentarlo"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
+              : tarjetaFin(c, ancho, alto, tFin, { titulo: "Sin vidas", lineas: ["Tres fallos: vuelve a intentarlo"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
             zonas.otra = z.otra; zonas.salir = z.salir!;
           }
         },

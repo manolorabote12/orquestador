@@ -213,7 +213,7 @@ export const juegoMinas: DefJuego = {
             const mm = Math.floor(tiempo / 60), ss = Math.floor(tiempo % 60);
             const z = ganado
               ? tarjetaFin(c, ancho, alto, tFin, { titulo: `¡Nivel ${nv.n}!`, estrellas: estrellasDe(tiempo, nv, 3 - vidas), lineas: [`Tiempo ${mm}:${String(ss).padStart(2, "0")}`, vidas === 3 ? "Sin explosiones" : `${3 - vidas} ${3 - vidas === 1 ? "explosión" : "explosiones"}`], record: false, boton: "Siguiente nivel", salir: "Volver al mapa" })
-              : tarjetaFin(c, ancho, alto, tFin, { titulo: "¡Bum!", estrellas: 0, lineas: ["Tres minas: vuelve a intentarlo"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
+              : tarjetaFin(c, ancho, alto, tFin, { titulo: "¡Bum!", lineas: ["Tres minas: vuelve a intentarlo"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
             zonas.otra = z.otra; zonas.salir = z.salir!;
           }
         },
