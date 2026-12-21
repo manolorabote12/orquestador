@@ -439,6 +439,20 @@ GANA_ARTE = {
 	"bo_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a town of bowling alleys, diners with neon-free painted signs, parks and a gas station, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"bi_fondo": ("a 1930s billiard hall with dark wood paneling, hanging green lamps and cue racks, nothing hanging or drawn on the walls, no characters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"bi_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through an old city district with billiard halls, cafes, a theater and cobblestone streets, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	# Lote 7, piezas: todo lo que se ve sale de aquí (nada dibujado por código).
+	"ah_globo": ("a hot air balloon with red and cream stripes, a wicker basket hanging below with ropes, side view" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ah_saco": ("a small burlap sandbag tied with rope" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	"si_rojo": ("a big round glossy red arcade push button seen from above, brass ring around it" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
+	"si_azul": ("a big round glossy blue arcade push button seen from above, brass ring around it" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
+	"si_verde": ("a big round glossy green arcade push button seen from above, brass ring around it" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
+	"si_amarillo": ("a big round glossy yellow arcade push button seen from above, brass ring around it" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
+	"pi_flipper": ("a single pinball flipper paddle seen from above, long rounded tapered shape, white with a red rubber edge, horizontal" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
+	"pi_tope": ("a round pinball pop bumper seen from above, red cap with a white star in the middle and a chrome ring" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
+	"pi_bola": ("a shiny chrome steel ball sphere with a bright highlight" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	"bo_bolo": ("a single white bowling pin with two red stripes on the neck, standing upright, front view" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
+	"bo_bola": ("a glossy dark blue bowling ball with three finger holes, round" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"bi_mesa": ("a pool billiard table seen straight from above, green felt, dark wooden rails with diamond markers, six black pockets at the four corners and the middle of the long sides, empty table, no balls" + GANA_RETRO_OBJETO, 768, 1344, True, (600, 1000)),
+	"bi_taco": ("a single long wooden billiard cue stick, vertical, light wood with a dark handle and a blue tip" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
