@@ -384,6 +384,23 @@ GANA_ARTE = {
 		"print shops, a post office and a library, seen from above at an angle, no letters, no numbers" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"pa_fondo": ("a 1930s newspaper printing room with a big printing press, stacks of newspapers, wooden letter type cases and a desk lamp, "
 		"plain bare walls with no posters, no pictures, no drawings of animals or characters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	# Lote arcade: Ladrillos, Serpiente, Torre, Pájaro saltarín y Lanzacuchillos.
+	"la_fondo": ("a 1930s vaudeville theater stage with red velvet curtains, footlights and a wooden floor, plain bare back wall, no characters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"la_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through an old theater district with marquees, ticket booths, lampposts and a music hall, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"la_bola": ("a shiny round steel pinball ball with a white highlight, a single sphere" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
+	"se_fondo": ("a sunny vegetable garden seen from above with soil rows, small fences and flowers around the edges, flat grass lawn in the middle, no characters" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"se_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a farm valley with vegetable patches, a scarecrow, barns and an apple orchard, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"se_cabeza": ("the head of a friendly cartoon green snake seen from above, big pie-cut eyes, small smile, a little red tongue, only the head" + GANA_RETRO, 1024, 1024, True, (192, 192)),
+	"se_manzana": ("a shiny red apple with a green leaf" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
+	"to_fondo": ("a cheerful sky above a 1930s city skyline far below, a few fluffy clouds and small hot air balloons far away, lots of empty sky in the middle, no characters" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"to_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a construction town with cranes, scaffolding, brick towers and skyscrapers being built, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"pj_fondo": ("a side view landscape of rolling green hills, a small village with chimneys far away and soft clouds, wide open sky, no characters, no birds" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"pj_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through windy hills with windmills, birdhouses, tall trees and a lighthouse, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"pj_pajaro": ("an original round chubby cartoon sparrow character flying to the right, wings up, big pie-cut eyes, orange beak, white gloves on the wing tips, side view, full body" + GANA_RETRO, 1024, 1024, True, (192, 192)),
+	"lc_fondo": ("a 1930s circus tent interior with striped canvas walls, ropes, a wooden ring and spotlights, plain background, no characters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"lc_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a traveling circus camp with striped tents, wagons, a big top and a ferris wheel, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"lc_cuchillo": ("a single throwing knife pointing straight up, silver blade and red wooden handle, vertical" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
+	"lc_diana": ("a round wooden log slice target seen from the front, tree rings, painted red and white circles, a single round object" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
