@@ -453,6 +453,16 @@ GANA_ARTE = {
 	"bo_bola": ("a glossy dark blue bowling ball with three finger holes, round" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
 	"bi_mesa": ("a pool billiard table seen straight from above, green felt, dark wooden rails with diamond markers, six black pockets at the four corners and the middle of the long sides, empty table, no balls" + GANA_RETRO_OBJETO, 768, 1344, True, (600, 1000)),
 	"bi_taco": ("a single long wooden billiard cue stick, vertical, light wood with a dark handle and a blue tip" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	# Repaso de calidad: piezas que antes se dibujaban por código.
+	"la_pala": ("a horizontal wooden paddle plank seen from the front, long and thin, rounded ends, red stripes at both ends, brass rivets" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"se_cabeza2": ("the head of a cute cartoon green snake seen from directly above, top-down view, two big round eyes on top of the head, small red forked tongue sticking out forward, pointing up" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
+	"hf_barco2": ("a gray cartoon warship seen from directly above, top-down view, horizontal, very long and narrow hull, pointed bow on the right, a small cabin" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"hf_barco3": ("a gray cartoon warship seen from directly above, top-down view, horizontal, very long and narrow hull, pointed bow on the right, one gun turret and a cabin" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"hf_barco4": ("a gray cartoon warship seen from directly above, top-down view, horizontal, very long and narrow hull, pointed bow on the right, two gun turrets and a bridge" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"hf_barco5": ("a gray cartoon warship seen from directly above, top-down view, horizontal, very long and narrow hull, pointed bow on the right, three gun turrets, a bridge and a funnel" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"c4_roja": ("a round red game checker token seen from the front, glossy, embossed ring" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"c4_amarilla": ("a round yellow game checker token seen from the front, glossy, embossed ring" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"tp_mazo": ("a cartoon wooden mallet hammer with a red head and a wooden handle, diagonal" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
