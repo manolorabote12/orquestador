@@ -16,7 +16,7 @@ import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
 import { IMPORTES, MINIMOS, euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
   type Estado, type Metodo, type Movimiento } from "./logica";
-import { abrir, anunciosDisponibles, compartir, idDispositivo, verAnuncio, verIntersticial } from "./nativo";
+import { abrir, anunciosDisponibles, compartir, idDispositivo, senalesDispositivo, verAnuncio, verIntersticial } from "./nativo";
 
 type Hijo = Node | string | null | undefined | false;
 function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, unknown> = {}, ...hijos: Hijo[]): HTMLElementTagNameMap[K] {
@@ -789,6 +789,7 @@ async function arrancar(): Promise<void> {
     try {
       const d = await api.dispositivo(await huella(await idDispositivo()));
       if (!d.ok) aviso("Este móvil ya tiene otra cuenta de PlayPaga: solo se paga a la primera.", "error");
+      await api.senales(await senalesDispositivo());
     } catch { /* no bloquea la entrada */ }
     await recargar();
     return;

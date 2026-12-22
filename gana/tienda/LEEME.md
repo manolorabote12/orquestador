@@ -31,3 +31,13 @@ pagados se archivan sin datos personales, migración 132). Revisa los textos ant
 ## Prueba cerrada (cuentas personales nuevas)
 Las cuentas personales de desarrollador creadas después del 13-11-2023 necesitan una prueba cerrada
 con al menos 12 probadores apuntados 14 días seguidos antes de pedir producción.
+
+## Tu panel (cobros, reclamaciones, tramposos)
+`ORQ_WEB/playpaga-panel.html`. Antes, una vez, en el SQL de Supabase:
+`insert into gana_admins values ('tu-correo@ejemplo.com');`
+- **Cobros**: cada uno con su riesgo (verde/amarillo/rojo), de dónde salen las monedas (ofertas o
+  juego), señales y antigüedad. «Pagado» pide la referencia del pago; «Rechazar» devuelve las
+  monedas; «Fraude» no las devuelve y bloquea la cuenta.
+- **Reclamaciones** de ofertas que no llegaron: enviarla al proveedor, pagarla (con monedas) o rechazarla.
+- **Sospechosos**: emulador, navegador automatizado, varias cuentas en el mismo móvil; bloquear/desbloquear.
+- **Resumen**: pendiente de pagar, pagado este mes, activos, monedas dadas, saldo vivo y ofertas (USD del proveedor frente a lo repartido).

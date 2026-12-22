@@ -78,3 +78,12 @@ export async function compartir(texto: string, url: string): Promise<"compartido
   await navigator.clipboard?.writeText(`${texto} ${url}`);
   return "copiado";
 }
+
+/** Lo que sabemos del móvil para el antifraude: emulador (según Android) y navegador automatizado. */
+export async function senalesDispositivo(): Promise<{ emulador: boolean; automatizado: boolean; modelo: string; so: string }> {
+  const automatizado = !!(navigator as Navigator & { webdriver?: boolean }).webdriver;
+  if (Capacitor.isNativePlatform()) {
+    try { const i = await Device.getInfo(); return { emulador: !!i.isVirtual, automatizado, modelo: `${i.manufacturer} ${i.model}`, so: `${i.operatingSystem} ${i.osVersion}` }; } catch { /* sigue */ }
+  }
+  return { emulador: false, automatizado, modelo: "web", so: navigator.platform || "web" };
+}

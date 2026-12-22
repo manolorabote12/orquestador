@@ -41,6 +41,7 @@ export interface Api {
   estado(): Promise<Estado>;
   diario(): Promise<{ racha: number; monedas: number }>;
   dispositivo(huella: string): Promise<{ ok: boolean; motivo?: string }>;
+  senales(p: { emulador: boolean; automatizado: boolean; modelo: string; so: string }): Promise<void>;
   usarCodigo(codigo: string): Promise<void>;
   pedirRetiro(monedas: number, metodo: Metodo, destino: string, marca?: string): Promise<{ id: number; cent: number }>;
   muro(proveedor: string): Promise<string | null>;
@@ -107,6 +108,7 @@ function real(url: string, anon: string): Api {
     estado: () => rpc<Estado>("gana_estado"),
     diario: () => rpc("gana_diario"),
     dispositivo: (huella) => rpc("gana_dispositivo", { p_huella: huella }),
+    senales: (p) => rpc("gana_senales_app", { p }),
     async usarCodigo(codigo) { await rpc("gana_usar_codigo", { p_codigo: codigo }); },
     pedirRetiro: (m, metodo, destino, marca) => rpc("gana_pedir_retiro", { p_monedas: m, p_metodo: metodo, p_destino: destino, p_marca: marca ?? null }),
     muro: (p) => rpc<string | null>("gana_muro", { p_proveedor: p }),
@@ -165,6 +167,7 @@ function demo(): Api {
     async usuario() { return leer().sesion ? "demo-0000" : null; },
     async pedirCodigo() { await espera(); },
     async entrar(_e, codigo) { await espera(); if (codigo !== "123456") throw new Error("Código incorrecto (en la demo es 123456)."); const d = leer(); d.sesion = true; guardar(d); },
+    async senales() { /* en la demo no se guarda nada */ },
     async salir() { const d = leer(); d.sesion = false; guardar(d); },
     async borrarCuenta() { try { localStorage.removeItem(K); } catch { /* nada */ } },
     async estado() {

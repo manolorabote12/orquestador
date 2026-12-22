@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel · PlayPaga</title>
+<link rel="icon" href="icono-192.png" type="image/png">
+<link rel="stylesheet" href="estilo.css">
+<script src="config.js"></script>
+<style>
+  main { max-width: 980px; }
+  .pestanas { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0; }
+  .pestanas button { padding: 8px 14px; border-radius: 999px; border: 2px solid #2b1d14; background: #fff8e7; font: inherit; font-weight: 700; cursor: pointer; }
+  .pestanas button[aria-selected="true"] { background: #e8b33a; }
+  .cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; }
+  .cifra { border: 2px solid #2b1d14; border-radius: 14px; padding: 10px 12px; background: #fff8e7; }
+  .cifra b { display: block; font-size: 1.5rem; }
+  .fila { border: 2px solid #2b1d14; border-radius: 14px; padding: 10px 12px; margin: 8px 0; background: #fff8e7; }
+  .fila .cab { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .riesgo-0 { border-left: 8px solid #7a9a3a; } .riesgo-1 { border-left: 8px solid #e8b33a; } .riesgo-2 { border-left: 8px solid #d9412b; }
+  .etq { display: inline-block; padding: 1px 8px; border-radius: 999px; background: #2b1d14; color: #fff8e7; font-size: .8rem; margin: 2px 2px 0 0; }
+  .acciones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .acciones input { padding: 6px 8px; border: 2px solid #2b1d14; border-radius: 10px; font: inherit; min-width: 140px; }
+  .acciones button { padding: 6px 12px; border-radius: 10px; border: 2px solid #2b1d14; font: inherit; font-weight: 700; cursor: pointer; background: #fff; }
+  .ok { background: #7a9a3a !important; color: #fff; } .mal { background: #d9412b !important; color: #fff; }
+  .dim { opacity: .7; font-size: .9rem; }
+  code { background: #f3e3c3; padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Panel de PlayPaga</h1>
+  <p class="dim">Solo funciona con un correo que esté en <code>gana_admins</code>. Todo se comprueba en el servidor.</p>
+
+  <div class="card" id="entrar">
+    <label for="correo"><b>Tu correo</b></label>
+    <input id="correo" type="email" autocomplete="email" placeholder="tu@correo.com">
+    <button class="btn" id="enviar">Enviarme un código</button>
+    <div id="paso2" hidden>
+      <label for="codigo"><b>Código</b></label>
+      <input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="123456">
+      <button class="btn" id="verificar">Entrar</button>
+    </div>
+    <div class="msg" id="m1" role="status"></div>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="pestanas" role="tablist">
+      <button role="tab" data-p="resumen" aria-selected="true">Resumen</button>
+      <button role="tab" data-p="cobros">Cobros</button>
+      <button role="tab" data-p="reclamaciones">Reclamaciones</button>
+      <button role="tab" data-p="sospechosos">Sospechosos</button>
+      <button id="salir" style="margin-left:auto">Salir</button>
+    </div>
+    <div class="msg" id="m2" role="status"></div>
+    <section id="vista"></section>
+  </div>
+</main>
+<script src="comun.js"></script>
+<script>
+(function () {
+  var c = window.ORQ || {};
+  var $ = function (id) { return document.getElementById(id); };
+  var token = sessionStorage.getItem("pp-panel-token");
+  function msg(el, t, clase) { el.textContent = t || ""; el.className = "msg " + (clase || ""); }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (x) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[x]; }); }
+  function euros(cent) { return (cent / 100).toLocaleString("es-ES", { style: "currency", currency: "EUR" }); }
+  function fecha(f) { return new Date(f).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" }); }
+  var ERR = { not_admin: "Este correo no está en gana_admins.", need_ref: "Pon la referencia del pago (por ejemplo, el id de PayPal).", already_closed: "Ya estaba cerrado.", need_coins: "Pon cuántas monedas das." };
+
+  function rpc(fn, args) {
+    return fetch(c.supabase + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: c.anon, Authorization: "Bearer " + token, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) })
+      .then(function (r) { return r.json().then(function (d) {
+        if (r.status === 401) { salir(); throw new Error("La sesión ha caducado: vuelve a entrar."); }
+        if (!r.ok) { var m = (d && d.message) || "fallo"; var k = Object.keys(ERR).find(function (x) { return m.indexOf(x) >= 0; }); throw new Error(k ? ERR[k] : m); }
+        return d; }); });
+  }
+
+  $("enviar").onclick = function () {
+    var correo = $("correo").value.trim().toLowerCase();
+    fetch(c.supabase + "/auth/v1/otp", { method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" }, body: JSON.stringify({ email: correo, create_user: false }) })
+      .then(function (r) { if (!r.ok) throw new Error(); $("paso2").hidden = false; msg($("m1"), "Te he enviado un código.", "ok"); })
+      .catch(function () { msg($("m1"), "No se pudo enviar el código.", "error"); });
+  };
+  $("verificar").onclick = function () {
+    fetch(c.supabase + "/auth/v1/verify", { method: "POST", headers: { apikey: c.anon, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: $("correo").value.trim().toLowerCase(), token: $("codigo").value.trim(), type: "email" }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d.access_token) throw new Error(); token = d.access_token; sessionStorage.setItem("pp-panel-token", token); empezar(); })
+      .catch(function () { msg($("m1"), "El código no es correcto o ha caducado.", "error"); });
+  };
+  function salir() { token = null; sessionStorage.removeItem("pp-panel-token"); $("panel").hidden = true; $("entrar").hidden = false; }
+  $("salir").onclick = salir;
+
+  var actual = "resumen";
+  document.querySelectorAll("[data-p]").forEach(function (b) { b.onclick = function () { actual = b.dataset.p; document.querySelectorAll("[data-p]").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); }); pintar(); }; });
+
+  function empezar() {
+    rpc("gana_es_admin").then(function (es) {
+      if (!es) { msg($("m1"), ERR.not_admin, "error"); return; }
+      $("entrar").hidden = true; $("panel").hidden = false; pintar();
+    }).catch(function (e) { msg($("m1"), e.message, "error"); });
+  }
+
+  function pintar() {
+    var v = $("vista"); v.innerHTML = "<p class='dim'>Cargando…</p>"; msg($("m2"));
+    if (actual === "resumen") rpc("gana_admin_resumen").then(function (r) {
+      var usd = Number(r.ofertas_usd_mes || 0), reparto = r.ofertas_monedas_mes / 1000;
+      v.innerHTML = "<div class='cifras'>" + [
+        ["Cobros pendientes", r.retiros_pendientes + " · " + euros(r.retiros_pendientes_cent)],
+        ["Pagado este mes", euros(r.pagado_mes_cent)],
+        ["Reclamaciones abiertas", r.reclamaciones_abiertas],
+        ["Sospechosos (30 días)", r.sospechosos],
+        ["Usuarios", r.usuarios],
+        ["Activos hoy", r.activos_hoy],
+        ["Monedas dadas hoy", Number(r.monedas_hoy).toLocaleString("es-ES") + " (" + euros(r.monedas_hoy / 10) + ")"],
+        ["Saldo vivo de los usuarios", euros(r.saldo_vivo / 10)],
+        ["Ofertas este mes", "Proveedores: " + usd.toFixed(2) + " $ · repartido: " + reparto.toFixed(2) + " €"],
+      ].map(function (x) { return "<div class='cifra'><span class='dim'>" + x[0] + "</span><b>" + esc(x[1]) + "</b></div>"; }).join("") + "</div>" +
+      "<p class='dim'>Ingresos de anuncios: míralos en AdMob (no llegan aquí).</p>";
+    }).catch(function (e) { v.innerHTML = ""; msg($("m2"), e.message, "error"); });
+
+    if (actual === "cobros") rpc("gana_admin_retiros").then(function (lista) {
+      if (!lista.length) { v.innerHTML = "<p>No hay cobros pendientes.</p>"; return; }
+      v.innerHTML = lista.map(function (r) {
+        return "<div class='fila riesgo-" + r.riesgo + "'><div class='cab'><b>" + euros(r.cent) + " · " + esc(r.metodo) + (r.marca ? " (" + esc(r.marca) + ")" : "") + "</b><span class='dim'>" + fecha(r.created_at) + " · " + esc(r.estado) + "</span></div>" +
+          "<div>" + esc(r.email) + " → <code>" + esc(r.destino) + "</code></div>" +
+          "<div class='dim'>Cuenta de " + r.cuenta_dias + " días · ganado " + Number(r.ganado).toLocaleString("es-ES") + " · ofertas " + Number(r.de_ofertas).toLocaleString("es-ES") + " · juego " + Number(r.de_juego).toLocaleString("es-ES") + " · " + r.retiros_pagados + " cobros pagados</div>" +
+          "<div>" + (r.senales || []).map(function (s) { return "<span class='etq'>" + esc(s) + "</span>"; }).join("") + "</div>" +
+          "<div class='acciones'><input placeholder='Referencia del pago' data-ref='" + r.id + "'><button class='ok' data-a='pagado' data-id='" + r.id + "'>Pagado</button>" +
+          "<button data-a='rechazado' data-id='" + r.id + "'>Rechazar (devuelve)</button><button class='mal' data-a='fraude' data-id='" + r.id + "'>Fraude (bloquea)</button></div></div>";
+      }).join("");
+      v.querySelectorAll("button[data-a]").forEach(function (b) { b.onclick = function () {
+        var a = b.dataset.a, id = Number(b.dataset.id), ref = (v.querySelector("[data-ref='" + id + "']") || {}).value || null, nota = null;
+        if (a !== "pagado") { nota = prompt(a === "fraude" ? "Motivo (lo verá el usuario):" : "Motivo del rechazo (lo verá el usuario):"); if (nota === null) return; }
+        if (a === "fraude" && !confirm("Bloquear la cuenta y no devolver las monedas?")) return;
+        rpc("gana_admin_retiro", { p_id: id, p_accion: a, p_ref: ref, p_nota: nota }).then(function () { msg($("m2"), "Hecho.", "ok"); pintar(); }).catch(function (e) { msg($("m2"), e.message, "error"); });
+      }; });
+    }).catch(function (e) { v.innerHTML = ""; msg($("m2"), e.message, "error"); });
+
+    if (actual === "reclamaciones") rpc("gana_admin_reclamaciones").then(function (lista) {
+      if (!lista.length) { v.innerHTML = "<p>No hay reclamaciones abiertas.</p>"; return; }
+      v.innerHTML = lista.map(function (x) {
+        return "<div class='fila riesgo-" + x.riesgo + "'><div class='cab'><b>" + esc(x.oferta) + " · " + esc(x.proveedor) + "</b><span class='dim'>" + fecha(x.created_at) + " · " + esc(x.estado) + "</span></div>" +
+          "<div>" + esc(x.email) + (x.paso ? " · paso: " + esc(x.paso) : "") + "</div>" + (x.nota ? "<div class='dim'>«" + esc(x.nota) + "»</div>" : "") +
+          "<div class='acciones'><button data-e='enviada' data-id='" + x.id + "'>Enviada al proveedor</button><input type='number' min='1' placeholder='Monedas' data-m='" + x.id + "'>" +
+          "<button class='ok' data-e='pagada' data-id='" + x.id + "'>Pagar</button><button class='mal' data-e='rechazada' data-id='" + x.id + "'>Rechazar</button></div></div>";
+      }).join("");
+      v.querySelectorAll("button[data-e]").forEach(function (b) { b.onclick = function () {
+        var id = Number(b.dataset.id), m = Number((v.querySelector("[data-m='" + id + "']") || {}).value || 0);
+        rpc("gana_admin_reclamacion", { p_id: id, p_estado: b.dataset.e, p_monedas: m }).then(function () { msg($("m2"), "Hecho.", "ok"); pintar(); }).catch(function (e) { msg($("m2"), e.message, "error"); });
+      }; });
+    }).catch(function (e) { v.innerHTML = ""; msg($("m2"), e.message, "error"); });
+
+    if (actual === "sospechosos") rpc("gana_admin_sospechosos").then(function (lista) {
+      if (!lista.length) { v.innerHTML = "<p>Nadie sospechoso en los últimos 60 días.</p>"; return; }
+      v.innerHTML = "<p class='dim'>Señales: <b>emulador</b> (Android dice que es un móvil virtual), <b>automatizado</b> (navegador controlado por un programa), <b>huella_compartida</b> (otra cuenta en el mismo móvil), <b>manual</b> (marcado por ti).</p>" +
+        lista.map(function (x) {
+          return "<div class='fila riesgo-" + x.riesgo + "'><div class='cab'><b>" + esc(x.email) + "</b><span class='dim'>" + fecha(x.ultima) + " · saldo " + euros(x.disponible / 10) + "</span></div>" +
+            "<div>" + (x.tipos || []).map(function (s) { return "<span class='etq'>" + esc(s) + "</span>"; }).join("") + (x.bloqueado ? " <b>BLOQUEADA</b>" : "") + "</div>" +
+            "<div class='acciones'>" + (x.bloqueado ? "<button data-u='" + x.user_id + "' data-b='0'>Desbloquear</button>" : "<button class='mal' data-u='" + x.user_id + "' data-b='1'>Bloquear</button>") + "</div></div>";
+        }).join("");
+      v.querySelectorAll("button[data-u]").forEach(function (b) { b.onclick = function () {
+        rpc("gana_admin_bloquear", { p_user: b.dataset.u, p_bloquear: b.dataset.b === "1", p_nota: "Desde el panel" }).then(function () { msg($("m2"), "Hecho.", "ok"); pintar(); }).catch(function (e) { msg($("m2"), e.message, "error"); });
+      }; });
+    }).catch(function (e) { v.innerHTML = ""; msg($("m2"), e.message, "error"); });
+  }
+
+  if (token) empezar();
+})();
+</script>
+</body>
+</html>
