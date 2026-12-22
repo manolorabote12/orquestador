@@ -382,3 +382,136 @@ select { margin-top: 10px; }
 .modal .btn.peligro { background: #d9412b; color: #fff8e7; }
 .mini.error { color: #b3261e; min-height: 1.2em; }
 .modal-fondo > .modal { display: block; height: auto; min-height: 0; align-self: center; } .modal > h2 { margin: 0 0 8px; } .modal > p { margin: 6px 0; }
+
+/* =====================================================================================================
+   TEMA AÑOS 30 (22 dic): la app se viste igual que los juegos. Papel crema, tinta negra, sombras planas
+   desplazadas y la paleta de los dibujos animados antiguos (mostaza, tomate, verde azulado). Va al final
+   para mandar sobre lo anterior sin tocar el resto de reglas.
+   ===================================================================================================== */
+:root {
+  --tinta: #1d1410;
+  --suave: #6b5a48;
+  --blanco: #fffaf0;
+  --crema: #f6ecd6;
+  --papel: #f3e3c3;
+  --morado: #2f8f83;   /* el «color principal» pasa a ser el verde azulado de los juegos */
+  --morado-h: #1f625a;
+  --rosa: #d9412b;     /* tomate */
+  --rosa-h: #9e2b1c;
+  --turquesa: #2f8f83;
+  --turquesa-h: #1f625a;
+  --amarillo: #e8b33a; /* mostaza */
+  --amarillo-h: #a87a17;
+  --verde: #5f8a2a;
+  --verde-h: #3f5e18;
+  --rojo: #d9412b;
+  --canto: #1d1410;
+  --radio: 18px;
+  --sombra: 4px 5px 0 #1d1410;
+  --titulos: "Fredoka", "Nunito", system-ui, sans-serif;
+  --rotulo: "Luckiest Guy", "Fredoka", system-ui, sans-serif;
+}
+body { background: #f3e3c3 url("../public/arte/fondo.webp") center top / cover fixed; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 0.18; mix-blend-mode: multiply;
+  background-image: radial-gradient(rgba(29,20,16,0.35) 0.6px, transparent 0.7px); background-size: 4px 4px; } /* grano de papel */
+h1, h2, .marca, .logo-grande, .cifra.grande, .saldo .cifra, .codigo-grande, .premio-texto { font-family: var(--rotulo); font-weight: 400; letter-spacing: 0.02em; }
+h1 { font-size: 1.85rem; } h2 { font-size: 1.3rem; }
+:focus-visible { outline-color: var(--amarillo-h); }
+
+/* Logotipo como rótulo de cine antiguo */
+.marca .play, .logo-grande .play { color: var(--blanco); -webkit-text-stroke: 2px var(--tinta); text-shadow: 3px 3px 0 var(--tinta); }
+.marca .paga, .logo-grande .paga { color: var(--amarillo); -webkit-text-stroke: 2px var(--tinta); text-shadow: 3px 3px 0 var(--tinta); }
+.pildora { background: var(--blanco); border: 3px solid var(--tinta); box-shadow: 3px 4px 0 var(--tinta); }
+
+/* Tarjetas de papel con canto de tinta */
+.tarjeta, .juego, .modal-caja, .aviso { background: var(--blanco); border: 3px solid var(--tinta); box-shadow: var(--sombra); }
+.titulo-sec { color: var(--blanco); -webkit-text-stroke: 1.5px var(--tinta); paint-order: stroke fill; text-shadow: 2px 3px 0 var(--tinta); font-family: var(--rotulo); font-weight: 400; }
+.movs li, .lista-misiones li { border-bottom: 2px dashed rgba(29,20,16,0.18); }
+
+/* Saldo: cartel de feria con rayos */
+.saldo { color: var(--tinta); border: 4px solid var(--tinta); box-shadow: 5px 6px 0 var(--tinta);
+  background: repeating-conic-gradient(from 0deg at 85% 0%, rgba(232,179,58,0.22) 0 8deg, transparent 8deg 18deg), var(--papel); }
+.saldo .cifra.grande { color: var(--amarillo); -webkit-text-stroke: 2.5px var(--tinta); text-shadow: 4px 4px 0 var(--tinta); }
+.saldo-etq { opacity: 1; color: var(--suave); }
+.euros { color: var(--rosa); text-shadow: none; font-family: var(--rotulo); font-weight: 400; }
+.en-camino { color: var(--suave); }
+.barra { background: rgba(29,20,16,0.12); border: 3px solid var(--tinta); }
+.barra i { background: repeating-linear-gradient(-45deg, var(--amarillo) 0 10px, #f0c65a 10px 20px); box-shadow: none; }
+.barra span { color: var(--tinta); text-shadow: none; }
+.barra.fina { background: rgba(29,20,16,0.1); border-width: 2px; }
+
+/* Botones: rótulo con canto de tinta que se hunde */
+.btn { border: 3px solid var(--tinta); border-radius: 14px; box-shadow: 3px 4px 0 var(--tinta) !important; }
+.btn:active:not(:disabled) { transform: translate(3px, 4px); box-shadow: 0 0 0 var(--tinta) !important; }
+.btn.amarillo { background: var(--amarillo); color: var(--tinta); }
+.btn.verde { background: var(--verde); color: var(--blanco); text-shadow: 1px 1px 0 var(--tinta); }
+.btn.morado { background: var(--morado); color: var(--blanco); text-shadow: 1px 1px 0 var(--tinta); }
+.btn.blanco { background: var(--blanco); color: var(--tinta); }
+.btn.enlace { border: 0; box-shadow: none !important; color: var(--morado-h); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Cofre del día y racha */
+.cofre { background: repeating-linear-gradient(90deg, rgba(232,179,58,0.12) 0 18px, transparent 18px 36px), var(--blanco); }
+.racha-dias span { background: var(--crema); border: 2px solid rgba(29,20,16,0.35); color: var(--suave); }
+.racha-dias span.si { background: #ffd9a8; border-color: var(--tinta); }
+.racha-dias span.hoy { box-shadow: none; border: 2px solid var(--tinta); background: var(--amarillo); color: var(--tinta); }
+
+/* Bloques de colores (Jugar, Ofertas, Cobrar…) como carteles */
+.forma, .prov, .cab { border: 3px solid var(--tinta); box-shadow: var(--sombra) !important; color: var(--blanco); text-shadow: 1px 1px 0 var(--tinta); }
+.cab h1 { -webkit-text-stroke: 1.5px var(--tinta); paint-order: stroke fill; text-shadow: 2px 3px 0 var(--tinta); }
+.rosa { background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 12px, transparent 12px 24px), var(--rosa); }
+.turquesa, .morado { background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 12px, transparent 12px 24px), var(--morado); }
+.verde { background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.08) 0 12px, transparent 12px 24px), var(--verde); }
+.forma-extra { background: var(--blanco); border: 2px solid var(--tinta); color: var(--tinta); text-shadow: none; }
+
+/* Juegos */
+.juego.original { box-shadow: var(--sombra); }
+.portada.contener { background: radial-gradient(circle at 50% 35%, rgba(255,250,240,0.6), transparent 65%), var(--fondo-juego, var(--amarillo)); border-bottom: 3px solid var(--tinta); }
+.sello { background: var(--amarillo); color: var(--tinta); border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--tinta); }
+.contador strong { color: var(--rosa); font-family: var(--rotulo); font-weight: 400; }
+
+/* Formularios */
+input, select { background: var(--blanco); border: 3px solid var(--tinta); border-radius: 12px; color: var(--tinta); }
+input:focus, select:focus { border-color: var(--morado); box-shadow: 3px 3px 0 var(--morado); }
+.metodos button, .importes button { background: var(--blanco); border: 3px solid var(--tinta); box-shadow: 3px 4px 0 var(--tinta); }
+.metodos button[aria-checked="true"], .importes button[aria-checked="true"] { background: var(--amarillo); box-shadow: 3px 4px 0 var(--tinta), inset 0 0 0 2px var(--blanco); }
+.etiqueta { border: 2px solid var(--tinta); background: var(--crema); }
+.etiqueta.pagado { background: #cfe6b0; color: var(--verde-h); }
+.etiqueta.rechazado { background: #f6c4ba; color: var(--rosa-h); }
+.etiqueta.pendiente, .etiqueta.aprobado { background: #f7dc9a; color: var(--amarillo-h); }
+.interruptor { background: var(--crema); border: 3px solid var(--tinta); }
+.interruptor i { top: 2px; left: 2px; border: 2px solid var(--tinta); box-shadow: none; }
+.interruptor[aria-checked="true"] { background: var(--verde); }
+
+/* Invitar: cartel tomate */
+.invitar { border: 4px solid var(--tinta); box-shadow: 5px 6px 0 var(--tinta);
+  background: repeating-conic-gradient(from 0deg at 50% 0%, rgba(255,255,255,0.1) 0 8deg, transparent 8deg 18deg), var(--rosa); }
+.invitar h2 { -webkit-text-stroke: 1.5px var(--tinta); paint-order: stroke fill; text-shadow: 2px 3px 0 var(--tinta); }
+.codigo-grande { color: var(--rosa); background: var(--blanco); border: 3px solid var(--tinta); box-shadow: 3px 4px 0 var(--tinta); }
+
+/* Niveles e insignias */
+.insignia, .niveles span.actual { border: 2px solid var(--tinta); box-shadow: 2px 2px 0 var(--tinta); }
+.niveles span { background: var(--crema); border: 2px solid rgba(29,20,16,0.25); }
+
+/* Pestañas de abajo: botonera de madera */
+.pestanas { background: var(--blanco); border: 3px solid var(--tinta); box-shadow: 4px 5px 0 var(--tinta); border-radius: 22px; }
+.pestanas button { color: var(--suave); }
+.pestanas img { filter: grayscale(0.5) sepia(0.3) opacity(0.75); }
+.pestanas button[aria-current="page"] { color: var(--tinta); background: var(--amarillo); border: 2px solid var(--tinta); }
+
+/* Entrar */
+.entrar h1 { color: var(--tinta); }
+.entrar .suave { color: var(--suave); }
+
+/* Ventanas y avisos */
+.modal { background: rgba(29,20,16,0.55); }
+.modal-caja { border-radius: 24px; border-width: 4px; box-shadow: 6px 7px 0 var(--tinta); }
+.rayos { background: repeating-conic-gradient(from 0deg, rgba(232,179,58,0.35) 0 10deg, transparent 10deg 24deg); }
+.premio-texto { color: var(--rosa); }
+.aviso { border-color: var(--tinta); box-shadow: 4px 5px 0 var(--verde); }
+.aviso.error { border-color: var(--tinta); box-shadow: 4px 5px 0 var(--rojo); }
+.hud { background: var(--blanco); box-shadow: none; border-bottom: 3px solid var(--tinta); }
+.hud-titulo { font-family: var(--rotulo); font-weight: 400; letter-spacing: 0.02em; }
+.anillo { background: conic-gradient(var(--verde) calc(var(--p) * 360deg), rgba(29,20,16,0.12) 0); }
+.demo { background: var(--rosa); border: 2px solid var(--tinta); }
+.entrar > p, .entrar .suave { background: rgba(255,250,240,0.88); border: 2px solid rgba(29,20,16,0.25); border-radius: 12px; padding: 6px 10px; }
+.entrar h1 { -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--blanco), -2px -2px 0 var(--blanco), 2px -2px 0 var(--blanco), -2px 2px 0 var(--blanco); }
