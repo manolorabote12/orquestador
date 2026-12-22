@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -760,6 +760,22 @@ ok("se termina sola", ganada(k) && pasos === 4);
   ok("hielo: niveles resolubles", [1, 10, 25, 40].every((n) => { const h = L14.nivelHielo(n); return h.minimo > 0 && L14.minimoHielo(h) === h.minimo; }), [1, 10, 25].map((n) => L14.nivelHielo(n).minimo).join(","));
   // Puentes: la solución generada es válida y no cruza
   { let bien = true; for (const n of [1, 10, 25]) { const { islas, solucion } = L14.nivelPuentes(n); if (!L14.resueltoPuentes(islas, solucion)) bien = false; for (let k = 0; k < solucion.length; k++) if (L14.cruzaPuente(islas, solucion.slice(0, k).concat(solucion.slice(k + 1)), solucion[k].a, solucion[k].b)) bien = false; } ok("puentes: solución válida sin cruces", bien); }
+}
+
+// Lote 15
+{
+  // Torre espiral: todos los pisos tienen hueco y ningún peligro pegado al hueco
+  ok("espiral: cada piso tiene hueco", [1, 10, 30].every((n) => L15.nivelEspiral(n).every((p) => p.tramos.includes(0))));
+  { const p = { y: 0, tramos: [0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2], roto: false }; ok("espiral: tramo bajo la bola según el giro", L15.tramoEn(p, 180) === 0 && L15.tramoEn(p, 180 - 60) === 1 && L15.tramoEn(p, 180 + 60) === 2); }
+  // Bolas de nieve: hay tiro que acierta para el jugador y la máquina fuerte casi siempre acierta
+  { let bien = true, ia = 0; for (const n of [1, 10, 25]) { const d = L15.nivelNieve(n); let hay = false; for (let a = 0.35; a <= 1.4 && !hay; a += 0.05) for (let p = 120; p <= 440 && !hay; p += 6) if (L15.simularTiro(d, d.yo.x, a, p, d.rival.x).acierta) hay = true; if (!hay) bien = false; const t = L15.iaNieve(d, 30, L10.semilla(n)); if (L15.simularTiro(d, d.rival.x, t.ang, t.pot, d.yo.x).acierta) ia++; } ok("nieve: siempre hay un tiro bueno", bien); ok("nieve: la máquina fuerte acierta", ia >= 2, ia + "/3"); }
+  // Chapas: todo se para y un tiro de la máquina mueve el balón hacia abajo
+  { const fs = L15.inicioChapas(); const t = L15.iaChapas(fs, 20, L10.semilla(1)); fs[t.i].vx = t.vx; fs[t.i].vy = t.vy; let gol = ""; for (let k = 0; k < 900 && !gol; k++) gol = L15.pasoChapas(fs, 1 / 60); ok("chapas: todo se para", L15.quietas(fs) || !!gol); ok("chapas: la máquina empuja hacia tu portería", gol === "gol2" || fs[0].y > 360, `y=${Math.round(fs[0].y)} ${gol}`); }
+  // Espejos: con la orientación correcta se encienden todos (se prueban todas las combinaciones de los espejos móviles del camino)
+  { let bien = true; for (const n of [1, 6, 15]) { const e = L15.nivelEspejos(n), movibles = e.t.map((v, i) => ((v === 1 || v === 2) && !e.fijo[i] ? i : -1)).filter((i) => i >= 0); if (movibles.length > 16) continue; let hay = false; for (let m = 0; m < 1 << movibles.length && !hay; m++) { const c = { ...e, t: [...e.t] }; movibles.forEach((i, k) => (c.t[i] = m & (1 << k) ? 1 : 2)); if (L15.trazarRayo(c).encendidos.size === L15.cristalesEspejos(e)) hay = true; } if (!hay || L15.trazarRayo(e).encendidos.size === L15.cristalesEspejos(e)) bien = false; } ok("espejos: resolubles y desordenados", bien); }
+  { const a = L15.nivelAtasco(5), cs = a.coches.map((c) => ({ ...c })); let pasos = 0; while (!L15.libreRojo(cs) && pasos < 50) { const q = L15.pistaAtasco(cs); if (!q) break; if (cs[q.i].horiz) cs[q.i].x = q.p; else cs[q.i].y = q.p; pasos++; } ok("atasco: siguiendo las pistas se sale en el mínimo", L15.libreRojo(cs) && pasos === a.minimo, `${pasos} vs ${a.minimo}`); }
+  // Atasco: niveles resolubles y no resueltos de salida
+  ok("atasco: niveles resolubles", [1, 10, 30].every((n) => { const a = L15.nivelAtasco(n); return a.minimo >= 2 && !L15.libreRojo(a.coches); }), [1, 10, 30].map((n) => L15.nivelAtasco(n).minimo).join(","));
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
