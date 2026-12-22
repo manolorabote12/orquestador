@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -688,6 +688,32 @@ ok("se termina sola", ganada(k) && pasos === 4);
     if (l.gatos.some((g) => d[g] < 6)) lab = false;
   }
   ok("laberinto: conectado, con bucles y gatos lejos", lab);
+}
+
+// Lote 12
+{
+  // Castillo: caminos dentro, huecos de torre suficientes y sin pisar el camino
+  let cas = true;
+  for (const n of [1, 2, 3]) { const c = L12.caminoCastillo(n), h = L12.huecosTorres(c); if (h.length < 8) cas = false; if (h.some((p) => L12.distCamino(c, p) < 30)) cas = false; }
+  ok("castillo: huecos para torres junto al camino", cas, L12.huecosTorres(L12.caminoCastillo(1)).length + " huecos");
+  ok("castillo: punto del camino al final es el castillo", (() => { const c = L12.caminoCastillo(1), p = L12.puntoCamino(c, L12.largoCamino(c) + 5); return p.x === 180 && p.y === 600; })());
+  // Con 3 torres de arqueros bien puestas la primera oleada no pasa (simulación sencilla)
+  { const c = L12.caminoCastillo(1), h = L12.huecosTorres(c).slice(0, 3), ola = L12.oleadasCastillo(1)[0].map((e) => ({ ...e, d: 0 })); let t = 0, pasan = 0; const cd = h.map(() => 0);
+    while (t < 60 && ola.some((e) => e.vida > 0 && e.d < L12.largoCamino(c))) { t += 0.05; for (const e of ola) if (t > e.sale && e.vida > 0) { e.d += e.vel * 0.05; if (e.d >= L12.largoCamino(c)) { pasan++; e.vida = 0; } }
+      h.forEach((p, i) => { cd[i] -= 0.05; if (cd[i] > 0) return; const obj = ola.find((e) => t > e.sale && e.vida > 0 && Math.hypot(L12.puntoCamino(c, e.d).x - p.x, L12.puntoCamino(c, e.d).y - p.y) < L12.TORRES.arquero.alcance); if (obj) { obj.vida -= L12.TORRES.arquero.dano; cd[i] = L12.TORRES.arquero.cadencia; } }); }
+    ok("castillo: la primera oleada se puede parar", pasan <= 2, `${pasan} pasan`); }
+  // Cafetería
+  { const nv = L12.nivelCafe(10), az = L10.semilla(2); let bien = true; for (let k = 0; k < 50; k++) { const p = L12.pedido(nv, az); if (!p.length || p.length > nv.maxPedido || p.some((x) => !nv.productos.includes(x))) bien = false; } ok("cafetería: pedidos con lo que hay", bien); const p = ["cafe", "cafe"]; ok("cafetería: servir quita uno", L12.servir(p, "cafe") && p.length === 1 && !L12.servir(p, "zumo")); }
+  // Asteroides
+  ok("asteroides: rocas lejos de la nave", [1, 10, 30].every((n) => L12.nivelAsteroides(n).every((r) => Math.hypot(r.x - 180, r.y - 400) >= 140)));
+  { const r = { x: 0, y: 0, vx: 10, vy: 0, r: 3, giro: 0, ang: 0 }; const p = L12.partir(r); ok("asteroides: una grande da dos medianas", p.length === 2 && p.every((q) => q.r === 2) && L12.partir({ ...r, r: 1 }).length === 0); }
+  // Anagramas
+  { const fs = await import("node:fs"); const lista = JSON.parse(fs.readFileSync(new URL("../public/palabras/anagramas.json", import.meta.url))); let ana = lista.length > 80;
+    for (const b of lista) { if (!b.palabras.includes(b.base)) ana = false; if (b.palabras.some((p) => !L12.puedeFormar(b.base, p) || p.length < 3)) ana = false; if (L12.objetivoAnagrama(60, b.palabras.length) > b.palabras.length) ana = false; }
+    ok("anagramas: listas correctas", ana, lista.length + " bases"); ok("anagramas: puedeFormar", L12.puedeFormar("tarde", "dar") && !L12.puedeFormar("tarde", "dardo")); }
+  // Tira Latas: la pirámide se queda quieta sola y un golpe al centro tira varias
+  { const { latas } = L12.nivelLatas(1); for (let k = 0; k < 120; k++) L12.pasoLatas(latas, 1 / 60); ok("latas: quietas sin tocar", L12.latasEnPie(latas) === latas.length);
+    L12.golpeBola(latas, 180, latas[1].y, 0, -600); for (let k = 0; k < 120; k++) L12.pasoLatas(latas, 1 / 60); ok("latas: el golpe derriba varias", L12.latasEnPie(latas) <= 3, `${L12.latasEnPie(latas)} en pie de ${latas.length}`); }
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
