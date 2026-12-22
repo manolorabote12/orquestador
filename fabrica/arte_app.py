@@ -696,6 +696,18 @@ GANA_ARTE = {
 	"sc_fondo": ("a quiet 1930s chess club room with wooden panels, green lamps and leather chairs, plain bare walls with nothing hanging or drawn on them, no characters, no people, no posters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"sc_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a land of castles and chessboard fields with towers, bridges and knights banners, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"sc_caballo": ("a single wooden chess knight piece, carved horse head, side view" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	# Lote 19: Cadena de Canicas, Colorea por Números y Bombas.
+	"zm_fondo": ("a sandy garden courtyard with mosaic tiles and potted palms seen from directly above, straight top-down view, no characters, no people, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"zm_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a desert oasis kingdom with palm gardens, mosaic courtyards, fountains and domed palaces, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"zm_canon": ("a small round brass cannon turret seen from directly above, barrel pointing up" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"cp_fondo": ("a sunny 1930s painter studio with an easel, jars of brushes and a big window, plain bare walls with nothing hanging or drawn on them, no characters, no people, no posters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"cp_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through an artists village with studios, easels in the fields, colorful houses and flower meadows, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"bm_fondo": ("a grassy meadow with small flowers seen from directly above, straight top-down view, even texture, no characters, no people, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"bm_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a mining valley with mine carts, rocky cliffs, tunnels and old wooden towers, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"bm_muro": ("a single square grey stone block seen from directly above, top-down" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	"bm_bomba": ("a single round black cartoon bomb with a lit fuse, front view" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	"bm_heroe": ("an original cute cartoon miner character with a yellow helmet and a lamp, front view, full body, chubby, original design, not resembling any famous character" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"bm_bicho": ("an original cute purple blob monster with one big eye, front view, original design, not resembling any famous character" + GANA_RETRO, 1024, 1024, True, (128, 128)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
