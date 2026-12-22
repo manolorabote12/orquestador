@@ -10,6 +10,7 @@ export interface Nivel { nivel: "bronce" | "plata" | "oro" | "diamante"; bonus: 
 export interface Extra { nivel: Nivel; minutos_hoy: number; minutos_dia: number; monedas_minuto: number }
 export interface Propia { id: string; titulo: string; descripcion: string; monedas: number; imagen: string | null; url: string | null;
   verificacion: "auto_orquestador" | "codigo" | "manual"; estado: "pendiente" | "aprobada" | "rechazada" | null }
+export interface Ranking { hasta: string; top: { puesto: number; niveles: number; quien: string; yo: boolean }[]; yo: { puesto: number; niveles: number } | null; jugadores: number }
 export interface Album { niveles: Record<string, number>; cobrados: number[]; cromo: number; tramo: number; premio: number }
 export interface Bienvenida { cofre: boolean; nivel: boolean; minutos: number; minutos_pide: number; premio: number; cobrada: boolean }
 export interface Mision { id: string; periodo: "dia" | "semana"; titulo: string; objetivo: number; premio: number; progreso: number; reclamada: boolean }
@@ -72,6 +73,8 @@ export interface Api {
   /** Álbum de cromos: nivel máximo por juego propio y premios de tramo ya cobrados. */
   album(): Promise<Album>;
   albumReclamar(tramo: number): Promise<{ monedas: number }>;
+  /** Ranking de la semana por niveles superados. Solo de honor (no da monedas). */
+  ranking(): Promise<Ranking>;
   /** Solo demo: simula lo que harían el proveedor de ofertas o AdMob desde el servidor. */
   simular?(tipo: "anuncio" | "oferta" | "encuesta", monedas: number, titulo: string): Promise<void>;
   /** Solo demo: lo que haría AdMob al terminar un anuncio de «Monedas x2». */
@@ -145,6 +148,7 @@ function real(url: string, anon: string): Api {
     bienvenidaReclamar: () => rpc("gana_bienvenida_reclamar"),
     album: () => rpc<Album>("gana_album"),
     albumReclamar: (tramo) => rpc("gana_album_reclamar", { p_tramo: tramo }),
+    ranking: () => rpc<Ranking>("gana_ranking_semana"),
   };
 }
 
@@ -348,6 +352,16 @@ function demo(): Api {
       if (Object.values(a.niveles).filter((n) => n >= a.cromo).length < t * a.tramo) throw new Error("not_completed");
       const d = leer(); d.album = [...(d.album ?? []), t]; apuntar(d, a.premio, "logro", `Álbum: ${t * a.tramo} cromos`); guardar(d);
       return { monedas: a.premio };
+    },
+    async ranking() {
+      const mios = Object.keys(leer().logros ?? {}).length;
+      const otros = [["L", 148], ["M", 121], ["S", 97], ["A", 88], ["J", 74], ["C", 66], ["P", 51], ["R", 43], ["E", 37], ["D", 30], ["N", 22], ["T", 17], ["I", 12], ["V", 8]] as const;
+      const filas = [...otros.map(([l, n], i) => ({ quien: `${l}*** #${(4096 + i * 2711).toString(16).slice(-4)}`, niveles: n, yo: false })), { quien: "D*** #demo", niveles: mios, yo: true }]
+        .filter((f) => f.niveles > 0).sort((x, y) => y.niveles - x.niveles);
+      const top = filas.map((f) => ({ ...f, puesto: filas.findIndex((g) => g.niveles === f.niveles) + 1 }));
+      const lunes = new Date(); lunes.setHours(0, 0, 0, 0); lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7) + 7);
+      const yo = top.find((f) => f.yo);
+      return { hasta: lunes.toISOString(), top: top.slice(0, 20), yo: yo ? { puesto: yo.puesto, niveles: yo.niveles } : null, jugadores: top.length };
     },
     async simularDoble() {
       const d = leer();

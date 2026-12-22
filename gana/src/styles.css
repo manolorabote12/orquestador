@@ -574,3 +574,15 @@ input:focus, select:focus { border-color: var(--morado); box-shadow: 3px 3px 0 v
 .album-cab .btn { flex: none; width: 46px; height: 46px; padding: 0; }
 .album-pagina .fila { gap: 8px; }
 .album-pagina h3 { white-space: nowrap; }
+
+/* Ranking semanal */
+.rk-lista { list-style: none; margin: 10px 0 4px; padding: 0; display: grid; gap: 6px; }
+.rk-lista li { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 2px solid rgba(29,20,16,0.2); border-radius: 12px; background: var(--blanco); }
+.rk-lista li.yo { border: 3px solid var(--tinta); background: #fde9b8; box-shadow: 2px 2px 0 var(--tinta); font-weight: 800; }
+.rk-puesto { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--tinta); font-family: var(--rotulo); background: var(--papel); }
+.podio.p1 .rk-puesto { background: var(--amarillo); }
+.podio.p2 .rk-puesto { background: #cfd6d8; }
+.podio.p3 .rk-puesto { background: #d99a5e; }
+.rk-quien { flex: 1; }
+.rk-niveles { font-weight: 800; }
+.rk-hueco { justify-content: center; border: 0 !important; background: none !important; padding: 0 !important; letter-spacing: 4px; }

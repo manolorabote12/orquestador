@@ -573,6 +573,32 @@ function tarjetaAlbum(js: Juego[], a: Album): HTMLElement {
     porCobrar > 0 ? h("span", { class: "punto-aviso" }, String(porCobrar)) : "");
 }
 
+// ------------------------------------------------------------------ ranking semanal (solo de honor)
+
+function tarjetaRanking(): HTMLElement {
+  const caja = h("section", { class: "tarjeta ranking", hidden: true });
+  void api.ranking().then((r) => {
+    if (!r.top.length) return;
+    const dias = Math.max(0, Math.ceil((Date.parse(r.hasta) - Date.now()) / 864e5));
+    let abierto = false;
+    const fila = (f: (typeof r.top)[number]) => h("li", { class: (f.yo ? "yo " : "") + (f.puesto <= 3 ? `podio p${f.puesto}` : "") },
+      h("span", { class: "rk-puesto" }, String(f.puesto)), h("span", { class: "rk-quien" }, f.yo ? "Tú" : f.quien),
+      h("span", { class: "rk-niveles" }, `${f.niveles} ${f.niveles === 1 ? "nivel" : "niveles"}`));
+    const pintarR = () => {
+      const visibles = abierto ? r.top : r.top.slice(0, 5);
+      const yoFuera = r.yo && !visibles.some((f) => f.yo);
+      caja.replaceChildren(
+        h("div", { class: "fila" }, h("h2", {}, "Ranking de la semana"), h("span", { class: "mini suave" }, dias <= 1 ? "Acaba hoy" : `Quedan ${dias} días`)),
+        h("p", { class: "mini suave" }, r.yo ? `Vas el ${r.yo.puesto}.º de ${r.jugadores} con ${r.yo.niveles} niveles. Solo de honor: no da monedas.` : "Supera niveles de los juegos PlayPaga para entrar. Solo de honor."),
+        h("ol", { class: "rk-lista" }, ...visibles.map(fila), yoFuera ? h("li", { class: "rk-hueco", "aria-hidden": "true" }, "···") : "",
+          yoFuera && r.yo ? fila({ puesto: r.yo.puesto, niveles: r.yo.niveles, quien: "Tú", yo: true }) : ""),
+        r.top.length > 5 ? h("button", { class: "btn enlace", type: "button", onclick: () => { abierto = !abierto; pintarR(); } }, abierto ? "Ver menos" : `Ver los ${r.top.length}`) : "");
+    };
+    pintarR(); caja.hidden = false;
+  }).catch(() => caja.remove());
+  return caja;
+}
+
 function vistaJugar(e: Estado): HTMLElement {
   const quedan = Math.max(0, e.anuncios_dia - e.anuncios_hoy);
   const rejilla = h("div", { class: "juegos" }, h("p", { class: "suave" }, "Cargando juegos…"));
@@ -597,6 +623,7 @@ function vistaJugar(e: Estado): HTMLElement {
         h("div", { class: "barra fina" }, h("i", { style: `width:${Math.round((e.anuncios_hoy / Math.max(1, e.anuncios_dia)) * 100)}%` }))),
       h("button", { class: "btn amarillo", disabled: !quedan, onclick: (ev: Event) => void mirarAnuncio(ev.currentTarget as HTMLElement) }, img("arte/moneda.webp", "moneda"), `Ver uno · +${e.anuncio_monedas}`)),
     hueco,
+    tarjetaRanking(),
     rejilla);
 }
 
