@@ -708,6 +708,21 @@ GANA_ARTE = {
 	"bm_bomba": ("a single round black cartoon bomb with a lit fuse, front view" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
 	"bm_heroe": ("an original cute cartoon miner character with a yellow helmet and a lamp, front view, full body, chubby, original design, not resembling any famous character" + GANA_RETRO, 1024, 1024, True, (128, 128)),
 	"bm_bicho": ("an original cute purple blob monster with one big eye, front view, original design, not resembling any famous character" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	# Interfaz de PlayPaga en el mismo estilo años 30 que los juegos (22 dic).
+	"ui_fondo": ("a soft vintage cartoon sky for an app menu, cream and pale teal, a few fluffy inked clouds and tiny twinkling stars, gentle rolling hills far at the bottom, lots of empty space in the middle, no characters, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"ui_fondo_noche": ("a cozy vintage cartoon dusk sky for an app menu, deep teal to warm mustard glow at the horizon, inked stars and a crescent moon, lots of empty space in the middle, no characters, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"ui_ofertas": ("a gift box with a red ribbon overflowing with gold coins" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ui_encuestas": ("a clipboard with a checklist and a pencil and a gold star badge" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ui_jugar": ("an old wooden toy arcade joystick with a red ball knob and two round buttons" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ui_retirar": ("a green leather wallet with banknotes and gold coins spilling out" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ui_billetes": ("a small stack of green banknotes tied with a band and a gold coin on top" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ui_tarjeta": ("a gift card ticket with a red bow, vintage style" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ui_invitar": ("two paper envelopes with red wax seals and a few gold stars" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ui_racha": ("a stylized vintage cartoon flame, orange and yellow" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"ui_moneda": ("a single shiny gold coin seen from the front with an engraved star in the middle and a thick rim" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"ui_cofre_cerrado": ("a closed wooden treasure chest with gold trim and a big golden lock, a few sparkles" + GANA_RETRO_OBJETO, 1024, 1024, True, (512, 512)),
+	"ui_cofre_abierto": ("an open wooden treasure chest with gold trim, full of gold coins, a beam of golden light coming out, sparkles" + GANA_RETRO_OBJETO, 1024, 1024, True, (512, 512)),
+	"ui_cofre": ("a cute living wooden treasure chest character with gold trim, two big pie-cut eyes and a wide happy smile on its front panel, the lid slightly open showing gold coins inside, two thin rubber hose arms with white gloves waving hello, two short legs with round shoes, original design, not resembling any famous character" + GANA_RETRO, 1024, 1024, True, (512, 512)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
@@ -1011,6 +1026,30 @@ def main(argv: list[str]) -> int:
 				img.thumbnail((512, 512), Image.LANCZOS)
 				destino.mkdir(parents=True, exist_ok=True)
 				img.save(destino / f"{pid}.webp", "WEBP", quality=88, method=6)
+				hechos.append(pid)
+			except Exception as e:  # noqa: BLE001
+				fallos.append(f"{pid}: {str(e)[:120]}")
+	elif que == "gana_poses_retro":
+		from arte import post
+		base = RAIZ / "gana" / "arte_fuente" / "cofre_retro.png"
+		cli.subir_imagen("cofre_retro.png", base.read_bytes())
+		wf = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "editar_klein.json").read_text(encoding="utf-8"))
+		destino = RAIZ / "app" / "public" / "gana" / "arte"
+		ids = argv[1].split(",") if len(argv) > 1 and argv[1] else list(GANA_POSES)
+		fin = (", the chest IS the character: no person, no child, no animal inside or behind it, only one face on the front panel, keep exactly the same "
+			"character design, 1930s rubber hose cartoon style with bold black ink outlines and flat watercolor colors, plain solid flat magenta background (#FF00FF), no shadow, no text")
+		for k, pid in enumerate(ids):
+			if getattr(cli, "usd", 0.0) >= tope():
+				break
+			try:
+				datos = cli.generar(wf, {"PROMPT": GANA_POSES[pid] + fin, "SEED": 9600 + k * 17, "REF1": "cofre_retro.png"})[0]
+				img = post.quitar_fondo_seguro(Image.open(io.BytesIO(datos)).convert("RGBA"), (255, 0, 255))
+				caja = img.getbbox()
+				if caja:
+					img = img.crop(caja)
+				img.thumbnail((512, 512), Image.LANCZOS)
+				destino.mkdir(parents=True, exist_ok=True)
+				img.save(destino / f"ui_cofre_{pid}.webp", "WEBP", quality=88, method=6)
 				hechos.append(pid)
 			except Exception as e:  # noqa: BLE001
 				fallos.append(f"{pid}: {str(e)[:120]}")
