@@ -531,3 +531,7 @@ input:focus, select:focus { border-color: var(--morado); box-shadow: 3px 3px 0 v
 .bv-txt { flex: 1; display: flex; flex-direction: column; }
 .bienvenida .btn.grande { width: 100%; margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) { .bv-cofre { animation: none; } }
+
+/* Mientras baja el arte del juego (sólo la primera vez que se abre) */
+.cargando-arte::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border: 5px solid var(--papel); border-top-color: var(--amarillo); border-radius: 50%; animation: girar-arte 0.8s linear infinite; }
+@keyframes girar-arte { to { transform: rotate(360deg); } }

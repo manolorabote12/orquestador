@@ -206,3 +206,13 @@ export function tarjetaFin(c: CanvasRenderingContext2D, ancho: number, alto: num
   c.globalAlpha = 1;
   return { otra, salir };
 }
+
+/** Espera a que termine de bajar el arte pedido hasta ahora (con tope de tiempo: si la red va lenta, el juego empieza igual). */
+export function esperarArte(tope = 3500): Promise<void> {
+  const pend = [...cache.values()].filter((i) => !i.complete);
+  if (!pend.length) return Promise.resolve();
+  return Promise.race([
+    Promise.all(pend.map((i) => new Promise<void>((ok) => { i.addEventListener("load", () => ok(), { once: true }); i.addEventListener("error", () => ok(), { once: true }); }))).then(() => {}),
+    new Promise<void>((ok) => setTimeout(ok, tope)),
+  ]);
+}

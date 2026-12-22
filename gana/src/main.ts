@@ -11,7 +11,9 @@ import "./styles.css";
 import { premiosMapa } from "./juegos/mapa";
 import { crearApi, extraEvento, type Evento, type Extra, type Bienvenida, type Juego, type Mision, type Propia } from "./api";
 import { alSuperarNivel } from "./juegos/marco";
-import { JUEGOS, precargarBolas, precargarCartas, precargarFusion, precargarTrios, precargarMahjong, precargarBurbujas, precargarCarrera, precargarGemas, precargarHorda, precargarSudoku, precargarMinas, precargarNono, precargarDesliza, precargarPalabra, precargarLadrillos, precargarSerpiente, precargarTorre, precargarPajaro, precargarCuchillos, precargarSopa, precargarUnir, precargarDardos, precargarMinigolf, precargarCorredor, precargarParejas, precargarTopos, precargarFrutas, precargarConecta, precargarFlota, precargarAhorcado, precargarSimon, precargarPinball, precargarBolos, precargarBillar, precargarHockey, precargarPingPong, precargarBaloncesto, precargarPenaltis, precargarTiro, precargarKakuro, precargarHanoi, precargarPiezas, precargarLuces, precargarMastermind, precargarCajas, precargarCorriente, precargarInunda, precargarPesca, precargarSaltarin, precargarOtelo, precargarDamas, precargarCruza, precargarInvasores, precargarLaberinto, precargarCastillo, precargarCafeteria, precargarAsteroides, precargarAnagramas, precargarLatas, precargarCinco, precargarPuntos, precargarDulce, precargarPiano, precargarSuma, precargarUneParejas, precargarCanicas, precargarCambiaColor, precargarHielo, precargarPuentes, precargarEspiral, precargarNieve, precargarChapas, precargarEspejos, precargarAtasco, precargarCuesta, precargarRegata, precargarUnTrazo, precargarVasos, precargarCapitales, precargarHamburguesas, precargarBalanza, precargarParacaidas, precargarJaulas, precargarCalculo, precargarMemoria, precargarCuenta, precargarGlobos, precargarGolfCampo, precargarCaballo, precargarCadena, precargarColorea, precargarBombas, precargarTorreBurger } from "./juegos/indice";
+import { JUEGOS } from "./juegos/indice";
+import { PRECARGA } from "./juegos/precargas";
+import { esperarArte } from "./juegos/estilo";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
 import { IMPORTES, MINIMOS, euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
@@ -437,6 +439,15 @@ async function abrirJugador(j: Juego): Promise<void> {
     const lienzo = h("canvas", { class: "lienzo" });
     zona.append(lienzo);
     const def = JUEGOS.find((d) => d.id === j.project_id);
+    // El arte de cada juego se baja al abrirlo (no los 28 MB de los 100 al arrancar)
+    if (def) {
+      PRECARGA.get(def)?.();
+      zona.classList.add("cargando-arte");
+      salir.onclick = () => { clearInterval(relojX2); alSuperarNivel(null); capa.remove(); void ganar(null); };
+      await esperarArte();
+      zona.classList.remove("cargando-arte");
+      if (!capa.isConnected) return; // lo cerró mientras cargaba
+    }
     partida = def ? def.crear(lienzo, { c: lienzo.getContext("2d")!, ancho: 0, alto: 0, toque: contarToque, sonar: sonarEf, vibrar: vibrarEf, mejor: () => 0, guardarMejor: () => false, nivel: () => {} })
       : null;
   } else if (j.web) {
@@ -485,7 +496,6 @@ async function abrirJugador(j: Juego): Promise<void> {
 }
 
 function vistaJugar(e: Estado): HTMLElement {
-  precargarGemas(); precargarHorda(); precargarCarrera(); precargarBurbujas(); precargarBolas(); precargarMahjong(); precargarFusion(); precargarCartas(); precargarTrios(); precargarSudoku(); precargarMinas(); precargarNono(); precargarDesliza(); precargarPalabra(); precargarLadrillos(); precargarSerpiente(); precargarTorre(); precargarPajaro(); precargarCuchillos(); precargarSopa(); precargarUnir(); precargarDardos(); precargarMinigolf(); precargarCorredor(); precargarParejas(); precargarTopos(); precargarFrutas(); precargarConecta(); precargarFlota(); precargarAhorcado(); precargarSimon(); precargarPinball(); precargarBolos(); precargarBillar(); precargarHockey(); precargarPingPong(); precargarBaloncesto(); precargarPenaltis(); precargarTiro(); precargarKakuro(); precargarHanoi(); precargarPiezas(); precargarLuces(); precargarMastermind(); precargarCajas(); precargarCorriente(); precargarInunda(); precargarPesca(); precargarSaltarin(); precargarOtelo(); precargarDamas(); precargarCruza(); precargarInvasores(); precargarLaberinto(); precargarCastillo(); precargarCafeteria(); precargarAsteroides(); precargarAnagramas(); precargarLatas(); precargarCinco(); precargarPuntos(); precargarDulce(); precargarPiano(); precargarSuma(); precargarUneParejas(); precargarCanicas(); precargarCambiaColor(); precargarHielo(); precargarPuentes(); precargarEspiral(); precargarNieve(); precargarChapas(); precargarEspejos(); precargarAtasco(); precargarCuesta(); precargarRegata(); precargarUnTrazo(); precargarVasos(); precargarCapitales(); precargarHamburguesas(); precargarBalanza(); precargarParacaidas(); precargarJaulas(); precargarCalculo(); precargarMemoria(); precargarCuenta(); precargarGlobos(); precargarGolfCampo(); precargarCaballo(); precargarCadena(); precargarColorea(); precargarBombas(); precargarTorreBurger();
   const quedan = Math.max(0, e.anuncios_dia - e.anuncios_hoy);
   const rejilla = h("div", { class: "juegos" }, h("p", { class: "suave" }, "Cargando juegos…"));
   void api.juegos().then((js) => {
