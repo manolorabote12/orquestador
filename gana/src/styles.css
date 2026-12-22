@@ -535,3 +535,5 @@ input:focus, select:focus { border-color: var(--morado); box-shadow: 3px 3px 0 v
 /* Mientras baja el arte del juego (sólo la primera vez que se abre) */
 .cargando-arte::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border: 5px solid var(--papel); border-top-color: var(--amarillo); border-radius: 50%; animation: girar-arte 0.8s linear infinite; }
 @keyframes girar-arte { to { transform: rotate(360deg); } }
+.avisos-caja p { margin: 6px 0 14px; }
+.avisos-caja .btn.enlace { margin-top: 6px; }

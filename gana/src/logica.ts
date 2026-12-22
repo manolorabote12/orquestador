@@ -107,3 +107,34 @@ export async function huella(base: string): Promise<string> {
   const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("gana:" + base));
   return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
+
+// ------------------------------------------------------------------ avisos (notificaciones locales)
+
+export interface Aviso { id: number; titulo: string; cuerpo: string; en: Date }
+const aLas = (base: Date, dias: number, hora: number, min = 0): Date => { const d = new Date(base); d.setDate(d.getDate() + dias); d.setHours(hora, min, 0, 0); return d; };
+
+/** Avisos que tocan desde «ahora» con el estado actual. Pocos y útiles: cofre listo, racha en peligro, evento y
+ *  un recordatorio si lleva días sin entrar. Sin cifras inventadas ni «puede que ganes»: todo es lo que ya tiene. */
+export function planAvisos(e: Pick<Estado, "diario_hecho" | "racha" | "disponible" | "retiro_minimo" | "monedas_por_euro">,
+  ahora: Date, evento?: { nombre: string; desde: string } | null): Aviso[] {
+  const out: Aviso[] = [];
+  const futuro = (d: Date) => d.getTime() > ahora.getTime() + 60e3;
+  // 1. Cofre: mañana a las 10 si ya lo abrió; si no, hoy a las 10 o a las 19, lo primero que quede por delante
+  const cofre = e.diario_hecho ? aLas(ahora, 1, 10) : [aLas(ahora, 0, 10), aLas(ahora, 0, 19), aLas(ahora, 1, 10)].find(futuro)!;
+  out.push({ id: 1, titulo: "Tu cofre de hoy está listo", cuerpo: e.racha >= 2 ? `Ábrelo y sigue tu racha de ${e.racha} días.` : "Ábrelo: monedas gratis cada día.", en: cofre });
+  // 2. Racha en peligro: la noche del día en que se perdería
+  if (e.racha >= 2) {
+    const noche = aLas(ahora, e.diario_hecho ? 1 : 0, 20, 30);
+    if (futuro(noche)) out.push({ id: 2, titulo: `¡Tu racha de ${e.racha} días se apaga!`, cuerpo: "Abre el cofre antes de medianoche para no perderla.", en: noche });
+  }
+  // 3. Evento que aún no ha empezado
+  if (evento) {
+    const ini = new Date(evento.desde); ini.setHours(10, 0, 0, 0);
+    if (futuro(ini)) out.push({ id: 3, titulo: `Empieza ${evento.nombre} en PlayPaga`, cuerpo: "Premios extra por nivel y por minuto jugado. ¡Entra a verlo!", en: ini });
+  }
+  // 4. Si no vuelve en 3 días: lo que le falta para cobrar (o que ya puede)
+  const falta = Math.max(0, e.retiro_minimo - e.disponible);
+  out.push({ id: 4, titulo: falta ? `Te faltan ${monedas(falta)} monedas para cobrar` : "Ya puedes cobrar tu dinero",
+    cuerpo: falta ? `Tienes ${euros(e.disponible, e.monedas_por_euro)}. Unas partidas y lo tienes.` : `Tienes ${euros(e.disponible, e.monedas_por_euro)} esperando.`, en: aLas(ahora, 3, 18) });
+  return out;
+}

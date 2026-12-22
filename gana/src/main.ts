@@ -14,6 +14,7 @@ import { alSuperarNivel } from "./juegos/marco";
 import { JUEGOS } from "./juegos/indice";
 import { PRECARGA } from "./juegos/precargas";
 import { esperarArte } from "./juegos/estilo";
+import { activarAvisos, avisosActivos, avisosElegidos, avisosPosibles, programarAvisos } from "./avisos";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
 import { IMPORTES, MINIMOS, euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
@@ -71,6 +72,7 @@ async function celebrar(origen: Element | null, antes: number): Promise<void> {
 async function recargar(sinPintar = false): Promise<void> {
   try {
     [estado, extra] = await Promise.all([api.estado(), api.extra().catch(() => extra)]);
+    if (avisosActivos()) { const e = estado; void api.evento().catch(() => null).then((ev) => programarAvisos(e, ev)); }
   } catch (e) {
     aviso(mensajeError(e), "error");
   }
@@ -125,6 +127,21 @@ function pantallaEntrar(): HTMLElement {
   return caja;
 }
 
+/** Justo después del primer cofre (cuando ya sabe qué es): ¿le avisamos cuando esté listo el siguiente? */
+function preguntarAvisos(): void {
+  const cerrar = () => { modal.classList.add("fuera"); setTimeout(() => modal.remove(), 250); };
+  const si = h("button", { class: "btn amarillo grande", type: "button", onclick: async () => {
+    const ok = await activarAvisos(true); cerrar();
+    if (ok) { aviso("¡Hecho! Te aviso cuando tu cofre esté listo."); void recargar(true); } else aviso("Sin permiso no puedo avisarte. Puedes activarlo en Tú.", "error");
+  } }, "Sí, avísame");
+  const no = h("button", { class: "btn enlace", type: "button", onclick: () => { void activarAvisos(false); cerrar(); } }, "Ahora no");
+  const modal = h("div", { class: "modal", role: "dialog", "aria-modal": "true", "aria-label": "Avisos" },
+    h("div", { class: "modal-caja avisos-caja" }, img("arte/cofre/hola.webp", "", 120), h("h2", {}, "¿Te aviso mañana?"),
+      h("p", {}, "Te mando un aviso cuando tu cofre esté listo y si tu racha está a punto de apagarse. Nada más."), si, no));
+  document.body.append(modal);
+  si.focus();
+}
+
 // ------------------------------------------------------------------ cofre diario
 
 /** El cofre del día: el premio es fijo y se dice antes (nada de azar, como pide Google Play). */
@@ -154,7 +171,10 @@ function abrirCofre(e: Estado): void {
       await recargar(true);
       boton.textContent = "¡Genial!";
       boton.disabled = false;
-      boton.onclick = async () => { cerrar(); await celebrar(document.querySelector(".tarjeta.cofre"), antes); pintar(); };
+      boton.onclick = async () => {
+        cerrar(); await celebrar(document.querySelector(".tarjeta.cofre"), antes); pintar();
+        if (avisosPosibles() && !avisosElegidos()) preguntarAvisos();
+      };
     } catch (err) {
       cofre.classList.remove("temblar");
       aviso(mensajeError(err), "error");
@@ -721,6 +741,11 @@ function vistaTu(e: Estado): HTMLElement {
     interruptor.setAttribute("aria-checked", String(si));
     if (si) sonar("moneda");
   } }, h("i", {}));
+  const interruptorAvisos = h("button", { class: "interruptor", role: "switch", "aria-checked": String(avisosActivos()), onclick: async () => {
+    const ok = await activarAvisos(!avisosActivos());
+    interruptorAvisos.setAttribute("aria-checked", String(ok));
+    if (ok) void recargar(true);
+  } }, h("i", {}));
   return h("div", { class: "vista" },
     h("section", { class: "invitar" },
       img("arte/cofre/celebrando.webp", "invitar-cofre"),
@@ -742,6 +767,7 @@ function vistaTu(e: Estado): HTMLElement {
       h("div", { class: "niveles" }, ...(["bronce", "plata", "oro", "diamante"] as const).map((n) =>
         h("span", { class: n === extra!.nivel.nivel ? "actual" : "", style: `--nivel:${NIVELES[n].color}` }, NIVELES[n].nombre)))) : null,
     h("section", { class: "tarjeta fila" }, h("span", {}, h("strong", {}, "Sonidos"), h("br", {}), h("span", { class: "mini suave" }, "Monedas, cofre y fanfarria")), interruptor),
+    avisosPosibles() ? h("section", { class: "tarjeta fila" }, h("span", {}, h("strong", {}, "Avisos"), h("br", {}), h("span", { class: "mini suave" }, "Cofre listo y racha en peligro")), interruptorAvisos) : null,
     h("section", { class: "tarjeta" }, h("h2", {}, "Todo tu historial"), listaMovimientos(e.movimientos, 30, e.monedas_por_euro)),
     h("section", { class: "tarjeta reglas" }, h("h2", {}, "Reglas"),
       h("ul", {},
