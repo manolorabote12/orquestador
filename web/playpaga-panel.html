@@ -156,7 +156,7 @@
 
     if (actual === "sospechosos") rpc("gana_admin_sospechosos").then(function (lista) {
       if (!lista.length) { v.innerHTML = "<p>Nadie sospechoso en los últimos 60 días.</p>"; return; }
-      v.innerHTML = "<p class='dim'>Señales: <b>emulador</b> (Android dice que es un móvil virtual), <b>automatizado</b> (navegador controlado por un programa), <b>huella_compartida</b> (otra cuenta en el mismo móvil), <b>manual</b> (marcado por ti).</p>" +
+      v.innerHTML = "<p class='dim'>Señales: <b>emulador</b> (Android dice que es un móvil virtual), <b>automatizado</b> (navegador controlado por un programa), <b>huella_compartida</b> (otra cuenta en el mismo móvil), <b>vpn</b> (el país de la conexión no cuadra con la hora del móvil: a revisar, puede ser un viaje), <b>muchas_cuentas_red</b> (8 o más cuentas en la misma red en una semana: a revisar, puede ser la IP compartida del operador), <b>manual</b> (marcado por ti).</p>" +
         lista.map(function (x) {
           return "<div class='fila riesgo-" + x.riesgo + "'><div class='cab'><b>" + esc(x.email) + "</b><span class='dim'>" + fecha(x.ultima) + " · saldo " + euros(x.disponible / 10) + "</span></div>" +
             "<div>" + (x.tipos || []).map(function (s) { return "<span class='etq'>" + esc(s) + "</span>"; }).join("") + (x.bloqueado ? " <b>BLOQUEADA</b>" : "") + "</div>" +

@@ -45,7 +45,7 @@ export interface Api {
   estado(): Promise<Estado>;
   diario(): Promise<{ racha: number; monedas: number }>;
   dispositivo(huella: string): Promise<{ ok: boolean; motivo?: string }>;
-  senales(p: { emulador: boolean; automatizado: boolean; modelo: string; so: string }): Promise<void>;
+  senales(p: { emulador: boolean; automatizado: boolean; modelo: string; so: string; zona: string }): Promise<void>;
   usarCodigo(codigo: string): Promise<void>;
   pedirRetiro(monedas: number, metodo: Metodo, destino: string, marca?: string): Promise<{ id: number; cent: number }>;
   muro(proveedor: string): Promise<string | null>;

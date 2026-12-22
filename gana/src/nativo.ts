@@ -80,10 +80,11 @@ export async function compartir(texto: string, url: string): Promise<"compartido
 }
 
 /** Lo que sabemos del móvil para el antifraude: emulador (según Android) y navegador automatizado. */
-export async function senalesDispositivo(): Promise<{ emulador: boolean; automatizado: boolean; modelo: string; so: string }> {
+export async function senalesDispositivo(): Promise<{ emulador: boolean; automatizado: boolean; modelo: string; so: string; zona: string }> {
+  let zona = ""; try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone ?? ""; } catch { /* sin Intl */ }
   const automatizado = !!(navigator as Navigator & { webdriver?: boolean }).webdriver;
   if (Capacitor.isNativePlatform()) {
-    try { const i = await Device.getInfo(); return { emulador: !!i.isVirtual, automatizado, modelo: `${i.manufacturer} ${i.model}`, so: `${i.operatingSystem} ${i.osVersion}` }; } catch { /* sigue */ }
+    try { const i = await Device.getInfo(); return { zona, emulador: !!i.isVirtual, automatizado, modelo: `${i.manufacturer} ${i.model}`, so: `${i.operatingSystem} ${i.osVersion}` }; } catch { /* sigue */ }
   }
-  return { emulador: false, automatizado, modelo: "web", so: navigator.platform || "web" };
+  return { zona, emulador: false, automatizado, modelo: "web", so: navigator.platform || "web" };
 }
