@@ -9,7 +9,7 @@ import "@fontsource/nunito/latin-800.css";
 import "@fontsource/luckiest-guy/latin-400.css";
 import "./styles.css";
 import { premiosMapa } from "./juegos/mapa";
-import { crearApi, extraEvento, type Evento, type Extra, type Bienvenida, type Juego, type Mision, type Propia } from "./api";
+import { crearApi, extraEvento, type Evento, type Extra, type Album, type Bienvenida, type Juego, type Mision, type Propia } from "./api";
 import { alSuperarNivel } from "./juegos/marco";
 import { JUEGOS } from "./juegos/indice";
 import { PRECARGA } from "./juegos/precargas";
@@ -515,12 +515,73 @@ async function abrirJugador(j: Juego): Promise<void> {
   };
 }
 
+// ------------------------------------------------------------------ álbum de cromos
+
+const MEDALLAS = [10, 25, 50];
+const medallas = (n: number) => MEDALLAS.filter((m) => n >= m).length;
+
+function cromo(j: Juego, n: number, a: Album): HTMLElement {
+  const tiene = n >= a.cromo;
+  return h("figure", { class: "cromo" + (tiene ? " tiene" : ""), style: j.color ? `--fondo-juego:${j.color}` : null, title: j.titulo },
+    j.imagen ? h("img", { src: j.imagen, alt: "", loading: "lazy" }) : h("span", { class: "cromo-letra" }, j.titulo.slice(0, 1)),
+    tiene ? null : h("span", { class: "cromo-falta" }, `Nivel ${a.cromo}`),
+    h("figcaption", {}, j.titulo),
+    h("span", { class: "cromo-medallas", "aria-label": `${medallas(n)} de 3 medallas` }, ...MEDALLAS.map((m) => h("i", { class: n >= m ? "si" : "" }))));
+}
+
+/** Pantalla del álbum: un cromo por juego propio (al nivel 5), medallas a los niveles 10/25/50 y un premio fijo cada 10. */
+function abrirAlbum(js: Juego[], a: Album): void {
+  const propios = js.filter((j) => j.original);
+  const tiene = propios.filter((j) => (a.niveles[j.project_id] ?? 0) >= a.cromo).length;
+  const cerrar = () => { modal.classList.add("fuera"); setTimeout(() => modal.remove(), 250); };
+  const bloques: HTMLElement[] = [];
+  const paginas = Math.max(1, Math.floor(propios.length / a.tramo));
+  for (let t = 1; t <= paginas; t++) {
+    // la última página se lleva los que sobran (p. ej. 11 cromos si hay 101 juegos)
+    const trozo = propios.slice((t - 1) * a.tramo, t === paginas ? undefined : t * a.tramo);
+    const hechos = Math.min(a.tramo, Math.max(0, tiene - (t - 1) * a.tramo));
+    const cobrado = a.cobrados.includes(t);
+    const listo = tiene >= t * a.tramo && !cobrado;
+    bloques.push(h("section", { class: "album-pagina" },
+      h("div", { class: "fila" }, h("h3", {}, `Página ${t}`),
+        cobrado ? h("span", { class: "etiqueta pagado" }, `+${a.premio} cobradas`)
+          : h("button", { class: "btn " + (listo ? "verde" : "blanco"), disabled: !listo, onclick: async (ev: Event) => {
+            const b = ev.currentTarget as HTMLButtonElement; b.disabled = true;
+            try { await api.albumReclamar(t); cerrar(); await ganar(null); } catch (er) { b.disabled = false; aviso(mensajeError(er), "error"); }
+          } }, img("arte/moneda.webp", "moneda"), listo ? `Cobrar +${a.premio}` : `${hechos}/${a.tramo} · +${a.premio}`)),
+      h("div", { class: "album-rejilla" }, ...trozo.map((j) => cromo(j, a.niveles[j.project_id] ?? 0, a)))));
+  }
+  const modal = h("div", { class: "modal album", role: "dialog", "aria-modal": "true", "aria-label": "Álbum de cromos" },
+    h("div", { class: "album-caja" },
+      h("header", { class: "album-cab" }, h("button", { class: "btn blanco", type: "button", "aria-label": "Cerrar", onclick: cerrar }, "✕"),
+        h("div", {}, h("h2", {}, "Mi álbum"), h("p", { class: "mini" }, `${tiene} de ${propios.length} cromos · supera el nivel ${a.cromo} de un juego para pegar su cromo`))),
+      h("p", { class: "mini album-nota" }, `Cada página completa: +${a.premio} monedas. Medallas a los niveles ${MEDALLAS.join(", ")}. Sin sobres ni suerte: cada cromo es el del juego que juegas.`),
+      ...bloques));
+  document.body.append(modal);
+}
+
+function tarjetaAlbum(js: Juego[], a: Album): HTMLElement {
+  const propios = js.filter((j) => j.original);
+  const tiene = propios.filter((j) => (a.niveles[j.project_id] ?? 0) >= a.cromo).length;
+  const sig = Math.min(propios.length, (Math.floor(tiene / a.tramo) + 1) * a.tramo);
+  const porCobrar = Math.floor(tiene / a.tramo) - a.cobrados.length;
+  return h("button", { class: "tarjeta album-tarjeta", type: "button", onclick: () => { sonar("toque"); abrirAlbum(js, a); } },
+    h("span", { class: "album-mini" }, ...propios.slice(0, 3).map((j) => cromo(j, a.niveles[j.project_id] ?? 0, a))),
+    h("span", { class: "album-txt" }, h("strong", {}, "Mi álbum de cromos"),
+      h("span", { class: "barra fina" }, h("i", { style: `width:${Math.round((tiene / Math.max(1, propios.length)) * 100)}%` })),
+      h("span", { class: "mini suave" }, porCobrar > 0 ? `¡Tienes ${porCobrar} ${porCobrar === 1 ? "página" : "páginas"} por cobrar!` : `${tiene}/${propios.length} · te faltan ${sig - tiene} para +${a.premio}`)),
+    porCobrar > 0 ? h("span", { class: "punto-aviso" }, String(porCobrar)) : "");
+}
+
 function vistaJugar(e: Estado): HTMLElement {
   const quedan = Math.max(0, e.anuncios_dia - e.anuncios_hoy);
   const rejilla = h("div", { class: "juegos" }, h("p", { class: "suave" }, "Cargando juegos…"));
-  void api.juegos().then((js) => {
+  const hueco = h("div", {});
+  void Promise.all([api.juegos(), api.album().catch(() => null)]).then(([js, al]) => {
+    if (al) hueco.replaceWith(tarjetaAlbum(js, al));
+    const med = (j: Juego) => { const n = al?.niveles[j.project_id] ?? 0; return al && n >= al.cromo ? h("span", { class: "juego-medallas", "aria-label": `${medallas(n)} de 3 medallas` }, ...MEDALLAS.map((m) => h("i", { class: n >= m ? "si" : "" }))) : null; };
     rejilla.replaceChildren(...js.map((j) => h("article", { class: "juego" + (j.original ? " original" : "") }, portada(j),
-      j.original ? h("span", { class: "sello" }, "PlayPaga") : null,
+      j.original ? h("span", { class: "sello" }, "PlayPaga") : null, j.original ? med(j) : null,
       h("div", { class: "juego-txt" }, h("strong", {}, j.titulo), h("span", { class: "mini suave" }, j.original ? j.descripcion ?? "" : j.autor ? `de ${j.autor}` : "")),
       h("div", { class: "juego-acc" },
         j.original || j.web ? h("button", { class: "btn morado", onclick: () => { sonar("toque"); void abrirJugador(j); } }, "Jugar y ganar") : null,
@@ -535,6 +596,7 @@ function vistaJugar(e: Estado): HTMLElement {
       h("div", {}, h("strong", {}, `${e.anuncios_hoy}/${e.anuncios_dia}`), h("span", { class: "mini suave" }, " anuncios hoy"),
         h("div", { class: "barra fina" }, h("i", { style: `width:${Math.round((e.anuncios_hoy / Math.max(1, e.anuncios_dia)) * 100)}%` }))),
       h("button", { class: "btn amarillo", disabled: !quedan, onclick: (ev: Event) => void mirarAnuncio(ev.currentTarget as HTMLElement) }, img("arte/moneda.webp", "moneda"), `Ver uno · +${e.anuncio_monedas}`)),
+    hueco,
     rejilla);
 }
 

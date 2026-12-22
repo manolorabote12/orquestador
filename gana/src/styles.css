@@ -537,3 +537,40 @@ input:focus, select:focus { border-color: var(--morado); box-shadow: 3px 3px 0 v
 @keyframes girar-arte { to { transform: rotate(360deg); } }
 .avisos-caja p { margin: 6px 0 14px; }
 .avisos-caja .btn.enlace { margin-top: 6px; }
+
+/* Álbum de cromos */
+.album-tarjeta { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; cursor: pointer; position: relative; font: inherit; color: inherit; }
+.album-mini { display: flex; flex: none; }
+.album-mini .cromo { width: 40px; margin-left: -14px; }
+.album-mini .cromo:first-child { margin-left: 0; transform: rotate(-8deg); }
+.album-mini .cromo:nth-child(3) { transform: rotate(7deg); }
+.album-mini .cromo figcaption, .album-mini .cromo-medallas, .album-mini .cromo-falta { display: none; }
+.album-txt { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.album-txt strong { font-family: var(--rotulo); font-weight: 400; font-size: 1.15rem; letter-spacing: 0.4px; }
+.punto-aviso { position: absolute; top: -8px; right: -6px; background: var(--rosa); color: var(--blanco); border: 3px solid var(--tinta); border-radius: 99px; min-width: 28px; height: 28px; display: grid; place-items: center; font-weight: 800; }
+.cromo { margin: 0; position: relative; background: var(--blanco); border: 3px solid var(--tinta); border-radius: 10px; padding: 4px 4px 2px; box-shadow: 2px 3px 0 var(--tinta); display: flex; flex-direction: column; align-items: center; }
+.cromo img, .cromo-letra { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 6px; background: var(--fondo-juego, var(--papel)); display: grid; place-items: center; font-family: var(--rotulo); font-size: 1.6rem; }
+.cromo:not(.tiene) img, .cromo:not(.tiene) .cromo-letra { filter: grayscale(1) brightness(0.3) contrast(0.8); opacity: 0.55; }
+.cromo:not(.tiene) { background: repeating-linear-gradient(45deg, #efe2c4 0 6px, #e6d5b0 6px 12px); border-style: dashed; box-shadow: none; }
+.cromo-falta { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); background: var(--blanco); border: 2px solid var(--tinta); border-radius: 99px; font-size: 0.62rem; font-weight: 800; padding: 1px 6px; white-space: nowrap; }
+.cromo figcaption { font-size: 0.6rem; font-weight: 800; line-height: 1.1; text-align: center; margin-top: 3px; min-height: 2.2em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cromo-medallas, .juego-medallas { display: flex; gap: 3px; justify-content: center; }
+.cromo-medallas i, .juego-medallas i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--tinta); background: var(--blanco); }
+.cromo-medallas i.si, .juego-medallas i.si { background: var(--amarillo); }
+.juego-medallas { position: absolute; top: 8px; right: 8px; background: var(--blanco); border: 2px solid var(--tinta); border-radius: 99px; padding: 3px 5px; }
+.modal.album { align-items: stretch; padding: 0; }
+.album-caja { background: var(--papel); width: 100%; max-width: 560px; margin: 0 auto; overflow-y: auto; padding: 0 14px 40px; }
+.album-cab { position: sticky; top: 0; z-index: 2; display: flex; gap: 12px; align-items: center; background: var(--papel); padding: 14px 0 10px; border-bottom: 3px solid var(--tinta); }
+.album-cab h2 { font-family: var(--rotulo); font-weight: 400; margin: 0; font-size: 1.6rem; }
+.album-nota { margin: 10px 0; }
+.album-pagina { background: var(--blanco); border: 3px solid var(--tinta); border-radius: 16px; box-shadow: var(--sombra); padding: 10px; margin: 14px 0; }
+.album-pagina h3 { margin: 0; font-family: var(--rotulo); font-weight: 400; }
+.album-rejilla { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+.album-rejilla .cromo:nth-child(odd).tiene { transform: rotate(-2deg); }
+.album-rejilla .cromo:nth-child(even).tiene { transform: rotate(2deg); }
+.album-caja { box-sizing: border-box; }
+.album-rejilla { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.cromo { min-width: 0; }
+.album-cab .btn { flex: none; width: 46px; height: 46px; padding: 0; }
+.album-pagina .fila { gap: 8px; }
+.album-pagina h3 { white-space: nowrap; }

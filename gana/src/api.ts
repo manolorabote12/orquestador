@@ -10,6 +10,7 @@ export interface Nivel { nivel: "bronce" | "plata" | "oro" | "diamante"; bonus: 
 export interface Extra { nivel: Nivel; minutos_hoy: number; minutos_dia: number; monedas_minuto: number }
 export interface Propia { id: string; titulo: string; descripcion: string; monedas: number; imagen: string | null; url: string | null;
   verificacion: "auto_orquestador" | "codigo" | "manual"; estado: "pendiente" | "aprobada" | "rechazada" | null }
+export interface Album { niveles: Record<string, number>; cobrados: number[]; cromo: number; tramo: number; premio: number }
 export interface Bienvenida { cofre: boolean; nivel: boolean; minutos: number; minutos_pide: number; premio: number; cobrada: boolean }
 export interface Mision { id: string; periodo: "dia" | "semana"; titulo: string; objetivo: number; premio: number; progreso: number; reclamada: boolean }
 export interface Latido { contado: boolean; segundos: number; monedas: number; minutos_hoy: number; minutos_dia: number; multiplicador?: number; racha?: number; doble_hasta?: string | null; hoy?: number }
@@ -68,6 +69,9 @@ export interface Api {
   /** Primeros pasos: estado de los tres pasos y bono de bienvenida (una sola vez). */
   bienvenida(): Promise<Bienvenida>;
   bienvenidaReclamar(): Promise<{ monedas: number }>;
+  /** Álbum de cromos: nivel máximo por juego propio y premios de tramo ya cobrados. */
+  album(): Promise<Album>;
+  albumReclamar(tramo: number): Promise<{ monedas: number }>;
   /** Solo demo: simula lo que harían el proveedor de ofertas o AdMob desde el servidor. */
   simular?(tipo: "anuncio" | "oferta" | "encuesta", monedas: number, titulo: string): Promise<void>;
   /** Solo demo: lo que haría AdMob al terminar un anuncio de «Monedas x2». */
@@ -139,12 +143,14 @@ function real(url: string, anon: string): Api {
     misionReclamar: (id) => rpc("gana_mision_reclamar", { p_mision: id }),
     bienvenida: () => rpc<Bienvenida>("gana_bienvenida_estado"),
     bienvenidaReclamar: () => rpc("gana_bienvenida_reclamar"),
+    album: () => rpc<Album>("gana_album"),
+    albumReclamar: (tramo) => rpc("gana_album_reclamar", { p_tramo: tramo }),
   };
 }
 
 // ------------------------------------------------------------------ demo (todo en este navegador)
 
-interface DatosDemo { bienvenida?: boolean; segundos?: number; dobleHasta?: string; logros?: Record<string, number>; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
+interface DatosDemo { album?: number[]; bienvenida?: boolean; segundos?: number; dobleHasta?: string; logros?: Record<string, number>; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
   retiros: Estado["retiros"]; anunciosHoy: number; invitado: boolean; sesion: boolean }
 
 function demo(): Api {
@@ -329,6 +335,19 @@ function demo(): Api {
       if (!b.cofre || !b.nivel || b.minutos < b.minutos_pide) throw new Error("not_completed");
       const d = leer(); d.bienvenida = true; apuntar(d, b.premio, "mision", "Bono de bienvenida"); guardar(d);
       return { monedas: b.premio };
+    },
+    async album() {
+      const d = leer(); const niveles: Record<string, number> = {};
+      for (const k of Object.keys(d.logros ?? {})) { const i = k.lastIndexOf("-"); const j = k.slice(0, i), n = Number(k.slice(i + 1)); if (j.startsWith("pp-")) niveles[j] = Math.max(niveles[j] ?? 0, n); }
+      return { niveles, cobrados: d.album ?? [], cromo: 5, tramo: 10, premio: 100 };
+    },
+    async albumReclamar(t) {
+      await espera();
+      const a = await this.album();
+      if (a.cobrados.includes(t)) throw new Error("already_claimed");
+      if (Object.values(a.niveles).filter((n) => n >= a.cromo).length < t * a.tramo) throw new Error("not_completed");
+      const d = leer(); d.album = [...(d.album ?? []), t]; apuntar(d, a.premio, "logro", `Álbum: ${t * a.tramo} cromos`); guardar(d);
+      return { monedas: a.premio };
     },
     async simularDoble() {
       const d = leer();
