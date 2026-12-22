@@ -1,0 +1,16 @@
+/* Páginas de PlayPaga: papel crema y tinta, como la app (sobre la base de estilo.css). */
+body { background: #f3e3c3; color: #2b1d14; background-image: none; }
+main { color: #2b1d14; }
+h1, h2 { color: #2b1d14; font-family: "Luckiest Guy", "Fredoka", system-ui, sans-serif; letter-spacing: .5px; }
+a { color: #b3261e; }
+small, .dim { color: #6b5a40; opacity: 1; }
+.card, .cifra, .fila { background: #fff8e7 !important; color: #2b1d14; border: 2px solid #2b1d14; box-shadow: 0 4px 0 #2b1d14; }
+input { background: #fff; color: #2b1d14; border: 2px solid #2b1d14; }
+.btn { background: #e8b33a; color: #2b1d14; border: 2px solid #2b1d14; box-shadow: 0 3px 0 #2b1d14; }
+.btn.peligro { background: #d9412b; color: #fff8e7; }
+header.top.pp { display: flex; align-items: center; gap: 10px; font-family: "Luckiest Guy", system-ui, sans-serif; font-size: 1.4rem; color: #2b1d14; }
+header.top.pp svg { width: 36px; height: 36px; }
+footer.pp, footer.pp span { color: #6b5a40; }
+footer.pp a { color: #2b1d14; }
+code { background: #f3e3c3; color: #2b1d14; }
+.pestanas button { color: #2b1d14; }
