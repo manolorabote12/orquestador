@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15, lote16 as L16, lote17 as L17, lote18 as L18,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15, lote16 as L16, lote17 as L17, lote18 as L18, lote19 as L19,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -814,6 +814,17 @@ ok("se termina sola", ganada(k) && pasos === 4);
   // Golf: la bola se para y hay tiros que dejan la bola en el green
   { let bien = true; for (const n of [1, 5, 12]) { const h = L18.nivelGolf(n); let green = false; for (let a = 0.2; a < 1.3 && !green; a += 0.05) for (let p = 120; p <= 520 && !green; p += 10) { const b = { x: 20, y: L18.sueloGolf(h, 20) - L18.R_BOLA, vx: Math.cos(a) * p, vy: -Math.sin(a) * p, quieta: false }; let r = ""; for (let k = 0; k < 1200 && !b.quieta && !r; k++) r = L18.pasoGolf(h, b, 1 / 120); if (r === "hoyo" || (b.quieta && Math.abs(b.x - h.hoyo) < 30)) green = true; } if (!green) bien = false; } ok("golf: se puede llegar al green", bien); }
   ok("caballo: la solución son saltos de caballo por casillas marcadas", [1, 10, 25].every((n) => { const c = L18.nivelCaballo(n); return c.solucion[0] === c.inicio && c.solucion.length === c.marcadas.size && c.solucion.every((q, i) => i === 0 || L18.esSalto(c.tam, c.solucion[i - 1], q)); }));
+}
+
+// Lote 19
+{
+  { const b = [0, 1, 1, 2, 2, 1, 0]; b.splice(3, 0, 2); const c = L19.quitarGrupos(b, 3); ok("cadena: grupo de tres y combo en cadena", c.length === 2 && c[0] === 3 && c[1] === 3 && b.join(",") === "0,0", JSON.stringify(c) + " " + b.join(",")); }
+  ok("cadena: sin tres iguales de salida", [1, 10, 30].every((n) => { const b = L19.nivelCadena(n).bolas; return b.every((c, i) => i < 2 || !(c === b[i - 1] && c === b[i - 2])); }));
+  ok("cadena: caminos largos y dentro de la pantalla", [1, 2, 3].every((n) => { const c = L19.caminoCadena(n), acc = L19.largoCamino(c); return acc[acc.length - 1] > 1000 && c.every((p) => p.x > 0 && p.x < 360 && p.y > 90 && p.y < 640); }), [1, 2, 3].map((n) => Math.round(L19.largoCamino(L19.caminoCadena(n)).pop())).join(","));
+  { const px = []; for (let i = 0; i < 16; i++) { const rojo = i % 4 < 2; px.push(rojo ? 220 : 20, rojo ? 30 : 40, rojo ? 30 : 200, i === 15 ? 0 : 255); } const l = L19.laminaDesdePixeles(px, 4, 4, 3); ok("colorea: separa colores y respeta lo transparente", l.paleta.length === 2 && l.celdas[15] === -1 && l.celdas[0] !== l.celdas[2] && l.celdas[0] === l.celdas[1]); }
+  ok("torre: la tapa sólo sale al llegar al objetivo", [...Array(200)].every((_, k) => L19.siguienteCaida(3, 2, 8, L10.semilla(k)) !== "pan_arriba") && [...Array(50)].some((_, k) => L19.siguienteCaida(3, 9, 8, L10.semilla(k)) === "pan_arriba"));
+  ok("torre: atrapar es más difícil con la torre alta", L19.atrapa(100, 150, 0) && !L19.atrapa(100, 150, 15));
+  { const a = L19.nivelBombas(5); ok("bombas: la salida está libre y los bichos lejos", a.t[L19.salidaBombas(a)] === 0 && a.t[L19.salidaBombas(a) + 1] === 0 && a.t[L19.salidaBombas(a) + a.cols] === 0 && a.bichos.every((b) => (b % a.cols) + Math.floor(b / a.cols) > 8)); const e = L19.explosion(a, L19.salidaBombas(a), 3); ok("bombas: la explosión no atraviesa pilares", e.every((j) => a.t[j] !== 1)); }
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
