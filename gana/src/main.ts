@@ -204,7 +204,7 @@ const FORMAS: { img: string; titulo: string; detalle: (e: Estado) => string; ext
   { img: "arte/ofertas.webp", titulo: "Ofertas", detalle: () => "Instala y juega a apps", extra: () => "hasta 20 €", ir: "ofertas", color: "rosa" },
   { img: "arte/encuestas.webp", titulo: "Encuestas", detalle: () => "Tu opinión, 5-15 min", extra: () => "0,30-2 €", ir: "ofertas", color: "turquesa" },
   { img: "arte/jugar.webp", titulo: "Juegos", detalle: () => extra ? `${extra.minutos_hoy}/${extra.minutos_dia} min pagados hoy` : "Gana mientras juegas", extra: () => `+${extra?.monedas_minuto ?? 1}/min`, ir: "jugar", color: "morado" },
-  { img: "arte/invitar.webp", titulo: "Invita", detalle: (e) => `${e.invitados} ${e.invitados === 1 ? "amigo" : "amigos"}`, extra: () => "+10 %", ir: "tu", color: "verde" },
+  { img: "arte/invitar.webp", titulo: "Invita", detalle: (e) => `${e.invitados} ${e.invitados === 1 ? "amigo" : "amigos"}`, extra: () => "hasta 15 %", ir: "tu", color: "verde" },
 ];
 
 const NIVELES: Record<string, { nombre: string; color: string }> = {
@@ -822,6 +822,34 @@ function vistaRetirar(e: Estado): HTMLElement {
 
 // ------------------------------------------------------------------ tú
 
+/** Invitar por niveles: tramos con premio fijo por amigos ACTIVOS y el % de comisión que sube. */
+function tarjetaReferidos(): HTMLElement {
+  const caja = h("section", { class: "tarjeta referidos", hidden: true });
+  void api.referidos().then((r) => {
+    const sig = r.tramos.find((t) => r.activos < t.invitados);
+    caja.hidden = false;
+    caja.replaceChildren(
+      h("div", { class: "fila" }, h("h2", {}, "Tus invitados"), h("span", { class: "etiqueta" }, `Te llevas el ${r.pct} %`)),
+      h("p", { class: "mini suave" }, `${r.activos} activos de ${r.invitados} invitados. Un amigo cuenta como activo cuando ha ganado ${monedas(r.activo_desde)} monedas jugando, con anuncios u ofertas.`),
+      h("ol", { class: "ref-tramos" }, ...r.tramos.map((t) => {
+        const listo = r.activos >= t.invitados && !t.cobrado;
+        const pct = Math.round((Math.min(r.activos, t.invitados) / t.invitados) * 100);
+        return h("li", { class: t.cobrado ? "hecho" : listo ? "listo" : "" },
+          h("span", { class: "ref-num" }, String(t.invitados)),
+          h("span", { class: "ref-txt" }, h("strong", {}, `${t.invitados} ${t.invitados === 1 ? "amigo activo" : "amigos activos"}`),
+            h("span", { class: "barra fina" }, h("i", { style: `width:${Math.max(3, pct)}%` })),
+            h("span", { class: "mini suave" }, `+${monedas(t.premio)} monedas · comisión ${t.pct} %`)),
+          t.cobrado ? h("span", { class: "etiqueta pagado" }, "Cobrado")
+            : h("button", { class: "btn " + (listo ? "verde" : "blanco"), disabled: !listo, onclick: async (ev: Event) => {
+              const b = ev.currentTarget as HTMLButtonElement; b.disabled = true;
+              try { await api.referidoTramo(t.nivel); await ganar(b); } catch (er) { b.disabled = false; aviso(mensajeError(er), "error"); }
+            } }, img("arte/moneda.webp", "moneda"), `+${monedas(t.premio)}`));
+      })),
+      sig ? h("p", { class: "mini" }, `Te faltan ${sig.invitados - r.activos} para el siguiente premio.`) : h("p", { class: "mini" }, "¡Has llegado al nivel más alto!"));
+  }).catch(() => caja.remove());
+  return caja;
+}
+
 function vistaTu(e: Estado): HTMLElement {
   const codigo = h("input", { placeholder: "Código de un amigo", "aria-label": "Código de invitación", autocapitalize: "characters" });
   const interruptor = h("button", { class: "interruptor", role: "switch", "aria-checked": String(sonidoActivo()), onclick: () => {
@@ -838,13 +866,14 @@ function vistaTu(e: Estado): HTMLElement {
   return h("div", { class: "vista" },
     h("section", { class: "invitar" },
       img("arte/cofre/celebrando.webp", "invitar-cofre"),
-      h("h2", {}, "Invita y gana el 10 %"),
-      h("p", { class: "mini" }, "De lo que tus amigos ganen en ofertas y encuestas su primer mes. A ellos no se les quita nada."),
+      h("h2", {}, "Invita y gana"),
+      h("p", { class: "mini" }, "Un % de lo que tus amigos ganen en ofertas y encuestas su primer mes, y premios fijos según cuántos jueguen de verdad. A ellos no se les quita nada."),
       h("p", { class: "codigo-grande" }, e.codigo),
       h("button", { class: "btn amarillo grande", onclick: async () => {
         const r = await compartir(`Gano dinero extra jugando con PlayPaga. Usa mi código ${e.codigo} al entrar:`, "https://playpaga.app");
         if (r === "copiado") aviso("Copiado: pégalo donde quieras");
       } }, "Compartir mi código")),
+    tarjetaReferidos(),
     !e.invitado ? h("form", { class: "tarjeta fila", onsubmit: async (ev: Event) => {
       ev.preventDefault();
       try { await api.usarCodigo(codigo.value); aviso("¡Código guardado!"); await recargar(); } catch (er) { aviso(mensajeError(er), "error"); }

@@ -10,6 +10,7 @@ export interface Nivel { nivel: "bronce" | "plata" | "oro" | "diamante"; bonus: 
 export interface Extra { nivel: Nivel; minutos_hoy: number; minutos_dia: number; monedas_minuto: number }
 export interface Propia { id: string; titulo: string; descripcion: string; monedas: number; imagen: string | null; url: string | null;
   verificacion: "auto_orquestador" | "codigo" | "manual"; estado: "pendiente" | "aprobada" | "rechazada" | null }
+export interface Referidos { invitados: number; activos: number; activo_desde: number; pct: number; dias: number; tramos: { nivel: number; invitados: number; premio: number; pct: number; cobrado: boolean }[] }
 export interface Ranking { hasta: string; top: { puesto: number; niveles: number; quien: string; yo: boolean }[]; yo: { puesto: number; niveles: number } | null; jugadores: number }
 export interface Album { niveles: Record<string, number>; cobrados: number[]; cromo: number; tramo: number; premio: number }
 export interface Bienvenida { cofre: boolean; nivel: boolean; minutos: number; minutos_pide: number; premio: number; cobrada: boolean }
@@ -75,6 +76,9 @@ export interface Api {
   albumReclamar(tramo: number): Promise<{ monedas: number }>;
   /** Ranking de la semana por niveles superados. Solo de honor (no da monedas). */
   ranking(): Promise<Ranking>;
+  /** Invitar por niveles: activos, % actual y premios por tramo. */
+  referidos(): Promise<Referidos>;
+  referidoTramo(nivel: number): Promise<{ monedas: number }>;
   /** Solo demo: simula lo que harían el proveedor de ofertas o AdMob desde el servidor. */
   simular?(tipo: "anuncio" | "oferta" | "encuesta", monedas: number, titulo: string): Promise<void>;
   /** Solo demo: lo que haría AdMob al terminar un anuncio de «Monedas x2». */
@@ -149,12 +153,14 @@ function real(url: string, anon: string): Api {
     album: () => rpc<Album>("gana_album"),
     albumReclamar: (tramo) => rpc("gana_album_reclamar", { p_tramo: tramo }),
     ranking: () => rpc<Ranking>("gana_ranking_semana"),
+    referidos: () => rpc<Referidos>("gana_referidos_estado"),
+    referidoTramo: (nivel) => rpc("gana_referido_tramo_reclamar", { p_nivel: nivel }),
   };
 }
 
 // ------------------------------------------------------------------ demo (todo en este navegador)
 
-interface DatosDemo { album?: number[]; bienvenida?: boolean; segundos?: number; dobleHasta?: string; logros?: Record<string, number>; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
+interface DatosDemo { tramosRef?: number[]; album?: number[]; bienvenida?: boolean; segundos?: number; dobleHasta?: string; logros?: Record<string, number>; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
   retiros: Estado["retiros"]; anunciosHoy: number; invitado: boolean; sesion: boolean }
 
 function demo(): Api {
@@ -362,6 +368,19 @@ function demo(): Api {
       const lunes = new Date(); lunes.setHours(0, 0, 0, 0); lunes.setDate(lunes.getDate() - ((lunes.getDay() + 6) % 7) + 7);
       const yo = top.find((f) => f.yo);
       return { hasta: lunes.toISOString(), top: top.slice(0, 20), yo: yo ? { puesto: yo.puesto, niveles: yo.niveles } : null, jugadores: top.length };
+    },
+    async referidos() {
+      const d = leer(); const act = 3; const cob = d.tramosRef ?? [];
+      const T = [[1, 1, 200, 10], [2, 3, 500, 12], [3, 10, 1500, 15], [4, 25, 4000, 15]];
+      return { invitados: 5, activos: act, activo_desde: 1000, dias: 30, pct: Math.max(...T.filter((t) => t[1] <= act).map((t) => t[3]), 10),
+        tramos: T.map(([nivel, invitados, premio, pct]) => ({ nivel, invitados, premio, pct, cobrado: cob.includes(nivel) || nivel === 1 })) };
+    },
+    async referidoTramo(nivel) {
+      await espera();
+      const r = await this.referidos(); const t = r.tramos.find((x) => x.nivel === nivel);
+      if (!t) throw new Error("bad_request"); if (t.cobrado) throw new Error("already_claimed"); if (r.activos < t.invitados) throw new Error("not_completed");
+      const d = leer(); d.tramosRef = [...(d.tramosRef ?? []), nivel]; apuntar(d, t.premio, "referido", `Invitar: ${t.invitados} amigos activos`); guardar(d);
+      return { monedas: t.premio };
     },
     async simularDoble() {
       const d = leer();

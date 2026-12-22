@@ -586,3 +586,11 @@ input:focus, select:focus { border-color: var(--morado); box-shadow: 3px 3px 0 v
 .rk-quien { flex: 1; }
 .rk-niveles { font-weight: 800; }
 .rk-hueco { justify-content: center; border: 0 !important; background: none !important; padding: 0 !important; letter-spacing: 4px; }
+
+/* Invitar por niveles */
+.ref-tramos { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 8px; }
+.ref-tramos li { display: flex; align-items: center; gap: 10px; }
+.ref-num { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 3px solid var(--tinta); display: grid; place-items: center; font-family: var(--rotulo); font-size: 1.1rem; background: var(--papel); }
+.ref-tramos li.hecho .ref-num { background: var(--verde); color: var(--blanco); }
+.ref-tramos li.listo .ref-num { background: var(--amarillo); }
+.ref-txt { flex: 1; display: flex; flex-direction: column; gap: 3px; }
