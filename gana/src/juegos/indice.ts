@@ -1,6 +1,12 @@
+import { juegoCajas, precargarCajas } from "./cajas";
+import { juegoCorriente, precargarCorriente } from "./corriente";
+import { juegoInunda, precargarInunda } from "./inunda";
+import { juegoPesca, precargarPesca } from "./pesca";
+import { juegoSaltarin, precargarSaltarin } from "./saltarin";
 // Los juegos propios de PlayPaga, en el orden en que salen en la app.
 export * from "./j2048";
 export * as gemas from "./gemas-logica";
+export { precargarCajas, precargarCorriente, precargarInunda, precargarPesca, precargarSaltarin };
 export { precargarGemas } from "./gemas";
 export * as horda from "./horda-logica";
 export { precargarHorda } from "./horda";
@@ -28,6 +34,7 @@ export * as lote6 from "./lote6-logica";
 export * as lote7 from "./lote7-logica";
 export * as lote8 from "./lote8-logica";
 export * as lote9 from "./lote9-logica";
+export * as lote10 from "./lote10-logica";
 export { precargarCartas } from "./cartas";
 export { precargarTrios } from "./trios";
 export { precargarSudoku } from "./sudoku";
@@ -117,4 +124,4 @@ import { juegoPiezas } from "./piezas";
 import { juegoLuces } from "./luces";
 import { juegoMastermind } from "./mastermind";
 import type { DefJuego } from "./marco";
-export const JUEGOS: DefJuego[] = [juegoPiezas, juegoMastermind, juegoLuces, juegoHanoi, juegoKakuro, juegoPenaltis, juegoBaloncesto, juegoHockey, juegoTiro, juegoPingPong, juegoPinball, juegoBillar, juegoBolos, juegoAhorcado, juegoSimon, juegoFrutas, juegoTopos, juegoConecta, juegoParejas, juegoFlota, juegoCorredor, juegoSopa, juegoMinigolf, juegoUnir, juegoDardos, juegoCuchillos, juegoPajaro, juegoTorre, juegoSerpiente, juegoLadrillos, juegoPalabra, juegoSudoku, juegoMinas, juegoNonograma, juegoDesliza, juegoSpider, juegoFreeCell, juegoTriPeaks, juegoPiramide, juegoGolf, juegoTrios, juegoFusion, juegoMahjong, juegoBolas, juegoBurbujas, juegoCarrera, juegoHorda, juegoGemas, juegoSolitario, juegoBloques, juego2048, juegoLluvia];
+export const JUEGOS: DefJuego[] = [juegoCajas, juegoCorriente, juegoInunda, juegoPesca, juegoSaltarin, juegoPiezas, juegoMastermind, juegoLuces, juegoHanoi, juegoKakuro, juegoPenaltis, juegoBaloncesto, juegoHockey, juegoTiro, juegoPingPong, juegoPinball, juegoBillar, juegoBolos, juegoAhorcado, juegoSimon, juegoFrutas, juegoTopos, juegoConecta, juegoParejas, juegoFlota, juegoCorredor, juegoSopa, juegoMinigolf, juegoUnir, juegoDardos, juegoCuchillos, juegoPajaro, juegoTorre, juegoSerpiente, juegoLadrillos, juegoPalabra, juegoSudoku, juegoMinas, juegoNonograma, juegoDesliza, juegoSpider, juegoFreeCell, juegoTriPeaks, juegoPiramide, juegoGolf, juegoTrios, juegoFusion, juegoMahjong, juegoBolas, juegoBurbujas, juegoCarrera, juegoHorda, juegoGemas, juegoSolitario, juegoBloques, juego2048, juegoLluvia];

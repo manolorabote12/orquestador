@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -616,6 +616,35 @@ ok("se termina sola", ganada(k) && pasos === 4);
   { let luces = true; for (const n of [1, 10, 30, 50]) { const l = L9.nivelLuces(n); for (const i of [...l.solucion]) L9.pulsarLuz(l, i); if (!L9.lucesApagadas(l)) luces = false; }
     ok("lights out: pulsando la solución se apagan todas", luces); }
   ok("mastermind: negras y blancas", JSON.stringify(L9.evaluarMM([0, 1, 2, 3], [0, 2, 1, 5])) === '{"negras":1,"blancas":2}' && JSON.stringify(L9.evaluarMM([1, 1, 1, 1], [1, 2, 1, 3])) === '{"negras":2,"blancas":0}');
+}
+
+// Lote 10
+{
+  // Empuja Cajas: deshaciendo la generación se resuelve; además, un resolvedor BFS en niveles pequeños
+  const resolver = (s0, limite) => {
+    const clave = (s) => s.jugador + "|" + [...s.cajas].sort((a, b) => a - b).join(",");
+    const cola = [{ ...s0, cajas: [...s0.cajas], m: 0 }], vistos = new Set([clave(s0)]);
+    while (cola.length && vistos.size < limite) {
+      const s = cola.shift();
+      if (L10.sokobanResuelto(s)) return s.m;
+      for (let d = 0; d < 4; d++) { const t = { ...s, cajas: [...s.cajas] }; if (L10.moverSokoban(t, d) === "choca") continue; const k = clave(t); if (vistos.has(k)) continue; vistos.add(k); t.m = s.m + 1; cola.push(t); }
+    }
+    return -1;
+  };
+  let sok = true, info = [];
+  for (const n of [1, 3, 6, 9]) { const s = L10.nivelSokoban(n), m = resolver(s, 400000); info.push(`${n}:${s.cajas.length}c/${m}`); if (m < 0 || L10.sokobanResuelto(s)) sok = false; }
+  ok("empuja cajas: los niveles tienen solución (BFS)", sok, info.join(" "));
+  // Corriente: con los giros a 0 todo tiene corriente; barajado no
+  let cor = true;
+  for (const n of [1, 10, 25, 40]) { const c = L10.nivelCorriente(n); const g = [...c.giros]; c.giros = c.giros.map(() => 0); if (!L10.corrienteCompleta(c)) cor = false; c.giros = g; if (c.piezas.some((p) => [1, 2, 4, 8].filter((q) => p & q).length === 4)) cor = false; }
+  ok("corriente: la solución lleva corriente a todo y no hay cruces", cor);
+  // Inunda: la estrategia codiciosa cabe en los movimientos
+  let inu = true; for (const n of [1, 15, 40]) { const v = L10.nivelInunda(n), c = [...v.celdas]; let m = 0; while (L10.zonaInundada(v.tam, c).size < v.tam * v.tam && m < 99) { let mejor = 0, t0 = -1; for (let col = 0; col < v.colores; col++) { if (col === c[0]) continue; const t = L10.inundar(v.tam, [...c], col); if (t > t0) { t0 = t; mejor = col; } } L10.inundar(v.tam, c, mejor); m++; } if (m > v.maxMovs) inu = false; }
+  ok("inunda: se puede en los movimientos que da", inu);
+  // Pesca: el objetivo se puede con lo que hay
+  { const p = L10.nivelPesca(10), total = p.cosas.filter((c) => c.tipo !== "bota").reduce((s, c) => s + c.valor, 0); ok("pesca: el objetivo es alcanzable", p.objetivo < total && p.objetivo > 0); const c = p.cosas[0]; ok("pesca: el anzuelo engancha", L10.tocaCosa(p, c.x, c.y) === c); }
+  // Saltarín: ningún hueco más alto que el salto
+  { let bien = true; for (const n of [1, 20, 50]) { const s = L10.nivelSaltarin(n); L10.generarNubes(s, -12000); const ys = s.nubes.map((x) => x.y).sort((a, b) => b - a); for (let i = 1; i < ys.length; i++) if (ys[i - 1] - ys[i] > 0.85 * (L10.SALTO_S ** 2) / (2 * L10.GRAV_S)) bien = false; } ok("saltarín: todas las nubes se alcanzan", bien); }
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
