@@ -599,6 +599,23 @@ GANA_ARTE = {
 	"sd_fondo": ("a sunny 1930s fruit market stall with wooden crates of apples and pears and a striped awning, plain bare walls with nothing hanging or drawn on them, no characters, no people, no posters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"sd_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through an orchard valley with apple trees, cider mills, fruit carts and baskets, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"sd_manzana": ("a single shiny red cartoon apple with one green leaf, front view" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	# Lote 14: Une Parejas, Laberinto de Canicas, Cambia Color, Pista de Hielo y Puentes.
+	"up_fondo": ("a cozy 1930s toy shop interior with wooden shelves of toys, a counter and warm lamps, plain bare walls with nothing hanging or drawn on them, no characters, no people, no posters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"up_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a toy town with toy shops, wooden trains, spinning tops and doll houses, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"lc_fondo": ("a polished wooden table top seen from directly above, warm oak grain, straight top-down view, no characters, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"lc_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a craftsman village with carpenter workshops, marble quarries and wooden toy factories, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"lc_canica": ("a single shiny glass marble with a swirl of red and blue inside, seen from above" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	"cb_fondo": ("a dreamy night sky over a carnival with soft colored lights far below and a few stars, no characters, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"cb_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a carnival at night with colorful tents, lanterns, rides and fireworks, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"ph_fondo": ("a frozen lake in winter seen from above, smooth blue ice with snowy shores, straight top-down view, no characters, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"ph_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a snowy polar landscape with igloos, frozen lakes, icebergs and fishing holes, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"ph_pinguino": ("a cute round cartoon penguin character with a red scarf, front view, full body, original design, not resembling any famous character" + GANA_RETRO, 1024, 1024, True, (128, 128)),
+	"ph_roca": ("a single round grey rock with snow on top, seen from above" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	"ph_iglu": ("a small round snow igloo with a dark entrance, front view" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
+	"ph_pez": ("a small silver cartoon fish, side view" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
+	"pu_fondo": ("a calm turquoise sea with soft waves seen from directly above, straight top-down view, no characters, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"pu_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through an archipelago of small green islands connected by wooden bridges with lighthouses and sailboats, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
+	"pu_isla": ("a single small round green island with sand edges and one palm tree, seen from directly above" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
