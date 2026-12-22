@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15, lote16 as L16, lote17 as L17,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15, lote16 as L16, lote17 as L17, lote18 as L18,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -803,6 +803,17 @@ ok("se termina sola", ganada(k) && pasos === 4);
   // Jaulas: la solución generada cumple todo y cada casilla está en una jaula
   ok("jaulas: la solución las cumple", [1, 10, 25].every((n) => { const J = L17.nivelJaulas(n); const todas = J.jaulas.flatMap((j) => j.celdas); return L17.resueltoJaulas(J, J.solucion) && new Set(todas).size === J.tam * J.tam; }));
   ok("cálculo: la buena es la cuenta", [1, 10, 30].every((n) => { const az = L10.semilla(n); for (let k = 0; k < 40; k++) { const c = L17.cuentaRapida(n, k, az); const [a, op, b] = c.texto.split(" "); const r = op === "+" ? +a + +b : op === "-" ? +a - +b : op === "×" ? +a * +b : +a / +b; if (c.opciones[c.buena] !== r || new Set(c.opciones).size !== 4) return false; } return true; }));
+}
+
+// Lote 18
+{
+  ok("memoria: patrón sin repetidos y cabe", [1, 10, 30].every((n) => { const p = L18.patronMemoria(n, 2, L10.semilla(n)); return new Set(p.celdas).size === p.celdas.length && p.celdas.length < p.tam * p.tam; }));
+  ok("cuenta: la respuesta es el número de animales de ese tipo", [1, 10, 25].every((n) => { const d = L18.desfileCuenta(n, 1, L10.semilla(n)); return d.opciones[d.buena] === d.bichos.filter((b) => b.tipo === d.pregunta).length && new Set(d.opciones).size === 4; }));
+  // Globos: cada globo se puede alcanzar con algún tiro
+  { let bien = true; for (const n of [1, 5, 12]) { const { globos } = L18.nivelGlobos(n); for (const gl of globos) { let alcanzado = false; for (let a = 0.05; a < 1.5 && !alcanzado; a += 0.03) for (let p = 300; p <= 760 && !alcanzado; p += 20) if (L18.vueloDardo(a, p).some((q) => Math.hypot(q.x - gl.x, q.y - gl.y) < gl.r)) alcanzado = true; if (!alcanzado) bien = false; } } ok("globos: todos alcanzables", bien); }
+  // Golf: la bola se para y hay tiros que dejan la bola en el green
+  { let bien = true; for (const n of [1, 5, 12]) { const h = L18.nivelGolf(n); let green = false; for (let a = 0.2; a < 1.3 && !green; a += 0.05) for (let p = 120; p <= 520 && !green; p += 10) { const b = { x: 20, y: L18.sueloGolf(h, 20) - L18.R_BOLA, vx: Math.cos(a) * p, vy: -Math.sin(a) * p, quieta: false }; let r = ""; for (let k = 0; k < 1200 && !b.quieta && !r; k++) r = L18.pasoGolf(h, b, 1 / 120); if (r === "hoyo" || (b.quieta && Math.abs(b.x - h.hoyo) < 30)) green = true; } if (!green) bien = false; } ok("golf: se puede llegar al green", bien); }
+  ok("caballo: la solución son saltos de caballo por casillas marcadas", [1, 10, 25].every((n) => { const c = L18.nivelCaballo(n); return c.solucion[0] === c.inicio && c.solucion.length === c.marcadas.size && c.solucion.every((q, i) => i === 0 || L18.esSalto(c.tam, c.solucion[i - 1], q)); }));
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
