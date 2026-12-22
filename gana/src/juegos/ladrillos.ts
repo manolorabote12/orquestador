@@ -3,11 +3,11 @@
 
 import { arrancar, type DefJuego } from "./marco";
 import { ALTO, ANCHO, estrellasArcade, lanzar, ladrillosRotos, multiplicarBolas, nivelLadrillos, pasoLadrillos, type Ladrillos } from "./arcade-logica";
-import { Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, dentro, letras, panel, precargar, tarjetaFin, type Zona } from "./estilo";
+import { Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, arte, dentro, letras, panel, precargar, tarjetaFin, type Zona } from "./estilo";
 import { MapaNiveles } from "./mapa";
 import { Mundo, Temblor, cabecera, fondoPintado, progreso, superado } from "./puzle";
 
-export function precargarLadrillos(): void { precargar(["ladrillos/la_fondo", "ladrillos/la_mapa"]); }
+export function precargarLadrillos(): void { precargar(["ladrillos/la_fondo", "ladrillos/la_mapa", "ladrillos/la_pala"]); }
 const datos = progreso("pp-ladrillos");
 const COLORES = [ROJO, MOSTAZA, TEAL, "#4f6fa8", "#7a9a3a", "#8e5bb5"];
 const PREMIO: Record<string, { txt: string; color: string }> = { ancha: { txt: "↔", color: TEAL }, multi: { txt: "×3", color: ROJO }, lenta: { txt: "◷", color: "#4f6fa8" } };
@@ -120,8 +120,9 @@ export const juegoLadrillos: DefJuego = {
         // Pala de madera que se estira al golpear (goma de los dibujos antiguos)
         estira = Math.max(0, estira - dt * 5);
         const pw = e.pala.w * (1 + estira * 0.15), ph = 14 * (1 - estira * 0.3);
-        panel(c, e.pala.x - pw / 2, e.pala.y - ph / 2, pw, ph, "#a8743f", 8);
-        c.fillStyle = MOSTAZA; c.fillRect(e.pala.x - pw / 2 + 6, e.pala.y - 2, 8, 4); c.fillRect(e.pala.x + pw / 2 - 14, e.pala.y - 2, 8, 4);
+        const imPala = arte("ladrillos/la_pala");
+        if (imPala) { const hh = Math.max(ph * 1.6, (pw * imPala.naturalHeight) / imPala.naturalWidth); c.drawImage(imPala, e.pala.x - pw / 2, e.pala.y - hh / 2, pw, hh); }
+        else { panel(c, e.pala.x - pw / 2, e.pala.y - ph / 2, pw, ph, "#a8743f", 8); }
         if (e.bolas.some((b) => b.pegada) && e.vidas > 0 && !ganado) letras(c, "Toca para lanzar", ANCHO / 2, ALTO * 0.75, 18, PAPEL);
         fx.dibujar(c, dt);
         c.restore();

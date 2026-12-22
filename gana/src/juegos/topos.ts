@@ -7,7 +7,7 @@ import { Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, barra, dentro, letras, prec
 import { MapaNiveles } from "./mapa";
 import { Mundo, Temblor, cabecera, fondoPintado, progreso, superado } from "./puzle";
 
-export function precargarTopos(): void { precargar(["topos/tp_fondo", "topos/tp_mapa", "topos/tp_topo"]); }
+export function precargarTopos(): void { precargar(["topos/tp_fondo", "topos/tp_mapa", "topos/tp_topo", "topos/tp_mazo"]); }
 const datos = progreso("pp-topos");
 
 export const juegoTopos: DefJuego = {
@@ -100,10 +100,11 @@ export const juegoTopos: DefJuego = {
         // Mazo: baja de golpe y vuelve
         if (mazo) {
           mazo.t += dt * 6; const k = mazo.t < 0.5 ? mazo.t * 2 : Math.max(0, 2 - mazo.t * 2);
-          c.save(); c.translate(mazo.x + 30, mazo.y - 20); c.rotate(-0.9 + k * 1.1);
-          c.fillStyle = "#a8743f"; c.fillRect(-4, -10, 8, 70); c.strokeStyle = TINTA; c.lineWidth = 2; c.strokeRect(-4, -10, 8, 70);
-          c.fillStyle = ROJO; c.beginPath(); c.roundRect(-26, -34, 52, 28, 6); c.fill(); c.lineWidth = 3; c.stroke();
+          // Mazo de RunPod: gira desde el mango y golpea
+          c.save(); c.translate(mazo.x + 34, mazo.y + 30); c.rotate(-0.7 + k * 0.9);
+          if (!sprite(c, "topos/tp_mazo", -20, -34, 96)) { c.fillStyle = ROJO; c.fillRect(-26, -60, 52, 28); }
           c.restore();
+          if (k > 0.9 && mazo.t < 0.6) { c.strokeStyle = MOSTAZA; c.lineWidth = 3; for (let a = 0; a < 6; a++) { const an = (a / 6) * Math.PI * 2; c.beginPath(); c.moveTo(mazo.x + Math.cos(an) * 20, mazo.y + Math.sin(an) * 12); c.lineTo(mazo.x + Math.cos(an) * 34, mazo.y + Math.sin(an) * 20); c.stroke(); } }
           if (mazo.t > 1) mazo = null;
         }
         fx.dibujar(c, dt);

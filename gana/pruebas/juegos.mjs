@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -558,6 +558,39 @@ ok("se termina sola", ganada(k) && pasos === 4);
     let metida = false; for (let k = 0; k < 600 && !L7.quietas(b) || k < 5; k++) { if (L7.pasoBillar(b, 1 / 60).metidas.includes(1)) metida = true; }
     ok("billar: tiro bien apuntado mete la bola", metida); }
   { let bien = true; for (let n = 1; n <= 30; n++) { const b = L7.nivelBillar(n); if (b.bolas.length < 3 || b.tiros < b.objetivo) bien = false; for (const x of b.bolas) if (x.x < L7.MESA.x || x.x > L7.MESA.x + L7.MESA.w) bien = false; } ok("billar: 30 niveles con bolas dentro de la mesa", bien); }
+}
+
+// Lote 8
+{
+  // Hockey: un mazo quieto rebota el disco; el disco nunca sale de la pista salvo por las porterías; se marcan goles
+  { const h = L8.nivelHockey(1), az = L8.semilla(1); h.saque = 0; h.disco.vy = 600; h.disco.vx = 0; h.yo.x = 180; h.yo.y = 540;
+    let devuelto = false; for (let k = 0; k < 30; k++) if (L8.pasoHockey(h, 1 / 60, { x: 180, y: 540 }, az).includes("golpe") && h.disco.vy < 0) devuelto = true;
+    ok("hockey: el mazo devuelve el disco", devuelto); }
+  { const h = L8.nivelHockey(1), az = L8.semilla(2); let fuera = false, goles = 0; h.saque = 0;
+    for (let k = 0; k < 60 * 60; k++) { const d = { x: h.disco.x + Math.sin(k / 30) * 10, y: Math.max(400, h.disco.y + 20) };
+      for (const e of L8.pasoHockey(h, 1 / 60, d, az)) if (e.startsWith("gol")) goles++;
+      const k2 = h.disco; if (k2.x < L8.PISTA_H.x0 - 1 || k2.x > L8.PISTA_H.x1 + 1) fuera = true; }
+    ok("hockey: el disco no se escapa de la pista en un minuto", !fuera, `goles ${goles}`); }
+  { const h = L8.nivelHockey(1), az = L8.semilla(5); h.saque = 0; h.cpu.x = 300; h.disco.x = 140; h.disco.y = 200; h.disco.vy = -900; let gol = false;
+    for (let k = 0; k < 30; k++) if (L8.pasoHockey(h, 1 / 60, null, az).includes("gol_yo")) gol = true;
+    ok("hockey: un disparo a puerta vacía es gol", gol && h.goles[0] === 1); }
+  // Ping-pong: la pala devuelve la bola y la máquina falla alguna vez en niveles bajos
+  { const p = L8.nivelPingPong(1), az = L8.semilla(3); L8.sacarPP(p, true, az); let yo = 0, cpu = 0;
+    for (let k = 0; k < 60 * 90; k++) for (const e of L8.pasoPingPong(p, 1 / 60, p.x, az)) { if (e === "punto_yo") yo++; if (e === "punto_cpu") cpu++; }
+    ok("ping-pong: siguiendo la bola le ganas puntos a la máquina", yo > 0 && cpu === 0, `${yo}-${cpu}`); }
+  // Baloncesto: un tiro calculado entra; el tiro flojo falla
+  { const b = L8.nivelBaloncesto(1); const t = 0.9, vx = (b.aroX - b.x) / t, vy = (L8.ARO.y - b.y - 0.5 * L8.GRAV_B * t * t) / t;
+    L8.tirarBalon(b, vx, vy); let r = []; for (let k = 0; k < 200 && b.enJuego; k++) r.push(...L8.pasoBaloncesto(b, 1 / 60));
+    ok("baloncesto: tiro bien calculado es canasta", b.canastas === 1, r.join(","));
+    const c = L8.nivelBaloncesto(1); L8.tirarBalon(c, 0, -500); for (let k = 0; k < 300 && c.enJuego; k++) L8.pasoBaloncesto(c, 1 / 60); ok("baloncesto: tiro flojo no entra", c.canastas === 0 && !c.enJuego); }
+  // Penaltis: a la escuadra se marca más que al centro
+  { let esquina = 0, centro = 0; const az = L8.semilla(4);
+    for (let k = 0; k < 400; k++) { const p = L8.nivelPenaltis(10); if (L8.resolverPenalti(p, 0.85, 0.8, 1, az).res === "gol") esquina++; if (L8.resolverPenalti(p, 0, 0.2, 1, az).res === "gol") centro++; }
+    ok("penaltis: la esquina entra más que el centro", esquina > centro * 1.3, `${esquina} vs ${centro}`); }
+  // Tiro al blanco: disparar donde está un pato lo tumba y suma
+  { const t = L8.nivelTiro(1); L8.pasoTiro(t, 0.5); const b = t.blancos.find((b) => b.x > 40 && b.x < 320); const antes = t.puntos;
+    const tocado = L8.disparoTiro(t, b.x, L8.FILAS_T[b.fila] - 20); ok("tiro: acertar suma puntos", tocado && t.puntos > antes && t.balas >= 11);
+    ok("tiro: fallar gasta bala", L8.disparoTiro(t, 180, 600) === null); }
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);

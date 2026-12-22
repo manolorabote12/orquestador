@@ -464,7 +464,6 @@ GANA_ARTE = {
 	"c4_amarilla": ("a round yellow game checker token seen from the front, glossy, embossed ring" + GANA_RETRO_OBJETO, 1024, 1024, True, (128, 128)),
 	"tp_mazo": ("a cartoon wooden mallet hammer with a red head and a wooden handle, diagonal" + GANA_RETRO_OBJETO, 1024, 1024, True, (192, 192)),
 	# Lote 8 (deportes): Hockey de Aire, Ping-Pong, Baloncesto, Penaltis y Tiro al Blanco.
-	"ha_fondo": ("a 1930s game arcade room with wooden floor, lamps and plain wooden game cabinets, bare plain walls with nothing on them, nothing hanging or drawn on the walls, no characters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"ha_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through an ice rink town with frozen ponds, skating huts, pine trees and a stadium, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"ha_mesa": ("an air hockey table seen straight from above, plain white playing surface with only a thin red center line and one thin red outline circle in the middle, blue rails, a goal slot at the top and at the bottom, completely empty table, no pucks, no mallets, no filled circles, vertical" + GANA_RETRO_OBJETO, 768, 1344, True, (600, 1050)),
 	"ha_disco": ("a red air hockey puck seen from directly above, top-down view, a flat perfectly round red disc" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),

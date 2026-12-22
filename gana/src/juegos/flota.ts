@@ -4,11 +4,11 @@
 
 import { arrancar, type DefJuego } from "./marco";
 import { colocarFlota, disparar, disparoMaquina, flotaHundida, semilla, tamFlota, type Mar } from "./lote6-logica";
-import { Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, dentro, letras, panel, precargar, tarjetaFin, type Zona } from "./estilo";
+import { Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, arte, dentro, letras, panel, precargar, tarjetaFin, type Zona } from "./estilo";
 import { MapaNiveles } from "./mapa";
 import { Temblor, cabecera, fondoPintado, progreso, superado } from "./puzle";
 
-export function precargarFlota(): void { precargar(["flota/hf_fondo", "flota/hf_mapa"]); }
+export function precargarFlota(): void { precargar(["flota/hf_fondo", "flota/hf_mapa", "flota/hf_barco_corto", "flota/hf_barco_largo"]); }
 const datos = progreso("pp-flota");
 const MAR = "#3f7f9a", MAR2 = "#4a8ca8";
 
@@ -76,9 +76,15 @@ export const juegoFlota: DefJuego = {
           const xs = b.celdas.map((c) => c % tam), ys = b.celdas.map((c) => Math.floor(c / tam));
           const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), hor = y0 === y1;
           const mx = hor ? 0.1 : 0.2, my = hor ? 0.2 : 0.1, hundido = b.tocadas === b.celdas.length;
-          c.beginPath(); c.roundRect(r.x + x0 * l + l * mx, r.y + y0 * l + l * my, (x1 - x0 + 1) * l - 2 * l * mx, (y1 - y0 + 1) * l - 2 * l * my, l * 0.3);
-          c.fillStyle = hundido ? "#5a4a3a" : "#9aa3a8"; c.fill(); c.lineWidth = 2; c.strokeStyle = TINTA; c.stroke();
-          if (!hundido) for (const i of b.celdas) { const p = centro(r, tam, i); c.beginPath(); c.arc(p.x, p.y, l * 0.08, 0, Math.PI * 2); c.fillStyle = TINTA; c.fill(); }
+          const im = arte(b.celdas.length <= 3 ? "flota/hf_barco_corto" : "flota/hf_barco_largo");
+          const bx = r.x + x0 * l + l * mx, by = r.y + y0 * l + l * my, bw = (x1 - x0 + 1) * l - 2 * l * mx, bh = (y1 - y0 + 1) * l - 2 * l * my;
+          if (im) {
+            c.save(); c.translate(bx + bw / 2, by + bh / 2); if (!hor) c.rotate(Math.PI / 2);
+            const largo = hor ? bw : bh, ancho = hor ? bh : bw;
+            if (hundido) c.filter = "grayscale(1) brightness(0.5)";
+            c.drawImage(im, -largo / 2, -ancho * 0.6, largo, ancho * 1.2);
+            c.filter = "none"; c.restore();
+          } else { c.beginPath(); c.roundRect(bx, by, bw, bh, l * 0.3); c.fillStyle = hundido ? "#5a4a3a" : "#9aa3a8"; c.fill(); c.lineWidth = 2; c.strokeStyle = TINTA; c.stroke(); }
         }
         // Disparos: agua (aros blancos), tocado (fuego que parpadea), hundido (marca oscura)
         for (let i = 0; i < tam * tam; i++) {

@@ -3,11 +3,11 @@
 
 import { arrancar, type DefJuego } from "./marco";
 import { C4_COLS, C4_FILAS, ganador4, jugadaMaquina, libres4, semilla, soltar4, vacio4, type Tablero4 } from "./lote6-logica";
-import { Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, dentro, letras, panel, precargar, tarjetaFin, type Zona } from "./estilo";
+import { Efectos, MOSTAZA, PAPEL, ROJO, TEAL, TINTA, dentro, letras, panel, precargar, sprite, tarjetaFin, type Zona } from "./estilo";
 import { MapaNiveles } from "./mapa";
 import { Temblor, cabecera, fondoPintado, progreso, superado } from "./puzle";
 
-export function precargarConecta(): void { precargar(["conecta/c4_fondo", "conecta/c4_mapa"]); }
+export function precargarConecta(): void { precargar(["conecta/c4_fondo", "conecta/c4_mapa", "conecta/c4_roja", "conecta/c4_amarilla"]); }
 const datos = progreso("pp-conecta");
 const COLOR = ["", ROJO, MOSTAZA];
 
@@ -75,12 +75,13 @@ export const juegoConecta: DefJuego = {
         // Ficha que espera arriba (sigue al dedo)
         if (!resultado && turno === 1 && !caida) {
           const col = colDedo >= 0 ? colDedo : 3, x = tab.x + col * l + l / 2;
-          c.beginPath(); c.arc(x, tab.y - l * 0.55 + Math.sin(reloj * 5) * 3, l * 0.4, 0, Math.PI * 2); c.fillStyle = ROJO; c.fill(); c.lineWidth = 3; c.strokeStyle = TINTA; c.stroke();
+          if (!sprite(c, "conecta/c4_roja", x, tab.y - l * 0.55 + Math.sin(reloj * 5) * 3, l * 0.9)) { c.beginPath(); c.arc(x, tab.y - l * 0.55, l * 0.4, 0, Math.PI * 2); c.fillStyle = ROJO; c.fill(); }
         }
         // Fichas (detrás del tablero) y la que cae
         const ficha = (x: number, y: number, quien: number, brillo = 0) => {
-          c.beginPath(); c.arc(x, y, l * 0.4, 0, Math.PI * 2); c.fillStyle = COLOR[quien]; c.fill(); c.lineWidth = 2.5; c.strokeStyle = TINTA; c.stroke();
-          c.beginPath(); c.arc(x, y, l * 0.26, 0, Math.PI * 2); c.lineWidth = 2; c.strokeStyle = "rgba(29,20,16,0.3)"; c.stroke();
+          if (!sprite(c, quien === 1 ? "conecta/c4_roja" : "conecta/c4_amarilla", x, y, l * 0.9)) {
+            c.beginPath(); c.arc(x, y, l * 0.4, 0, Math.PI * 2); c.fillStyle = COLOR[quien]; c.fill(); c.lineWidth = 2.5; c.strokeStyle = TINTA; c.stroke();
+          }
           if (brillo) { c.beginPath(); c.arc(x, y, l * 0.4, 0, Math.PI * 2); c.fillStyle = `rgba(255,255,255,${brillo})`; c.fill(); }
         };
         c.fillStyle = "#1f2f4a"; c.fillRect(tab.x - 6, tab.y - 6, l * C4_COLS + 12, l * C4_FILAS + 12); // fondo de los agujeros
