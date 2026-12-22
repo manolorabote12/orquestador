@@ -1,4 +1,4 @@
-import { planAvisos, euros, huella, ibanValido, importesRetiro, mensajeError, monedas, ocultar, progresoRetiro, validarDestino } from "./.logica.mjs";
+import { frasesCofre, planAvisos, euros, huella, ibanValido, importesRetiro, mensajeError, monedas, ocultar, progresoRetiro, validarDestino } from "./.logica.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
 ok("monedas con puntos", monedas(12345) === "12.345", monedas(12345));
@@ -33,6 +33,16 @@ ok("huella estable y distinta", h1 === h2 && h1 !== h3 && h1.length === 64);
   a = planAvisos({ ...e, racha: 1 }, tarde, null);
   ok("avisos: sin racha no avisa de racha, a las 21 sin cofre → mañana", !a.some((x) => x.id === 2) && a[0].en.getDate() === 23);
   ok("avisos: todo en el futuro", a.every((x) => x.en > tarde));
+}
+
+{ // cofre que habla
+  const e = { diario_hecho: false, racha: 4, disponible: 4600, retenido: 0, retiro_minimo: 5000, monedas_por_euro: 1000, anuncios_hoy: 30, anuncios_dia: 30, invitados: 2 };
+  let f = frasesCofre(e, 12);
+  ok("cofre: primero que lo abras y cuida la racha", f[0].texto.includes("racha de 4") && f[0].pose === "sorprendido");
+  ok("cofre: casi para cobrar", f.some((x) => x.texto.startsWith("¡Casi!")));
+  ok("cofre: sin anuncios ni invitar si no toca", !f.some((x) => x.texto.includes("anuncio") || x.texto.includes("Invita")));
+  f = frasesCofre({ ...e, diario_hecho: true, disponible: 6000 }, 1);
+  ok("cofre: ya puede cobrar y es tarde", f[0].pose === "celebrando" && f.some((x) => x.pose === "triste"));
 }
 
 console.log(`== ${f} fallos ==`);

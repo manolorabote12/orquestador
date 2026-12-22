@@ -138,3 +138,24 @@ export function planAvisos(e: Pick<Estado, "diario_hecho" | "racha" | "disponibl
     cuerpo: falta ? `Tienes ${euros(e.disponible, e.monedas_por_euro)}. Unas partidas y lo tienes.` : `Tienes ${euros(e.disponible, e.monedas_por_euro)} esperando.`, en: aLas(ahora, 3, 18) });
   return out;
 }
+
+// ------------------------------------------------------------------ el cofre que habla
+
+export type Pose = "hola" | "celebrando" | "sorprendido" | "triste" | "brillo";
+/** Frases del cofre según cómo vas. Todo verdad y sin presión: lo que tienes, lo que te falta, qué hacer ahora. */
+export function frasesCofre(e: Pick<Estado, "diario_hecho" | "racha" | "disponible" | "retenido" | "retiro_minimo" | "monedas_por_euro" | "anuncios_hoy" | "anuncios_dia" | "invitados">,
+  hora: number): { texto: string; pose: Pose }[] {
+  const f: { texto: string; pose: Pose }[] = [];
+  const falta = Math.max(0, e.retiro_minimo - e.disponible);
+  if (!e.diario_hecho) f.push({ texto: e.racha >= 2 ? `¡No pierdas tu racha de ${e.racha} días! Ábreme.` : "¡Ábreme! Hoy llevo monedas dentro.", pose: "sorprendido" });
+  if (!falta) f.push({ texto: `¡Ya puedes cobrar ${euros(e.disponible, e.monedas_por_euro)}!`, pose: "celebrando" });
+  else if (falta <= e.retiro_minimo * 0.2) f.push({ texto: `¡Casi! Te faltan ${monedas(falta)} monedas para cobrar.`, pose: "brillo" });
+  else f.push({ texto: `Llevas ${euros(e.disponible, e.monedas_por_euro)}. Cada nivel que superas suma.`, pose: "hola" });
+  if (e.retenido > 0) f.push({ texto: `Tienes ${monedas(e.retenido)} en camino. Llegan solas en unos días.`, pose: "brillo" });
+  if (e.anuncios_hoy < e.anuncios_dia) f.push({ texto: "Mira un anuncio en Jugar y ganas monedas al momento.", pose: "hola" });
+  if (e.racha >= 7) f.push({ texto: `¡${e.racha} días seguidos! Así cada minuto paga más.`, pose: "celebrando" });
+  if (!e.invitados) f.push({ texto: "Invita a un amigo: cuando juegue de verdad, te llevas un premio.", pose: "hola" });
+  if (hora >= 23 || hora < 6) f.push({ texto: "Es tarde... ¡mañana tu cofre estará listo!", pose: "triste" });
+  f.push({ texto: "Superar el nivel 5 de un juego pega su cromo en tu álbum.", pose: "brillo" });
+  return f;
+}

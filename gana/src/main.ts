@@ -17,7 +17,7 @@ import { esperarArte } from "./juegos/estilo";
 import { activarAvisos, avisosActivos, avisosElegidos, avisosPosibles, programarAvisos } from "./avisos";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
 import { contar, fiesta, lluviaMonedas, ponerSonido, sonar, sonidoActivo, vibrar } from "./efectos";
-import { IMPORTES, MINIMOS, euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
+import { frasesCofre, IMPORTES, MINIMOS, euros, huella, importesRetiro, mensajeError, monedas, nombreMovimiento, progresoRetiro, validarDestino,
   type Estado, type Metodo, type Movimiento } from "./logica";
 import { abrir, anunciosDisponibles, compartir, idDispositivo, senalesDispositivo, verAnuncio, verIntersticial } from "./nativo";
 
@@ -328,12 +328,33 @@ function bannerEvento(): HTMLElement {
   return caja;
 }
 
+/** El cofre de la tarjeta del saldo habla: al entrar dice lo más útil para ti y, si lo tocas, otra cosa. */
+let fraseVista = -1;
+function mascota(e: Estado): HTMLElement {
+  const frases = frasesCofre(e, new Date().getHours());
+  const cara = img(`arte/cofre/${frases[0].pose}.webp`, "");
+  const globo = h("span", { class: "globo", role: "status" });
+  let quita = 0;
+  const decir = (i: number, saltar: boolean) => {
+    const f = frases[i % frases.length];
+    cara.src = `arte/cofre/${f.pose}.webp`;
+    globo.textContent = f.texto;
+    globo.classList.remove("ve"); void globo.offsetWidth; globo.classList.add("ve");
+    if (saltar) { boton.classList.remove("salta"); void boton.offsetWidth; boton.classList.add("salta"); }
+    clearTimeout(quita); quita = window.setTimeout(() => globo.classList.remove("ve"), 5200);
+  };
+  const boton = h("button", { class: "saldo-cofre mascota", type: "button", "aria-label": "El cofre te da un consejo", onclick: () => { sonar("toque"); vibrar("suave"); decir(++fraseVista, true); } }, cara);
+  // Habla solo la primera vez que se pinta Inicio en esta visita (después, solo si lo tocas)
+  if (fraseVista < 0) { fraseVista = 0; setTimeout(() => decir(0, true), 700); }
+  return h("span", { class: "mascota-caja" }, boton, globo);
+}
+
 function vistaInicio(e: Estado): HTMLElement {
   const p = progresoRetiro(e);
   const falta = Math.max(0, e.retiro_minimo - e.disponible);
   return h("div", { class: "vista" },
     h("section", { class: "saldo" },
-      img(falta ? "arte/cofre/hola.webp" : "arte/cofre/celebrando.webp", "saldo-cofre"),
+      mascota(e),
       h("p", { class: "saldo-etq" }, "Tu tesoro ", insignia()),
       cifra(e.disponible, "grande"),
       h("p", { class: "euros" }, `= ${euros(e.disponible, e.monedas_por_euro)}`),
