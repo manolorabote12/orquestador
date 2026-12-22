@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15, lote16 as L16,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15, lote16 as L16, lote17 as L17,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -792,6 +792,17 @@ ok("se termina sola", ganada(k) && pasos === 4);
   // Capitales: 10 preguntas, una buena y opciones distintas
   ok("capitales: preguntas bien hechas", [1, 6, 20].every((n) => { const ps = L16.preguntasCapitales(n); return ps.length === 10 && ps.every((p) => p.opciones.length === 4 && new Set(p.opciones).size === 4 && p.buena >= 0); }));
   ok("capitales: sin países repetidos", new Set(L16.PAISES.map((p) => p[0])).size === L16.PAISES.length && new Set(L16.PAISES.map((p) => p[1])).size === L16.PAISES.length);
+}
+
+// Lote 17
+{
+  { const p = ["carne", "queso"]; ok("burger: orden de capas", L17.pasoBurger(p, [], "carne") === "bien" && L17.pasoBurger(p, ["carne"], "queso") === "completa" && L17.pasoBurger(p, [], "queso") === "mal"); }
+  ok("balanza: niveles resolubles", [1, 6, 15, 30].every((n) => { const b = L17.nivelBalanza(n); return b.minimo > 0 && L17.minimoBalanza(b.carga, b.pesas) === b.minimo; }), [1, 6, 15, 30].map((n) => L17.nivelBalanza(n).minimo).join(","));
+  ok("balanza: con resta (pesa en el plato de la carga)", L17.minimoBalanza(8, [10, 2]) === 2 && L17.minimoBalanza(4, [1, 3, 9]) === 2);
+  ok("paracaídas: aros dentro y en orden", [1, 20].every((n) => { const s = L17.nivelParacaidas(n); return s.aros.length > 4 && s.aros.every((a, i) => a.x >= 60 && a.x <= 300 && (i === 0 || a.y > s.aros[i - 1].y)); }));
+  // Jaulas: la solución generada cumple todo y cada casilla está en una jaula
+  ok("jaulas: la solución las cumple", [1, 10, 25].every((n) => { const J = L17.nivelJaulas(n); const todas = J.jaulas.flatMap((j) => j.celdas); return L17.resueltoJaulas(J, J.solucion) && new Set(todas).size === J.tam * J.tam; }));
+  ok("cálculo: la buena es la cuenta", [1, 10, 30].every((n) => { const az = L10.semilla(n); for (let k = 0; k < 40; k++) { const c = L17.cuentaRapida(n, k, az); const [a, op, b] = c.texto.split(" "); const r = op === "+" ? +a + +b : op === "-" ? +a - +b : op === "×" ? +a * +b : +a / +b; if (c.opciones[c.buena] !== r || new Set(c.opciones).size !== 4) return false; } return true; }));
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
