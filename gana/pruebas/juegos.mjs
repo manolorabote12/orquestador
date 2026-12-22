@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -645,6 +645,49 @@ ok("se termina sola", ganada(k) && pasos === 4);
   { const p = L10.nivelPesca(10), total = p.cosas.filter((c) => c.tipo !== "bota").reduce((s, c) => s + c.valor, 0); ok("pesca: el objetivo es alcanzable", p.objetivo < total && p.objetivo > 0); const c = p.cosas[0]; ok("pesca: el anzuelo engancha", L10.tocaCosa(p, c.x, c.y) === c); }
   // Saltarín: ningún hueco más alto que el salto
   { let bien = true; for (const n of [1, 20, 50]) { const s = L10.nivelSaltarin(n); L10.generarNubes(s, -12000); const ys = s.nubes.map((x) => x.y).sort((a, b) => b - a); for (let i = 1; i < ys.length; i++) if (ys[i - 1] - ys[i] > 0.85 * (L10.SALTO_S ** 2) / (2 * L10.GRAV_S)) bien = false; } ok("saltarín: todas las nubes se alcanzan", bien); }
+}
+
+// Lote 11
+{
+  // Otelo: inicio con 4 jugadas, volteo correcto, partida completa máquina contra máquina termina
+  const t = L11.inicioOtelo();
+  ok("otelo: 4 jugadas al empezar", L11.jugadasOtelo(t, 1).length === 4);
+  const v = L11.ponerOtelo(t, 19, 1); ok("otelo: voltea una ficha", v.length === 1 && t[27] === 1);
+  let tt = L11.inicioOtelo(), turno = 1, pasa = 0, jug = 0, az = L10.semilla(5);
+  while (pasa < 2 && jug < 70) { const i = L11.iaOtelo(tt, turno, turno === 1 ? 1 : 12, az); if (i < 0) pasa++; else { pasa = 0; L11.ponerOtelo(tt, i, turno); jug++; } turno = 3 - turno; }
+  ok("otelo: la partida acaba", pasa === 2, `${jug} jugadas`);
+  // La máquina fuerte gana a la que juega al azar la mayoría de partidas
+  let gana = 0; for (let k = 0; k < 6; k++) { let b = L11.inicioOtelo(), q = 1, p2 = 0; const r = L10.semilla(k + 9); while (p2 < 2) { const js = L11.jugadasOtelo(b, q); const i = q === 2 ? L11.iaOtelo(b, 2, 20, r) : js.length ? js[Math.floor(r() * js.length)] : -1; if (i < 0) p2++; else { p2 = 0; L11.ponerOtelo(b, i, q); } q = 3 - q; } if (L11.cuentaOtelo(b, 2) > L11.cuentaOtelo(b, 1)) gana++; }
+  ok("otelo: la máquina de nivel alto juega bien", gana >= 5, `${gana}/6`);
+  // Damas: 7 movimientos de salida, captura obligatoria y salto doble
+  const d = L11.inicioDamas(); ok("damas: 7 salidas", L11.movimientosDamas(d, 1).length === 7);
+  const e = Array(64).fill(0); e[5 * 8 + 2] = 1; e[4 * 8 + 3] = 2; e[2 * 8 + 5] = 2; e[7 * 8 + 0] = 1;
+  const ms = L11.movimientosDamas(e, 1); ok("damas: captura obligatoria y en cadena", ms.length === 1 && ms[0].come.length === 2 && ms[0].a === 1 * 8 + 6, JSON.stringify(ms));
+  const f = Array(64).fill(0); f[1 * 8 + 2] = 1; const m2 = L11.movimientosDamas(f, 1)[0]; ok("damas: corona", L11.aplicarDamas(f, m2) && f[m2.a] === 3);
+  let dd = L11.inicioDamas(), q = 1, pasos = 0; const r = L10.semilla(3);
+  while (pasos < 300) { const m = q === 2 ? L11.iaDamas(dd, 8, r) : (() => { const xs = L11.movimientosDamas(dd, 1); return xs.length ? xs[Math.floor(r() * xs.length)] : null; })(); if (!m) break; L11.aplicarDamas(dd, m); q = 3 - q; pasos++; }
+  ok("damas: la máquina gana al azar", q === 1 && pasos < 300, `${pasos} jugadas`);
+  // Cruza: siempre hay hueco en las carreteras y troncos alcanzables en el río
+  let cruza = true;
+  for (const n of [1, 10, 30]) for (const c of L11.nivelCruza(n)) {
+    const xs = [...c.cosas].sort((a, b) => a.x - b.x);
+    for (let i = 1; i < xs.length; i++) { const hueco = xs[i].x - (xs[i - 1].x + xs[i - 1].w); if (c.tipo === "carretera" && hueco < 100) cruza = false; if (c.tipo === "rio" && hueco > 120) cruza = false; }
+    if (c.tipo === "rio" && !c.cosas.length) cruza = false;
+  }
+  ok("cruza: huecos para pasar y troncos para saltar", cruza);
+  ok("cruza: coche mata, tronco lleva", L11.estadoCruza({ tipo: "carretera", vel: 1, cosas: [{ x: 100, w: 50 }] }, 120) === "muere" && L11.estadoCruza({ tipo: "rio", vel: 1, cosas: [{ x: 100, w: 100 }] }, 150) === "tronco");
+  // Invasores: la formación cabe en pantalla
+  ok("invasores: la formación cabe", [1, 20, 60].every((n) => L11.formacion(L11.oleada(n)).every((p) => p.x > 20 && p.x < 340)));
+  // Laberinto: todo alcanzable, hay bucles y los gatos empiezan lejos
+  let lab = true;
+  for (const n of [1, 10, 30]) {
+    const l = L11.nivelLaberinto(n), d = L11.distancias(l, l.raton);
+    if (d.some((x) => x === Infinity)) lab = false;
+    let pasos2 = 0; for (let i = 0; i < l.muros.length; i++) for (const b of [2, 4]) if (!(l.muros[i] & b)) pasos2++;
+    if (pasos2 <= l.cols * l.filas - 1) lab = false; // un árbol tiene n-1 pasos: si hay más hay bucles
+    if (l.gatos.some((g) => d[g] < 6)) lab = false;
+  }
+  ok("laberinto: conectado, con bucles y gatos lejos", lab);
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);

@@ -37,7 +37,7 @@ export const juegoSaltarin: DefJuego = {
         acabado = true; ganado = bien;
         if (bien) { superado(g, n, estrellas()); datos.guardar(g); ctx.guardarMejor(n); ctx.nivel(n); }
         else { temblor.sacudir(6, 0.3);  }
-        setTimeout(() => { modo = "fin"; tFin = 0; ctx.sonar(bien ? "victoria" : "derrota"); if (bien) { ctx.vibrar("exito"); for (let q = 0; q < 60; q++) fx.estallido(ctx.ancho / 2, ctx.alto * 0.35, [ROJO, MOSTAZA, TEAL][q % 3], 1, 2.2); } }, bien ? 500 : 900);
+        setTimeout(() => { modo = "fin"; tFin = 0; ctx.sonar(bien ? "victoria" : "derrota"); if (bien) { ctx.vibrar("exito"); for (let q = 0; q < 60; q++) fx.estallido(180, cam + 220, [ROJO, MOSTAZA, TEAL][q % 3], 1, 2.2); } }, bien ? 500 : 900);
       };
 
       const actualizar = (dt: number) => {
@@ -73,7 +73,7 @@ export const juegoSaltarin: DefJuego = {
 
       const dibujarJuego = (dt: number) => {
         const { c, ancho, alto } = ctx;
-        actualizar(dt);
+        if (modo === "juego") actualizar(dt);
         mundo.ajustar(ancho, alto, 0);
         // Cielo que se oscurece con la altura
         const k = Math.min(1, alturaMax / meta());
@@ -101,12 +101,12 @@ export const juegoSaltarin: DefJuego = {
         const estira = 1 + Math.max(-0.15, Math.min(0.2, -vy / 4000)) - aplasta * 0.25;
         c.beginPath(); c.ellipse(rx, ry + 2, 16, 4, 0, 0, Math.PI * 2); c.fillStyle = "rgba(29,20,16,0.15)"; c.fill();
         if (!sprite(c, "saltarin/sa_rana", rx, ry - 26, 58, { espejo: mira < 0, estirar: estira })) { c.beginPath(); c.arc(rx, ry - 20, 18, 0, Math.PI * 2); c.fillStyle = "#7a9a3a"; c.fill(); }
+        fx.dibujar(c, dt);
         c.restore();
         if (sacudido) c.restore();
         cabecera(c, ancho, `‹ Nivel ${n}`, `Meta: ${meta()} m`, String(alturaMax), "metros", { txt: `${Math.round(k * 100)} %`, color: MOSTAZA });
         barra(c, 26, 88, ancho - 52, 10, k, "#7a9a3a");
         if (saltos < 3) { letras(c, "‹ mantén", 60, alto - 40, 16, PAPEL); letras(c, "mantén ›", ancho - 60, alto - 40, 16, PAPEL); }
-        fx.dibujar(c, dt);
       };
 
       return {
@@ -127,9 +127,9 @@ export const juegoSaltarin: DefJuego = {
           const { c, ancho, alto } = ctx;
           reloj += dt;
           if (modo === "mapa") { mapa.dibujar(c, ancho, alto, g); return; }
-          dibujarJuego(modo === "fin" ? 0 : Math.min(dt, 1 / 30));
+          dibujarJuego(Math.min(dt, 1 / 30));
           if (modo === "fin") {
-            tFin += dt; fx.dibujar(c, dt);
+            tFin += dt;
             const z = ganado
               ? tarjetaFin(c, ancho, alto, tFin, { titulo: `¡Nivel ${n}!`, estrellas: estrellas(), lineas: [`${meta()} m en ${saltos} saltos`], record: false, boton: "Siguiente nivel", salir: "Volver al mapa" })
               : tarjetaFin(c, ancho, alto, tFin, { titulo: "¡Al agua!", lineas: [`Llegaste a ${alturaMax} de ${meta()} m`], record: false, boton: "Reintentar", salir: "Volver al mapa" });

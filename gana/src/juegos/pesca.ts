@@ -36,7 +36,7 @@ export const juegoPesca: DefJuego = {
         if (acabado) return;
         acabado = true; ganado = puntos >= p.objetivo;
         if (ganado) { superado(g, n, estrellas()); datos.guardar(g); ctx.guardarMejor(n); ctx.nivel(n); }
-        setTimeout(() => { modo = "fin"; tFin = 0; ctx.sonar(ganado ? "victoria" : "derrota"); if (ganado) { ctx.vibrar("exito"); for (let q = 0; q < 60; q++) fx.estallido(ctx.ancho / 2, ctx.alto * 0.35, [ROJO, MOSTAZA, TEAL][q % 3], 1, 2.2); } }, 600);
+        setTimeout(() => { modo = "fin"; tFin = 0; ctx.sonar(ganado ? "victoria" : "derrota"); if (ganado) { ctx.vibrar("exito"); for (let q = 0; q < 60; q++) fx.estallido(180, 220, [ROJO, MOSTAZA, TEAL][q % 3], 1, 2.2); } }, 600);
       };
 
       const actualizar = (dt: number) => {
@@ -71,7 +71,7 @@ export const juegoPesca: DefJuego = {
 
       const dibujarJuego = (dt: number) => {
         const { c, ancho, alto } = ctx;
-        actualizar(dt);
+        if (modo === "juego") actualizar(dt);
         mundo.ajustar(ancho, alto, 0);
         c.fillStyle = "#123a4a"; c.fillRect(0, 0, ancho, alto);
         const sacudido = temblor.aplicar(c, dt);
@@ -94,12 +94,12 @@ export const juegoPesca: DefJuego = {
         sprite(c, "pesca2/pe2_gancho", hx, hy, 30, { giro: -ang });
         // Guía de puntería mientras se balancea
         if (estado === "balancea") { c.setLineDash([4, 8]); c.beginPath(); c.moveTo(hx, hy); const [gx, gy] = puntaAnzuelo(ang, 260); c.lineTo(gx, gy); c.strokeStyle = "rgba(255,246,200,0.45)"; c.lineWidth = 2; c.stroke(); c.setLineDash([]); }
+        fx.dibujar(c, dt);
         c.restore();
         if (sacudido) c.restore();
         cabecera(c, ancho, `‹ Nivel ${n}`, `Objetivo ${p.objetivo}`, String(puntos), "tesoro", { txt: `⏱ ${Math.ceil(tiempo)}`, color: tiempo < 10 ? ROJO : MOSTAZA });
         barra(c, 26, 88, ancho - 52, 10, Math.min(1, puntos / p.objetivo), puntos >= p.objetivo ? "#7a9a3a" : MOSTAZA);
         if (puntos === 0 && estado === "balancea") letras(c, "Toca para lanzar", ancho / 2, alto - 40, 16, PAPEL);
-        fx.dibujar(c, dt);
       };
 
       return {
@@ -120,9 +120,9 @@ export const juegoPesca: DefJuego = {
           const { c, ancho, alto } = ctx;
           reloj += dt;
           if (modo === "mapa") { mapa.dibujar(c, ancho, alto, g); return; }
-          dibujarJuego(modo === "fin" ? 0 : dt);
+          dibujarJuego(Math.min(dt, 1 / 30));
           if (modo === "fin") {
-            tFin += dt; fx.dibujar(c, dt);
+            tFin += dt;
             const z = ganado
               ? tarjetaFin(c, ancho, alto, tFin, { titulo: `¡Nivel ${n}!`, estrellas: estrellas(), lineas: [`${puntos} de tesoro (objetivo ${p.objetivo})`], record: false, boton: "Siguiente nivel", salir: "Volver al mapa" })
               : tarjetaFin(c, ancho, alto, tFin, { titulo: "Se acabó el tiempo", lineas: [`${puntos} de ${p.objetivo}`, "Los cofres hondos valen más"], record: false, boton: "Reintentar", salir: "Volver al mapa" });
