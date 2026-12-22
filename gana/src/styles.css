@@ -369,3 +369,16 @@ select { margin-top: 10px; }
 .evento-img { width: 72px; height: 72px; object-fit: contain; flex: none; }
 .chip-g.evento { background: #c2362b; color: #fff8e7; }
 .chip-g[hidden] { display: none; }
+
+/* Enlaces legales y borrar cuenta */
+.tarjeta.legal { display: flex; flex-direction: column; gap: 8px; }
+.tarjeta.legal a { color: inherit; font-weight: 600; }
+.btn.peligro { color: #b3261e; }
+.btn.enlace.peligro { display: block; margin: 4px auto 24px; }
+.modal-fondo { position: fixed; inset: 0; background: rgba(29,20,16,.6); display: grid; place-items: center; z-index: 50; padding: 20px; }
+.modal { max-width: 360px; width: 100%; background: #fff8e7; border: 3px solid #2b1d14; border-radius: 20px; padding: 18px; box-shadow: 0 6px 0 #2b1d14; color: #2b1d14; }
+.modal input { width: 100%; padding: 10px 12px; border: 2px solid #2b1d14; border-radius: 12px; font: inherit; margin: 8px 0 4px; }
+.modal .fila { display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px; }
+.modal .btn.peligro { background: #d9412b; color: #fff8e7; }
+.mini.error { color: #b3261e; min-height: 1.2em; }
+.modal-fondo > .modal { display: block; height: auto; min-height: 0; align-self: center; } .modal > h2 { margin: 0 0 8px; } .modal > p { margin: 6px 0; }

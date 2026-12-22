@@ -17,3 +17,17 @@ Todo sale de la demo con `npm run build:demo && python3 tienda/capturas.py`.
 - Los cobros tienen que estar abiertos (`gana_retiros_activos = 1`) y con un método de pago real conectado:
   la ficha dice «Cobra desde 1 €».
 - AdMob propio de PlayPaga (variables `PP_ADMOB_APP_ID`, `PP_ADMOB_PREMIO`, `PP_ADMOB_INTERSTICIAL`).
+
+## Páginas legales (Play Console las pide)
+Se publican con el workflow **web** en GitHub Pages (`ORQ_WEB`):
+- Política de privacidad: `ORQ_WEB/playpaga-privacidad.html`
+- Términos: `ORQ_WEB/playpaga-terminos.html`
+- Reglas del programa de premios: `ORQ_WEB/playpaga-reglas.html`
+- Borrar la cuenta (Play → Seguridad de los datos → «URL para eliminar la cuenta»): `ORQ_WEB/playpaga-borrar-cuenta.html`
+
+En la app: Tú → enlaces legales y «Borrar mi cuenta» (no deja con un cobro en curso; los cobros
+pagados se archivan sin datos personales, migración 132). Revisa los textos antes de publicar.
+
+## Prueba cerrada (cuentas personales nuevas)
+Las cuentas personales de desarrollador creadas después del 13-11-2023 necesitan una prueba cerrada
+con al menos 12 probadores apuntados 14 días seguidos antes de pedir producción.

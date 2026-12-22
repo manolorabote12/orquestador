@@ -36,6 +36,8 @@ export interface Api {
   pedirCodigo(email: string): Promise<void>;
   entrar(email: string, codigo: string): Promise<void>;
   salir(): Promise<void>;
+  /** Borra la cuenta para siempre (con un cobro en curso no deja). */
+  borrarCuenta(): Promise<void>;
   estado(): Promise<Estado>;
   diario(): Promise<{ racha: number; monedas: number }>;
   dispositivo(huella: string): Promise<{ ok: boolean; motivo?: string }>;
@@ -92,6 +94,16 @@ function real(url: string, anon: string): Api {
       if (error) throw new Error(error.message);
     },
     async salir() { await sb.auth.signOut(); },
+    async borrarCuenta() {
+      const { data, error } = await sb.functions.invoke("delete-account", { body: { confirmar: "BORRAR" } });
+      if (error) {
+        let msg = "No se pudo borrar la cuenta. Inténtalo más tarde.";
+        try { const j = await (error as { context?: Response }).context?.json(); if (j?.message) msg = j.message; } catch { /* mensaje genérico */ }
+        throw new Error(msg);
+      }
+      if (!(data as { ok?: boolean })?.ok) throw new Error("No se pudo borrar la cuenta.");
+      await sb.auth.signOut();
+    },
     estado: () => rpc<Estado>("gana_estado"),
     diario: () => rpc("gana_diario"),
     dispositivo: (huella) => rpc("gana_dispositivo", { p_huella: huella }),
@@ -154,6 +166,7 @@ function demo(): Api {
     async pedirCodigo() { await espera(); },
     async entrar(_e, codigo) { await espera(); if (codigo !== "123456") throw new Error("Código incorrecto (en la demo es 123456)."); const d = leer(); d.sesion = true; guardar(d); },
     async salir() { const d = leer(); d.sesion = false; guardar(d); },
+    async borrarCuenta() { try { localStorage.removeItem(K); } catch { /* nada */ } },
     async estado() {
       const d = leer();
       const ayer = new Date(Date.now() - 86400e3).toISOString().slice(0, 10);

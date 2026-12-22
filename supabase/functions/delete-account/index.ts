@@ -11,6 +11,7 @@ import { adminClient, CORS, reply, sessionUser } from "../_shared/http.ts";
 const ERRORES: Record<string, { status: number; message: string }> = {
   job_running: { status: 409, message: "Tienes algo fabricándose. Espera a que termine y vuelve a intentarlo." },
   user_not_found: { status: 404, message: "Esa cuenta ya no existe." },
+  retiro_pendiente: { status: 409, message: "Tienes un cobro de PlayPaga en curso. Espera a recibirlo y vuelve a intentarlo." },
 };
 
 /** 1 - Borra todo lo que hay debajo de una carpeta del almacen (el listado no es recursivo). */
@@ -39,6 +40,9 @@ Deno.serve(async (req) => {
   if (b.confirmar !== "BORRAR") return reply(400, { error: "not_confirmed", message: "Escribe BORRAR para confirmar." });
 
   const admin = adminClient();
+  // PlayPaga: con un cobro en curso no se borra (se perdería el dinero); los cobros hechos se archivan solos
+  const { error: eGana } = await admin.rpc("gana_puede_borrar", { p_user: user.id });
+  if (eGana?.message.includes("retiro_pendiente")) return reply(409, { error: "retiro_pendiente", message: ERRORES.retiro_pendiente.message });
   const { data: refresh } = await admin.rpc("youtube_token", { p_user: user.id });
   const { data, error } = await admin.rpc("preparar_borrado", { p_user: user.id });
   if (error) {

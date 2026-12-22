@@ -708,7 +708,37 @@ function vistaTu(e: Estado): HTMLElement {
         h("li", {}, "Las ofertas las pagan los anunciantes: si una se anula, se descuenta."),
         h("li", {}, "Una cuenta por persona y móvil. Las trampas (VPN, varias cuentas) bloquean la cuenta."),
         h("li", {}, "Solo mayores de 18 años. PlayPaga no es un casino: aquí no se apuesta nada."))),
-    h("button", { class: "btn enlace", onclick: async () => { await api.salir(); yo = null; estado = null; pintar(); } }, "Cerrar sesión"));
+    !WEB_LEGAL ? null : h("section", { class: "tarjeta legal" },
+      h("a", { href: `${WEB_LEGAL}/playpaga-reglas.html`, target: "_blank", rel: "noopener" }, "Reglas del programa de premios"),
+      h("a", { href: `${WEB_LEGAL}/playpaga-privacidad.html`, target: "_blank", rel: "noopener" }, "Política de privacidad"),
+      h("a", { href: `${WEB_LEGAL}/playpaga-terminos.html`, target: "_blank", rel: "noopener" }, "Términos de uso")),
+    h("button", { class: "btn enlace", onclick: async () => { await api.salir(); yo = null; estado = null; pintar(); } }, "Cerrar sesión"),
+    h("button", { class: "btn enlace peligro", onclick: () => dialogoBorrar() }, "Borrar mi cuenta"));
+}
+
+/** Web donde están las páginas legales (GitHub Pages, variable ORQ_WEB). Sin ella, no se enseñan los enlaces. */
+const WEB_LEGAL = ((import.meta.env.VITE_WEB as string | undefined) ?? "").replace(/\/$/, "");
+
+/** Borrar la cuenta: hay que escribir BORRAR; avisa de que se pierden las monedas sin cobrar. */
+function dialogoBorrar(): void {
+  const entrada = h("input", { type: "text", placeholder: "Escribe BORRAR", autocomplete: "off" }) as HTMLInputElement;
+  const aviso = h("p", { class: "mini error" });
+  const fondo = h("div", { class: "modal-fondo" });
+  const cerrar = () => fondo.remove();
+  const boton = h("button", { class: "btn peligro", onclick: async () => {
+    if (entrada.value.trim().toUpperCase() !== "BORRAR") { aviso.textContent = "Escribe BORRAR para confirmar."; return; }
+    boton.setAttribute("disabled", "");
+    try { await api.borrarCuenta(); cerrar(); yo = null; estado = null; pintar(); }
+    catch (e) { aviso.textContent = (e as Error).message; boton.removeAttribute("disabled"); }
+  } }, "Borrar para siempre") as HTMLButtonElement;
+  fondo.append(h("div", { class: "modal tarjeta" },
+    h("h2", {}, "¿Borrar tu cuenta?"),
+    h("p", {}, "Se borran tu cuenta, tus monedas sin cobrar y tu historial. No se puede deshacer."),
+    h("p", { class: "mini suave" }, "Si tienes un cobro en camino, espera a recibirlo antes de borrar."),
+    entrada, aviso,
+    h("div", { class: "fila" }, h("button", { class: "btn", onclick: cerrar }, "Cancelar"), boton)));
+  document.body.append(fondo);
+  entrada.focus();
 }
 
 // ------------------------------------------------------------------ marco
