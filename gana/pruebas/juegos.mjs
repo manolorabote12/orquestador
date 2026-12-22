@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -714,6 +714,36 @@ ok("se termina sola", ganada(k) && pasos === 4);
   // Tira Latas: la pirámide se queda quieta sola y un golpe al centro tira varias
   { const { latas } = L12.nivelLatas(1); for (let k = 0; k < 120; k++) L12.pasoLatas(latas, 1 / 60); ok("latas: quietas sin tocar", L12.latasEnPie(latas) === latas.length);
     L12.golpeBola(latas, 180, latas[1].y, 0, -600); for (let k = 0; k < 120; k++) L12.pasoLatas(latas, 1 / 60); ok("latas: el golpe derriba varias", L12.latasEnPie(latas) <= 3, `${L12.latasEnPie(latas)} en pie de ${latas.length}`); }
+}
+
+// Lote 13
+{
+  // Cinco en línea
+  const t = Array(121).fill(0); [0, 1, 2, 3, 4].forEach((k) => (t[5 * 11 + k] = 1)); ok("cinco: detecta la línea", L13.lineaCinco(t, 5 * 11 + 2)?.length === 5);
+  const u = Array(121).fill(0); [0, 1, 2, 3].forEach((k) => (u[3 * 11 + 2 + k] = 1)); u[3 * 11 + 1] = 2; ok("cinco: la máquina tapa el cuatro", L13.iaCinco(u, 10, L10.semilla(1)) === 3 * 11 + 6);
+  // Máquina fuerte contra azar
+  { let gana = 0; for (let k = 0; k < 4; k++) { const b = Array(121).fill(0), r = L10.semilla(k + 3); let q = 1; for (let j = 0; j < 121; j++) { const libres = [...b.keys()].filter((i) => !b[i]); const i = q === 2 ? L13.iaCinco(b, 20, r) : libres[Math.floor(r() * libres.length)]; b[i] = q; if (L13.lineaCinco(b, i)) { if (q === 2) gana++; break; } q = 3 - q; } } ok("cinco: la máquina juega bien", gana === 4, gana + "/4"); }
+  // Puntos y cajas: cerrar una caja repite turno y suma
+  { const c = L13.nivelCajas(1), lados = L13.ladosCaja(c, 0); L13.ponerLinea(c, lados[0], 1); L13.ponerLinea(c, lados[1], 2); L13.ponerLinea(c, lados[2], 1); const cer = L13.ponerLinea(c, lados[3], 2); ok("cajas: cerrar caja", cer.length === 1 && c.cajas[0] === 2); }
+  { let gana = 0; for (let k = 0; k < 5; k++) { const c = L13.nivelCajas(20), r = L10.semilla(k + 1); let q = 1; while (c.lineas.some((v) => !v)) { const libres = c.lineas.map((v, i) => (v ? -1 : i)).filter((i) => i >= 0); const l = q === 2 ? L13.iaCajas(c, 20, r) : libres[Math.floor(r() * libres.length)]; if (!L13.ponerLinea(c, l, q).length) q = 3 - q; } if (c.cajas.filter((v) => v === 2).length > c.cajas.length / 2) gana++; } ok("cajas: la máquina gana al azar", gana >= 4, gana + "/5"); }
+  // Dulce caída: cada diseño (y su espejo) se resuelve cortando cuerdas en algún momento
+  { const tiempos = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, Infinity]; let todos = true, info = [];
+    for (let n = 1; n <= 16; n++) {
+      const base = L13.nivelDulce(n), k = base.cuerdas.length; let resuelto = false, mejorEst = 0;
+      const combos = (i) => (i === k ? [[]] : combos(i + 1).flatMap((r) => tiempos.map((t) => [t, ...r])));
+      for (const ts of combos(0)) {
+        const d = L13.nivelDulce(n); let t = 0, fin = false;
+        for (let paso = 0; paso < 420 && !fin; paso++) { d.cuerdas.forEach((c, i) => { if (t >= ts[i]) c.cortada = true; }); L13.pasoDulce(d, 1 / 60); t += 1 / 60; if (L13.comeDulce(d)) { resuelto = true; mejorEst = Math.max(mejorEst, d.estrellas.filter((e) => e.cogida).length); fin = true; } if (L13.perdidoDulce(d)) fin = true; }
+        if (mejorEst === 3) break;
+      }
+      info.push(`${n}:${resuelto ? mejorEst + "★" : "NO"}`); if (!resuelto) todos = false;
+    }
+    ok("dulce: todos los niveles tienen solución", todos, info.join(" ")); }
+  { const d = L13.nivelDulce(1); ok("dulce: un trazo que pasa justo por la cuerda la corta", L13.cortaCuerda(d, d.cuerdas[0], { x: 160, y: 200 }, { x: 180, y: 200 }) || L13.cortaCuerda(d, d.cuerdas[0], { x: 180, y: 200 }, { x: 200, y: 200 })); }
+  // Piano: nunca tres teclas seguidas en la misma columna
+  ok("piano: sin tres seguidas en la misma columna", [1, 7, 30].every((n) => { const c = L13.cancionPiano(n).teclas; return c.every((q, i) => i < 2 || !(q.col === c[i - 1].col && q.col === c[i - 2].col)); }));
+  // Suma diez: muchas jugadas de salida
+  ok("suma: tablero con jugadas", [1, 20, 50].every((n) => L13.jugadasSuma(L13.nivelSuma(n).t).length >= 25), L13.jugadasSuma(L13.nivelSuma(1).t).length + " jugadas");
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
