@@ -627,7 +627,7 @@ GANA_ARTE = {
 	"chp_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a sporty town with football pitches, stadiums, bunting and bicycles, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"chp_roja": ("a single red metal bottle cap seen from directly above, crimped edges, no text, no logo" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
 	"chp_azul": ("a single blue metal bottle cap seen from directly above, crimped edges, no text, no logo" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
-	"chp_balon": ("a small round leather football seen from above, old style panels" + GANA_RETRO_OBJETO, 1024, 1024, True, (64, 64)),
+	"chp_balon": ("a single round classic soccer ball with black pentagons and white hexagons, perfectly circular, seen from above" + GANA_RETRO_OBJETO, 1024, 1024, True, (64, 64)),
 	"es_fondo": ("a dark 1930s inventor attic with wooden beams, gears and a round window, dim light, plain bare walls with nothing hanging or drawn on them, no characters, no people, no posters, empty space in the middle" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"es_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through an inventor town with observatories, lighthouses, clock towers and laboratories, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"es_espejo": ("a single small round brass framed mirror seen from directly above, shiny glass" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
@@ -635,9 +635,9 @@ GANA_ARTE = {
 	"es_cristal": ("a single glowing blue crystal gem, faceted, seen from above" + GANA_RETRO_OBJETO, 1024, 1024, True, (96, 96)),
 	"at_fondo": ("a 1930s cobblestone city parking yard seen from directly above, straight top-down view, no cars, no characters, no people, no text" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
 	"at_mapa": ("a vertical illustrated landscape painting seen from above at an angle, a winding dirt path climbing up through a busy 1930s city with traffic, trams, crossroads, garages and petrol stations, absolutely no numbers, no digits, no text, no game board squares" + GANA_RETRO_FONDO, 768, 1344, False, (720, 1260)),
-	"at_rojo": ("a small red 1930s cartoon car seen from directly above, top-down view, pointing right, rounded shape, not a real car model" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
-	"at_coche": ("a small mint green 1930s cartoon car seen from directly above, top-down view, pointing right, rounded shape, not a real car model" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
-	"at_camion": ("a long mustard yellow 1930s cartoon delivery truck seen from directly above, top-down view, pointing right" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
+	"at_rojo": ("a red toy car seen from directly above, strict top-down orthographic view, we see the roof, the windshield and the four wheel arches from above, rectangular rounded shape, nose pointing right, no people, generic toy, not a real car model" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
+	"at_coche": ("a mint green toy car seen from directly above, strict top-down orthographic view, we see the roof, the windshield and the four wheel arches from above, rectangular rounded shape, nose pointing right, no people, no hands, generic toy, not a real car model" + GANA_RETRO_OBJETO, 1024, 1024, True, (160, 160)),
+	"at_camion": ("a long mustard yellow toy delivery truck seen from directly above, strict top-down orthographic view, we see the cab roof and the long flat cargo box from above, nose pointing right, no people" + GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"ev_navidad": ("a festive Christmas holly wreath with a red bow, small wrapped presents and shiny gold coins tucked in it, a few snowflakes"
 		+ GANA_RETRO_OBJETO, 1024, 1024, True, (256, 256)),
 	"fondo": ("a joyful cartoon sky landscape for a mobile game menu, soft gradient from turquoise to warm yellow, fluffy pastel clouds, "
