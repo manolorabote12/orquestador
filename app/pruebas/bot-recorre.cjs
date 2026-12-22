@@ -9,7 +9,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const informe = { errores: [], vistas: [], clics: [], pulsados: [], tiempos: {} };
 // Idioma del móvil del bot: ORQ_BOT_LANG=en recorre la app en inglés.
 const LANG = process.env.ORQ_BOT_LANG === 'en' ? 'en' : 'es';
-const TXT = LANG === 'en' ? { enviar: 'Send me the code', entrar: 'Sign in', fabricar: 'Make' } : { enviar: 'Enviarme el código', entrar: 'Entrar', fabricar: 'Fabricar' };
+const TXT = LANG === 'en' ? { enviar: 'Send me the code', entrar: 'Sign in', fabricar: /^(Create|Make)/ } : { enviar: 'Enviarme el código', entrar: 'Entrar', fabricar: /^(Fabricar|Crear la prueba|Crear el juego completo)/ };
 const NO_PULSAR = /^English$|^Español$|sign out|delete|remove|^buy|subscribe|^pay|close class|no longer a gift|publish on google|upload to google|restore version|empty for next term|vaciar|salir|cerrar sesi|borrar (mi )?cuenta|eliminar|^borrar$|comprar|suscrib|pagar|restaurar versi|publicar en google|subir a google|ya no es un regalo|quitar|cerrar clase|terminar/i;
 
 async function auditar(pg, nombre) {
@@ -140,11 +140,11 @@ async function clicarTodo(pg, nombre, volver) {
   await entrar(pg);
   // Fabricar un juego para tener ficha.
   donde = 'taller';
-  // Con saldo para el juego a medida, el taller abre en ese modo: estas pruebas usan el rápido.
-  await pg.locator('button.chip', { hasText: /Rápido con plantilla|Quick/ }).first().click({ timeout: 3000 }).catch(() => {});
-  await pg.fill('textarea', 'un gato ninja rápido que salta por tejados de noche y aplasta ratas robot');
+  // Creación a medida (desde el 8 dic no hay plantillas): una «Idea lista» rellena la idea y todas las preguntas.
+  await pg.locator('[aria-label="Ideas listas"] button, [aria-label="Ready-made ideas"] button').first().click({ timeout: 5000 }).catch(() => informe.errores.push('taller: no están las ideas listas'));
+  await pg.waitForTimeout(400);
   const tf = Date.now();
-  await pg.click(`button:has-text("${TXT.fabricar}")`);
+  await pg.locator('button.btn-brass', { hasText: TXT.fabricar }).first().click();
   await pg.waitForSelector('.game-icon, .detail-head', { timeout: 60000 }).catch(() => informe.errores.push('la fábrica (demo) no terminó en 60 s'));
   informe.tiempos.fabricar_demo_ms = Date.now() - tf;
   await pg.waitForTimeout(1000);

@@ -19,7 +19,7 @@ COFRE = base64.b64encode((GANA / "public/arte/cofre/celebrando.webp").read_bytes
 
 TITULARES = [
 	("Gana jugando", "Monedas por cada minuto de juego, ofertas y encuestas"),
-	("12 juegos propios", "Carreras, puzles, cartas, acción… y más cada mes"),
+	("100 juegos propios", "Carreras, puzles, cartas, acción… todos en estilo años 30"),
 	("Carreras en 3D", "Mejora tu coche en el taller y sube de circuito"),
 	("Premios por nivel", "Cada nivel suma monedas; cada 10, un premio gordo"),
 	("Partidas rápidas", "5 minutos de acción contra la horda"),
@@ -42,11 +42,11 @@ p{{font:800 42px/1.25 system-ui,sans-serif;color:#1d1410;margin:26px 80px 46px;t
 
 DESTACADO = f"""<html><head><style>
 @font-face{{font-family:Cartel;src:url(data:font/woff2;base64,{FUENTE}) format('woff2')}}
-body{{margin:0;width:1024px;height:500px;overflow:hidden;background:#8fe3ea;position:relative;display:flex;align-items:center}}
-body:before{{content:"";position:absolute;inset:-500px;background:repeating-conic-gradient(from 0deg at 72% 50%,#aaecf1 0 7.5deg,#8fe3ea 7.5deg 15deg)}}
+body{{margin:0;width:1024px;height:500px;overflow:hidden;background:#fff4d6;position:relative;display:flex;align-items:center}}
+body:before{{content:"";position:absolute;inset:-500px;background:repeating-conic-gradient(from 0deg at 72% 50%,#f7d68c 0 7.5deg,#fff4d6 7.5deg 15deg)}}
 .t{{position:relative;margin-left:60px;width:560px}}
 h1{{font:400 112px/0.95 Cartel,sans-serif;margin:0;color:#e8b33a;-webkit-text-stroke:7px #1d1410;paint-order:stroke fill;text-shadow:7px 9px 0 #1d1410}}
-h1 span{{color:#ff5fa2}}
+h1 span{{color:#d9412b}}
 p{{font:800 34px/1.2 system-ui,sans-serif;color:#1d1410;margin:18px 0 0}}
 img{{position:absolute;right:28px;top:60px;height:380px;filter:drop-shadow(10px 12px 0 rgba(29,20,16,.35))}}
 </style></head><body><div class="t"><h1>Play<span>Paga</span></h1><p>Juega, completa ofertas<br>y cobra en euros</p></div><img src="data:image/webp;base64,{COFRE}"></body></html>"""
@@ -70,6 +70,7 @@ def main() -> None:
 			pg.fill("input.codigo", "123456"); pg.get_by_role("button", name="Entrar").click(); pg.wait_for_timeout(1800)
 			pg.evaluate("() => document.querySelector('.demo, .aviso-demo, [class*=demo]')?.remove()")
 			foto = lambda: fotos.append(pg.screenshot())
+			foto_arriba = lambda: (pg.evaluate("() => window.scrollTo(0, 0)"), pg.wait_for_timeout(300), foto())
 			pestana = lambda n: (pg.locator("nav.pestanas button", has_text=n).click(), pg.wait_for_timeout(1200))
 			def juego(nombre: str, espera: int = 1800) -> None:
 				pestana("Jugar")
@@ -78,7 +79,10 @@ def main() -> None:
 			def cerrar() -> None:
 				pg.locator(".jugador button").first.click(); pg.wait_for_timeout(700)
 			foto()                                              # 1 inicio
-			pestana("Jugar"); foto()                            # 2 juegos
+			pestana("Jugar")
+			# La captura promete juegos: baja hasta la rejilla (sin banner de evento, que caduca)
+			pg.evaluate("() => { const j = document.querySelector('article.juego'); window.scrollTo(0, j.getBoundingClientRect().top + scrollY - 58); }")
+			pg.wait_for_timeout(1500); foto()                   # 2 juegos
 			juego("Carrera Loca"); bb = pg.locator("canvas.lienzo").bounding_box()
 			pg.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] - 53); pg.wait_for_timeout(5200)
 			pg.mouse.move(bb["x"] + bb["width"] * 0.85, bb["y"] + bb["height"] * 0.6); pg.mouse.down(); pg.wait_for_timeout(700); pg.mouse.up()
@@ -92,8 +96,8 @@ def main() -> None:
 				if i % 40 == 39:
 					pg.mouse.up(); pg.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] * 0.28 + 48); pg.mouse.down()
 			pg.mouse.up(); foto(); cerrar()                     # 5 horda
-			pestana("Ofertas"); foto()                          # 6 ofertas
-			pestana("Cobrar"); foto()                           # 7 cobrar
+			pestana("Ofertas"); foto_arriba()                          # 6 ofertas
+			pestana("Cobrar"); foto_arriba()                           # 7 cobrar
 			juego("Burbujas"); bb = pg.locator("canvas.lienzo").bounding_box()
 			pg.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] - 49); pg.wait_for_timeout(1500)
 			pg.mouse.move(bb["x"] + bb["width"] * 0.3, bb["y"] + 300); pg.mouse.down(); pg.mouse.move(bb["x"] + bb["width"] * 0.32, bb["y"] + 320, steps=3)

@@ -129,7 +129,9 @@ export function planAvisos(e: Pick<Estado, "diario_hecho" | "racha" | "disponibl
   }
   // 3. Evento que aún no ha empezado
   if (evento) {
-    const ini = new Date(evento.desde); ini.setHours(10, 0, 0, 0);
+    // Las primeras 10 de la mañana DESPUÉS de que empiece (en Canarias la medianoche peninsular aún es el día anterior)
+    const inicio = new Date(evento.desde), ini = new Date(inicio); ini.setHours(10, 0, 0, 0);
+    if (ini.getTime() < inicio.getTime()) ini.setDate(ini.getDate() + 1);
     if (futuro(ini)) out.push({ id: 3, titulo: `Empieza ${evento.nombre} en PlayPaga`, cuerpo: "Premios extra por nivel y por minuto jugado. ¡Entra a verlo!", en: ini });
   }
   // 4. Si no vuelve en 3 días: lo que le falta para cobrar (o que ya puede)

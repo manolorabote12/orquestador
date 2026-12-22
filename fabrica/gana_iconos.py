@@ -7,12 +7,12 @@ src[mag,3]=0
 a=src.astype(np.uint8)
 r,g,b=a[...,0].astype(int),a[...,1].astype(int),a[...,2].astype(int)
 a[(b>g+8)&(r>g+8)&(r-g<90)&(r<235),3]=0
-hh=a.shape[0]; ys=np.arange(hh)[:,None]
+# Sombra de los pies: fuera la pintada (malva); la sombra la pone pegar().
+# Solo píxeles malva de la zona de los pies: ni zapatos, ni piernas, ni madera.
+hh,ww=a.shape[:2]; ys=np.arange(hh)[:,None]
 r,g,b=a[...,0].astype(int),a[...,1].astype(int),a[...,2].astype(int)
-morado=(ys>hh*0.68)&(r-g>25)&(np.abs(b-g)<22)&(a[...,3]>0)&(r<205)
-a[morado,0]=150; a[morado,1]=108; a[morado,2]=70
-claro=(ys>hh*0.68)&(r-g>12)&(r-g<70)&(np.abs(b-g)<25)&(r>=205)&(r<250)
-a[claro,3]=0
+malva=(ys>hh*0.72)&(a[...,3]>0)&(r-g>8)&(np.abs(b-g)<40)&(b>85)&(r>95)
+a[malva,3]=0
 chest=Image.fromarray(a); chest=chest.crop(chest.getbbox())
 # suaviza el borde del alfa
 al=chest.split()[3].filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(0.8)); chest.putalpha(al)
