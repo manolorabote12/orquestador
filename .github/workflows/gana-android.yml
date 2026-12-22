@@ -52,8 +52,8 @@ jobs:
         run: |
           npx cap add android
           # Icono adaptativo (el cofre) y pantalla de arranque desde gana/assets.
-          npx capacitor-assets generate --android --iconBackgroundColor '#8fe3ea' \
-            --splashBackgroundColor '#8fe3ea' --splashBackgroundColorDark '#8fe3ea'
+          npx capacitor-assets generate --android --iconBackgroundColor '#fff4d6' \
+            --splashBackgroundColor '#fff4d6' --splashBackgroundColorDark '#fff4d6'
           npx cap sync android
           # Versión que sube sola, Android 16 (API 36) e ID de AdMob en el manifiesto (mismo script que Orquestador).
           node ../app/scripts/preparar-android.mjs ${{ github.run_number }}
