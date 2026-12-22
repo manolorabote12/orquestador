@@ -9,7 +9,7 @@ import "@fontsource/nunito/latin-800.css";
 import "@fontsource/luckiest-guy/latin-400.css";
 import "./styles.css";
 import { premiosMapa } from "./juegos/mapa";
-import { crearApi, extraEvento, type Evento, type Extra, type Juego, type Mision, type Propia } from "./api";
+import { crearApi, extraEvento, type Evento, type Extra, type Bienvenida, type Juego, type Mision, type Propia } from "./api";
 import { alSuperarNivel } from "./juegos/marco";
 import { JUEGOS, precargarBolas, precargarCartas, precargarFusion, precargarTrios, precargarMahjong, precargarBurbujas, precargarCarrera, precargarGemas, precargarHorda, precargarSudoku, precargarMinas, precargarNono, precargarDesliza, precargarPalabra, precargarLadrillos, precargarSerpiente, precargarTorre, precargarPajaro, precargarCuchillos, precargarSopa, precargarUnir, precargarDardos, precargarMinigolf, precargarCorredor, precargarParejas, precargarTopos, precargarFrutas, precargarConecta, precargarFlota, precargarAhorcado, precargarSimon, precargarPinball, precargarBolos, precargarBillar, precargarHockey, precargarPingPong, precargarBaloncesto, precargarPenaltis, precargarTiro, precargarKakuro, precargarHanoi, precargarPiezas, precargarLuces, precargarMastermind, precargarCajas, precargarCorriente, precargarInunda, precargarPesca, precargarSaltarin, precargarOtelo, precargarDamas, precargarCruza, precargarInvasores, precargarLaberinto, precargarCastillo, precargarCafeteria, precargarAsteroides, precargarAnagramas, precargarLatas, precargarCinco, precargarPuntos, precargarDulce, precargarPiano, precargarSuma, precargarUneParejas, precargarCanicas, precargarCambiaColor, precargarHielo, precargarPuentes, precargarEspiral, precargarNieve, precargarChapas, precargarEspejos, precargarAtasco, precargarCuesta, precargarRegata, precargarUnTrazo, precargarVasos, precargarCapitales, precargarHamburguesas, precargarBalanza, precargarParacaidas, precargarJaulas, precargarCalculo, precargarMemoria, precargarCuenta, precargarGlobos, precargarGolfCampo, precargarCaballo, precargarCadena, precargarColorea, precargarBombas, precargarTorreBurger } from "./juegos/indice";
 import { sonar as sonarEf, vibrar as vibrarEf } from "./efectos";
@@ -196,6 +196,37 @@ function insignia(): HTMLElement | null {
   return h("span", { class: "insignia", style: `--nivel:${n.color}` }, `${n.nombre}${extra.nivel.bonus ? ` +${extra.nivel.bonus} %` : ""}`);
 }
 
+/** «Primeros pasos»: tres cosas que ya dan monedas por sí mismas y, al acabarlas, un bono fijo una sola vez. */
+function tarjetaBienvenida(): HTMLElement {
+  const caja = h("section", { class: "tarjeta bienvenida", hidden: true });
+  void api.bienvenida().then((b: Bienvenida) => {
+    if (b.cobrada) { caja.remove(); return; }
+    const pasos = [
+      { ok: b.cofre, txt: "Abre tu primer cofre", detalle: "Monedas al momento", ir: () => document.querySelector(".tarjeta.cofre")?.scrollIntoView({ behavior: "smooth", block: "center" }) },
+      { ok: b.nivel, txt: "Supera el nivel 1 de un juego", detalle: "Cada nivel paga", ir: () => irA("jugar") },
+      { ok: b.minutos >= b.minutos_pide, txt: `Juega ${b.minutos_pide} minutos`, detalle: `${Math.min(b.minutos, b.minutos_pide)} / ${b.minutos_pide} min`, ir: () => irA("jugar") },
+    ];
+    const hechos = pasos.filter((x) => x.ok).length;
+    const listo = hechos === pasos.length;
+    caja.hidden = false;
+    caja.replaceChildren(
+      h("div", { class: "bv-cab" }, img(listo ? "arte/cofre/celebrando.webp" : "arte/cofre/hola.webp", "bv-cofre", 86),
+        h("div", {}, h("h2", {}, listo ? "¡Lo has conseguido!" : "Primeros pasos"),
+          h("p", { class: "mini" }, listo ? `Tu bono de bienvenida te espera: ${b.premio} monedas.` : `Haz estas 3 cosas y te regalo ${b.premio} monedas extra.`))),
+      h("ol", { class: "bv-pasos" }, ...pasos.map((x) => h("li", { class: x.ok ? "hecho" : "" },
+        h("span", { class: "bv-marca", "aria-hidden": "true" }, x.ok ? "✔" : ""),
+        h("span", { class: "bv-txt" }, h("strong", {}, x.txt), h("span", { class: "mini suave" }, x.ok ? "Hecho" : x.detalle)),
+        x.ok ? null : h("button", { class: "btn blanco", type: "button", onclick: () => { sonar("toque"); x.ir(); } }, "Ir")))),
+      h("div", { class: "barra", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "3", "aria-valuenow": String(hechos) },
+        h("i", { style: `width:${Math.max(4, Math.round((hechos / 3) * 100))}%` }), h("span", {}, `${hechos} de 3`)),
+      listo ? h("button", { class: "btn verde grande", type: "button", onclick: async (ev: Event) => {
+        const bt = ev.currentTarget as HTMLButtonElement; bt.disabled = true;
+        try { await api.bienvenidaReclamar(); await ganar(bt); } catch (er) { bt.disabled = false; aviso(mensajeError(er), "error"); }
+      } }, img("arte/moneda.webp", "moneda"), `Cobrar ${b.premio} monedas`) : "");
+  }).catch(() => caja.remove());
+  return caja;
+}
+
 function seccionMisiones(): HTMLElement {
   const caja = h("section", { class: "tarjeta misiones" }, h("h2", {}, "Misiones"), h("p", { class: "mini suave" }, "Cargando…"));
   void api.misiones().then((ms) => {
@@ -288,6 +319,7 @@ function vistaInicio(e: Estado): HTMLElement {
       h("div", { class: "barra", role: "progressbar", "aria-valuemin": "0", "aria-valuemax": "100", "aria-valuenow": String(Math.round(p * 100)) },
         h("i", { style: `width:${Math.max(4, Math.round(p * 100))}%` }), h("span", {}, falta ? `${Math.round(p * 100)} % para tus ${euros(e.retiro_minimo, e.monedas_por_euro)}` : "¡Listo para cobrar!")),
       !falta ? h("button", { class: "btn verde grande", onclick: () => irA("retirar") }, "Cobrar mi dinero") : null),
+    tarjetaBienvenida(),
     bannerEvento(),
     tarjetaCofre(e),
     seccionMisiones(),

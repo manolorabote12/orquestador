@@ -10,6 +10,7 @@ export interface Nivel { nivel: "bronce" | "plata" | "oro" | "diamante"; bonus: 
 export interface Extra { nivel: Nivel; minutos_hoy: number; minutos_dia: number; monedas_minuto: number }
 export interface Propia { id: string; titulo: string; descripcion: string; monedas: number; imagen: string | null; url: string | null;
   verificacion: "auto_orquestador" | "codigo" | "manual"; estado: "pendiente" | "aprobada" | "rechazada" | null }
+export interface Bienvenida { cofre: boolean; nivel: boolean; minutos: number; minutos_pide: number; premio: number; cobrada: boolean }
 export interface Mision { id: string; periodo: "dia" | "semana"; titulo: string; objetivo: number; premio: number; progreso: number; reclamada: boolean }
 export interface Latido { contado: boolean; segundos: number; monedas: number; minutos_hoy: number; minutos_dia: number; multiplicador?: number; racha?: number; doble_hasta?: string | null; hoy?: number }
 /** Racha, x2 y lo ganado hoy (lo que enseña el jugador). */
@@ -64,6 +65,9 @@ export interface Api {
   propiaReclamar(id: string, dato?: string): Promise<{ estado: string; monedas: number }>;
   misiones(): Promise<Mision[]>;
   misionReclamar(id: string): Promise<{ monedas: number }>;
+  /** Primeros pasos: estado de los tres pasos y bono de bienvenida (una sola vez). */
+  bienvenida(): Promise<Bienvenida>;
+  bienvenidaReclamar(): Promise<{ monedas: number }>;
   /** Solo demo: simula lo que harían el proveedor de ofertas o AdMob desde el servidor. */
   simular?(tipo: "anuncio" | "oferta" | "encuesta", monedas: number, titulo: string): Promise<void>;
   /** Solo demo: lo que haría AdMob al terminar un anuncio de «Monedas x2». */
@@ -133,12 +137,14 @@ function real(url: string, anon: string): Api {
     propiaReclamar: (id, dato) => rpc("gana_propia_reclamar", { p_oferta: id, p_dato: dato ?? null }),
     misiones: () => rpc<Mision[]>("gana_misiones_lista"),
     misionReclamar: (id) => rpc("gana_mision_reclamar", { p_mision: id }),
+    bienvenida: () => rpc<Bienvenida>("gana_bienvenida_estado"),
+    bienvenidaReclamar: () => rpc("gana_bienvenida_reclamar"),
   };
 }
 
 // ------------------------------------------------------------------ demo (todo en este navegador)
 
-interface DatosDemo { segundos?: number; dobleHasta?: string; logros?: Record<string, number>; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
+interface DatosDemo { bienvenida?: boolean; segundos?: number; dobleHasta?: string; logros?: Record<string, number>; pagados?: number; propiasHechas?: Record<string, string>; misionesHechas?: string[]; disponible: number; retenido: number; ganado: number; racha: number; ultimo: string | null; movs: Movimiento[];
   retiros: Estado["retiros"]; anunciosHoy: number; invitado: boolean; sesion: boolean }
 
 function demo(): Api {
@@ -311,6 +317,18 @@ function demo(): Api {
       apuntar(d, m.premio, "mision", "Misión: " + m.titulo);
       guardar(d);
       return { monedas: m.premio };
+    },
+    async bienvenida() {
+      const d = leer();
+      return { cofre: d.movs.some((m) => m.tipo === "diario"), nivel: Object.keys(d.logros ?? {}).length > 0, minutos: d.pagados ?? 0, minutos_pide: 3, premio: 50, cobrada: !!d.bienvenida };
+    },
+    async bienvenidaReclamar() {
+      await espera();
+      const b = await this.bienvenida();
+      if (b.cobrada) throw new Error("already_claimed");
+      if (!b.cofre || !b.nivel || b.minutos < b.minutos_pide) throw new Error("not_completed");
+      const d = leer(); d.bienvenida = true; apuntar(d, b.premio, "mision", "Bono de bienvenida"); guardar(d);
+      return { monedas: b.premio };
     },
     async simularDoble() {
       const d = leer();

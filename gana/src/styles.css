@@ -515,3 +515,19 @@ input:focus, select:focus { border-color: var(--morado); box-shadow: 3px 3px 0 v
 .demo { background: var(--rosa); border: 2px solid var(--tinta); }
 .entrar > p, .entrar .suave { background: rgba(255,250,240,0.88); border: 2px solid rgba(29,20,16,0.25); border-radius: 12px; padding: 6px 10px; }
 .entrar h1 { -webkit-text-stroke: 0; text-shadow: 2px 2px 0 var(--blanco), -2px -2px 0 var(--blanco), 2px -2px 0 var(--blanco), -2px 2px 0 var(--blanco); }
+
+/* Primeros pasos (bono de bienvenida) */
+.bienvenida { background: repeating-linear-gradient(135deg, #fff3d6 0 18px, #fbe8bf 18px 36px); }
+.bv-cab { display: flex; gap: 12px; align-items: center; }
+.bv-cab h2 { font-family: var(--rotulo); letter-spacing: 0.5px; margin: 0; }
+.bv-cofre { flex: none; filter: drop-shadow(3px 4px 0 rgba(29,20,16,0.35)); animation: bv-bote 2.4s ease-in-out infinite; }
+@keyframes bv-bote { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-5px) rotate(2deg); } }
+.bv-pasos { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.bv-pasos li { display: flex; align-items: center; gap: 10px; background: var(--blanco); border: 3px solid var(--tinta); border-radius: 14px; padding: 8px 10px; box-shadow: 3px 3px 0 var(--tinta); }
+.bv-pasos li.hecho { background: #e4efcf; }
+.bv-pasos li.hecho strong { text-decoration: line-through; text-decoration-thickness: 2px; }
+.bv-marca { flex: none; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--tinta); display: grid; place-items: center; font-weight: 800; color: var(--blanco); background: var(--blanco); }
+.hecho .bv-marca { background: var(--verde); }
+.bv-txt { flex: 1; display: flex; flex-direction: column; }
+.bienvenida .btn.grande { width: 100%; margin-top: 10px; }
+@media (prefers-reduced-motion: reduce) { .bv-cofre { animation: none; } }
