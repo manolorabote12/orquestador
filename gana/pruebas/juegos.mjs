@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -591,6 +591,31 @@ ok("se termina sola", ganada(k) && pasos === 4);
   { const t = L8.nivelTiro(1); L8.pasoTiro(t, 0.5); const b = t.blancos.find((b) => b.x > 40 && b.x < 320); const antes = t.puntos;
     const tocado = L8.disparoTiro(t, b.x, L8.FILAS_T[b.fila] - 20); ok("tiro: acertar suma puntos", tocado && t.puntos > antes && t.balas >= 11);
     ok("tiro: fallar gasta bala", L8.disparoTiro(t, 180, 600) === null); }
+}
+
+// Lote 9
+{
+  let ka = true, t0 = Date.now();
+  for (const n of [1, 10, 25, 45]) {
+    const k = L9.nivelKakuro(n);
+    if (!L9.revisarKakuro(k, k.solucion).resuelto || k.tiras.some((t) => t.celdas.length < 2)) ka = false;
+    const mal = [...k.solucion]; const c = k.tiras[0].celdas; mal[c[1]] = mal[c[0]];
+    if (L9.revisarKakuro(k, mal).resuelto) ka = false;
+  }
+  ok("kakuro: la solución cumple las sumas y un repetido no", ka, `${Date.now() - t0} ms`);
+  { const h = L9.nivelHanoi(5); let pasos = 0, p; while (!L9.hanoiResuelto(h) && (p = L9.pistaHanoi(h)) && pasos < 1000) { L9.moverHanoi(h, p[0], p[1]); pasos++; }
+    ok("hanói: siguiendo la pista se resuelve en el mínimo", L9.hanoiResuelto(h) && pasos === h.optimo, `${pasos}/${h.optimo}`);
+    const g = L9.nivelHanoi(1); ok("hanói: no se pone uno grande sobre uno pequeño", L9.moverHanoi(g, 0, 1) && !L9.moverHanoi(g, 0, 1)); }
+  { const h = L9.nivelHanoi(9); L9.moverHanoi(h, 0, 1); L9.moverHanoi(h, 0, 2); L9.moverHanoi(h, 1, 0); let pasos = 0, p; while (!L9.hanoiResuelto(h) && (p = L9.pistaHanoi(h)) && pasos < 2000) { L9.moverHanoi(h, p[0], p[1]); pasos++; }
+    ok("hanói: la pista arregla una posición cualquiera", L9.hanoiResuelto(h)); }
+  { const p = L9.nivelPuzlePiezas(30, 4); let encaja = true;
+    for (const x of p.piezas) { const der = p.piezas.find((y) => y.f === x.f && y.c === x.c + 1), aba = p.piezas.find((y) => y.f === x.f + 1 && y.c === x.c);
+      if (der && x.lados[1] !== -der.lados[3]) encaja = false; if (aba && x.lados[2] !== -aba.lados[0]) encaja = false;
+      if ((x.f === 0) !== (x.lados[0] === 0) || (x.c === 0) !== (x.lados[3] === 0)) encaja = false; }
+    ok("puzle: las piezas vecinas encajan y los bordes son rectos", encaja); }
+  { let luces = true; for (const n of [1, 10, 30, 50]) { const l = L9.nivelLuces(n); for (const i of [...l.solucion]) L9.pulsarLuz(l, i); if (!L9.lucesApagadas(l)) luces = false; }
+    ok("lights out: pulsando la solución se apagan todas", luces); }
+  ok("mastermind: negras y blancas", JSON.stringify(L9.evaluarMM([0, 1, 2, 3], [0, 2, 1, 5])) === '{"negras":1,"blancas":2}' && JSON.stringify(L9.evaluarMM([1, 1, 1, 1], [1, 2, 1, 3])) === '{"negras":2,"blancas":0}');
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
