@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -744,6 +744,22 @@ ok("se termina sola", ganada(k) && pasos === 4);
   ok("piano: sin tres seguidas en la misma columna", [1, 7, 30].every((n) => { const c = L13.cancionPiano(n).teclas; return c.every((q, i) => i < 2 || !(q.col === c[i - 1].col && q.col === c[i - 2].col)); }));
   // Suma diez: muchas jugadas de salida
   ok("suma: tablero con jugadas", [1, 20, 50].every((n) => L13.jugadasSuma(L13.nivelSuma(n).t).length >= 25), L13.jugadasSuma(L13.nivelSuma(1).t).length + " jugadas");
+}
+
+// Lote 14
+{
+  // Une parejas: siempre hay jugada y se puede vaciar el tablero barajando cuando haga falta
+  { let bien = true; for (const n of [1, 10, 30]) { const p = L14.nivelParejas(n), r = L10.semilla(n); let vueltas = 0; while (p.t.some((v) => v) && vueltas < 500) { const par = L14.hayPareja(p); if (par) { p.t[par[0]] = 0; p.t[par[1]] = 0; } else L14.barajarParejas(p, r); vueltas++; } if (p.t.some((v) => v)) bien = false; } ok("parejas: el tablero se vacía", bien); }
+  { const p = { cols: 3, filas: 3, t: [1, 0, 0, 0, 2, 0, 0, 0, 1] }; ok("parejas: camino con dos giros", !!L14.caminoParejas(p, 0, 8)); const q = { cols: 3, filas: 3, t: [1, 2, 3, 4, 5, 6, 1, 8, 9] }; ok("parejas: por el borde de fuera vale", !!L14.caminoParejas(q, 0, 6) && !L14.caminoParejas({ cols: 3, filas: 3, t: [1, 2, 3, 4, 5, 6, 7, 8, 1] }, 0, 8)); }
+  // Canicas: la ruta a la meta no tiene pozos y la canica no atraviesa paredes
+  { let bien = true; for (const n of [1, 8, 20]) { const l = L14.nivelCanicas(n); if (l.pozos.includes(l.meta) || l.pozos.includes(l.inicio)) bien = false; } ok("canicas: meta y salida sin pozos", bien);
+    const l = L14.nivelCanicas(1), b = { ...L14.centroCelda(l, 0), vx: 0, vy: 0 }; for (let k = 0; k < 300; k++) L14.moverCanica(l, b, 0, -900, 1 / 60); ok("canicas: la pared de arriba frena", b.y >= 13 - 0.01); }
+  // Cambia color: los cuatro colores del aro se reparten en cuartos
+  { const o = L14.nivelColor(1)[0], vistos = new Set([0, 1, 2, 3].map((k) => L14.colorAro(o, k * Math.PI / 2 + 0.1, 0))); ok("color: el aro tiene los 4 colores", vistos.size === 4); }
+  // Pista de hielo: siempre se llega y el mínimo cuadra
+  ok("hielo: niveles resolubles", [1, 10, 25, 40].every((n) => { const h = L14.nivelHielo(n); return h.minimo > 0 && L14.minimoHielo(h) === h.minimo; }), [1, 10, 25].map((n) => L14.nivelHielo(n).minimo).join(","));
+  // Puentes: la solución generada es válida y no cruza
+  { let bien = true; for (const n of [1, 10, 25]) { const { islas, solucion } = L14.nivelPuentes(n); if (!L14.resueltoPuentes(islas, solucion)) bien = false; for (let k = 0; k < solucion.length; k++) if (L14.cruzaPuente(islas, solucion.slice(0, k).concat(solucion.slice(k + 1)), solucion[k].a, solucion[k].b)) bien = false; } ok("puentes: solución válida sin cruces", bien); }
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
