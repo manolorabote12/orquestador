@@ -1,5 +1,5 @@
 // Lógica de los juegos propios de PlayPaga.
-import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15,
+import { deslizarFila, mover, puedeMover, ponerFicha, gemas as G, horda as H, carrera as C, burbujas as B, bolas as O, mahjong as M, fusion as F, trios as T, picos as K, columnas as CO, sudoku as SU, minas as MI, nono as NO, desliza as DE, palabra as PA, arcade as AR, lote5 as L5, lote6 as L6, lote7 as L7, lote8 as L8, lote9 as L9, lote10 as L10, lote11 as L11, lote12 as L12, lote13 as L13, lote14 as L14, lote15 as L15, lote16 as L16,
   cabe, colocar, vacio, cabeEnAlgunSitio, FORMAS, repartir, robar, tocarCarta, vaAFundacion, ganada, pasoFinal, todoAbierto } from "./.juegos.mjs";
 let f = 0;
 const ok = (n, c, d = "") => { console.log((c ? "  OK   " : "  FALLO ") + n + (c ? "" : `  (${d})`)); if (!c) f++; };
@@ -776,6 +776,22 @@ ok("se termina sola", ganada(k) && pasos === 4);
   { const a = L15.nivelAtasco(5), cs = a.coches.map((c) => ({ ...c })); let pasos = 0; while (!L15.libreRojo(cs) && pasos < 50) { const q = L15.pistaAtasco(cs); if (!q) break; if (cs[q.i].horiz) cs[q.i].x = q.p; else cs[q.i].y = q.p; pasos++; } ok("atasco: siguiendo las pistas se sale en el mínimo", L15.libreRojo(cs) && pasos === a.minimo, `${pasos} vs ${a.minimo}`); }
   // Atasco: niveles resolubles y no resueltos de salida
   ok("atasco: niveles resolubles", [1, 10, 30].every((n) => { const a = L15.nivelAtasco(n); return a.minimo >= 2 && !L15.libreRojo(a.coches); }), [1, 10, 30].map((n) => L15.nivelAtasco(n).minimo).join(","));
+}
+
+// Lote 16
+{
+  // Cuesta arriba: quieto no se hunde; con gas avanza sin volcar en el nivel 1
+  { const t = L16.nivelCuesta(1), c = L16.cocheNuevo(t); for (let k = 0; k < 120; k++) L16.pasoCoche(c, t, 0, 1 / 60); ok("cuesta: parado no atraviesa el suelo", c.a.y <= L16.alturaCuesta(t, c.a.x) - L16.R_RUEDA + 0.5); }
+  { const t = L16.nivelCuesta(1), c = L16.cocheNuevo(t); let volco = false; for (let k = 0; k < 600; k++) { L16.pasoCoche(c, t, 1, 1 / 60); if (L16.volcado(c, t)) volco = true; } ok("cuesta: con gas avanza", c.a.x > 400 && !volco, `x=${Math.round(c.a.x)} volcó=${volco}`); }
+  // Regata
+  { const r = { y: 0, v: 0, lado: -1, ritmo: 0 }; L16.palada(r, 0); L16.palada(r, 1); const v = r.v; L16.palada(r, 1); ok("regata: alternar acelera y repetir frena", v > 0 && r.v < v); }
+  // Un trazo: la solución recorre todas las casillas sin huecos, una vez cada una
+  ok("trazo: la solución es un camino completo", [1, 10, 25].every((n) => { const t = L16.nivelTrazo(n), s = t.solucion; return s[0] === t.inicio && new Set(s).size === s.length && s.length === L16.casillasTrazo(t) && s.every((q, i) => i === 0 || L16.vecinasTrazo(t, s[i - 1], q)) && s.every((q) => !t.huecos.has(q)); }));
+  // Vasos
+  ok("vasos: cambios válidos", [1, 10, 30].every((n) => { const m = L16.mezclasVasos(n, 1, L10.semilla(n)); return m.cambios.every(([a, b]) => a !== b && a >= 0 && b >= 0 && a < m.vasos && b < m.vasos); }));
+  // Capitales: 10 preguntas, una buena y opciones distintas
+  ok("capitales: preguntas bien hechas", [1, 6, 20].every((n) => { const ps = L16.preguntasCapitales(n); return ps.length === 10 && ps.every((p) => p.opciones.length === 4 && new Set(p.opciones).size === 4 && p.buena >= 0); }));
+  ok("capitales: sin países repetidos", new Set(L16.PAISES.map((p) => p[0])).size === L16.PAISES.length && new Set(L16.PAISES.map((p) => p[1])).size === L16.PAISES.length);
 }
 console.log(`== ${f} fallos ==`);
 process.exit(f ? 1 : 0);
