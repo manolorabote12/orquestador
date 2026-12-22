@@ -2049,3 +2049,8 @@ html { background-color: #120f0c; }
 .plan-lz .lz7-acciones { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .plan-lz .lz7-acciones .btn { flex: 0 0 auto; width: auto; }
 .plan-lz .lz7-acciones .linkish { margin-left: auto; }
+
+/* 23 dic: al abrir «Afinar más» la rejilla crecía con las tiras de opciones y desplazaba toda la página de lado. */
+.entrevista-afinar[open] { grid-template-columns: minmax(0, 1fr); }
+.entrevista-afinar::details-content { min-width: 0; }
+.entrevista-afinar[open]::details-content { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }

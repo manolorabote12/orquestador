@@ -131,6 +131,7 @@ async function clicarTodo(pg, nombre, volver) {
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, deviceScaleFactor: 1, locale: LANG === 'en' ? 'en-US' : 'es-ES' });
+  ctx.setDefaultTimeout(6000); // un botón que no sale no debe parar 30 s cada vez
   const pg = await ctx.newPage();
   let donde = 'entrada';
   pg.on('pageerror', (e) => informe.errores.push(`[${donde}] JS: ${e.message}`));
@@ -181,6 +182,8 @@ async function clicarTodo(pg, nombre, volver) {
   }
   for (const [i, t] of ['Taller', 'Publicar', 'Compartir', 'Jugadores'].entries()) {
     donde = `clics ficha/${t}`;
+    console.log('clics ficha', t, new Date().toISOString().slice(11, 19));
+    fs.writeFileSync(OUT + '/informe.json', JSON.stringify(informe, null, 1));
     const volver = async () => {
       if ((await pg.locator('.pestanas-juego [role=tab]').nth(i).getAttribute('aria-selected').catch(() => null)) !== 'true') {
         await irVista(pg, 'juegos');

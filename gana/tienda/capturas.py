@@ -81,7 +81,7 @@ def main() -> None:
 			foto()                                              # 1 inicio
 			pestana("Jugar")
 			# La captura promete juegos: baja hasta la rejilla (sin banner de evento, que caduca)
-			pg.evaluate("() => { const j = document.querySelector('article.juego'); window.scrollTo(0, j.getBoundingClientRect().top + scrollY - 58); }")
+			pg.evaluate("() => { document.querySelector('.ranking')?.remove(); const j = document.querySelector('article.juego'); window.scrollTo(0, j.getBoundingClientRect().top + scrollY - 58); }")
 			pg.wait_for_timeout(1500); foto()                   # 2 juegos
 			juego("Carrera Loca"); bb = pg.locator("canvas.lienzo").bounding_box()
 			pg.mouse.click(bb["x"] + bb["width"] / 2, bb["y"] + bb["height"] - 53); pg.wait_for_timeout(5200)

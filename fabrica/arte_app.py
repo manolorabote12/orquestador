@@ -191,6 +191,12 @@ POSE_FIN = (", keep exactly the same character design, colors and proportions, p
 	"magenta background (#FF00FF), no shadow, no text")
 
 FONDOS = {
+	## Cabeceras de formato que faltaban (23 dic): van a app/public/cabeceras/<id>.webp
+	"fmt_podcast": (960, 540, "wide cinematic banner of a cozy podcast studio at night with a brass broadcast microphone, vintage headphones and soft sound waves of amber light, calm darker empty space on the left side, rich detail on the right side, dark warm charcoal and brown palette with brass gold and amber light, painterly polished 3D render, no characters, no people, no text, no letters, no logo"),
+	"fmt_posts": (960, 540, "wide cinematic banner of a dark desk with a fan of glowing framed photo cards floating above it and small amber heart shapes, calm darker empty space on the left side, rich detail on the right side, dark warm charcoal and brown palette with brass gold and amber light, painterly polished 3D render, no characters, no people, no text, no letters, no logo"),
+	"fmt_marca": (960, 540, "wide cinematic banner of a designer desk with a golden wax seal stamp, embossed paper sheets, enamel color swatches and a brass compass, calm darker empty space on the left side, rich detail on the right side, dark warm charcoal and brown palette with brass gold and amber light, painterly polished 3D render, no characters, no people, no text, no letters, no logo"),
+	"fmt_invitacion": (960, 540, "wide cinematic banner of an elegant table with golden ornate envelopes, cream cards, wax seals, dried flowers and candle light, calm darker empty space on the left side, rich detail on the right side, dark warm charcoal and brown palette with brass gold and amber light, painterly polished 3D render, no characters, no people, no text, no letters, no logo"),
+	"fmt_felicitacion": (960, 540, "wide cinematic banner of a festive table with golden gift boxes, orange ribbons, floating paper confetti and warm string lights, calm darker empty space on the left side, rich detail on the right side, dark warm charcoal and brown palette with brass gold and amber light, painterly polished 3D render, no characters, no people, no text, no letters, no logo"),
 	"fondo_app": (720, 1280, "dark atmospheric background of a futuristic game creation workshop at night, deep navy and indigo "
 		"tones, faint glowing blueprint lines and holographic game sketches floating in the distance, soft bokeh lights, "
 		"warm golden accents, very low contrast, calm, mostly dark with empty space, no characters, no text, no logo"),
@@ -265,6 +271,12 @@ MUSICA_APP = {
 
 ## Objetos sueltos de la interfaz (fondo magenta que se recorta): packs de la tienda, planes...
 OBJETOS = {
+	## Iconos de formato que faltaban (23 dic): van a app/public/formatos/<id sin fmt_>.webp
+	"fmt_podcast": "vintage golden studio headphones resting around a small brass broadcast microphone, warm orange glowing details",
+	"fmt_posts": "a stack of three golden framed photo cards fanned out, the front card shows a glowing orange heart",
+	"fmt_marca": "a golden embossing wax seal stamp with a glowing orange star emblem, next to three small enamel color swatches",
+	"fmt_invitacion": "an open golden ornate envelope with a cream card sliding out, sealed with a glowing orange wax seal",
+	"fmt_felicitacion": "a golden gift box with a glossy orange ribbon and small golden confetti stars around it",
 	"pack_1": "a small leather pouch spilling a few shiny golden hexagonal nuts",
 	"pack_2": "an open wooden treasure chest full of shiny golden hexagonal nuts, glowing",
 	"pack_3": "a huge overflowing golden treasure chest with a mountain of shiny golden hexagonal nuts and sparkling gems, epic glow",
