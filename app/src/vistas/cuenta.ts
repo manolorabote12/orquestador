@@ -6,8 +6,18 @@ import { anunciosDisponibles, mostrarPrivacidadAnuncios, privacidadAnunciosReque
 import { abrir, aviso, h, type VistaHecha } from "../ui";
 import { insignias, nivel } from "../creador";
 import { mensajeError } from "../errores";
-import { idioma, ponerIdioma } from "../idioma";
+import { IDIOMAS, idioma, ponerIdioma } from "../idioma";
 import { efectosEncendidos, musicaEncendida, ponerEfectos, ponerMusicaActiva } from "../sonido";
+
+/** Español, English, Français. Cambia al momento (recarga la app). También sale en la pantalla de entrada. */
+export function selectorIdioma(): HTMLElement {
+  return h("div", { class: "chips", role: "group", "aria-label": "Idioma de la app" },
+    ...IDIOMAS.map(([id, nombre]) => {
+      const b = h("button", { class: "chip", type: "button", lang: id, translate: "no", "aria-pressed": String(idioma() === id) }, nombre);
+      b.addEventListener("click", () => { if (idioma() !== id) { ponerIdioma(id); location.reload(); } });
+      return b;
+    }));
+}
 
 function interruptor(nombre: string, ayuda: string, encendido: boolean, cambiar: (v: boolean) => void): HTMLElement {
   const b = h("button", { class: "interruptor", role: "switch", "aria-checked": String(encendido), "aria-label": nombre, "data-mudo": "" });
@@ -135,14 +145,18 @@ export function vistaCuenta(app: App): VistaHecha {
     ayuda.append(escribir);
   }
 
+  // Ajustes, lo primero (23 dic): idioma, efectos y música estaban repartidos al final y no se encontraban.
+  const ajustes = h("section", { class: "sheet", id: "ajustes" },
+    h("div", { class: "sheet-head" }, h("h2", {}, "Ajustes")),
+    h("p", { class: "muted small" }, "Idioma"), selectorIdioma(), h("div", { style: "height:12px" }),
+    interruptor("Efectos de sonido", "Toques, tuercas y la fanfarria al terminar un juego", efectosEncendidos(), ponerEfectos),
+    interruptor("Música", "Banda sonora de la app: tranquila en los menús y con ritmo mientras se fabrica", musicaEncendida(), ponerMusicaActiva));
+
   return {
     el: h("div", { class: "wrap-inner" },
+      ajustes,
       perfil,
       ayuda,
-      h("section", { class: "sheet" },
-        h("div", { class: "sheet-head" }, h("h2", {}, "Sonido")),
-        interruptor("Efectos de sonido", "Toques, tuercas y la fanfarria al terminar un juego", efectosEncendidos(), ponerEfectos),
-        interruptor("Música", "Banda sonora de la app: tranquila en los menús y con ritmo mientras se fabrica", musicaEncendida(), ponerMusicaActiva)),
       h("section", { class: "sheet" },
         h("div", { class: "sheet-head" }, h("h2", {}, "Cuenta")),
         h("p", { class: "muted small" }, "Correo"), correo, h("div", { style: "height:12px" }),
@@ -152,15 +166,6 @@ export function vistaCuenta(app: App): VistaHecha {
         // Para saber si el APK instalado es el último (12 nov: se instalaba uno viejo sin saberlo).
         h("p", { class: "muted small" }, "Versión de la app"),
         h("p", {}, `Compilación ${(import.meta.env.VITE_COMPILACION as string | undefined) || "local"}`),
-        h("div", { style: "height:12px" }),
-        // Idioma de la app (los textos ya traducidos; el resto sigue en español).
-        h("p", { class: "muted small" }, "Idioma"),
-        h("div", { class: "chips", role: "group", "aria-label": "Idioma de la app" },
-          ...([["es", "Español"], ["en", "English"]] as const).map(([id, nombre]) => {
-            const b = h("button", { class: "chip", type: "button", "aria-pressed": String(idioma() === id) }, nombre);
-            b.addEventListener("click", () => { if (idioma() !== id) { ponerIdioma(id); location.reload(); } });
-            return b;
-          })),
         h("div", { style: "height:16px" }), salir),
       h("section", { class: "sheet" },
         h("div", { class: "sheet-head" }, h("h2", {}, "Tus juegos son tuyos")),

@@ -2054,3 +2054,8 @@ html { background-color: #120f0c; }
 .entrevista-afinar[open] { grid-template-columns: minmax(0, 1fr); }
 .entrevista-afinar::details-content { min-width: 0; }
 .entrevista-afinar[open]::details-content { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+
+/* 23 dic: móviles muy estrechos (320 px): nombres de pestaña enteros e insignias sin salirse. */
+@media (max-width: 340px) { .tab { font-size: 8.6px; letter-spacing: -0.2px; } .insignias { grid-template-columns: minmax(0, 1fr); } }
+.insignia, .insignia > div { min-width: 0; overflow-wrap: anywhere; }
+.entrar-idioma { margin-top: 16px; display: flex; justify-content: center; }

@@ -15,6 +15,23 @@ check("lo que no conoce se queda igual", traducirTexto("Bigotes Veloces") === "B
 check("monetización", traducirTexto("Anuncios con premio: Continuar tras perder, Premio doble al acabar.") === "Rewarded ads: Continue after losing, Double reward at the end.");
 check("plan: botón", traducirTexto("Elegir · 4,99 €/mes") === "Choose · 4,99 €/month");
 check("plan: tuercas al mes", traducirTexto("250 tuercas cada mes (≈ 3 juegos)") === "250 bolts every month (≈ 3 games)");
-check("plan: activo", traducirTexto("Tienes el plan Taller Pro. Tus próximas tuercas llegan el 11 de diciembre.") === "You have the Workshop Pro plan. Your next bolts arrive on 11 de diciembre.");
+check("plan: activo", traducirTexto("Tienes el plan Taller Pro. Tus próximas tuercas llegan el 11 de diciembre.") === "You have the Workshop Pro plan. Your next bolts arrive on 11 Dec.");
+check("ejemplo dentro de la casilla", traducirTexto("Ej.: Tinta Norte") === "E.g.: North Ink");
+check("pregunta opcional", traducirTexto("Idiomas (opcional)") === "Languages (optional)");
+check("frase con huecos", traducirTexto("Cuesta 120 tuercas · tienes 1500 · te quedarán 1380. Se cobra al empezar; si la fábrica falla, te las devolvemos.").startsWith("Costs 120 bolts · you have 1500 · 1380 left"));
+check("un título con «de» no se toca", traducirTexto("Casa de Papel") === "Casa de Papel");
+check("fecha corta", traducirTexto("23 dic") === "23 Dec");
+// Francés, y móviles en catalán, gallego o euskera
+globalThis.localStorage = { getItem: () => null, setItem: () => {} };
+const con = (l) => { Object.defineProperty(globalThis, "navigator", { configurable: true, get: () => ({ language: l }) }); return idioma(); };
+check("idioma del móvil", con("fr-CA") === "fr" && con("ca-ES") === "es" && con("gl") === "es" && con("de-DE") === "en" && con("es-MX") === "es");
+globalThis.localStorage = { getItem: () => "fr", setItem: () => {} };
+const f = (await import("./.idioma.mjs?fr")).traducirTexto;
+check("fr: texto", f("Creaciones") === "Créations");
+check("fr: frase con huecos", f("Versión 3 · 12 jugadores") === "Version 3 · 12 joueurs");
+check("fr: regla", f("250 tuercas cada mes (≈ 3 juegos)") === "250 boulons par mois (≈ 3 jeux)");
+check("fr: lo que falta sale en inglés", f("Saltos por los tejados") === "Rooftop jumps");
+check("fr: opcional y ejemplo", f("¿Cuánto dura? (opcional)").endsWith("(facultatif)") && f("Ej.: Tinta Norte") === "Ex. : Encre du Nord");
+check("fr: traducir dos veces no cambia nada", f(f("Tuercas")) === f("Tuercas"));
 console.log(fallos ? `== ${fallos} fallos ==` : "== 0 fallos ==");
 if (fallos) process.exit(1);

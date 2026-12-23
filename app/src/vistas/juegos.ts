@@ -1608,7 +1608,7 @@ export function vistaJuegos(app: App, detalle?: string): VistaHecha {
     const tienda = p.play?.estado === "subido" && p.play.paquete ? `https://play.google.com/store/apps/details?id=${p.play.paquete}` : null;
     const plan = planLanzamiento({ titulo: p.titulo, genero: p.genero, generoNombre: GENERO_NOMBRE[p.genero ?? ""],
       giros: (p.giros ?? []).map((g) => GIROS.find((x) => x.id === g)?.nombre ?? g),
-      jugar: enlaceWeb ? `${enlaceWeb}/jugar.html?j=${p.id}` : null, tienda, niveles: p.niveles?.length, idioma: idioma() },
+      jugar: enlaceWeb ? `${enlaceWeb}/jugar.html?j=${p.id}` : null, tienda, niveles: p.niveles?.length, idioma: idioma() === "es" ? "es" : "en" },
       p.files as ArchivosJuego | null);
     const sec = h("section", { class: "sheet plan-lz", "data-seccion": "lanzamiento" });
     const pintar = () => {
