@@ -51,11 +51,15 @@ func _ready() -> void:
 		_admob = (load("res://kit/ads_admob.gd") as GDScript).new()
 		_admob.connect("changed", func() -> void: availability_changed.emit())
 		_admob.call("setup", self, config)
-	elif enabled and OS.has_feature("web"):
-		## Exportacion Web para CrazyGames: sus anuncios, no AdMob.
+	elif enabled and crazygames():
 		_admob = (load("res://kit/ads_crazygames.gd") as GDScript).new()
 		_admob.connect("changed", func() -> void: availability_changed.emit())
 		_admob.call("setup", self, config)
+
+
+## 11 - Version para CrazyGames: sus anuncios en vez de AdMob, sin banner ni enlaces a tiendas.
+static func crazygames() -> bool:
+	return OS.has_feature("crazygames")
 
 
 func is_real() -> bool:
@@ -163,7 +167,7 @@ func debug_shift_session(seconds: float) -> void:
 
 ## Hay banner en este tipo de pantalla ("menu" o "game") para este juego?
 func banner_allowed(kind: String) -> bool:
-	if not enabled or kind == "" or Store.no_ads() or Gift.active() or not has_unit("banner"):
+	if not enabled or kind == "" or crazygames() or Store.no_ads() or Gift.active() or not has_unit("banner"):
 		return false
 	return bool(Monetize.p("banner_menu" if kind == "menu" else "banner_game"))
 
