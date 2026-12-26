@@ -51,6 +51,11 @@ func _ready() -> void:
 		_admob = (load("res://kit/ads_admob.gd") as GDScript).new()
 		_admob.connect("changed", func() -> void: availability_changed.emit())
 		_admob.call("setup", self, config)
+	elif enabled and OS.has_feature("web"):
+		## Exportacion Web para CrazyGames: sus anuncios, no AdMob.
+		_admob = (load("res://kit/ads_crazygames.gd") as GDScript).new()
+		_admob.connect("changed", func() -> void: availability_changed.emit())
+		_admob.call("setup", self, config)
 
 
 func is_real() -> bool:
