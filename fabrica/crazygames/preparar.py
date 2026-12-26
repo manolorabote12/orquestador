@@ -134,8 +134,10 @@ def main() -> int:
 	cfg = json.loads(gj.read_text(encoding="utf-8"))
 	gj.write_text(json.dumps(adaptar_config(cfg), ensure_ascii=False, indent=1), encoding="utf-8")
 	quitar_sobrantes(copia, cfg)
-	print(f"{aligerar(copia)} imagenes comprimidas")
 	base = [a.godot, "--headless", "--path", str(copia)]
+	## Primero se importa (las imagenes nuevas no tienen aun su .import), luego se aligera y se repite.
+	subprocess.run(base + ["--import"], capture_output=True, text=True, timeout=1800)
+	print(f"{aligerar(copia)} imagenes comprimidas")
 	subprocess.run(base + ["--import"], capture_output=True, text=True, timeout=1800)
 	r = subprocess.run(base + ["--export-release", "CrazyGames", str((web / "index.html").resolve())], capture_output=True, text=True, timeout=1800)
 	registro = r.stdout + r.stderr
