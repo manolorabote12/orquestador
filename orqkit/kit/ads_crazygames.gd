@@ -182,8 +182,11 @@ func _poll() -> void:
 	_panels = _panels.filter(func(n: Variant) -> bool: return is_instance_valid(n) and (n as Node).is_inside_tree())
 	var tree: SceneTree = _host.get_tree()
 	var scene: Node = tree.current_scene
-	_set_playing(scene != null and scene.scene_file_path == UI.game_scene() and not tree.paused
-		and _panels.is_empty() and not _done.is_valid())
+	## Los juegos de creacion libre dicen ellos si se esta jugando (jugando() en su escena).
+	var en_juego: bool = false
+	if scene != null:
+		en_juego = bool(scene.call("jugando")) if scene.has_method("jugando") else scene.scene_file_path == UI.game_scene()
+	_set_playing(en_juego and not tree.paused and _panels.is_empty() and not _done.is_valid())
 
 
 func _set_playing(on: bool) -> void:

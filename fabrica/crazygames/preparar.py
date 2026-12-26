@@ -5,10 +5,12 @@
 El proyecto original no se toca (de el sale la version de Android). En la copia:
 1 - Preajuste «CrazyGames»: marca crazygames, SDK v3 en la cabecera, sin hilos.
 2 - game.json: fuera compras, promocion cruzada, valoracion y enlaces a tiendas (el portal no los admite).
-3 - Comprueba los limites: 250 MB, 1500 archivos, 50 MB (20 MB para la portada del movil).
+3 - Imagenes en WebP con perdida.
+4 - Comprueba los limites: 250 MB, 1500 archivos, 50 MB (20 MB para la portada del movil).
 """
 
 import argparse
+import gzip
 import json
 import os
 import re
@@ -44,6 +46,12 @@ def poner_preset(texto: str) -> str:
 	return texto.rstrip("\n") + "\n\n" + copia
 
 
+def quitar_sobrantes(proyecto: Path, cfg: dict) -> None:
+	"""Diccionarios de los juegos de palabras en un juego que no los usa."""
+	if "libre" in cfg:
+		shutil.rmtree(proyecto / "kit" / "words" / "dicts", ignore_errors=True)
+
+
 def adaptar_config(cfg: dict) -> dict:
 	cfg = dict(cfg)
 	for k in ("cross", "share_url", "prize"):
@@ -51,6 +59,40 @@ def adaptar_config(cfg: dict) -> dict:
 	cfg["iap"] = False
 	cfg["rate"] = False
 	return cfg
+
+
+def aligerar(proyecto: Path) -> int:
+	"""Importa las imagenes grandes en WebP con perdida: a la vista igual y varias veces menos peso."""
+	n = 0
+	for imp in (proyecto / "assets").rglob("*.import"):
+		original = imp.with_suffix("")
+		if not original.exists() or original.stat().st_size < 60_000:
+			continue
+		t = imp.read_text(encoding="utf-8")
+		if "compress/mode=0" in t:
+			t = t.replace("compress/mode=0", "compress/mode=1")
+			imp.write_text(re.sub(r"^compress/lossy_quality=.*$", "compress/lossy_quality=0.85", t, flags=re.M), encoding="utf-8")
+			n += 1
+	return n
+
+
+## Pide index.wasm e index.pck en su version comprimida y los descomprime el navegador.
+## Van como .bin (no .gz) para que ningun servidor los descomprima por su cuenta.
+DESCOMPRIMIR = """<script>(function(){var f=window.fetch;window.fetch=function(u,o){
+var s=String(u&&u.url||u),m=s.match(/index\\.(wasm|pck)(\\?|$)/);if(!m)return f.apply(this,arguments);
+return f(s.replace('index.'+m[1],'index.'+m[1]+'.bin'),o).then(function(r){if(!r.ok)return r;
+return new Response(r.body.pipeThrough(new DecompressionStream('gzip')),{status:200,headers:{'Content-Type':m[1]==='wasm'?'application/wasm':'application/octet-stream'}});});};})();</script>
+"""
+
+
+def comprimir(web: Path) -> None:
+	for nombre in ("index.wasm", "index.pck"):
+		p = web / nombre
+		(web / (nombre + ".bin")).write_bytes(gzip.compress(p.read_bytes(), 9))
+		p.unlink()
+	h = web / "index.html"
+	t = h.read_text(encoding="utf-8")
+	h.write_text(t.replace('<script src="index.js">', DESCOMPRIMIR + '<script src="index.js">', 1), encoding="utf-8")
 
 
 def revisar(web: Path) -> tuple[list[str], list[str]]:
@@ -91,11 +133,15 @@ def main() -> int:
 	gj = copia / "game.json"
 	cfg = json.loads(gj.read_text(encoding="utf-8"))
 	gj.write_text(json.dumps(adaptar_config(cfg), ensure_ascii=False, indent=1), encoding="utf-8")
+	quitar_sobrantes(copia, cfg)
+	print(f"{aligerar(copia)} imagenes comprimidas")
 	base = [a.godot, "--headless", "--path", str(copia)]
 	subprocess.run(base + ["--import"], capture_output=True, text=True, timeout=1800)
 	r = subprocess.run(base + ["--export-release", "CrazyGames", str((web / "index.html").resolve())], capture_output=True, text=True, timeout=1800)
 	registro = r.stdout + r.stderr
 	(a.salida / "exportar.log").write_text(registro, encoding="utf-8")
+	if (web / "index.pck").exists():
+		comprimir(web)
 	errores, avisos = revisar(web)
 	if r.returncode != 0:
 		errores.append("Godot no pudo exportar (ver exportar.log)")
@@ -111,7 +157,7 @@ def main() -> int:
 		for p in sorted(web.rglob("*")):
 			if p.is_file():
 				z.write(p, p.relative_to(web))
-	print(f"Listo: {destino} ({sum(p.stat().st_size for p in web.rglob('*') if p.is_file()) / MB:.1f} MB sin comprimir)")
+	print(f"Listo: {destino} ({sum(p.stat().st_size for p in web.rglob('*') if p.is_file()) / MB:.1f} MB de descarga)")
 	return 0
 
 

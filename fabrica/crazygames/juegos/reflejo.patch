@@ -1,0 +1,1412 @@
+diff --git a/kit/ads_crazygames.gd b/kit/ads_crazygames.gd
+index 74e27bb..c35a51a 100644
+--- a/kit/ads_crazygames.gd
++++ b/kit/ads_crazygames.gd
+@@ -182,8 +182,11 @@ func _poll() -> void:
+ 	_panels = _panels.filter(func(n: Variant) -> bool: return is_instance_valid(n) and (n as Node).is_inside_tree())
+ 	var tree: SceneTree = _host.get_tree()
+ 	var scene: Node = tree.current_scene
+-	_set_playing(scene != null and scene.scene_file_path == UI.game_scene() and not tree.paused
+-		and _panels.is_empty() and not _done.is_valid())
++	## Los juegos de creacion libre dicen ellos si se esta jugando (jugando() en su escena).
++	var en_juego: bool = false
++	if scene != null:
++		en_juego = bool(scene.call("jugando")) if scene.has_method("jugando") else scene.scene_file_path == UI.game_scene()
++	_set_playing(en_juego and not tree.paused and _panels.is_empty() and not _done.is_valid())
+ 
+ 
+ func _set_playing(on: bool) -> void:
+diff --git a/libre/en.json b/libre/en.json
+index 03bcde3..aa2ff53 100644
+--- a/libre/en.json
++++ b/libre/en.json
+@@ -1,180 +1,185 @@
+ {
+-"El Reflejo": "The Reflection",
+-"Corre en dos mundos a la vez": "Run in two worlds at once",
+-"Correr": "Run",
+-"Reto del día": "Daily challenge",
+-"Misiones": "Missions",
+-"Mejoras": "Upgrades",
+-"Bufandas": "Scarves",
+-"Recuerdos": "Memories",
+-"Ajustes": "Settings",
+-"Regalo del lago": "Lake gift",
+-"¡Gracias!": "Thank you!",
+-"Han llegado %d luces.": "%d lights have arrived.",
+-"Vale": "OK",
+-"Cerrar": "Close",
+-"✦ %d luces   ·   Récord %d   ·   Reflejo x%d": "✦ %d lights   ·   Best %d   ·   Reflection x%d",
+-"Nivel de reflejo x%d: multiplica tus puntos.": "Reflection level x%d: multiplies your score.",
+-"Cumple las tres para subir de nivel.": "Complete all three to level up.",
+-"✦ %d luces": "✦ %d lights",
+-"Empiezas cada carrera con una.": "You start every run with one.",
+-"Mejórala para empezar con una.": "Upgrade it to start with one.",
+-"%.1f s": "%.1f s",
+-"Máximo": "Max",
+-"Tienda": "Shop",
+-"Puesta": "Wearing",
+-"Ponérmela": "Wear it",
+-"%d de %d fragmentos": "%d of %d shards",
+-"Aún no has encontrado este fragmento.": "You haven't found this shard yet.",
+-"¡Por un pelo!": "Close call!",
+-"El eco se ha roto": "The echo broke",
+-"Fragmento de espejo %d/%d": "Mirror shard %d/%d",
+-"Misión cumplida: ": "Mission complete: ",
+-"Pausa": "Paused",
+-"Seguir corriendo": "Keep running",
+-"Salir": "Quit",
+-"¡Te has caído al agua!": "You fell into the water!",
+-"Ver un anuncio y seguir": "Watch an ad and continue",
+-"Seguir por %d luces": "Continue for %d lights",
+-"No, gracias": "No, thanks",
+-"¡Sigue!": "Keep going!",
+-"¡Nuevo récord!": "New record!",
+-"Carrera terminada": "Run over",
+-"Puntos: %d   ·   Luces: %d": "Score: %d   ·   Lights: %d",
+-"Reto del día · tu mejor: %d": "Daily challenge · your best: %d",
+-"¡Nivel de reflejo %d! +%d luces": "Reflection level %d! +%d lights",
+-"Ver un anuncio: luces x2": "Watch an ad: lights x2",
+-"Otra vez": "Again",
+-"Inicio": "Home",
+-"¡+%d luces!": "+%d lights!",
+-"Entendido": "Got it",
+-"Música": "Music",
+-"Efectos": "Sound effects",
+-"Vibración: ": "Vibration: ",
+-"sí": "yes",
+-"Idioma: ": "Language: ",
+-"Privacidad de los anuncios": "Ad privacy",
+-"Dos mundos": "Two worlds",
+-"Toca tu mundo para saltar. Toca el otro lado del agua para pasar a tu reflejo. Lo que bloquea un mundo no siempre está en el otro.": "Tap your world to jump. Tap the other side of the water to cross into your reflection. What blocks one world isn't always in the other.",
+-"Si cambias de mundo justo antes de chocar, ganas combo. Cuanto más cerca, más puntos.": "Switch worlds right before a crash to build a combo. The closer, the more points.",
+-"Eco": "Echo",
+-"Durante unos segundos corres en los dos mundos a la vez: recoges luces arriba y abajo. Si una de las dos choca, el eco se rompe, pero sigues.": "For a few seconds you run in both worlds at once, collecting lights above and below. If either of you crashes, the echo breaks, but you keep going.",
+-"Cumple las tres misiones para subir tu nivel de reflejo: multiplica todos tus puntos.": "Complete all three missions to raise your reflection level: it multiplies all your points.",
+-"Fragmentos": "Shards",
+-"A veces el agua deja un fragmento de espejo. Cada uno guarda un recuerdo de la historia de Lía y su reflejo.": "Sometimes the water leaves a mirror shard. Each one holds a memory from the story of Lía and her reflection.",
+-"El Lago del Ocaso": "The Sunset Lake",
+-"El Bosque Anegado": "The Flooded Forest",
+-"La Ciudad Hundida": "The Sunken City",
+-"El Glaciar de Cristal": "The Crystal Glacier",
+-"El Cielo del Revés": "The Upside-Down Sky",
+-"Burbuja": "Bubble",
+-"Imán de luces": "Light magnet",
+-"Agua en calma": "Still water",
+-"Roja": "Red",
+-"Azul marea": "Tide blue",
+-"Musgo": "Moss",
+-"Dorada": "Golden",
+-"Espuma": "Seafoam",
+-"Arcoíris": "Rainbow",
+-"Noche estrellada": "Starry night",
+-"Aguanta un choque.": "Survives one crash.",
+-"Atrae las luces de los dos mundos.": "Pulls in lights from both worlds.",
+-"Corres en los dos mundos a la vez.": "You run in both worlds at once.",
+-"Todo va más despacio y las luces valen doble.": "Everything slows down and lights count double.",
+-"Corre %d m en una carrera": "Run %d m in one run",
+-"Cambia de mundo %d veces en una carrera": "Switch worlds %d times in one run",
+-"Recoge %d luces en una carrera": "Collect %d lights in one run",
+-"Haz %d «¡por un pelo!» en una carrera": "Get %d close calls in one run",
+-"Salta %d veces en una carrera": "Jump %d times in one run",
+-"Corre %d m seguidos en el reflejo": "Run %d m in a row in the reflection",
+-"Corre %d m seguidos sin tocar el agua": "Run %d m in a row without crossing the water",
+-"Usa %d potenciadores en una carrera": "Use %d power-ups in one run",
+-"Llega a combo x%d": "Reach a x%d combo",
+-"Dicen que el Lago del Ocaso guarda los reflejos de todos los que se han asomado a él.": "They say the Sunset Lake keeps the reflection of everyone who has ever looked into it.",
+-"Una tarde, Lía se asomó y su reflejo no la imitó. Le sonrió, se dio la vuelta y echó a correr.": "One evening Lía looked in, and her reflection didn't copy her. It smiled, turned around and ran.",
+-"Lía corrió detrás. Su reflejo corría debajo, por el otro lado del agua, siempre un paso por delante.": "Lía ran after it. Her reflection ran below, on the other side of the water, always one step ahead.",
+-"«¿Por qué huyes?», preguntó Lía. El agua contestó con un círculo que tardó mucho en deshacerse.": "\"Why are you running away?\" Lía asked. The water answered with a ripple that took a long time to fade.",
+-"En el bosque anegado, los árboles crecían hacia arriba y hacia abajo. Nadie sabía cuál era el de verdad.": "In the flooded forest, the trees grew both up and down. No one knew which was the real one.",
+-"Lía cruzó al reflejo por primera vez. El agua no mojaba. Sabía a tormenta lejana.": "Lía crossed into the reflection for the first time. The water wasn't wet. It tasted like a distant storm.",
+-"Allí abajo, las cosas que Lía había olvidado seguían brillando: una canción, un columpio, una voz.": "Down there, the things Lía had forgotten were still shining: a song, a swing, a voice.",
+-"La voz era de su abuela. Le contaba que el reflejo no huye: va delante para enseñarte el camino.": "The voice was her grandmother's. It told her a reflection doesn't run away: it goes ahead to show you the way.",
+-"En la ciudad hundida, las farolas seguían encendidas por si alguien volvía a casa.": "In the sunken city, the streetlamps were still lit in case someone came home.",
+-"El reflejo de Lía se paraba en cada farola. Como si esperara. Como si quisiera que Lía la alcanzara.": "Lía's reflection stopped at every lamp. As if waiting. As if it wanted Lía to catch up.",
+-"Al llegar al glaciar, el reflejo era más nítido que Lía. Lía era la que se estaba borrando.": "By the glacier, the reflection was sharper than Lía. Lía was the one fading.",
+-"«Si no te alcanzo, ¿me quedaré en el agua para siempre?» El hielo crujió: no era un sí.": "\"If I don't catch you, will I stay in the water forever?\" The ice creaked: it wasn't a yes.",
+-"En el cielo del revés, las estrellas estaban debajo y la noche arriba. Lía ya no sabía dónde caer.": "In the upside-down sky, the stars were below and the night above. Lía no longer knew which way to fall.",
+-"Su reflejo le tendió la mano por primera vez. No para que la siguiera: para que corrieran juntas.": "For the first time, her reflection held out a hand. Not to be followed, but so they could run together.",
+-"Donde el cielo toca el agua no hay arriba ni abajo. Solo dos niñas que son la misma, corriendo.": "Where the sky touches the water there is no up or down. Just two girls who are the same girl, running.",
+-"Puñado de luces": "Handful of lights",
+-"Farol de luces": "Lantern of lights",
+-"Luna llena": "Full moon",
+-"Sin anuncios": "No ads",
+-"Pack de Lía (2000 luces + sin anuncios)": "Lía's pack (2000 lights + no ads)",
+-"Toca aquí para saltar": "Tap here to jump",
+-"Toca aquí para cruzar al otro lado": "Tap here to cross to the other side",
+-"¡Has pasado tu récord!": "You passed your record!",
+-"tu récord": "your record",
+-"Tu reflejo de ayer": "Yesterday's reflection",
+-"La silueta blanca es tu mejor carrera, corriendo contigo. Si la adelantas y llegas más lejos, ese será tu nuevo récord.": "The white silhouette is your best run, running alongside you. Overtake it and go further to set a new record.",
+-"¡Espejo roto! Sigue la estela": "Broken mirror! Follow the trail",
+-"¡Espejo reparado! +%d luces": "Mirror mended! +%d lights",
+-"La Laguna de Coral": "The Coral Lagoon",
+-"El Lago de Otoño": "The Autumn Lake",
+-"El Oasis Dorado": "The Golden Oasis",
+-"El Mar de la Tormenta": "The Storm Sea",
+-"El Fiordo de la Aurora": "The Aurora Fjord",
+-"Corredores": "Runners",
+-"Logros": "Achievements",
+-"Logro: %s": "Achievement: %s",
+-"Corriendo": "Running",
+-"Elegir": "Pick",
+-"Lía": "Lía",
+-"La de siempre. Su bufanda es la tuya.": "The one you know. Her scarf is yours.",
+-"Kit, la del zorro": "Kit the Fox",
+-"+25% de luces en cada carrera.": "+25% lights every run.",
+-"Nilo, el del búho": "Nilo the Owl",
+-"Los potenciadores duran un 40% más.": "Power-ups last 40% longer.",
+-"Brisa, la del ciervo": "Breeze the Deer",
+-"Empieza cada carrera con burbuja y salta un poco más.": "Starts every run with a bubble and jumps a bit higher.",
+-"Mil metros": "A thousand meters",
+-"Corre 1000 m en una carrera.": "Run 1000 m in one run.",
+-"Maratón": "Marathon",
+-"Corre 3000 m en una carrera.": "Run 3000 m in one run.",
+-"Al otro lado del mundo": "Across the world",
+-"Corre 7000 m en una carrera.": "Run 7000 m in one run.",
+-"Diez mundos": "Ten worlds",
+-"Llega al Fiordo de la Aurora.": "Reach the Aurora Fjord.",
+-"Por los pelos": "By a hair",
+-"Llega a combo x8.": "Reach a x8 combo.",
+-"Ida y vuelta": "There and back",
+-"Cambia de mundo 60 veces en una carrera.": "Switch worlds 60 times in one run.",
+-"La historia de Lía": "Lía's story",
+-"Encuentra los 15 fragmentos.": "Find all 15 shards.",
+-"Reflejo x10": "Reflection x10",
+-"Llega al nivel de reflejo 10.": "Reach reflection level 10.",
+-"Nueva cara": "New face",
+-"Consigue otro corredor.": "Unlock another runner.",
+-"Reparadora": "Mender",
+-"Repara 5 espejos rotos en una carrera.": "Mend 5 broken mirrors in one run.",
+-"Mejor que ayer": "Better than yesterday",
+-"Adelanta a tu fantasma.": "Overtake your ghost.",
+-"Faro": "Lighthouse",
+-"Recoge 500 luces en una carrera.": "Collect 500 lights in one run.",
+-"Sol, el del amuleto": "Sol, with the amulet",
+-"Empieza cada carrera con turbo.": "Starts every run with turbo.",
+-"Luna, la de las estrellas": "Luna, of the stars",
+-"La estrella sale mucho más a menudo y dura el doble.": "The star shows up much more often and lasts twice as long.",
+-"Turbo": "Turbo",
+-"Corres a toda velocidad y atraviesas lo que se ponga delante.": "You run at full speed and smash through anything in your way.",
+-"Estrella": "Star",
+-"¡Invencible! Los obstáculos saltan por los aires y las luces valen triple.": "Invincible! Obstacles go flying and lights are worth triple.",
+-"Contrarreloj": "Time Attack",
+-"-6 s": "-6 s",
+-"+3 s": "+3 s",
+-"Contrarreloj · tu mejor: %d": "Time Attack · your best: %d",
+-"¡El guardián de %s despierta!": "The guardian of %s awakens!",
+-"¡Guardián superado! +%d luces": "Guardian defeated! +%d lights",
+-"El guardián se retira": "The guardian withdraws",
+-"Cazaguardianes": "Guardian hunter",
+-"Supera al guardián de un mundo sin que te toque.": "Beat a world's guardian without getting hit."
++ "El Reflejo": "The Reflection",
++ "Corre en dos mundos a la vez": "Run in two worlds at once",
++ "Correr": "Run",
++ "Reto del día": "Daily challenge",
++ "Misiones": "Missions",
++ "Mejoras": "Upgrades",
++ "Bufandas": "Scarves",
++ "Recuerdos": "Memories",
++ "Ajustes": "Settings",
++ "Regalo del lago": "Lake gift",
++ "¡Gracias!": "Thank you!",
++ "Han llegado %d luces.": "%d lights have arrived.",
++ "Vale": "OK",
++ "Cerrar": "Close",
++ "✦ %d luces   ·   Récord %d   ·   Reflejo x%d": "✦ %d lights   ·   Best %d   ·   Reflection x%d",
++ "Nivel de reflejo x%d: multiplica tus puntos.": "Reflection level x%d: multiplies your score.",
++ "Cumple las tres para subir de nivel.": "Complete all three to level up.",
++ "✦ %d luces": "✦ %d lights",
++ "Empiezas cada carrera con una.": "You start every run with one.",
++ "Mejórala para empezar con una.": "Upgrade it to start with one.",
++ "%.1f s": "%.1f s",
++ "Máximo": "Max",
++ "Tienda": "Shop",
++ "Puesta": "Wearing",
++ "Ponérmela": "Wear it",
++ "%d de %d fragmentos": "%d of %d shards",
++ "Aún no has encontrado este fragmento.": "You haven't found this shard yet.",
++ "¡Por un pelo!": "Close call!",
++ "El eco se ha roto": "The echo broke",
++ "Fragmento de espejo %d/%d": "Mirror shard %d/%d",
++ "Misión cumplida: ": "Mission complete: ",
++ "Pausa": "Paused",
++ "Seguir corriendo": "Keep running",
++ "Salir": "Quit",
++ "¡Te has caído al agua!": "You fell into the water!",
++ "Ver un anuncio y seguir": "Watch an ad and continue",
++ "Seguir por %d luces": "Continue for %d lights",
++ "No, gracias": "No, thanks",
++ "¡Sigue!": "Keep going!",
++ "¡Nuevo récord!": "New record!",
++ "Carrera terminada": "Run over",
++ "Puntos: %d   ·   Luces: %d": "Score: %d   ·   Lights: %d",
++ "Reto del día · tu mejor: %d": "Daily challenge · your best: %d",
++ "¡Nivel de reflejo %d! +%d luces": "Reflection level %d! +%d lights",
++ "Ver un anuncio: luces x2": "Watch an ad: lights x2",
++ "Otra vez": "Again",
++ "Inicio": "Home",
++ "¡+%d luces!": "+%d lights!",
++ "Entendido": "Got it",
++ "Música": "Music",
++ "Efectos": "Sound effects",
++ "Vibración: ": "Vibration: ",
++ "sí": "yes",
++ "Idioma: ": "Language: ",
++ "Privacidad de los anuncios": "Ad privacy",
++ "Dos mundos": "Two worlds",
++ "Toca tu mundo para saltar. Toca el otro lado del agua para pasar a tu reflejo. Lo que bloquea un mundo no siempre está en el otro.": "Tap your world to jump. Tap the other side of the water to cross into your reflection. What blocks one world isn't always in the other.",
++ "Si cambias de mundo justo antes de chocar, ganas combo. Cuanto más cerca, más puntos.": "Switch worlds right before a crash to build a combo. The closer, the more points.",
++ "Eco": "Echo",
++ "Durante unos segundos corres en los dos mundos a la vez: recoges luces arriba y abajo. Si una de las dos choca, el eco se rompe, pero sigues.": "For a few seconds you run in both worlds at once, collecting lights above and below. If either of you crashes, the echo breaks, but you keep going.",
++ "Cumple las tres misiones para subir tu nivel de reflejo: multiplica todos tus puntos.": "Complete all three missions to raise your reflection level: it multiplies all your points.",
++ "Fragmentos": "Shards",
++ "A veces el agua deja un fragmento de espejo. Cada uno guarda un recuerdo de la historia de Lía y su reflejo.": "Sometimes the water leaves a mirror shard. Each one holds a memory from the story of Lía and her reflection.",
++ "El Lago del Ocaso": "The Sunset Lake",
++ "El Bosque Anegado": "The Flooded Forest",
++ "La Ciudad Hundida": "The Sunken City",
++ "El Glaciar de Cristal": "The Crystal Glacier",
++ "El Cielo del Revés": "The Upside-Down Sky",
++ "Burbuja": "Bubble",
++ "Imán de luces": "Light magnet",
++ "Agua en calma": "Still water",
++ "Roja": "Red",
++ "Azul marea": "Tide blue",
++ "Musgo": "Moss",
++ "Dorada": "Golden",
++ "Espuma": "Seafoam",
++ "Arcoíris": "Rainbow",
++ "Noche estrellada": "Starry night",
++ "Aguanta un choque.": "Survives one crash.",
++ "Atrae las luces de los dos mundos.": "Pulls in lights from both worlds.",
++ "Corres en los dos mundos a la vez.": "You run in both worlds at once.",
++ "Todo va más despacio y las luces valen doble.": "Everything slows down and lights count double.",
++ "Corre %d m en una carrera": "Run %d m in one run",
++ "Cambia de mundo %d veces en una carrera": "Switch worlds %d times in one run",
++ "Recoge %d luces en una carrera": "Collect %d lights in one run",
++ "Haz %d «¡por un pelo!» en una carrera": "Get %d close calls in one run",
++ "Salta %d veces en una carrera": "Jump %d times in one run",
++ "Corre %d m seguidos en el reflejo": "Run %d m in a row in the reflection",
++ "Corre %d m seguidos sin tocar el agua": "Run %d m in a row without crossing the water",
++ "Usa %d potenciadores en una carrera": "Use %d power-ups in one run",
++ "Llega a combo x%d": "Reach a x%d combo",
++ "Dicen que el Lago del Ocaso guarda los reflejos de todos los que se han asomado a él.": "They say the Sunset Lake keeps the reflection of everyone who has ever looked into it.",
++ "Una tarde, Lía se asomó y su reflejo no la imitó. Le sonrió, se dio la vuelta y echó a correr.": "One evening Lía looked in, and her reflection didn't copy her. It smiled, turned around and ran.",
++ "Lía corrió detrás. Su reflejo corría debajo, por el otro lado del agua, siempre un paso por delante.": "Lía ran after it. Her reflection ran below, on the other side of the water, always one step ahead.",
++ "«¿Por qué huyes?», preguntó Lía. El agua contestó con un círculo que tardó mucho en deshacerse.": "\"Why are you running away?\" Lía asked. The water answered with a ripple that took a long time to fade.",
++ "En el bosque anegado, los árboles crecían hacia arriba y hacia abajo. Nadie sabía cuál era el de verdad.": "In the flooded forest, the trees grew both up and down. No one knew which was the real one.",
++ "Lía cruzó al reflejo por primera vez. El agua no mojaba. Sabía a tormenta lejana.": "Lía crossed into the reflection for the first time. The water wasn't wet. It tasted like a distant storm.",
++ "Allí abajo, las cosas que Lía había olvidado seguían brillando: una canción, un columpio, una voz.": "Down there, the things Lía had forgotten were still shining: a song, a swing, a voice.",
++ "La voz era de su abuela. Le contaba que el reflejo no huye: va delante para enseñarte el camino.": "The voice was her grandmother's. It told her a reflection doesn't run away: it goes ahead to show you the way.",
++ "En la ciudad hundida, las farolas seguían encendidas por si alguien volvía a casa.": "In the sunken city, the streetlamps were still lit in case someone came home.",
++ "El reflejo de Lía se paraba en cada farola. Como si esperara. Como si quisiera que Lía la alcanzara.": "Lía's reflection stopped at every lamp. As if waiting. As if it wanted Lía to catch up.",
++ "Al llegar al glaciar, el reflejo era más nítido que Lía. Lía era la que se estaba borrando.": "By the glacier, the reflection was sharper than Lía. Lía was the one fading.",
++ "«Si no te alcanzo, ¿me quedaré en el agua para siempre?» El hielo crujió: no era un sí.": "\"If I don't catch you, will I stay in the water forever?\" The ice creaked: it wasn't a yes.",
++ "En el cielo del revés, las estrellas estaban debajo y la noche arriba. Lía ya no sabía dónde caer.": "In the upside-down sky, the stars were below and the night above. Lía no longer knew which way to fall.",
++ "Su reflejo le tendió la mano por primera vez. No para que la siguiera: para que corrieran juntas.": "For the first time, her reflection held out a hand. Not to be followed, but so they could run together.",
++ "Donde el cielo toca el agua no hay arriba ni abajo. Solo dos niñas que son la misma, corriendo.": "Where the sky touches the water there is no up or down. Just two girls who are the same girl, running.",
++ "Puñado de luces": "Handful of lights",
++ "Farol de luces": "Lantern of lights",
++ "Luna llena": "Full moon",
++ "Sin anuncios": "No ads",
++ "Pack de Lía (2000 luces + sin anuncios)": "Lía's pack (2000 lights + no ads)",
++ "Toca aquí para saltar": "Tap here to jump",
++ "Toca aquí para cruzar al otro lado": "Tap here to cross to the other side",
++ "¡Has pasado tu récord!": "You passed your record!",
++ "tu récord": "your record",
++ "Tu reflejo de ayer": "Yesterday's reflection",
++ "La silueta blanca es tu mejor carrera, corriendo contigo. Si la adelantas y llegas más lejos, ese será tu nuevo récord.": "The white silhouette is your best run, running alongside you. Overtake it and go further to set a new record.",
++ "¡Espejo roto! Sigue la estela": "Broken mirror! Follow the trail",
++ "¡Espejo reparado! +%d luces": "Mirror mended! +%d lights",
++ "La Laguna de Coral": "The Coral Lagoon",
++ "El Lago de Otoño": "The Autumn Lake",
++ "El Oasis Dorado": "The Golden Oasis",
++ "El Mar de la Tormenta": "The Storm Sea",
++ "El Fiordo de la Aurora": "The Aurora Fjord",
++ "Corredores": "Runners",
++ "Logros": "Achievements",
++ "Logro: %s": "Achievement: %s",
++ "Corriendo": "Running",
++ "Elegir": "Pick",
++ "Lía": "Lía",
++ "La de siempre. Su bufanda es la tuya.": "The one you know. Her scarf is yours.",
++ "Kit, la del zorro": "Kit the Fox",
++ "+25% de luces en cada carrera.": "+25% lights every run.",
++ "Nilo, el del búho": "Nilo the Owl",
++ "Los potenciadores duran un 40% más.": "Power-ups last 40% longer.",
++ "Brisa, la del ciervo": "Breeze the Deer",
++ "Empieza cada carrera con burbuja y salta un poco más.": "Starts every run with a bubble and jumps a bit higher.",
++ "Mil metros": "A thousand meters",
++ "Corre 1000 m en una carrera.": "Run 1000 m in one run.",
++ "Maratón": "Marathon",
++ "Corre 3000 m en una carrera.": "Run 3000 m in one run.",
++ "Al otro lado del mundo": "Across the world",
++ "Corre 7000 m en una carrera.": "Run 7000 m in one run.",
++ "Diez mundos": "Ten worlds",
++ "Llega al Fiordo de la Aurora.": "Reach the Aurora Fjord.",
++ "Por los pelos": "By a hair",
++ "Llega a combo x8.": "Reach a x8 combo.",
++ "Ida y vuelta": "There and back",
++ "Cambia de mundo 60 veces en una carrera.": "Switch worlds 60 times in one run.",
++ "La historia de Lía": "Lía's story",
++ "Encuentra los 15 fragmentos.": "Find all 15 shards.",
++ "Reflejo x10": "Reflection x10",
++ "Llega al nivel de reflejo 10.": "Reach reflection level 10.",
++ "Nueva cara": "New face",
++ "Consigue otro corredor.": "Unlock another runner.",
++ "Reparadora": "Mender",
++ "Repara 5 espejos rotos en una carrera.": "Mend 5 broken mirrors in one run.",
++ "Mejor que ayer": "Better than yesterday",
++ "Adelanta a tu fantasma.": "Overtake your ghost.",
++ "Faro": "Lighthouse",
++ "Recoge 500 luces en una carrera.": "Collect 500 lights in one run.",
++ "Sol, el del amuleto": "Sol, with the amulet",
++ "Empieza cada carrera con turbo.": "Starts every run with turbo.",
++ "Luna, la de las estrellas": "Luna, of the stars",
++ "La estrella sale mucho más a menudo y dura el doble.": "The star shows up much more often and lasts twice as long.",
++ "Turbo": "Turbo",
++ "Corres a toda velocidad y atraviesas lo que se ponga delante.": "You run at full speed and smash through anything in your way.",
++ "Estrella": "Star",
++ "¡Invencible! Los obstáculos saltan por los aires y las luces valen triple.": "Invincible! Obstacles go flying and lights are worth triple.",
++ "Contrarreloj": "Time Attack",
++ "-6 s": "-6 s",
++ "+3 s": "+3 s",
++ "Contrarreloj · tu mejor: %d": "Time Attack · your best: %d",
++ "¡El guardián de %s despierta!": "The guardian of %s awakens!",
++ "¡Guardián superado! +%d luces": "Guardian defeated! +%d lights",
++ "El guardián se retira": "The guardian withdraws",
++ "Cazaguardianes": "Guardian hunter",
++ "Supera al guardián de un mundo sin que te toque.": "Beat a world's guardian without getting hit.",
++ "Toca para correr": "Tap to run",
++ "Haz clic para correr": "Click to run",
++ "Clic aquí o ESPACIO para saltar": "Click here or SPACE to jump",
++ "Clic aquí o flecha abajo para cruzar": "Click here or DOWN to cross",
++ "Clic aquí o flecha arriba para cruzar": "Click here or UP to cross"
+ }
+\ No newline at end of file
+diff --git a/libre/estado.gd b/libre/estado.gd
+index 60acb5d..2ffd56f 100644
+--- a/libre/estado.gd
++++ b/libre/estado.gd
+@@ -8,6 +8,7 @@ static var d: Dictionary = {}
+ static var _cargado: bool = false
+ ## Lo que se pasa de una escena a otra (p. ej. {"reto": true}).
+ static var partida: Dictionary = {}
++static var entro_directo: bool = false
+ 
+ 
+ static func cargar() -> void:
+diff --git a/libre/estilo.gd b/libre/estilo.gd
+index b875196..7212e60 100644
+--- a/libre/estilo.gd
++++ b/libre/estilo.gd
+@@ -42,6 +42,14 @@ void fragment() {
+ 
+ 
+ static func fuente() -> Font:
++	if _fuente == null and OS.has_feature("web"):
++		## En el navegador no hay fuentes del sistema: la del kit y los simbolos que le faltan.
++		var fv: FontVariation = FontVariation.new()
++		fv.base_font = load("res://kit/ui/fonts/Fredoka.ttf") as Font
++		fv.variation_opentype = {TextServerManager.get_primary_interface().name_to_tag("wght"): 600}
++		var simb: Array[Font] = [load("res://libre/simbolos.ttf") as Font]
++		fv.fallbacks = simb
++		_fuente = fv
+ 	if _fuente == null:
+ 		var sf: SystemFont = SystemFont.new()
+ 		sf.font_names = PackedStringArray(["Nunito", "Quicksand", "Trebuchet MS", "Roboto", "Noto Sans", "DejaVu Sans", "sans-serif"])
+diff --git a/libre/juego.gd b/libre/juego.gd
+index d8767bc..6e0eb8a 100644
+--- a/libre/juego.gd
++++ b/libre/juego.gd
+@@ -7,14 +7,16 @@ extends Node2D
+ const MAIN: String = "res://libre/main.tscn"
+ const WL: float = 640.0
+ const SUELO: float = 46.0
+-const PX: float = 200.0
++## Ancho visible en unidades de juego: 720 en vertical, mas en pantallas anchas (web, tableta).
++var ancho: float = 720.0
++## Donde corre Lia: en pantallas anchas, algo mas hacia el centro.
++var px: float = 200.0
+ const ALTO_J: float = 88.0
+ const MEDIO_J: float = 16.0
+ const G: float = 2900.0
+ const V0: float = 930.0
+ const PX_POR_M: float = 40.0
+ const T_CAMBIO: float = 0.16
+-const HORIZONTE_GEN: float = 1900.0
+ 
+ const SHADER_AGUA: String = """
+ shader_type canvas_item;
+@@ -48,6 +50,10 @@ var cambio_t: float = 0.0
+ var cambio_desde: int = 0
+ var vivo: bool = true
+ var pausa: bool = false
++## Primera partida en la web: la carrera espera al primer toque (sin pasar por la portada).
++var espera: bool = false
++var _l_espera: Label
++var _bb: BackBufferCopy
+ var revivido: bool = false
+ var reto: bool = false
+ ## Modo contrarreloj: 90 s; las luces dan tiempo y chocar lo quita (no se muere).
+@@ -132,6 +138,7 @@ static var _sonido_agua: AudioStreamWAV = null
+ 
+ func _ready() -> void:
+ 	Estado.cargar()
++	espera = bool(Estado.partida.get("directa", false))
+ 	reto = bool(Estado.partida.get("reto", false))
+ 	crono = bool(Estado.partida.get("crono", false))
+ 	Engine.time_scale = 1.0
+@@ -176,13 +183,11 @@ func _ready() -> void:
+ 				_tex_guard[mid2] = Estilo.tex("r_guardian_" + mid2)
+ 		if ResourceLoader.exists("res://assets/libre/r_orbe.png"):
+ 			_tex_orbe = Estilo.tex("r_orbe")
+-	var bb: BackBufferCopy = BackBufferCopy.new()
+-	bb.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
+-	bb.rect = Rect2(0, WL, 720, 1280.0 - WL + _desfase() + 40.0)
+-	add_child(bb)
++	_bb = BackBufferCopy.new()
++	_bb.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT
++	add_child(_bb)
+ 	_agua = ColorRect.new()
+ 	_agua.position = Vector2(0, WL)
+-	_agua.size = Vector2(720, 1280.0 - WL + _desfase() + 40.0)
+ 	_agua.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ 	var sh: Shader = Shader.new()
+ 	sh.code = SHADER_AGUA
+@@ -190,22 +195,56 @@ func _ready() -> void:
+ 	_mat_agua.shader = sh
+ 	_agua.material = _mat_agua
+ 	add_child(_agua)
++	_medir()
++	get_viewport().size_changed.connect(_medir)
+ 	_capa = Node2D.new()
+ 	_capa.draw.connect(_dibujar_capa)
+ 	add_child(_capa)
+ 	_hacer_hud()
+-	for i: int in 34:
+-		_motas.append({"x": rng.randf_range(0, 720), "y": rng.randf_range(40, WL - SUELO - 10), "z": rng.randf_range(0.3, 1.0), "f": rng.randf() * TAU})
++	for i: int in int(34.0 * ancho / 720.0):
++		_motas.append({"x": rng.randf_range(0, ancho), "y": rng.randf_range(40, WL - SUELO - 10), "z": rng.randf_range(0.3, 1.0), "f": rng.randf() * TAU})
+ 	if not bot:
+ 		_preparar_sonidos()
+ 	_generar()
+ 	_pista_mundo()
+-	if not bot and Consejo.mostrar(_hud.get_child(0) as Control, "carrera"):
++	if not bot and not Ads.crazygames() and Consejo.mostrar(_hud.get_child(0) as Control, "carrera"):
+ 		pausa = true
+ 	elif not bot and _fantasma.size() > 20 and Consejo.mostrar(_hud.get_child(0) as Control, "fantasma"):
+ 		pausa = true
+ 
+ 
++## Coloca en una pantalla ancha lo que se diseno para 720 de ancho (los margenes salen de su posicion).
++static func _anclar(c: Control, en: float) -> void:
++	var p: Vector2 = c.position
++	var t: Vector2 = c.size
++	c.anchor_left = en
++	c.anchor_right = en
++	c.offset_left = p.x - 720.0 * en
++	c.offset_right = c.offset_left + t.x
++	c.offset_top = p.y
++	c.offset_bottom = p.y + t.y
++
++
++static func _centrar(c: Control) -> void:
++	_anclar(c, 0.5)
++
++
++static func _a_la_derecha(c: Control) -> void:
++	_anclar(c, 1.0)
++
++
++## Movil o tableta. is_touchscreen_available() no vale: el raton tambien cuenta como toque en este proyecto.
++static func _tactil() -> bool:
++	if OS.has_feature("web"):
++		return bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches", true))
++	return true
++
++
++## Para CrazyGames (gameplayStart / gameplayStop): se esta corriendo de verdad?
++func jugando() -> bool:
++	return vivo and not pausa and not espera
++
++
+ func _hacer_hud() -> void:
+ 	_hud = CanvasLayer.new()
+ 	add_child(_hud)
+@@ -224,32 +263,47 @@ func _hacer_hud() -> void:
+ 	_l_combo = Estilo.etiqueta("", 30, Estilo.VERDE)
+ 	_l_combo.position = Vector2(160, 20)
+ 	_l_combo.size = Vector2(400, 44)
++	_centrar(_l_combo)
+ 	raiz.add_child(_l_combo)
+ 	_l_aviso = Estilo.etiqueta("", 30, Estilo.TEXTO, HORIZONTAL_ALIGNMENT_CENTER, true)
+ 	_l_aviso.position = Vector2(60, 150)
+ 	_l_aviso.size = Vector2(600, 90)
+ 	_l_aviso.modulate.a = 0.0
++	_centrar(_l_aviso)
+ 	raiz.add_child(_l_aviso)
+ 	_barras = VBoxContainer.new()
+ 	_barras.position = Vector2(470, 110)
+ 	_barras.size = Vector2(230, 10)
+ 	_barras.mouse_filter = Control.MOUSE_FILTER_IGNORE
++	_a_la_derecha(_barras)
+ 	raiz.add_child(_barras)
+ 	if Estado.n("carreras") < 2 and not bot:
+ 		## Primeras carreras: qué hace tocar cada mitad.
+ 		for lado: int in 2:
+ 			var pista: Label = Estilo.etiqueta("", 26, Color(1, 1, 1, 0.85), HORIZONTAL_ALIGNMENT_CENTER, true)
+ 			pista.name = "Pista%d" % lado
+-			pista.position = Vector2(80, 300 if lado == 0 else 900)
+-			pista.size = Vector2(560, 80)
++			pista.position = Vector2(80 if ancho <= 760.0 else -90, 300 if lado == 0 else 900)
++			pista.size = Vector2(560, 80) if ancho <= 760.0 else Vector2(900, 80)
+ 			pista.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.12))
+ 			pista.add_theme_constant_override("outline_size", 9)
+-			pista.add_theme_font_size_override("font_size", 30)
++			pista.add_theme_font_size_override("font_size", 30 if ancho <= 760.0 else 40)
++			_centrar(pista)
+ 			raiz.add_child(pista)
++	if espera:
++		_l_espera = Estilo.etiqueta(Idioma.t("Toca para correr" if _tactil() else "Haz clic para correr"), 52, Color.WHITE)
++		_l_espera.position = Vector2(60, 596)
++		_l_espera.size = Vector2(600, 88)
++		_l_espera.add_theme_color_override("font_outline_color", Color(0.06, 0.03, 0.12))
++		_l_espera.add_theme_constant_override("outline_size", 16)
++		_centrar(_l_espera)
++		raiz.add_child(_l_espera)
++		Estilo.pulso(_l_espera)
+ 	var bp: Button = Estilo.boton("II", false, 80)
+ 	bp.position = Vector2(616, 18)
+ 	bp.size = Vector2(84, 80)
+ 	bp.pressed.connect(abrir_pausa)
++	bp.focus_mode = Control.FOCUS_NONE
++	_a_la_derecha(bp)
+ 	raiz.add_child(bp)
+ 
+ 
+@@ -272,6 +326,12 @@ func _unhandled_input(e: InputEvent) -> void:
+ 
+ ## Tocar un lado: el tuyo = saltar; el otro = cruzar.
+ func tocar(lado: int) -> void:
++	if espera:
++		espera = false
++		if _l_espera != null:
++			_l_espera.queue_free()
++			_l_espera = null
++		return
+ 	if lado == mundo:
+ 		saltar()
+ 	else:
+@@ -300,7 +360,7 @@ func cambiar() -> void:
+ 	racha_px = 0.0
+ 	stats["cambios"] = int(stats["cambios"]) + 1
+ 	if not bot:
+-		_salpicar(PX, WL, 14)
++		_salpicar(px, WL, 14)
+ 		Audio.play("agua", 0.12, -3.0, 0.85 if mundo == 1 else 1.15)
+ 		Juice.vibrate(8)
+ 
+@@ -323,7 +383,7 @@ func _comprobar_rozar() -> void:
+ 			stats["combo"] = maxi(int(stats["combo"]), combo)
+ 			puntos += 25.0 * combo
+ 			if not bot:
+-				_texto_flotante(Idioma.t("¡Por un pelo!"), Vector2(PX, WL + (-120.0 if mundo == 1 else 120.0)), Estilo.VERDE)
++				_texto_flotante(Idioma.t("¡Por un pelo!"), Vector2(px, WL + (-120.0 if mundo == 1 else 120.0)), Estilo.VERDE)
+ 				_lento = 0.22
+ 				Juice.vibrate(15)
+ 				Audio.play("rozar", 0.03, -5.0, 1.0 + combo * 0.06)
+@@ -337,6 +397,8 @@ func _comprobar_rozar() -> void:
+ func _physics_process(dt: float) -> void:
+ 	if bot:
+ 		return
++	if espera:
++		return
+ 	if pausa:
+ 		if Consejo._abierto.is_empty() and _modal.is_empty():
+ 			pausa = false
+@@ -359,10 +421,10 @@ func _process(dt: float) -> void:
+ 	_mat_agua.set_shader_parameter("tinte", (m["agua"] as Color).lerp(Datos.mundo(mundo_prev)["agua"] as Color, 1.0 - mezcla))
+ 	_actualizar_particulas(dt)
+ 	_destello = maxf(0.0, _destello - dt * 1.4)
+-	var avance: float = vel * dt * (0.6 if float(poder_t["calma"]) > 0.0 else 1.0) if vivo and not pausa else 0.0
++	var avance: float = vel * dt * (0.6 if float(poder_t["calma"]) > 0.0 else 1.0) if jugando() else 0.0
+ 	for mt: Variant in _motas:
+ 		var d: Dictionary = mt as Dictionary
+-		d["x"] = fposmod(float(d["x"]) - avance * float(d["z"]) * 0.5 - dt * 12.0, 740.0)
++		d["x"] = fposmod(float(d["x"]) - avance * float(d["z"]) * 0.5 - dt * 12.0, ancho + 20.0)
+ 		d["f"] = float(d["f"]) + dt
+ 	if _sacudir > 0.0:
+ 		_sacudir = maxf(0.0, _sacudir - dt * 3.0)
+@@ -517,7 +579,7 @@ func _chocar() -> void:
+ 				_sacudir = maxf(_sacudir, 0.35)
+ 				Juice.vibrate(25)
+ 				Audio.play("choque", 0.1, -6.0, 1.4)
+-				_salpicar(PX + 30.0, _y(mundo, h + 40.0), 26, Datos.PODERES["estrella" if float(poder_t["estrella"]) > 0.0 else "turbo"]["color"] as Color)
++				_salpicar(px + 30.0, _y(mundo, h + 40.0), 26, Datos.PODERES["estrella" if float(poder_t["estrella"]) > 0.0 else "turbo"]["color"] as Color)
+ 			continue
+ 		if _choca_en(o, mundo, h, dist):
+ 			_golpe(o)
+@@ -527,7 +589,7 @@ func _chocar() -> void:
+ 			poder_t["eco"] = 0.0
+ 			inmune = 0.4
+ 			if not bot:
+-				_salpicar(PX, _y(1 - mundo, h + 30.0), 10)
++				_salpicar(px, _y(1 - mundo, h + 30.0), 10)
+ 				_avisar(Idioma.t("El eco se ha roto"))
+ 			return
+ 
+@@ -548,7 +610,7 @@ func _remolinos() -> void:
+ 			cambio_t = T_CAMBIO
+ 			racha_px = 0.0
+ 			if not bot:
+-				_salpicar(PX, WL, 20, Color(0.6, 0.85, 1.0))
++				_salpicar(px, WL, 20, Color(0.6, 0.85, 1.0))
+ 				Audio.play("agua", 0.05, 0.0, 0.6)
+ 				Juice.vibrate(25)
+ 			return
+@@ -567,14 +629,14 @@ func _golpe(o: Dictionary) -> void:
+ 			_sacudir = 0.6
+ 			Juice.vibrate(50)
+ 			Audio.play("choque", 0.0, -4.0)
+-			_salpicar(PX, _y(mundo, h + 36.0), 18, _bufanda["color"] as Color)
++			_salpicar(px, _y(mundo, h + 36.0), 18, _bufanda["color"] as Color)
+ 		return
+ 	if burbuja:
+ 		burbuja = false
+ 		_tramo_ok = false
+ 		inmune = 0.9
+ 		if not bot:
+-			_salpicar(PX, _y(mundo, h + 36.0), 22, Datos.PODERES["burbuja"]["color"] as Color)
++			_salpicar(px, _y(mundo, h + 36.0), 22, Datos.PODERES["burbuja"]["color"] as Color)
+ 			Audio.play("ui_error", 0.05, -2.0)
+ 			Juice.vibrate(40)
+ 		return
+@@ -585,7 +647,7 @@ func _golpe(o: Dictionary) -> void:
+ 	_sacudir = 1.0
+ 	Juice.vibrate(120)
+ 	Audio.play("choque", 0.0, 0.0)
+-	_salpicar(PX, _y(mundo, h + 36.0), 30, _bufanda["color"] as Color)
++	_salpicar(px, _y(mundo, h + 36.0), 30, _bufanda["color"] as Color)
+ 	await get_tree().create_timer(0.7).timeout
+ 	_fin()
+ 
+@@ -645,6 +707,10 @@ func _guardian(dt: float) -> void:
+ 			Audio.play("cambio", 0.1, -10.0, 0.6)
+ 
+ 
++func _guardian_x() -> float:
++	return 470.0 if ancho <= 760.0 else ancho * 0.62
++
++
+ ## El guardián en el cielo (y su reflejo, porque se dibuja en los dos lados).
+ func _dibujar_guardian() -> void:
+ 	if guard.is_empty() or bot:
+@@ -655,7 +721,7 @@ func _dibujar_guardian() -> void:
+ 	var sale: float = clampf((G_FIN - fmod(dist / PX_POR_M, float(Datos.METROS_MUNDO))) / 30.0, 0.0, 1.0)
+ 	var a: float = e * sale
+ 	var tam: float = 430.0
+-	var cx: float = 470.0 + 260.0 * (1.0 - e) + 12.0 * sin(tiempo * 0.9)
++	var cx: float = _guardian_x() + 260.0 * (1.0 - e) + 12.0 * sin(tiempo * 0.9)
+ 	var cy: float = 230.0 + 14.0 * sin(tiempo * 1.3)
+ 	## Al lanzar, se encoge y se estira.
+ 	var desde: float = 1.0 - clampf((float(guard["sig"])) / 0.25, 0.0, 1.0)
+@@ -674,12 +740,12 @@ func _dibujar_orbes() -> void:
+ 		if not bool(o.get("orbe", false)):
+ 			continue
+ 		var u: float = clampf((tiempo - float(o["lanzado"])) / 0.7, 0.0, 1.0)
+-		var dest: Vector2 = Vector2(float(o["x"]) - dist + PX + float(o["w"]) / 2.0, WL - SUELO - 30.0)
++		var dest: Vector2 = Vector2(float(o["x"]) - dist + px + float(o["w"]) / 2.0, WL - SUELO - 30.0)
+ 		if int(o["m"]) == 1:
+ 			dest.y = 2.0 * WL - dest.y
+ 		var ac: Color = Datos.mundo(mundo_i)["acento"] as Color
+ 		if u < 1.0:
+-			var ini: Vector2 = Vector2(470.0, 250.0)
++			var ini: Vector2 = Vector2(_guardian_x(), 250.0)
+ 			var p: Vector2 = ini.lerp(dest, u) + Vector2(0, -160.0 * sin(PI * u))
+ 			if _tex_orbe != null:
+ 				_capa.draw_set_transform(p, (dest - ini).angle() - 0.75 * PI, Vector2.ONE)
+@@ -696,7 +762,7 @@ func _dibujar_orbes() -> void:
+ # ------------------------------------------------------------------ generación
+ 
+ func _generar() -> void:
+-	while gen_x < dist + HORIZONTE_GEN:
++	while gen_x < dist + maxf(1900.0, ancho - px + 500.0):
+ 		var gm: int = int(gen_x / PX_POR_M / float(Datos.METROS_MUNDO))
+ 		if gm > _tramo_mundo:
+ 			_tramo_mundo = gm
+@@ -828,8 +894,8 @@ func _recoger() -> void:
+ 			puntos += 5.0 * Estado.n("reflejo")
+ 			if not bot:
+ 				Audio.play("luz", 0.06, -9.0, 1.0 + (luces_carrera % 8) * 0.05)
+-				_chispas(PX, _y(int(l["m"]), float(l["h"])), Datos.mundo(mundo_i)["acento"] as Color)
+-				_anillos.append({"p": Vector2(PX, _y(int(l["m"]), float(l["h"]))), "t": 0.0, "c": Datos.mundo(mundo_i)["acento"] as Color})
++				_chispas(px, _y(int(l["m"]), float(l["h"])), Datos.mundo(mundo_i)["acento"] as Color)
++				_anillos.append({"p": Vector2(px, _y(int(l["m"]), float(l["h"]))), "t": 0.0, "c": Datos.mundo(mundo_i)["acento"] as Color})
+ 	for x: Variant in objetos:
+ 		var o: Dictionary = x as Dictionary
+ 		if bool(o.get("tomada", false)):
+@@ -934,8 +1000,17 @@ func _desfase() -> float:
+ 	return 0.0
+ 
+ 
++## Al empezar y al cambiar el tamano de la ventana.
++func _medir() -> void:
++	var vs: Vector2 = get_viewport_rect().size
++	ancho = maxf(720.0, vs.x / _escala())
++	px = clampf(ancho * 0.2, 200.0, 420.0)
++	_agua.size = Vector2(ancho, 1280.0 - WL + _desfase() + 40.0)
++	_bb.rect = Rect2(0, WL, ancho, _agua.size.y)
++
++
+ func _base() -> Vector2:
+-	return Vector2(-(720.0 * _escala() - 720.0) / 2.0, 0.0)
++	return Vector2(-(ancho * _escala() - get_viewport_rect().size.x) / 2.0, 0.0)
+ 
+ 
+ func _y(m: int, alto: float) -> float:
+@@ -970,15 +1045,15 @@ func _cielo(m: Dictionary, a: float) -> void:
+ 	var hor: Color = m["horizonte"] as Color
+ 	arr.a = a
+ 	hor.a = a
+-	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(720, 0), Vector2(720, WL), Vector2(0, WL)]),
++	draw_polygon(PackedVector2Array([Vector2(0, 0), Vector2(ancho, 0), Vector2(ancho, WL), Vector2(0, WL)]),
+ 		PackedColorArray([arr, arr, hor, hor]))
+ 	var tx: Texture2D = _cielos.get(str(m["cielo"])) as Texture2D
+ 	if tx != null:
+ 		var ts: Vector2 = tx.get_size()
+ 		var alto_src: float = ts.y * float(m.get("corte", 0.9))
+-		var sw: float = minf(ts.x, alto_src * 720.0 / (WL - SUELO * 0.5))
+-		var src: Rect2 = Rect2((ts.x - sw) / 2.0, alto_src - sw * (WL - SUELO * 0.5) / 720.0, sw, sw * (WL - SUELO * 0.5) / 720.0)
+-		draw_texture_rect_region(tx, Rect2(0, 0, 720, WL - SUELO * 0.5), src, Color(1, 1, 1, a))
++		var sw: float = minf(ts.x, alto_src * ancho / (WL - SUELO * 0.5))
++		var src: Rect2 = Rect2((ts.x - sw) / 2.0, alto_src - sw * (WL - SUELO * 0.5) / ancho, sw, sw * (WL - SUELO * 0.5) / ancho)
++		draw_texture_rect_region(tx, Rect2(0, 0, ancho, WL - SUELO * 0.5), src, Color(1, 1, 1, a))
+ 
+ 
+ ## Panorama pintado del mundo en el horizonte, con parallax (la imagen ya viene doblada en espejo: se repite sin costuras).
+@@ -992,7 +1067,7 @@ func _panorama(m: Dictionary, a: float) -> void:
+ 	var x: float = -fposmod(dist * 0.22, ts.x)
+ 	var luz: Color = Color.WHITE.lerp(m["horizonte"] as Color, 0.12)
+ 	luz.a = a
+-	while x < 720.0:
++	while x < ancho:
+ 		draw_texture_rect(tx, Rect2(x, base - ts.y, ts.x, ts.y), false, luz)
+ 		x += ts.x
+ 
+@@ -1006,7 +1081,7 @@ func _siluetas(m: Dictionary, par: float, col: Color, alto: float, capa: int) ->
+ 	var tipo: String = str(m["id"])
+ 	var paso_x: float = 10.0
+ 	var x: float = 0.0
+-	while x <= 730.0:
++	while x <= ancho + 10.0:
+ 		var u: float = (x + off) / (90.0 * capa)
+ 		var y: float = 0.0
+ 		match tipo:
+@@ -1025,7 +1100,7 @@ func _siluetas(m: Dictionary, par: float, col: Color, alto: float, capa: int) ->
+ 				y = alto * (0.35 + 0.25 * sin(u * 1.1 + capa) + 0.15 * sin(u * 2.7 + capa * 2.0))
+ 		pts.append(Vector2(x, base - maxf(0.0, y)))
+ 		x += paso_x
+-	pts.append(Vector2(720, base))
++	pts.append(Vector2(ancho, base))
+ 	draw_colored_polygon(pts, col)
+ 
+ 
+@@ -1038,9 +1113,9 @@ func _dibujar_capa() -> void:
+ 			_capa.draw_set_transform(Vector2(0, 2.0 * WL), 0.0, Vector2(1, -1))
+ 		var col_obj: Color = suelo if lado == 0 else suelo.lerp(m["agua"] as Color, 0.35)
+ 		## Orilla con hierba.
+-		_capa.draw_rect(Rect2(0, WL - SUELO, 720, SUELO), col_obj)
++		_capa.draw_rect(Rect2(0, WL - SUELO, ancho, SUELO), col_obj)
+ 		var gx: float = -fmod(dist, 24.0)
+-		while gx < 724.0:
++		while gx < ancho + 4.0:
+ 			var hh: float = 6.0 + 5.0 * absf(sin((gx + dist) * 0.37))
+ 			_capa.draw_colored_polygon(PackedVector2Array([Vector2(gx, WL - SUELO + 1), Vector2(gx + 6, WL - SUELO - hh), Vector2(gx + 12, WL - SUELO + 1)]), col_obj)
+ 			gx += 24.0
+@@ -1053,7 +1128,7 @@ func _dibujar_capa() -> void:
+ 		for x: Variant in luces:
+ 			var l: Dictionary = x as Dictionary
+ 			if int(l["m"]) == lado:
+-				_luz(float(l["x"]) - dist + PX, WL - SUELO - float(l["h"]), acento if lado == 0 else (acento as Color).lerp(Color("9fe8ff"), 0.5))
++				_luz(float(l["x"]) - dist + px, WL - SUELO - float(l["h"]), acento if lado == 0 else (acento as Color).lerp(Color("9fe8ff"), 0.5))
+ 		for x: Variant in objetos:
+ 			var ob: Dictionary = x as Dictionary
+ 			if int(ob["m"]) == lado:
+@@ -1073,16 +1148,16 @@ func _dibujar_capa() -> void:
+ 				hy = h - (SUELO + 30.0) * (1.0 - f)
+ 				alfa = 0.28 + f * 0.5
+ 		if vivo or en_este:
+-			_lia(PX, WL - SUELO - hy, alfa, lado == 1 and not en_este)
++			_lia(px, WL - SUELO - hy, alfa, lado == 1 and not en_este)
+ 		if burbuja and en_este:
+-			_capa.draw_arc(Vector2(PX, WL - SUELO - hy - 46.0), 66.0, 0.0, TAU, 40, Color(0.62, 0.9, 1.0, 0.55 + 0.2 * sin(tiempo * 5.0)), 4.0, true)
++			_capa.draw_arc(Vector2(px, WL - SUELO - hy - 46.0), 66.0, 0.0, TAU, 40, Color(0.62, 0.9, 1.0, 0.55 + 0.2 * sin(tiempo * 5.0)), 4.0, true)
+ 	_capa.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+ 	## La línea del agua.
+ 	var brillo: Color = acento
+ 	brillo.a = 0.55
+-	_capa.draw_line(Vector2(0, WL), Vector2(720, WL), brillo, 3.0)
+-	for i: int in 14:
+-		var sx: float = fposmod(i * 61.0 - dist * 0.9 + sin(tiempo + i) * 20.0, 760.0) - 20.0
++	_capa.draw_line(Vector2(0, WL), Vector2(ancho, WL), brillo, 3.0)
++	for i: int in int(ancho / 50.0):
++		var sx: float = fposmod(i * 61.0 - dist * 0.9 + sin(tiempo + i) * 20.0, ancho + 40.0) - 20.0
+ 		var c: Color = acento
+ 		c.a = 0.3 + 0.3 * sin(tiempo * 3.0 + i)
+ 		_capa.draw_line(Vector2(sx, WL), Vector2(sx + 14.0 + 10.0 * sin(i * 1.7), WL), c, 2.0)
+@@ -1101,15 +1176,15 @@ func _dibujar_capa() -> void:
+ 		_capa.draw_arc(ad["p"] as Vector2, 14.0 + 30.0 * u, 0.0, TAU, 24, Color(ad["c"] as Color, 0.8 * (1.0 - u)), 3.0)
+ 	if vel > 640.0 and vivo and not bot:
+ 		var fuerza: float = clampf((vel - 640.0) / 260.0, 0.0, 1.0)
+-		for k: int in 14:
++		for k: int in int(ancho / 50.0):
+ 			var ly: float = fposmod(k * 97.0 + tiempo * 37.0, 1280.0)
+-			var lx: float = 720.0 - fposmod(tiempo * vel * 1.6 + k * 233.0, 900.0)
++			var lx: float = ancho - fposmod(tiempo * vel * 1.6 + k * 233.0, ancho + 180.0)
+ 			_capa.draw_line(Vector2(lx, ly), Vector2(lx + 60.0 + 80.0 * fuerza, ly), Color(1, 1, 1, 0.12 * fuerza), 2.0)
+ 
+ func _obstaculo(o: Dictionary, col: Color, acento: Color, lado: int = 0) -> void:
+-	var x0: float = float(o["x"]) - dist + PX - float(o["w"]) / 2.0 + float(o["w"]) / 2.0
++	var x0: float = float(o["x"]) - dist + px - float(o["w"]) / 2.0 + float(o["w"]) / 2.0
+ 	var w: float = float(o["w"])
+-	if x0 > 760.0 or x0 + w < -40.0:
++	if x0 > ancho + 40.0 or x0 + w < -40.0:
+ 		return
+ 	var base: float = WL - SUELO
+ 	var tipo: String = str(o["tipo"])
+@@ -1247,7 +1322,7 @@ func _dibujar_motas() -> void:
+ 			"lago":
+ 				y += sin(f * 1.3) * 18.0 + fmod(f * 20.0 * z, 80.0)
+ 				c = Color(1.0, 0.75, 0.8, 0.5 * z)
+-				_capa.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 5 * z, y + 2), Vector2(x + 2, y + 5 * z)]), c)
++				_capa.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 5 * z, y + 1), Vector2(x + 2, y + 5 * z)]), c)
+ 			"bosque":
+ 				y += sin(f * 0.9) * 26.0
+ 				c.a = (0.35 + 0.45 * maxf(0.0, sin(f * 3.0))) * z
+@@ -1264,7 +1339,7 @@ func _dibujar_motas() -> void:
+ 				_capa.draw_arc(Vector2(x, y), 2.5 * z + 1.5, 0.0, TAU, 10, Color(0.85, 1.0, 1.0, 0.5 * z), 1.2)
+ 			"otono":
+ 				y += sin(f * 1.1) * 22.0 + fmod(f * 26.0 * z, 120.0)
+-				_capa.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 6 * z, y + 3), Vector2(x + 2, y + 7 * z)]), Color(1.0, 0.55 + 0.2 * z, 0.2, 0.7 * z))
++				_capa.draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + 6 * z, y + 1), Vector2(x + 2, y + 7 * z)]), Color(1.0, 0.55 + 0.2 * z, 0.2, 0.7 * z))
+ 			"desierto":
+ 				_capa.draw_line(Vector2(x, y), Vector2(x + 18.0 * z, y + 1.0), Color(1.0, 0.9, 0.6, 0.35 * z), 1.5)
+ 			"tormenta":
+@@ -1345,7 +1420,7 @@ func _pez(o: Dictionary, lado: int) -> void:
+ 	var hp: float = _alto_pez(o, t_carrera)
+ 	if (0 if hp >= 0.0 else 1) != lado:
+ 		return
+-	var x: float = float(o["x"]) - dist + PX + float(o["w"]) / 2.0
++	var x: float = float(o["x"]) - dist + px + float(o["w"]) / 2.0
+ 	if x < -60.0 or x > 780.0:
+ 		return
+ 	var hf: float = absf(hp)
+@@ -1407,9 +1482,9 @@ func _luz(x: float, y: float, c: Color) -> void:
+ 
+ 
+ func _objeto(o: Dictionary) -> void:
+-	var x: float = float(o["x"]) - dist + PX
++	var x: float = float(o["x"]) - dist + px
+ 	var y: float = WL - SUELO - float(o["h"]) + sin(tiempo * 3.0) * 5.0
+-	if x < -40.0 or x > 760.0:
++	if x < -40.0 or x > ancho + 40.0:
+ 		return
+ 	var id: String = str(o["id"])
+ 	if id == "recuerdo":
+@@ -1527,11 +1602,11 @@ func _dibujar_fantasma(lado: int) -> void:
+ 		return
+ 	var gd: float = lerpf(float(a[0]), float(b[0]), f)
+ 	var gh: float = lerpf(float(a[2]), float(b[2]), f)
+-	var sx: float = PX + (gd - dist)
++	var sx: float = px + (gd - dist)
+ 	if sx < -60.0 or sx > 780.0:
+ 		return
+ 	_lia(sx, WL - SUELO - gh, 0.32, true, gd, 1 if gh > 2.0 else 0)
+-	if absf(sx - PX) > 90.0:
++	if absf(sx - px) > 90.0:
+ 		var fnt: Font = Estilo.fuente()
+ 		_capa.draw_string(fnt, Vector2(sx - 60.0, WL - SUELO - gh - 132.0), Idioma.t("tu récord"), HORIZONTAL_ALIGNMENT_CENTER, 120, 18, Color(1, 1, 1, 0.55))
+ 
+@@ -1611,9 +1686,12 @@ func _hud_refrescar() -> void:
+ 			if dist > 60.0 * PX_POR_M:
+ 				pista.queue_free()
+ 				continue
+-			pista.text = Idioma.t("Toca aquí para saltar") if lado == mundo else Idioma.t("Toca aquí para cruzar al otro lado")
++			if _tactil():
++				pista.text = Idioma.t("Toca aquí para saltar") if lado == mundo else Idioma.t("Toca aquí para cruzar al otro lado")
++			else:
++				pista.text = Idioma.t("Clic aquí o ESPACIO para saltar") if lado == mundo else Idioma.t("Clic aquí o flecha abajo para cruzar" if lado == 1 else "Clic aquí o flecha arriba para cruzar")
+ 			pista.modulate.a = 0.75 + 0.25 * sin(tiempo * 4.0)
+-	_l_metros.text = "%d m" % int(dist / PX_POR_M) if not crono else "%d m   ⏱ %d" % [int(dist / PX_POR_M), ceili(crono_t)]
++	_l_metros.text = "%d m" % int(dist / PX_POR_M) if not crono else "%d m   ·   %d s" % [int(dist / PX_POR_M), ceili(crono_t)]
+ 	_l_luces.text = "✦ %d" % luces_carrera
+ 	_l_combo.text = ("combo x%d" % combo) if combo > 1 else ""
+ 	var activos: Array = []
+@@ -1675,7 +1753,7 @@ func _pista_mundo() -> void:
+ 
+ 
+ func abrir_pausa() -> void:
+-	if not vivo or not _modal.is_empty():
++	if not vivo or espera or not _modal.is_empty():
+ 		return
+ 	pausa = true
+ 	_modal = Estilo.modal(_hud.get_child(0) as Control, Idioma.t("Pausa"), 560.0)
+diff --git a/libre/main.gd b/libre/main.gd
+index 5366d69..dc20030 100644
+--- a/libre/main.gd
++++ b/libre/main.gd
+@@ -13,6 +13,12 @@ var _sombra: Label
+ func _ready() -> void:
+ 	set_anchors_preset(Control.PRESET_FULL_RECT)
+ 	Estado.cargar()
++	## CrazyGames pide entrar jugando: la primera vez se va directo a la carrera.
++	if Ads.crazygames() and Estado.n("carreras") == 0 and not Estado.entro_directo:
++		Estado.entro_directo = true
++		Estado.partida = {"directa": true}
++		(func() -> void: get_tree().change_scene_to_file(JUEGO)).call_deferred()
++		return
+ 	var cobrado: int = Estado.cobrar_monedero()
+ 	Audio.play_track("menu")
+ 	var bg: TextureRect = Estilo.fondo_cubrir(self, "titulo", 1.02)
+@@ -115,6 +121,8 @@ func _ready() -> void:
+ 
+ 
+ func _process(dt: float) -> void:
++	if _sombra == null:
++		return
+ 	_t += dt
+ 	_sombra.position.x = sin(_t * 1.3) * 4.0
+ 	_sombra.modulate.a = 0.8 + 0.2 * sin(_t * 2.1)
+diff --git a/libre/pt.json b/libre/pt.json
+index 8e674f0..3540471 100644
+--- a/libre/pt.json
++++ b/libre/pt.json
+@@ -1,180 +1,185 @@
+ {
+-"El Reflejo": "O Reflexo",
+-"Corre en dos mundos a la vez": "Corra em dois mundos ao mesmo tempo",
+-"Correr": "Correr",
+-"Reto del día": "Desafio do dia",
+-"Misiones": "Missões",
+-"Mejoras": "Melhorias",
+-"Bufandas": "Cachecóis",
+-"Recuerdos": "Lembranças",
+-"Ajustes": "Ajustes",
+-"Regalo del lago": "Presente do lago",
+-"¡Gracias!": "Obrigado!",
+-"Han llegado %d luces.": "Chegaram %d luzes.",
+-"Vale": "OK",
+-"Cerrar": "Fechar",
+-"✦ %d luces   ·   Récord %d   ·   Reflejo x%d": "✦ %d luzes   ·   Recorde %d   ·   Reflexo x%d",
+-"Nivel de reflejo x%d: multiplica tus puntos.": "Nível de reflexo x%d: multiplica seus pontos.",
+-"Cumple las tres para subir de nivel.": "Complete as três para subir de nível.",
+-"✦ %d luces": "✦ %d luzes",
+-"Empiezas cada carrera con una.": "Você começa cada corrida com uma.",
+-"Mejórala para empezar con una.": "Melhore para começar com uma.",
+-"%.1f s": "%.1f s",
+-"Máximo": "Máximo",
+-"Tienda": "Loja",
+-"Puesta": "Usando",
+-"Ponérmela": "Usar",
+-"%d de %d fragmentos": "%d de %d fragmentos",
+-"Aún no has encontrado este fragmento.": "Você ainda não encontrou este fragmento.",
+-"¡Por un pelo!": "Por um triz!",
+-"El eco se ha roto": "O eco se quebrou",
+-"Fragmento de espejo %d/%d": "Fragmento de espelho %d/%d",
+-"Misión cumplida: ": "Missão cumprida: ",
+-"Pausa": "Pausa",
+-"Seguir corriendo": "Continuar correndo",
+-"Salir": "Sair",
+-"¡Te has caído al agua!": "Você caiu na água!",
+-"Ver un anuncio y seguir": "Ver um anúncio e continuar",
+-"Seguir por %d luces": "Continuar por %d luzes",
+-"No, gracias": "Não, obrigado",
+-"¡Sigue!": "Continue!",
+-"¡Nuevo récord!": "Novo recorde!",
+-"Carrera terminada": "Corrida encerrada",
+-"Puntos: %d   ·   Luces: %d": "Pontos: %d   ·   Luzes: %d",
+-"Reto del día · tu mejor: %d": "Desafio do dia · seu melhor: %d",
+-"¡Nivel de reflejo %d! +%d luces": "Nível de reflexo %d! +%d luzes",
+-"Ver un anuncio: luces x2": "Ver um anúncio: luzes x2",
+-"Otra vez": "De novo",
+-"Inicio": "Início",
+-"¡+%d luces!": "+%d luzes!",
+-"Entendido": "Entendi",
+-"Música": "Música",
+-"Efectos": "Efeitos",
+-"Vibración: ": "Vibração: ",
+-"sí": "sim",
+-"Idioma: ": "Idioma: ",
+-"Privacidad de los anuncios": "Privacidade dos anúncios",
+-"Dos mundos": "Dois mundos",
+-"Toca tu mundo para saltar. Toca el otro lado del agua para pasar a tu reflejo. Lo que bloquea un mundo no siempre está en el otro.": "Toque no seu mundo para pular. Toque do outro lado da água para passar ao seu reflexo. O que bloqueia um mundo nem sempre está no outro.",
+-"Si cambias de mundo justo antes de chocar, ganas combo. Cuanto más cerca, más puntos.": "Se trocar de mundo logo antes de bater, você ganha combo. Quanto mais perto, mais pontos.",
+-"Eco": "Eco",
+-"Durante unos segundos corres en los dos mundos a la vez: recoges luces arriba y abajo. Si una de las dos choca, el eco se rompe, pero sigues.": "Por alguns segundos você corre nos dois mundos ao mesmo tempo e pega luzes em cima e embaixo. Se uma das duas bater, o eco se quebra, mas você continua.",
+-"Cumple las tres misiones para subir tu nivel de reflejo: multiplica todos tus puntos.": "Complete as três missões para subir seu nível de reflexo: ele multiplica todos os seus pontos.",
+-"Fragmentos": "Fragmentos",
+-"A veces el agua deja un fragmento de espejo. Cada uno guarda un recuerdo de la historia de Lía y su reflejo.": "Às vezes a água deixa um fragmento de espelho. Cada um guarda uma lembrança da história de Lía e seu reflexo.",
+-"El Lago del Ocaso": "O Lago do Poente",
+-"El Bosque Anegado": "A Floresta Alagada",
+-"La Ciudad Hundida": "A Cidade Submersa",
+-"El Glaciar de Cristal": "A Geleira de Cristal",
+-"El Cielo del Revés": "O Céu ao Contrário",
+-"Burbuja": "Bolha",
+-"Imán de luces": "Ímã de luzes",
+-"Agua en calma": "Água calma",
+-"Roja": "Vermelho",
+-"Azul marea": "Azul maré",
+-"Musgo": "Musgo",
+-"Dorada": "Dourado",
+-"Espuma": "Espuma",
+-"Arcoíris": "Arco-íris",
+-"Noche estrellada": "Noite estrelada",
+-"Aguanta un choque.": "Aguenta uma batida.",
+-"Atrae las luces de los dos mundos.": "Atrai as luzes dos dois mundos.",
+-"Corres en los dos mundos a la vez.": "Você corre nos dois mundos ao mesmo tempo.",
+-"Todo va más despacio y las luces valen doble.": "Tudo fica mais lento e as luzes valem o dobro.",
+-"Corre %d m en una carrera": "Corra %d m em uma corrida",
+-"Cambia de mundo %d veces en una carrera": "Troque de mundo %d vezes em uma corrida",
+-"Recoge %d luces en una carrera": "Pegue %d luzes em uma corrida",
+-"Haz %d «¡por un pelo!» en una carrera": "Faça %d «por um triz» em uma corrida",
+-"Salta %d veces en una carrera": "Pule %d vezes em uma corrida",
+-"Corre %d m seguidos en el reflejo": "Corra %d m seguidos no reflexo",
+-"Corre %d m seguidos sin tocar el agua": "Corra %d m seguidos sem cruzar a água",
+-"Usa %d potenciadores en una carrera": "Use %d poderes em uma corrida",
+-"Llega a combo x%d": "Chegue a combo x%d",
+-"Dicen que el Lago del Ocaso guarda los reflejos de todos los que se han asomado a él.": "Dizem que o Lago do Poente guarda o reflexo de todos que já olharam para ele.",
+-"Una tarde, Lía se asomó y su reflejo no la imitó. Le sonrió, se dio la vuelta y echó a correr.": "Numa tarde, Lía olhou e seu reflexo não a imitou. Sorriu, virou-se e saiu correndo.",
+-"Lía corrió detrás. Su reflejo corría debajo, por el otro lado del agua, siempre un paso por delante.": "Lía correu atrás. Seu reflexo corria embaixo, do outro lado da água, sempre um passo à frente.",
+-"«¿Por qué huyes?», preguntó Lía. El agua contestó con un círculo que tardó mucho en deshacerse.": "\"Por que você foge?\", perguntou Lía. A água respondeu com um círculo que demorou muito a se desfazer.",
+-"En el bosque anegado, los árboles crecían hacia arriba y hacia abajo. Nadie sabía cuál era el de verdad.": "Na floresta alagada, as árvores cresciam para cima e para baixo. Ninguém sabia qual era a verdadeira.",
+-"Lía cruzó al reflejo por primera vez. El agua no mojaba. Sabía a tormenta lejana.": "Lía cruzou para o reflexo pela primeira vez. A água não molhava. Tinha gosto de tempestade distante.",
+-"Allí abajo, las cosas que Lía había olvidado seguían brillando: una canción, un columpio, una voz.": "Lá embaixo, as coisas que Lía tinha esquecido ainda brilhavam: uma canção, um balanço, uma voz.",
+-"La voz era de su abuela. Le contaba que el reflejo no huye: va delante para enseñarte el camino.": "A voz era da avó. Dizia que o reflexo não foge: vai na frente para mostrar o caminho.",
+-"En la ciudad hundida, las farolas seguían encendidas por si alguien volvía a casa.": "Na cidade submersa, os postes continuavam acesos caso alguém voltasse para casa.",
+-"El reflejo de Lía se paraba en cada farola. Como si esperara. Como si quisiera que Lía la alcanzara.": "O reflexo de Lía parava em cada poste. Como se esperasse. Como se quisesse que Lía a alcançasse.",
+-"Al llegar al glaciar, el reflejo era más nítido que Lía. Lía era la que se estaba borrando.": "Ao chegar à geleira, o reflexo estava mais nítido que Lía. Era Lía quem estava se apagando.",
+-"«Si no te alcanzo, ¿me quedaré en el agua para siempre?» El hielo crujió: no era un sí.": "\"Se eu não te alcançar, vou ficar na água para sempre?\" O gelo estalou: não era um sim.",
+-"En el cielo del revés, las estrellas estaban debajo y la noche arriba. Lía ya no sabía dónde caer.": "No céu ao contrário, as estrelas estavam embaixo e a noite em cima. Lía já não sabia para onde cair.",
+-"Su reflejo le tendió la mano por primera vez. No para que la siguiera: para que corrieran juntas.": "Pela primeira vez, seu reflexo estendeu a mão. Não para ser seguido: para que corressem juntas.",
+-"Donde el cielo toca el agua no hay arriba ni abajo. Solo dos niñas que son la misma, corriendo.": "Onde o céu toca a água não há em cima nem embaixo. Só duas meninas que são a mesma, correndo.",
+-"Puñado de luces": "Punhado de luzes",
+-"Farol de luces": "Lanterna de luzes",
+-"Luna llena": "Lua cheia",
+-"Sin anuncios": "Sem anúncios",
+-"Pack de Lía (2000 luces + sin anuncios)": "Pacote da Lía (2000 luzes + sem anúncios)",
+-"Toca aquí para saltar": "Toque aqui para pular",
+-"Toca aquí para cruzar al otro lado": "Toque aqui para cruzar para o outro lado",
+-"¡Has pasado tu récord!": "Você passou seu recorde!",
+-"tu récord": "seu recorde",
+-"Tu reflejo de ayer": "Seu reflexo de ontem",
+-"La silueta blanca es tu mejor carrera, corriendo contigo. Si la adelantas y llegas más lejos, ese será tu nuevo récord.": "A silhueta branca é sua melhor corrida, correndo com você. Ultrapasse-a e vá mais longe para bater seu recorde.",
+-"¡Espejo roto! Sigue la estela": "Espelho quebrado! Siga o rastro",
+-"¡Espejo reparado! +%d luces": "Espelho consertado! +%d luzes",
+-"La Laguna de Coral": "A Lagoa de Coral",
+-"El Lago de Otoño": "O Lago de Outono",
+-"El Oasis Dorado": "O Oásis Dourado",
+-"El Mar de la Tormenta": "O Mar da Tempestade",
+-"El Fiordo de la Aurora": "O Fiorde da Aurora",
+-"Corredores": "Corredores",
+-"Logros": "Conquistas",
+-"Logro: %s": "Conquista: %s",
+-"Corriendo": "Correndo",
+-"Elegir": "Escolher",
+-"Lía": "Lía",
+-"La de siempre. Su bufanda es la tuya.": "A de sempre. O cachecol dela é o seu.",
+-"Kit, la del zorro": "Kit, a da raposa",
+-"+25% de luces en cada carrera.": "+25% de luzes em cada corrida.",
+-"Nilo, el del búho": "Nilo, o da coruja",
+-"Los potenciadores duran un 40% más.": "Os poderes duram 40% a mais.",
+-"Brisa, la del ciervo": "Brisa, a do cervo",
+-"Empieza cada carrera con burbuja y salta un poco más.": "Começa cada corrida com bolha e pula um pouco mais.",
+-"Mil metros": "Mil metros",
+-"Corre 1000 m en una carrera.": "Corra 1000 m em uma corrida.",
+-"Maratón": "Maratona",
+-"Corre 3000 m en una carrera.": "Corra 3000 m em uma corrida.",
+-"Al otro lado del mundo": "Do outro lado do mundo",
+-"Corre 7000 m en una carrera.": "Corra 7000 m em uma corrida.",
+-"Diez mundos": "Dez mundos",
+-"Llega al Fiordo de la Aurora.": "Chegue ao Fiorde da Aurora.",
+-"Por los pelos": "Por um fio",
+-"Llega a combo x8.": "Chegue a combo x8.",
+-"Ida y vuelta": "Ida e volta",
+-"Cambia de mundo 60 veces en una carrera.": "Troque de mundo 60 vezes em uma corrida.",
+-"La historia de Lía": "A história de Lía",
+-"Encuentra los 15 fragmentos.": "Encontre os 15 fragmentos.",
+-"Reflejo x10": "Reflexo x10",
+-"Llega al nivel de reflejo 10.": "Chegue ao nível de reflexo 10.",
+-"Nueva cara": "Novo rosto",
+-"Consigue otro corredor.": "Consiga outro corredor.",
+-"Reparadora": "Reparadora",
+-"Repara 5 espejos rotos en una carrera.": "Conserte 5 espelhos quebrados em uma corrida.",
+-"Mejor que ayer": "Melhor que ontem",
+-"Adelanta a tu fantasma.": "Ultrapasse seu fantasma.",
+-"Faro": "Farol",
+-"Recoge 500 luces en una carrera.": "Pegue 500 luzes em uma corrida.",
+-"Sol, el del amuleto": "Sol, o do amuleto",
+-"Empieza cada carrera con turbo.": "Começa cada corrida com turbo.",
+-"Luna, la de las estrellas": "Luna, a das estrelas",
+-"La estrella sale mucho más a menudo y dura el doble.": "A estrela aparece muito mais vezes e dura o dobro.",
+-"Turbo": "Turbo",
+-"Corres a toda velocidad y atraviesas lo que se ponga delante.": "Corre a toda a velocidade e atravessa o que aparecer à frente.",
+-"Estrella": "Estrela",
+-"¡Invencible! Los obstáculos saltan por los aires y las luces valen triple.": "Invencível! Os obstáculos voam pelos ares e as luzes valem o triplo.",
+-"Contrarreloj": "Contrarrelógio",
+-"-6 s": "-6 s",
+-"+3 s": "+3 s",
+-"Contrarreloj · tu mejor: %d": "Contrarrelógio · seu melhor: %d",
+-"¡El guardián de %s despierta!": "O guardião de %s desperta!",
+-"¡Guardián superado! +%d luces": "Guardião superado! +%d luzes",
+-"El guardián se retira": "O guardião se retira",
+-"Cazaguardianes": "Caçador de guardiões",
+-"Supera al guardián de un mundo sin que te toque.": "Supere o guardião de um mundo sem ser atingido."
++ "El Reflejo": "O Reflexo",
++ "Corre en dos mundos a la vez": "Corra em dois mundos ao mesmo tempo",
++ "Correr": "Correr",
++ "Reto del día": "Desafio do dia",
++ "Misiones": "Missões",
++ "Mejoras": "Melhorias",
++ "Bufandas": "Cachecóis",
++ "Recuerdos": "Lembranças",
++ "Ajustes": "Ajustes",
++ "Regalo del lago": "Presente do lago",
++ "¡Gracias!": "Obrigado!",
++ "Han llegado %d luces.": "Chegaram %d luzes.",
++ "Vale": "OK",
++ "Cerrar": "Fechar",
++ "✦ %d luces   ·   Récord %d   ·   Reflejo x%d": "✦ %d luzes   ·   Recorde %d   ·   Reflexo x%d",
++ "Nivel de reflejo x%d: multiplica tus puntos.": "Nível de reflexo x%d: multiplica seus pontos.",
++ "Cumple las tres para subir de nivel.": "Complete as três para subir de nível.",
++ "✦ %d luces": "✦ %d luzes",
++ "Empiezas cada carrera con una.": "Você começa cada corrida com uma.",
++ "Mejórala para empezar con una.": "Melhore para começar com uma.",
++ "%.1f s": "%.1f s",
++ "Máximo": "Máximo",
++ "Tienda": "Loja",
++ "Puesta": "Usando",
++ "Ponérmela": "Usar",
++ "%d de %d fragmentos": "%d de %d fragmentos",
++ "Aún no has encontrado este fragmento.": "Você ainda não encontrou este fragmento.",
++ "¡Por un pelo!": "Por um triz!",
++ "El eco se ha roto": "O eco se quebrou",
++ "Fragmento de espejo %d/%d": "Fragmento de espelho %d/%d",
++ "Misión cumplida: ": "Missão cumprida: ",
++ "Pausa": "Pausa",
++ "Seguir corriendo": "Continuar correndo",
++ "Salir": "Sair",
++ "¡Te has caído al agua!": "Você caiu na água!",
++ "Ver un anuncio y seguir": "Ver um anúncio e continuar",
++ "Seguir por %d luces": "Continuar por %d luzes",
++ "No, gracias": "Não, obrigado",
++ "¡Sigue!": "Continue!",
++ "¡Nuevo récord!": "Novo recorde!",
++ "Carrera terminada": "Corrida encerrada",
++ "Puntos: %d   ·   Luces: %d": "Pontos: %d   ·   Luzes: %d",
++ "Reto del día · tu mejor: %d": "Desafio do dia · seu melhor: %d",
++ "¡Nivel de reflejo %d! +%d luces": "Nível de reflexo %d! +%d luzes",
++ "Ver un anuncio: luces x2": "Ver um anúncio: luzes x2",
++ "Otra vez": "De novo",
++ "Inicio": "Início",
++ "¡+%d luces!": "+%d luzes!",
++ "Entendido": "Entendi",
++ "Música": "Música",
++ "Efectos": "Efeitos",
++ "Vibración: ": "Vibração: ",
++ "sí": "sim",
++ "Idioma: ": "Idioma: ",
++ "Privacidad de los anuncios": "Privacidade dos anúncios",
++ "Dos mundos": "Dois mundos",
++ "Toca tu mundo para saltar. Toca el otro lado del agua para pasar a tu reflejo. Lo que bloquea un mundo no siempre está en el otro.": "Toque no seu mundo para pular. Toque do outro lado da água para passar ao seu reflexo. O que bloqueia um mundo nem sempre está no outro.",
++ "Si cambias de mundo justo antes de chocar, ganas combo. Cuanto más cerca, más puntos.": "Se trocar de mundo logo antes de bater, você ganha combo. Quanto mais perto, mais pontos.",
++ "Eco": "Eco",
++ "Durante unos segundos corres en los dos mundos a la vez: recoges luces arriba y abajo. Si una de las dos choca, el eco se rompe, pero sigues.": "Por alguns segundos você corre nos dois mundos ao mesmo tempo e pega luzes em cima e embaixo. Se uma das duas bater, o eco se quebra, mas você continua.",
++ "Cumple las tres misiones para subir tu nivel de reflejo: multiplica todos tus puntos.": "Complete as três missões para subir seu nível de reflexo: ele multiplica todos os seus pontos.",
++ "Fragmentos": "Fragmentos",
++ "A veces el agua deja un fragmento de espejo. Cada uno guarda un recuerdo de la historia de Lía y su reflejo.": "Às vezes a água deixa um fragmento de espelho. Cada um guarda uma lembrança da história de Lía e seu reflexo.",
++ "El Lago del Ocaso": "O Lago do Poente",
++ "El Bosque Anegado": "A Floresta Alagada",
++ "La Ciudad Hundida": "A Cidade Submersa",
++ "El Glaciar de Cristal": "A Geleira de Cristal",
++ "El Cielo del Revés": "O Céu ao Contrário",
++ "Burbuja": "Bolha",
++ "Imán de luces": "Ímã de luzes",
++ "Agua en calma": "Água calma",
++ "Roja": "Vermelho",
++ "Azul marea": "Azul maré",
++ "Musgo": "Musgo",
++ "Dorada": "Dourado",
++ "Espuma": "Espuma",
++ "Arcoíris": "Arco-íris",
++ "Noche estrellada": "Noite estrelada",
++ "Aguanta un choque.": "Aguenta uma batida.",
++ "Atrae las luces de los dos mundos.": "Atrai as luzes dos dois mundos.",
++ "Corres en los dos mundos a la vez.": "Você corre nos dois mundos ao mesmo tempo.",
++ "Todo va más despacio y las luces valen doble.": "Tudo fica mais lento e as luzes valem o dobro.",
++ "Corre %d m en una carrera": "Corra %d m em uma corrida",
++ "Cambia de mundo %d veces en una carrera": "Troque de mundo %d vezes em uma corrida",
++ "Recoge %d luces en una carrera": "Pegue %d luzes em uma corrida",
++ "Haz %d «¡por un pelo!» en una carrera": "Faça %d «por um triz» em uma corrida",
++ "Salta %d veces en una carrera": "Pule %d vezes em uma corrida",
++ "Corre %d m seguidos en el reflejo": "Corra %d m seguidos no reflexo",
++ "Corre %d m seguidos sin tocar el agua": "Corra %d m seguidos sem cruzar a água",
++ "Usa %d potenciadores en una carrera": "Use %d poderes em uma corrida",
++ "Llega a combo x%d": "Chegue a combo x%d",
++ "Dicen que el Lago del Ocaso guarda los reflejos de todos los que se han asomado a él.": "Dizem que o Lago do Poente guarda o reflexo de todos que já olharam para ele.",
++ "Una tarde, Lía se asomó y su reflejo no la imitó. Le sonrió, se dio la vuelta y echó a correr.": "Numa tarde, Lía olhou e seu reflexo não a imitou. Sorriu, virou-se e saiu correndo.",
++ "Lía corrió detrás. Su reflejo corría debajo, por el otro lado del agua, siempre un paso por delante.": "Lía correu atrás. Seu reflexo corria embaixo, do outro lado da água, sempre um passo à frente.",
++ "«¿Por qué huyes?», preguntó Lía. El agua contestó con un círculo que tardó mucho en deshacerse.": "\"Por que você foge?\", perguntou Lía. A água respondeu com um círculo que demorou muito a se desfazer.",
++ "En el bosque anegado, los árboles crecían hacia arriba y hacia abajo. Nadie sabía cuál era el de verdad.": "Na floresta alagada, as árvores cresciam para cima e para baixo. Ninguém sabia qual era a verdadeira.",
++ "Lía cruzó al reflejo por primera vez. El agua no mojaba. Sabía a tormenta lejana.": "Lía cruzou para o reflexo pela primeira vez. A água não molhava. Tinha gosto de tempestade distante.",
++ "Allí abajo, las cosas que Lía había olvidado seguían brillando: una canción, un columpio, una voz.": "Lá embaixo, as coisas que Lía tinha esquecido ainda brilhavam: uma canção, um balanço, uma voz.",
++ "La voz era de su abuela. Le contaba que el reflejo no huye: va delante para enseñarte el camino.": "A voz era da avó. Dizia que o reflexo não foge: vai na frente para mostrar o caminho.",
++ "En la ciudad hundida, las farolas seguían encendidas por si alguien volvía a casa.": "Na cidade submersa, os postes continuavam acesos caso alguém voltasse para casa.",
++ "El reflejo de Lía se paraba en cada farola. Como si esperara. Como si quisiera que Lía la alcanzara.": "O reflexo de Lía parava em cada poste. Como se esperasse. Como se quisesse que Lía a alcançasse.",
++ "Al llegar al glaciar, el reflejo era más nítido que Lía. Lía era la que se estaba borrando.": "Ao chegar à geleira, o reflexo estava mais nítido que Lía. Era Lía quem estava se apagando.",
++ "«Si no te alcanzo, ¿me quedaré en el agua para siempre?» El hielo crujió: no era un sí.": "\"Se eu não te alcançar, vou ficar na água para sempre?\" O gelo estalou: não era um sim.",
++ "En el cielo del revés, las estrellas estaban debajo y la noche arriba. Lía ya no sabía dónde caer.": "No céu ao contrário, as estrelas estavam embaixo e a noite em cima. Lía já não sabia para onde cair.",
++ "Su reflejo le tendió la mano por primera vez. No para que la siguiera: para que corrieran juntas.": "Pela primeira vez, seu reflexo estendeu a mão. Não para ser seguido: para que corressem juntas.",
++ "Donde el cielo toca el agua no hay arriba ni abajo. Solo dos niñas que son la misma, corriendo.": "Onde o céu toca a água não há em cima nem embaixo. Só duas meninas que são a mesma, correndo.",
++ "Puñado de luces": "Punhado de luzes",
++ "Farol de luces": "Lanterna de luzes",
++ "Luna llena": "Lua cheia",
++ "Sin anuncios": "Sem anúncios",
++ "Pack de Lía (2000 luces + sin anuncios)": "Pacote da Lía (2000 luzes + sem anúncios)",
++ "Toca aquí para saltar": "Toque aqui para pular",
++ "Toca aquí para cruzar al otro lado": "Toque aqui para cruzar para o outro lado",
++ "¡Has pasado tu récord!": "Você passou seu recorde!",
++ "tu récord": "seu recorde",
++ "Tu reflejo de ayer": "Seu reflexo de ontem",
++ "La silueta blanca es tu mejor carrera, corriendo contigo. Si la adelantas y llegas más lejos, ese será tu nuevo récord.": "A silhueta branca é sua melhor corrida, correndo com você. Ultrapasse-a e vá mais longe para bater seu recorde.",
++ "¡Espejo roto! Sigue la estela": "Espelho quebrado! Siga o rastro",
++ "¡Espejo reparado! +%d luces": "Espelho consertado! +%d luzes",
++ "La Laguna de Coral": "A Lagoa de Coral",
++ "El Lago de Otoño": "O Lago de Outono",
++ "El Oasis Dorado": "O Oásis Dourado",
++ "El Mar de la Tormenta": "O Mar da Tempestade",
++ "El Fiordo de la Aurora": "O Fiorde da Aurora",
++ "Corredores": "Corredores",
++ "Logros": "Conquistas",
++ "Logro: %s": "Conquista: %s",
++ "Corriendo": "Correndo",
++ "Elegir": "Escolher",
++ "Lía": "Lía",
++ "La de siempre. Su bufanda es la tuya.": "A de sempre. O cachecol dela é o seu.",
++ "Kit, la del zorro": "Kit, a da raposa",
++ "+25% de luces en cada carrera.": "+25% de luzes em cada corrida.",
++ "Nilo, el del búho": "Nilo, o da coruja",
++ "Los potenciadores duran un 40% más.": "Os poderes duram 40% a mais.",
++ "Brisa, la del ciervo": "Brisa, a do cervo",
++ "Empieza cada carrera con burbuja y salta un poco más.": "Começa cada corrida com bolha e pula um pouco mais.",
++ "Mil metros": "Mil metros",
++ "Corre 1000 m en una carrera.": "Corra 1000 m em uma corrida.",
++ "Maratón": "Maratona",
++ "Corre 3000 m en una carrera.": "Corra 3000 m em uma corrida.",
++ "Al otro lado del mundo": "Do outro lado do mundo",
++ "Corre 7000 m en una carrera.": "Corra 7000 m em uma corrida.",
++ "Diez mundos": "Dez mundos",
++ "Llega al Fiordo de la Aurora.": "Chegue ao Fiorde da Aurora.",
++ "Por los pelos": "Por um fio",
++ "Llega a combo x8.": "Chegue a combo x8.",
++ "Ida y vuelta": "Ida e volta",
++ "Cambia de mundo 60 veces en una carrera.": "Troque de mundo 60 vezes em uma corrida.",
++ "La historia de Lía": "A história de Lía",
++ "Encuentra los 15 fragmentos.": "Encontre os 15 fragmentos.",
++ "Reflejo x10": "Reflexo x10",
++ "Llega al nivel de reflejo 10.": "Chegue ao nível de reflexo 10.",
++ "Nueva cara": "Novo rosto",
++ "Consigue otro corredor.": "Consiga outro corredor.",
++ "Reparadora": "Reparadora",
++ "Repara 5 espejos rotos en una carrera.": "Conserte 5 espelhos quebrados em uma corrida.",
++ "Mejor que ayer": "Melhor que ontem",
++ "Adelanta a tu fantasma.": "Ultrapasse seu fantasma.",
++ "Faro": "Farol",
++ "Recoge 500 luces en una carrera.": "Pegue 500 luzes em uma corrida.",
++ "Sol, el del amuleto": "Sol, o do amuleto",
++ "Empieza cada carrera con turbo.": "Começa cada corrida com turbo.",
++ "Luna, la de las estrellas": "Luna, a das estrelas",
++ "La estrella sale mucho más a menudo y dura el doble.": "A estrela aparece muito mais vezes e dura o dobro.",
++ "Turbo": "Turbo",
++ "Corres a toda velocidad y atraviesas lo que se ponga delante.": "Corre a toda a velocidade e atravessa o que aparecer à frente.",
++ "Estrella": "Estrela",
++ "¡Invencible! Los obstáculos saltan por los aires y las luces valen triple.": "Invencível! Os obstáculos voam pelos ares e as luzes valem o triplo.",
++ "Contrarreloj": "Contrarrelógio",
++ "-6 s": "-6 s",
++ "+3 s": "+3 s",
++ "Contrarreloj · tu mejor: %d": "Contrarrelógio · seu melhor: %d",
++ "¡El guardián de %s despierta!": "O guardião de %s desperta!",
++ "¡Guardián superado! +%d luces": "Guardião superado! +%d luzes",
++ "El guardián se retira": "O guardião se retira",
++ "Cazaguardianes": "Caçador de guardiões",
++ "Supera al guardián de un mundo sin que te toque.": "Supere o guardião de um mundo sem ser atingido.",
++ "Toca para correr": "Toque para correr",
++ "Haz clic para correr": "Clique para correr",
++ "Clic aquí o ESPACIO para saltar": "Clique aqui ou ESPAÇO para pular",
++ "Clic aquí o flecha abajo para cruzar": "Clique aqui ou seta para baixo para cruzar",
++ "Clic aquí o flecha arriba para cruzar": "Clique aqui ou seta para cima para cruzar"
+ }
+\ No newline at end of file
+diff --git a/libre/simbolos.ttf b/libre/simbolos.ttf
+new file mode 100644
+index 0000000000000000000000000000000000000000..74dfe8e5bff03f7a72e849529452222b25653188
+GIT binary patch
+literal 4056
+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
+N1|t!P@sY6;_!lW~!sGw|
+
+literal 0
+HcmV?d00001
+
