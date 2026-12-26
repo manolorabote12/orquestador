@@ -89,3 +89,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   silueta con un brillo tenue; la reina un 15 % más grande. Bot: 6/6 valles y 4/4 retos.
 - 29 nov (auditoría): portada con botones más grandes y legibles (antes la letra quedaba diminuta).
 - 30 nov (pulido final): el arte pintado se ve suavizado al reducirlo (filtro lineal con mipmaps; antes se veían dientes de sierra en los bordes). Los avisos del centro llevan fondo oscuro y contorno: se leen igual sobre la nieve.
+- v9.2 (27 dic): arreglado que la tropa volara (al perder el arco o al salir a asaltar desde la torre seguian
+  a la altura de la torre) y el parpadeo entre andar y estar quietos en pantallas de 90/120 Hz. Arqueros y
+  lanceros forman en fila en vez de amontonarse. Letra propia (Alegreya y Cinzel), precio y bolsa con monedas
+  pintadas, consejo del dia arriba y no sobre los pies, boton de accion mas grande, copas de los arboles de
+  fondo sin corte recto, fuera la bola amarilla del farol. Kit con anuncios de CrazyGames (solo web).
+  Prueba nueva: qa/prueba_vuelo.tscn.
