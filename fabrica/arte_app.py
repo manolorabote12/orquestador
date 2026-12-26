@@ -959,6 +959,25 @@ REFLEJO_ARTE = {
 }
 
 
+## Interfaz propia: tela roja de la bufanda para lo principal y piedra de rio para lo demas.
+REFLEJO_UI = {
+	"boton_tela": ("one blank wide horizontal banner button made of thick folded red wool scarf cloth, straight long rectangle, smooth plain empty center, stitched border, small fringe at both ends", 1344, 512),
+	"boton_piedra": ("one blank wide horizontal rounded rectangle button made of smooth dark navy blue river stone, plain empty polished center, thin light blue water glow along the bottom edge", 1344, 512),
+	"panel_piedra": ("one blank rectangular panel frame made of smooth dark navy blue river stone, large plain empty dark center, thin carved border with water ripple pattern", 1280, 1024),
+	"i_misiones": ("game icon, a rolled parchment scroll with a red ribbon", 768, 768),
+	"i_mejoras": ("game icon, a glowing golden light orb with a small upward arrow made of light", 768, 768),
+	"i_bufandas": ("game icon, a neatly folded red wool scarf with fringe", 768, 768),
+	"i_recuerdos": ("game icon, a jagged broken mirror shard reflecting a starry blue sky", 768, 768),
+	"i_corredores": ("game icon, a pair of brown leather adventurer boots with small wings", 768, 768),
+	"i_logros": ("game icon, a golden trophy cup shaped like a water lily", 768, 768),
+	"i_regalo": ("game icon, a small gift box wrapped in blue cloth with a red scarf bow", 768, 768),
+	"i_ajustes": ("game icon, a single simple bronze gear", 768, 768),
+	"i_pausa": ("game icon, a round dark navy river stone with exactly two thick vertical cream bars carved in the center, pause symbol", 768, 768),
+	"i_reto": ("game icon, a bright golden sun with a face-less smooth disc and short rays", 768, 768),
+	"i_crono": ("game icon, a small brass hourglass with glowing golden sand", 768, 768),
+}
+
+
 def reflejo_lista() -> dict:
 	out = {}
 	for m, (mat, fondo) in REFLEJO_MUNDOS.items():
@@ -969,6 +988,8 @@ def reflejo_lista() -> dict:
 	out["tronco_coral"] = ("one long low horizontal coral reef log with shells, " + REFLEJO_MUNDOS["coral"][0] + ", " + REFLEJO_OBJ.format(fondo=_VERDE), 1280, 576)
 	out["roca_coral"] = ("one chunky round coral rock with a pearl shell, " + REFLEJO_MUNDOS["coral"][0] + ", " + REFLEJO_OBJ.format(fondo=_VERDE), 896, 896)
 	out["roca_otono"] = ("one mossy boulder covered with red maple leaves, " + REFLEJO_OBJ.format(fondo=_VERDE), 896, 896)
+	for k, (t, w, h) in REFLEJO_UI.items():
+		out["ui_" + k] = (t + ", " + REFLEJO_OBJ.replace("side view", "straight front view").format(fondo=_VERDE), w, h)
 	for k, (t, w, h) in REFLEJO_ARTE.items():
 		out[k] = (t + ", hand-painted fantasy game key art, painterly, vivid saturated colors, strong contrast, high detail, no text, no letters, "
 			"no logo, no watermark, no border", w, h)
