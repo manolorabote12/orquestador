@@ -1010,10 +1010,89 @@ def reflejo(cli, ids: str) -> None:
 			print(k, v, round(cli.usd, 4), flush=True)
 
 
+## Bajo la Luna Roja (27 dic 2026): bosques cerrados, objetos con recorte limpio y obra pintada.
+LUNA_OBJ = ("dark fantasy hand-painted 2D game sprite, painterly, rich detail, muted natural colors, soft overcast light, crisp clean edges, "
+	"single isolated object, full object visible with margin, straight side view at eye level, flat bottom, no ground, no grass, no shadow, no text, "
+	"on a perfectly flat solid {fondo} background")
+LUNA_FONDO = ("dark fantasy hand-painted 2D side-scroller background, painterly, straight side view at eye level, the whole image is filled with forest from "
+	"the very top edge to the bottom, huge trunks continue beyond the top edge, no sky visible anywhere, no horizon, dense canopy on top, "
+	"layered depth with mist, forest floor along the bottom edge, no characters, no animals, no text, ")
+LUNA_FONDOS = {
+	"bosque": "deep green old forest, tall mossy trunks, ferns, a few warm light shafts between the trunks",
+	"profundo": "very dark menacing forest, twisted black trunks, hanging vines, cold blue-green mist, threatening mood",
+	"antiguo": "ancient enchanted forest, colossal gnarled roots, overgrown stone ruins between the trunks, teal mist",
+	"nevado": "frozen forest, snow covered giant pine trunks and icicles, cold blue mist",
+	"pantano": "swamp forest, rotten trunks standing in dark water, hanging moss, sickly green mist",
+}
+LUNA_SPR = {
+	"arbol": ("one tall dark green pine tree with a straight trunk and visible roots", 768, 1280, "M"),
+	"torre": ("one tall wooden medieval archer watchtower on four crossed-beam legs with a railed platform and a small shingle roof", 768, 1280, "V"),
+	"puesto_arquero": ("one small medieval market stall of a bowyer, bright moss green cloth awning, longbows and arrow quivers hanging, a big wooden bow sign on the roof", 1024, 1024, "M"),
+	"puesto_constructor": ("one small medieval carpenter workshop stall, orange-brown striped cloth awning, saws hammers and planks, a big wooden hammer sign on the roof", 1024, 1024, "V"),
+	"puesto_granjero": ("one small medieval farmer stall, golden yellow straw thatched roof, grain sacks pumpkins and scythes, a big wooden wheat sheaf sign on the roof", 1024, 1024, "V"),
+	"puesto_lancero": ("one small medieval weaponsmith stall, dark crimson red cloth awning, rack of spears and round shields, a big iron shield sign on the roof", 1024, 1024, "V"),
+	"santuario": ("one small old stone moon shrine with a dark blue tiled roof, a crescent moon carving and two lit candles", 1024, 1024, "V"),
+	"campamento": ("one worn brown leather vagabond tent with a small campfire in front and a cooking pot", 1024, 832, "V"),
+	"cofre": ("one closed old wooden treasure chest with iron bands", 832, 832, "V"),
+	"d_columna": ("one broken ancient stone column with ivy", 640, 1152, "M"),
+	"d_arco": ("one ruined ancient stone archway with ivy, both pillars standing", 1152, 1024, "M"),
+	"d_cristales": ("one cluster of purple crystals growing from a dark rock", 896, 896, "V"),
+	"d_tocon": ("one old mossy tree stump with roots", 960, 768, "M"),
+	"d_arbol_gigante": ("one gigantic ancient gnarled oak tree with a massive trunk, big roots and full dark leaves", 1152, 1280, "M"),
+	"d_pajar": ("one round golden hay bale", 832, 768, "V"),
+	"d_farol_piedra": ("one mossy japanese-style stone lantern with a warm lit window", 640, 960, "M"),
+	"hito_torre": ("one ruined grey stone castle tower with broken battlements and a torn red banner", 896, 1280, "V"),
+	"trigo": ("one long wide dense row of ripe golden wheat stalks, a wheat field strip", 1536, 512, "V"),
+	"brotes": ("one long wide row of small young green wheat sprouts in dark tilled soil", 1536, 448, "M"),
+	"valla": ("one long low rustic wooden fence section", 1280, 512, "V"),
+	"estaca": ("one wooden construction marker post stuck upright with a small yellow cloth ribbon and a rolled building plan nailed to it", 512, 896, "V"),
+	"andamio": ("one wooden construction scaffolding with ladder, ropes and a work platform, empty inside", 1024, 1152, "V"),
+	"suelo": ("one long horizontal strip of forest ground seen exactly from the side, lush short green grass on top and dark brown soil with small stones below", 1536, 512, "M"),
+	"matas": ("one long horizontal row of thick wild green grass tufts of different heights", 1536, 448, "M"),
+	"pajaro_vuelo": ("one small black crow flying in profile with wings raised", 768, 768, "V"),
+}
+LUNA_MUSICA = {
+	"bosque_oscuro": (90, 96, "D minor", "dark fantasy horror tension, aggressive war drums, low growling cello ostinato, dissonant strings, whispering choir, danger, instrumental, no vocals"),
+	"asedio": (90, 140, "C minor", "aggressive epic dark orchestral battle, pounding taiko drums, fast staccato strings, brass stabs, male choir hits, urgent, instrumental, no vocals"),
+}
+
+
+def luna(cli, ids: str) -> None:
+	import subprocess
+	from arte import musica_ia
+	todo = {}
+	for k, t in LUNA_FONDOS.items():
+		todo["fondo_" + k] = (LUNA_FONDO + t, 1600, 900)
+	for k, (t, w, h, c) in LUNA_SPR.items():
+		todo[k] = (t + ", " + LUNA_OBJ.format(fondo=_VERDE if c == "V" else _MAGENTA), w, h)
+	destino = RAIZ / "app" / "public" / "luna"
+	destino.mkdir(parents=True, exist_ok=True)
+	lista = ids.split(",") if ids else list(todo) + ["m_" + m for m in LUNA_MUSICA]
+	for k in lista:
+		for v in range(2):
+			if cli.usd >= tope():
+				print("tope de gasto")
+				return
+			if k.startswith("m_"):
+				wf_m = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "musica_acestep.json").read_text(encoding="utf-8"))
+				seg, bpm, clave, tags = LUNA_MUSICA[k[2:]]
+				enc = {"etiquetas": tags + f", {bpm} BPM", "segundos": seg, "bpm": bpm, "tonalidad": clave, "semilla": 5100 + v * 37}
+				a = musica_ia.igualar(musica_ia.bucle(musica_ia.decodificar(cli.generar(wf_m, musica_ia.valores(enc, 0))[0])))
+				subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(musica_ia.SR), "-ac", "2", "-i", "pipe:0",
+					"-c:a", "libvorbis", "-q:a", "3", str(destino / f"{k}_{v}.ogg")], input=a.astype("float32").tobytes(), check=True, timeout=120)
+			else:
+				texto, w, h = todo[k]
+				generar(cli, texto, w, h, 7300 + v * 91 + len(k)).convert("RGB").save(destino / f"{k}_{v}.png")
+			print(k, v, round(cli.usd, 4), flush=True)
+
+
 def main(argv: list[str]) -> int:
 	que = argv[0] if argv else "generos"
 	cli = cliente()
 	hechos, fallos = [], []
+	if que == "luna":
+		luna(cli, argv[1] if len(argv) > 1 else "")
+		return 0
 	if que == "reflejo":
 		reflejo(cli, argv[1] if len(argv) > 1 else "")
 		return 0
