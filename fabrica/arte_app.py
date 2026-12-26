@@ -921,10 +921,81 @@ def tope() -> float:
 	return float(os.environ.get("ORQ_ARTE_APP_USD", "2") or 2)
 
 
+## El Reflejo para CrazyGames (26 dic 2026): obstaculos colgantes, pilares limpios y arte de portada.
+REFLEJO_OBJ = ("hand-painted 2D game sprite, painterly fantasy illustration, rich detail, crisp clean edges, soft rim light, "
+	"single isolated object, full object visible with margin, side view, no ground, no shadow, no text, "
+	"on a perfectly flat solid {fondo} background")
+_VERDE, _MAGENTA = "pure bright green (#00ff00)", "pure bright magenta (#ff00ff)"
+REFLEJO_MUNDOS = {
+	"lago": ("dark plum-brown gnarled willow bark, warm sunset rim light", _VERDE),
+	"bosque": ("mossy teal-green ancient wood with tiny glowing blue mushrooms", _MAGENTA),
+	"ciudad": ("carved dark blue stone and bronze of a sunken gothic city", _VERDE),
+	"glaciar": ("translucent light blue glacier ice", _MAGENTA),
+	"cielo": ("deep violet crystal with silver veins and tiny stars", _VERDE),
+	"coral": ("pink and orange living coral with small shells", _VERDE),
+	"otono": ("warm brown maple bark wrapped with red and orange autumn leaves", _VERDE),
+	"desierto": ("golden carved sandstone with turquoise inlays", _MAGENTA),
+	"tormenta": ("black wet basalt with glowing electric blue cracks", _MAGENTA),
+	"aurora": ("pale lilac ice crystal with green aurora light inside", _MAGENTA),
+}
+REFLEJO_COLGANTE = {
+	"lago": "a thick hanging tangle of willow branches and roots", "bosque": "a thick hanging clump of vines and roots",
+	"ciudad": "an ornate hanging iron lantern on a thick chain", "glaciar": "a massive cluster of hanging icicles",
+	"cielo": "a hanging cluster of crystal stalactites", "coral": "a hanging coral stalactite with anemones",
+	"otono": "a thick hanging branch covered in dense red and orange leaves", "desierto": "a hanging carved stone block with an ornate tassel",
+	"tormenta": "a hanging jagged basalt stalactite", "aurora": "a hanging cluster of long ice crystals",
+}
+REFLEJO_CHICA = ("a brave girl adventurer with a short dark brown bob haircut, long flowing red scarf, light grey tunic, brown leather belt "
+	"and satchel, dark trousers and brown boots, sprinting fast from left to right in full profile")
+REFLEJO_ARTE = {
+	"portada_h": (REFLEJO_CHICA + ", running along a thin strip of shore that splits the image horizontally in two mirrored worlds: above, a glowing "
+		"golden sunset sky over a lake; below, in the water, her glowing blue mirror reflection runs upside down through a dark starry night world "
+		"with giant crystals, dynamic motion, splashes of light, big character in the center right, empty sky on the upper left", 1920, 1088),
+	"portada_v": (REFLEJO_CHICA + ", running along a thin strip of shore that splits the image in two mirrored worlds: above, a glowing golden sunset "
+		"sky; below, in the water, her glowing blue mirror reflection runs upside down through a dark starry night world, dynamic, big character in "
+		"the center, empty sky at the top", 1024, 1536),
+	"portada_c": (REFLEJO_CHICA + ", huge close character, running along a thin strip of shore that splits the image in two mirrored worlds: above, "
+		"golden sunset; below, her glowing blue mirror reflection runs upside down in a dark starry night world, dynamic, bold readable composition", 1280, 1280),
+}
+
+
+def reflejo_lista() -> dict:
+	out = {}
+	for m, (mat, fondo) in REFLEJO_MUNDOS.items():
+		out[f"rama_{m}"] = (REFLEJO_COLGANTE[m] + ", made of " + mat + ", hanging straight down from the top edge, heavy rounded bottom tip, "
+			+ REFLEJO_OBJ.format(fondo=fondo), 640, 1024)
+		out[f"muro_{m}"] = ("one single tall straight vertical pillar, same thickness from bottom to top, made of " + mat + ", "
+			+ REFLEJO_OBJ.format(fondo=fondo), 448, 1472)
+	out["tronco_coral"] = ("one long low horizontal coral reef log with shells, " + REFLEJO_MUNDOS["coral"][0] + ", " + REFLEJO_OBJ.format(fondo=_VERDE), 1280, 576)
+	out["roca_coral"] = ("one chunky round coral rock with a pearl shell, " + REFLEJO_MUNDOS["coral"][0] + ", " + REFLEJO_OBJ.format(fondo=_VERDE), 896, 896)
+	out["roca_otono"] = ("one mossy boulder covered with red maple leaves, " + REFLEJO_OBJ.format(fondo=_VERDE), 896, 896)
+	for k, (t, w, h) in REFLEJO_ARTE.items():
+		out[k] = (t + ", hand-painted fantasy game key art, painterly, vivid saturated colors, strong contrast, high detail, no text, no letters, "
+			"no logo, no watermark, no border", w, h)
+	return out
+
+
+def reflejo(cli, ids: str) -> None:
+	todo = reflejo_lista()
+	destino = RAIZ / "app" / "public" / "reflejo"
+	destino.mkdir(parents=True, exist_ok=True)
+	for k in (ids.split(",") if ids else list(todo)):
+		texto, w, h = todo[k]
+		for v in range(3 if k.startswith("portada") else 2):
+			if cli.usd >= tope():
+				print("tope de gasto")
+				return
+			generar(cli, texto, w, h, 9100 + v * 77 + len(k)).convert("RGB").save(destino / f"{k}_{v}.png")
+			print(k, v, round(cli.usd, 4), flush=True)
+
+
 def main(argv: list[str]) -> int:
 	que = argv[0] if argv else "generos"
 	cli = cliente()
 	hechos, fallos = [], []
+	if que == "reflejo":
+		reflejo(cli, argv[1] if len(argv) > 1 else "")
+		return 0
 	if que == "generos":
 		ids = argv[1].split(",") if len(argv) > 1 and argv[1] else list(SUJETOS)
 		destino = RAIZ / "app" / "public" / "generos_arte"
