@@ -1056,6 +1056,29 @@ LUNA_MUSICA = {
 	"asedio": (90, 140, "C minor", "aggressive epic dark orchestral battle, pounding taiko drums, fast staccato strings, brass stabs, male choir hits, urgent, instrumental, no vocals"),
 }
 
+LUNA_SFX = {
+	"martillo": ("single hammer strike on a wooden plank, dry, close", 0.4),
+	"obra": ("heavy wooden beams dropped on dirt, thud with dust", 0.9),
+	"obra_fin": ("medieval gate slam into place followed by a short triumphant low horn note", 1.6),
+	"espada": ("sword slash hitting flesh and leather, sharp, short", 0.4),
+	"lanza": ("spear thrust whoosh and stab impact, short", 0.4),
+	"arco": ("bow string release twang with arrow whoosh, short", 0.4),
+	"flecha_da": ("arrow thud into a body, short", 0.3),
+	"gruno": ("small goblin creature hurt growl, short", 0.6),
+	"muere": ("monster dying screech dissolving into dark smoke", 1.0),
+	"rugido": ("huge monster roar, deep, terrifying, distant echo", 1.8),
+	"madera_golpe": ("heavy claws smashing a wooden palisade, crack and splinters", 0.6),
+	"piedra_golpe": ("heavy blow against a stone wall, rubble falling", 0.7),
+	"derrumbe": ("wooden and stone wall collapsing, debris", 1.6),
+	"moneda_cae": ("single gold coin dropped on stone, bright ring", 0.5),
+	"recluta": ("leather clothes rustle, coin catch and a short warm bell", 0.8),
+	"cuerno": ("viking war horn blast, long, epic", 2.0),
+	"casco": ("single horse hoof step on dirt, soft", 0.25),
+	"explosion": ("fiery magic explosion with low boom", 1.2),
+	"magia": ("dark fantasy spell cast whoosh with shimmer", 1.0),
+	"cofre": ("old wooden chest creaking open with coins", 1.2),
+	"lobo": ("lonely wolf howl far away in a forest at night", 2.0),
+}
 
 def luna(cli, ids: str) -> None:
 	import subprocess
@@ -1067,13 +1090,22 @@ def luna(cli, ids: str) -> None:
 		todo[k] = (t + ", " + LUNA_OBJ.format(fondo=_VERDE if c == "V" else _MAGENTA), w, h)
 	destino = RAIZ / "app" / "public" / "luna"
 	destino.mkdir(parents=True, exist_ok=True)
-	lista = ids.split(",") if ids else list(todo) + ["m_" + m for m in LUNA_MUSICA]
+	lista = ids.split(",") if ids else list(todo) + ["m_" + m for m in LUNA_MUSICA] + ["s_" + m for m in LUNA_SFX]
 	for k in lista:
 		for v in range(2):
 			if cli.usd >= tope():
 				print("tope de gasto")
 				return
-			if k.startswith("m_"):
+			if k.startswith("s_"):
+				from arte import sfx_ia
+				wf_s = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "sfx_stableaudio.json").read_text(encoding="utf-8"))
+				desc, seg = LUNA_SFX[k[2:]]
+				enc = {"id": k, "prompt": f"{desc}, realistic cinematic game foley, isolated, no music, no voice. Length: 2 seconds", "segundos_modelo": max(2.0, round(seg + 0.8, 1)), "segundos": seg, "semilla": 6200 + v * 53}
+				m = sfx_ia.recortar(musica_ia.decodificar(cli.generar(wf_s, sfx_ia.valores(enc, 0))[0]), seg)
+				if sfx_ia.revisar(m, seg):
+					print("flojo", k, v)
+				sfx_ia.guardar_wav(m, destino / f"{k}_{v}.wav")
+			elif k.startswith("m_"):
 				wf_m = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "musica_acestep.json").read_text(encoding="utf-8"))
 				seg, bpm, clave, tags = LUNA_MUSICA[k[2:]]
 				enc = {"etiquetas": tags + f", {bpm} BPM", "segundos": seg, "bpm": bpm, "tonalidad": clave, "semilla": 5100 + v * 37}
