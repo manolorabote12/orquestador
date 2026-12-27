@@ -1161,6 +1161,33 @@ LUNA_MON = {
 	"jefe_nieve": ("colossal white wolf king with a crown of ice, huge frozen spikes along the back, glowing blue eyes, snarling jaws", "V"),
 	"jefe_ruinas": ("towering undead king, skull face, rusted ornate black and gold armor, ghostly blue flaming crown, torn purple cape, enormous greatsword", "V"),
 }
+## La ciudad y el terreno (27 dic): todo con su base de rocas y matorral, para que salga del suelo.
+LUNA_CIU_EST = ("painterly dark fantasy 2D side-scroller game scenery, detailed oil painting rendering, muted natural colors, soft overcast light, exact straight front elevation at eye level, no perspective, "
+	"{base}no people, no animals, no sky, no text, everything outside the subject is a perfectly flat solid {fondo} background")
+_BASE = "the foot of the building is hidden by dense bushes, ferns, rocks and tall grass growing against it on a flat horizontal ground line, "
+LUNA_CIU = {
+	"ciudad1": (_BASE + "one big patched canvas commander tent with a wooden frame, a banner pole, barrels and crates", 1152, 896, "M"),
+	"ciudad2": (_BASE + "one large rustic wooden great hall with a steep thatched roof, big double door in the center, small lit windows, carved gable", 1280, 1024, "M"),
+	"ciudad3": (_BASE + "one tall timber fortress keep of three floors with a steep shingle roof, wooden side towers, balconies, shields and dark red banners, big gate in the center, lit windows", 1280, 1152, "M"),
+	"ciudad4": (_BASE + "one strong medieval stone castle keep with two round towers, blue slate roofs, arched wooden gate in the center, lit windows, ivy, dark red banners", 1408, 1152, "M"),
+	"ciudad5": (_BASE + "one majestic royal gothic castle with five towers of different heights, tall spires with blue slate roofs, stained glass rose window, big arched gate in the center, golden banners with a moon, lit windows, ivy", 1536, 1280, "M"),
+	"casa_a": (_BASE + "one small medieval timber framed cottage with thatched roof, chimney and lit window", 1024, 896, "M"),
+	"casa_b": (_BASE + "one narrow two floor medieval timber house with slate roof, wooden balcony with flowers and lit windows", 832, 1088, "M"),
+	"casa_c": (_BASE + "one small medieval blacksmith workshop with a stone chimney, open front with anvil and glowing forge", 1024, 896, "M"),
+	"casa_d": (_BASE + "one small old stone chapel with a bell tower and a round window", 896, 1152, "M"),
+	"fondo_villa1": ("very wide long continuous rustic wooden palisade fence of uneven sharpened logs with bushes, ferns and small trees growing in front of it, spans the full width from the left edge to the right edge, flat horizontal ground line, ", 1600, 512, "M"),
+	"fondo_villa2": ("very wide long continuous row of medieval wooden houses, sheds, hay stacks and small trees behind a palisade, spans the full width from the left edge to the right edge, flat horizontal ground line, ", 1600, 640, "M"),
+	"fondo_villa3": ("very wide long continuous medieval stone city wall with battlements, slate rooftops, chimneys and trees behind it, ivy and bushes in front, spans the full width from the left edge to the right edge, flat horizontal ground line, ", 1600, 640, "M"),
+	"talud": ("one very long horizontal river bank wall seen exactly from the front, made of big irregular earth-brown rocks, packed soil, hanging roots and moss, perfectly straight flat top edge, slightly ragged bottom edge, spans the full width from the left edge to the right edge, ", 1600, 448, "V"),
+	"roca_portal": (_BASE + "one massive wide dark rocky cliff outcrop shaped like a hill, in its center one tall oval cave opening filled with pure black, cracked rocks around the opening with faint magenta glowing veins, thorn bushes and dead roots at the base", 1408, 1152, "V"),
+	"arbusto_a": ("one wide dense cluster of dark green bushes and ferns with a flat bottom", 1152, 640, "M"),
+	"arbusto_b": ("one wide cluster of tall wild grass, reeds, thistles and small white flowers with a flat bottom", 1152, 640, "M"),
+	"arbusto_c": ("one wide leafy thicket of green shrubs with red berries and a small young tree with a flat bottom", 1152, 832, "M"),
+	"rocas_a": ("one wide cluster of mossy grey boulders with ferns and grass between them with a flat bottom", 1152, 640, "M"),
+	"rocas_b": ("one tall mossy rock formation with roots and small bushes on top with a flat bottom", 1024, 896, "M"),
+	"seco_a": ("one wide cluster of dry thorny brown bushes and dead branches with small rocks with a flat bottom", 1152, 640, "V"),
+	"nevado_a": ("one wide cluster of snow covered bushes, small firs and snowy rocks with a flat bottom", 1152, 640, "V"),
+}
 LUNA_EDITA = {
 	"muro1_d1": ("muro1", "Damage this wooden palisade: deep claw marks, cracked and splintered logs, two broken log tips, same position, same size, same green background"),
 	"muro1_d2": ("muro1", "Almost destroyed version of this wooden palisade: several logs snapped in half, big holes showing the green background, hanging ropes, splinters, same position, same green background"),
@@ -1212,6 +1239,9 @@ def luna(cli, ids: str) -> None:
 		todo["q_" + k] = (t + ", " + LUNA_PJ_EST2.format(lado=lado, fondo=_VERDE if c == "V" else _MAGENTA), 1024, 1024)
 	for k, (t, c) in LUNA_MON.items():
 		todo["w_" + k] = (t + ", " + LUNA_MON_EST.format(fondo=_VERDE if c == "V" else _MAGENTA), 1152, 1024)
+	for k, (t, w, h, c) in LUNA_CIU.items():
+		todo["c_" + k] = (t + ", " + LUNA_CIU_EST.format(base="", fondo=_VERDE if c == "V" else _MAGENTA), w, h)
+	todo["fx_vortice"] = ("one perfectly round magenta and dark violet swirling magic vortex portal seen exactly from the front, spiral arms, bright pink core, hand-painted 2D game effect, painterly, fills the image, on a perfectly flat solid pure black background, no text", 896, 896)
 	fx = "hand-painted 2D game visual effect, painterly, glowing, single effect centered with margin, on a perfectly flat solid pure black background, no character, no weapon, no text"
 	for k, t in {"fx_tajo": "one curved crescent sword slash trail, white hot core with golden edge", "fx_golpe": "one explosive star shaped impact burst, white core, orange sparks",
 		"fx_garra": "three parallel curved claw slash marks, crimson red glowing", "fx_onda": "one flat horizontal ground shockwave of dust and light seen from the side, wide and low",
