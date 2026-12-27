@@ -1,0 +1,34 @@
+{
+ "paso": "animar",
+ "estilo": "Funny exaggerated 2D cartoon animation, lively motion, the drawing style stays flat and inked, static camera",
+ "planos": [
+  {
+   "id": "s01",
+   "imagen": ".github/scripts/lotes/carmelo/s01.jpg",
+   "prompt": "Early morning, the bakery light flickers on, smoke rises from the chimney, clouds drift, the van shakes and wobbles on its wheels as its engine starts",
+   "fotogramas": 81,
+   "semilla": 931
+  },
+  {
+   "id": "s25",
+   "imagen": ".github/scripts/lotes/carmelo/s25.jpg",
+   "prompt": "The man snores, his huge belly under the blanket rises and falls, his moustache flutters, he hugs the teddy bear tighter, then the alarm clock shakes and rings",
+   "fotogramas": 81,
+   "semilla": 1675
+  },
+  {
+   "id": "s26",
+   "imagen": ".github/scripts/lotes/carmelo/s26.jpg",
+   "prompt": "The man flies on the pastry like a surfer, swaying, laughing, arms open, clouds and village pass quickly below, apron fluttering in the wind",
+   "fotogramas": 81,
+   "semilla": 1706
+  },
+  {
+   "id": "s27",
+   "imagen": ".github/scripts/lotes/carmelo/s27.jpg",
+   "prompt": "The customer shakes the empty box, crumbs fall out, he looks furious, the chubby man looks away and whistles, his eyes move nervously",
+   "fotogramas": 81,
+   "semilla": 1737
+  }
+ ]
+}
