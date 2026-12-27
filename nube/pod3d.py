@@ -125,7 +125,24 @@ def modelar(refs: list[str]) -> int:
 	usd = lambda: (time.time() - t0) / 3600 * precio  # noqa: E731
 	try:
 		visto = ""
+		muertos = 0
+		t1 = time.time()
 		while True:
+			## A veces la maquina muere al nacer: si el pod ya no existe o no dice nada en 6 minutos, se pide otro.
+			vivo = True
+			if time.time() - t1 > 40:
+				try:
+					pedir("GET", REST + "/pods/" + pod["id"])
+				except Exception as e:  # noqa: BLE001
+					vivo = "404" not in str(e)
+			if (not vivo or (not visto and time.time() - t1 > 360) or time.time() - t1 > 800) and muertos < 3:
+				muertos += 1
+				print("pod muerto o mudo, otro:", pod["id"], int(time.time() - t1), "s", flush=True)
+				if vivo:
+					pedir("DELETE", REST + "/pods/" + pod["id"])
+				pod, t1, visto = crear(), time.time(), ""
+				precio = max(precio, float(pod.get("cost") or 0.9))
+				base, diario = (f"https://{pod['id']}-{p}.proxy.runpod.net" for p in (8188, 8000))
 			if usd() > limite or time.time() - t0 > 1500:
 				raise RuntimeError("el pod no arranca a tiempo")
 			try:

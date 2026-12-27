@@ -173,8 +173,28 @@ def solo_caida(q):
 		return A
 	return f
 
-H.MON.update(dama=dama, escudero=escudero, ballestero=ballestero, gigante=gigante, curandera=curandera, escudado=escudado, **{q: solo_caida(q) for q in ("arquero", "lancero", "constructor", "granjero")})
-H.HERRAMIENTA.update(dama=Acero, escudero=EspadaPaves, ballestero=Ballesta, gigante=Tronco, curandera=lambda: H.Baston("hoja"), escudado=Porton)
-H.CTX.update(dama=ctx_dama, escudero=ctx_escudero, ballestero=ctx_ballestero, gigante=M.ctx_arma((-.12, -.45, .9), .12, .5), curandera=ctx_curandera, escudado=ctx_escudado)
+## ------------------------------------------------------------- el caballero, modelo nuevo: erguido, espada en guardia y paso firme
+def caballero(J):
+	A = {"idle": quieta(J), "walk": paso(J, "105_33", 3, 6.8)}; m = orto(A["walk"][0].mean(0))
+	H.heroe("caballero", J, A); r = brazo(m, "Right", -.05, -1.05); l = brazo(m, "Left", .1, -.5, .1)
+	pose(A, "idle", "Right", r, .93); pose(A, "idle", "Left", l, .88); pose(A, "walk", "Right", r, .75); pose(A, "walk", "Left", l, .4)
+	A["attack"] = golpe(J, "02_07", [(0, 2.55), (.2, 2.85), (.34, 3.05), (.46, 3.42), (.56, 3.68), (.85, 3.95)], .5)
+	A["attack2"] = golpe(J, "02_09", [(0, 4.3), (.2, 4.62), (.32, 4.92), (.42, 5.12), (.52, 5.25), (.75, 5.42)], .4)
+	A["hurt"] = herida(A, 10); A["death"] = caida(J, .95); embiste(J, A, m, izq=(.1, -.9), der=(-.2, -1.15)); return A
+
+def ctx_caballero(c, an, t, u, P, mano, ant, mz):
+	k = c["osc"]
+	if an.startswith("attack"): c["arma"] = ant * .9 + np.array([-.06, -.22, .45 if an == "attack" else .12])
+	elif an == "cast": c["arma"] = ant * .9 + np.array([-.05, -.25, .55])
+	elif an == "run": c["arma"] = (-.12, -.8, .75 + .1 * k)
+	elif an == "death": q = min(1, t / .8); c["arma"] = np.array([-.12, -.7, .7]) * (1 - q) + np.array([-.35, -1, .1]) * q
+	else: c["arma"] = (-.12, -.66 + .03 * k, .75 + .05 * k)
+
+class Mandoble(H.Espada):
+	def __init__(self): super().__init__(); self.h.o.data.materials[0] = brillo((.62, .62, .68), .16)
+
+H.MON.update(caballero=caballero, dama=dama, escudero=escudero, ballestero=ballestero, gigante=gigante, curandera=curandera, escudado=escudado, **{q: solo_caida(q) for q in ("arquero", "lancero", "constructor", "granjero")})
+H.HERRAMIENTA.update(caballero=Mandoble, dama=Acero, escudero=EspadaPaves, ballestero=Ballesta, gigante=Tronco, curandera=lambda: H.Baston("hoja"), escudado=Porton)
+H.CTX.update(caballero=ctx_caballero, dama=ctx_dama, escudero=ctx_escudero, ballestero=ctx_ballestero, gigante=M.ctx_arma((-.12, -.45, .9), .12, .5), curandera=ctx_curandera, escudado=ctx_escudado)
 H.BRILLO.update(ballestero=M.aclara(1.4, .8), gigante=M.aclara(1.05, .92, .62), escudero=M.aclara(1.08, .95), curandera=M.aclara(.95, 1.0, 1.05), dama=M.aclara(1.35, .78), escudado=M.varios(M.aclara(1.25, .9)))
-H.CAPA.update(dama=capa_dama); H.AJ.update(dama={"hombro_x": .085}); H.ALTOS.update(gigante=290, dama=205, escudado=195, escudero=205, ballestero=205, curandera=205); H.ESCS.update(gigante=2.9, escudero=2.6, dama=2.7, curandera=2.6, escudado=2.8, lancero=2.9); H.CORONILLA.update(escudado=.93)
+H.CAPA.update(dama=capa_dama); H.AJ.update(dama={"hombro_x": .085}); H.ALTOS.update(gigante=290, dama=205, escudado=195, escudero=205, ballestero=205, curandera=205, caballero=210, lancero=205, arquero=205); H.ESCS.update(gigante=2.9, escudero=2.6, dama=2.7, curandera=2.6, escudado=2.8, lancero=2.9); H.CORONILLA.update(escudado=.93)
