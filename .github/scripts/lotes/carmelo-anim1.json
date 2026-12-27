@@ -1,0 +1,69 @@
+{
+ "paso": "animar",
+ "estilo": "Funny exaggerated 2D cartoon animation, lively motion, the drawing style stays flat and inked, static camera",
+ "planos": [
+  {
+   "id": "s17",
+   "imagen": ".github/scripts/lotes/carmelo/s17.jpg",
+   "prompt": "The arm slams the cream cake down onto the bald man's head, cream splashes everywhere and drips down his face, he blinks in shock",
+   "fotogramas": 53,
+   "semilla": 1427
+  },
+  {
+   "id": "s02",
+   "imagen": ".github/scripts/lotes/carmelo/s02.jpg",
+   "prompt": "The skinny woman wags her finger pointing at the cabbage, the chubby man sighs sadly, his belly and moustache wobble, he looks down at the cabbage",
+   "fotogramas": 53,
+   "semilla": 962
+  },
+  {
+   "id": "s08",
+   "imagen": ".github/scripts/lotes/carmelo/s08.jpg",
+   "prompt": "The man dances joyfully, jumping and waving his arms, his big belly bounces, pastries rain down from the sky",
+   "fotogramas": 53,
+   "semilla": 1148
+  },
+  {
+   "id": "s12",
+   "imagen": ".github/scripts/lotes/carmelo/s12.jpg",
+   "prompt": "The bald boss yells furiously, mouth opening and closing, shaking his finger and his head, spit flying, the scared man trembles",
+   "fotogramas": 53,
+   "semilla": 1272
+  },
+  {
+   "id": "s06",
+   "imagen": ".github/scripts/lotes/carmelo/s06.jpg",
+   "prompt": "The man drives, the scenery passes behind the windows, he looks left and right suspiciously and grabs a pastry from the box and lifts it",
+   "fotogramas": 53,
+   "semilla": 1086
+  },
+  {
+   "id": "s19",
+   "imagen": ".github/scripts/lotes/carmelo/s19.jpg",
+   "prompt": "The man opens his arms and laughs, confetti falls, the neighbours clap their hands, bunting waves in the wind",
+   "fotogramas": 53,
+   "semilla": 1489
+  },
+  {
+   "id": "s16",
+   "imagen": ".github/scripts/lotes/carmelo/s16.jpg",
+   "prompt": "The mustached man shakes with rage, steam shoots out of his ears, his fists tremble, the bald boss yells and points at him",
+   "fotogramas": 53,
+   "semilla": 1396
+  },
+  {
+   "id": "s24",
+   "imagen": ".github/scripts/lotes/carmelo/s24.jpg",
+   "prompt": "The bald boss cries loudly like a baby, tears spray out of his eyes, his mouth opens wide, cream drips down his head",
+   "fotogramas": 53,
+   "semilla": 1644
+  },
+  {
+   "id": "s22",
+   "imagen": ".github/scripts/lotes/carmelo/s22.jpg",
+   "prompt": "The woman chews guiltily with full cheeks, freezes and her eyes slowly turn to look at the camera, the fridge light flickers",
+   "fotogramas": 53,
+   "semilla": 1582
+  }
+ ]
+}
