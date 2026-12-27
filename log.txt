@@ -1,0 +1,15 @@
+s03 0.053
+s04 0.076
+s05 0.098
+s07 0.12
+s09 0.142
+s10 0.165
+s11 0.188
+s13 0.21
+s14 0.234
+s15 0.257
+s18 0.28
+s20 0.303
+s21 0.326
+s23 0.349
+{"piezas": {"s03": {"fotogramas": 81, "usd_acumulado": 0.053}, "s04": {"fotogramas": 81, "usd_acumulado": 0.076}, "s05": {"fotogramas": 81, "usd_acumulado": 0.098}, "s07": {"fotogramas": 81, "usd_acumulado": 0.12}, "s09": {"fotogramas": 81, "usd_acumulado": 0.142}, "s10": {"fotogramas": 81, "usd_acumulado": 0.165}, "s11": {"fotogramas": 81, "usd_acumulado": 0.188}, "s13": {"fotogramas": 81, "usd_acumulado": 0.21}, "s14": {"fotogramas": 81, "usd_acumulado": 0.234}, "s15": {"fotogramas": 81, "usd_acumulado": 0.257}, "s18": {"fotogramas": 81, "usd_acumulado": 0.28}, "s20": {"fotogramas": 81, "usd_acumulado": 0.303}, "s21": {"fotogramas": 81, "usd_acumulado": 0.326}, "s23": {"fotogramas": 81, "usd_acumulado": 0.349}}, "usd": 0.3489}
