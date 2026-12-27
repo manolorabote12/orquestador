@@ -158,22 +158,31 @@ def animaciones(quien, J):
 			doblar(g[i], "Spine", (1, 0, 0), -.42 * k); doblar(g[i], "Neck", (1, 0, 0), .6 * k); doblar(g[i], "LeftArm", (1, 0, 0), .5 * k); doblar(g[i], "RightArm", (1, 0, 0), .35 * k); doblar(g[i], "LeftUpLeg", (1, 0, 0), .1 * k)
 		return g, z, {}
 	quieto = {"aldeano": ("137_28", 3, 29), "arquero": ("137_28", 3, 29), "constructor": ("137_41", 3, 40), "lancero": ("137_41", 3, 16), "caballero": ("137_41", 3, 40), "bruja": ("137_28", 3, 29), "cazadora": ("137_28", 3, 29), "monje": ("137_41", 3, 40),
-		"ingeniera": ("137_28", 3, 29), "druida": ("137_28", 3, 29), "granjero": ("137_28", 3, 29), "runa": ("137_41", 3, 40), "bastian": ("137_28", 3, 29), "nela": ("137_28", 3, 29)}.get(quien)
+		"ingeniera": ("137_28", 3, 29), "druida": ("137_28", 3, 29), "granjero": ("137_28", 3, 29), "runa": ("137_41", 3, 40), "bastian": ("137_28", 3, 29), "yrsa": ("137_28", 3, 29), "nela": ("137_28", 3, 29)}.get(quien)
 	if quieto:
 		g, r, _ = ciclo(J, quieto[0], quieto[1], quieto[2], 2.2, 3.2, mezcla=14, calma=1.2); A["idle"] = (g, r * [0, 0, 1], {"bucle": True})
 	and_ = {"aldeano": ("142_08", 2.6, 5.7, 1.0), "arquero": ("07_01", .1, 2.6, 1.0), "constructor": ("17_08", 2, 8, 1.0), "lancero": ("105_33", 3, 6.8, 1.0), "vagabundo": ("142_07", 5, 12, 1.15), "caballero": ("137_42", 2, 8, 1.0), "bruja": ("137_29", 2, 4.4, 1.0), "cazadora": ("07_01", .1, 2.6, 1.0),
-		"monje": ("137_42", 2, 8, 1.0), "ingeniera": ("08_01", .1, 2.2, 1.0), "druida": ("17_08", 2, 8, 1.0), "granjero": ("142_08", 2.6, 5.7, 1.0), "runa": ("137_42", 2, 8, 1.0), "bastian": ("17_08", 2, 8, 1.0), "nela": ("142_07", 5, 12, 1.1)}[quien]
+		"monje": ("137_42", 2, 8, 1.0), "ingeniera": ("08_01", .1, 2.2, 1.0), "druida": ("17_08", 2, 8, 1.0), "granjero": ("142_08", 2.6, 5.7, 1.0), "runa": ("137_42", 2, 8, 1.0), "bastian": ("17_08", 2, 8, 1.0), "yrsa": ("17_08", 2, 8, 1.0), "nela": ("142_07", 5, 12, 1.1)}[quien]
 	g, r, av = ciclo(J, and_[0], and_[1], and_[2], .8, 1.5, and_[3]); A["walk"] = (g, r * [0, 0, 1], {"bucle": True, "zancada": av})
 	def brazo(an, L, base, cuanto):
 		for n_ in (L + "Shoulder", L + "Arm", L + "ForeArm", L + "Hand"): b = ID[n_]; A[an][0][:, b] = orto(A[an][0][:, b] * (1 - cuanto) + base[b] * cuanto)
 	if quien in ("caballero", "bruja", "druida", "nela", "granjero"):
 		## Brazo del arma: cae natural y sujeta; el resto del cuerpo sigue con la captura.
-		m_ = orto(A["walk"][0].mean(0)); q = m_.copy(); doblar(q, "RightArm", (1, 0, 0), .05); doblar(q, "RightForeArm", (1, 0, 0), {"caballero": -.15}.get(quien, -.95)); brazo("idle", "Right", q, .93); brazo("walk", "Right", q, .72)
+		m_ = orto(A["walk"][0].mean(0)); q = m_.copy(); doblar(q, "RightArm", (1, 0, 0), .05); doblar(q, "RightForeArm", (1, 0, 0), {"caballero": -1.12}.get(quien, -.95)); brazo("idle", "Right", q, .93); brazo("walk", "Right", q, .72)
 		if quien != "granjero": brazo("idle", "Left", m_, .85)
+		if quien == "caballero":
+			## Guardia: codos doblados, hombros atras y pecho fuera; nada de brazos colgando.
+			for an in ("idle", "walk"):
+				for g_ in A[an][0]: doblar(g_, "LeftForeArm", (1, 0, 0), -.62); doblar(g_, "LeftArm", (1, 0, 0), .12); doblar(g_, "Spine", (1, 0, 0), .07); doblar(g_, "Neck", (1, 0, 0), -.05)
 		if quien == "nela":
 			for an in ("idle", "walk"):
 				for g_ in A[an][0]: doblar(g_, "RightArm", (1, 0, 0), -.75); doblar(g_, "RightForeArm", (1, 0, 0), .25)
-	if quien in ("runa", "monje"): m_ = orto(A["walk"][0].mean(0)); brazo("idle", "Left", m_, .9); brazo("idle", "Right", m_, .9)
+	if quien in ("runa", "monje", "cazadora"): m_ = orto(A["walk"][0].mean(0)); brazo("idle", "Left", m_, .9); brazo("idle", "Right", m_, .9)
+	if quien in ("monje", "cazadora"):
+		## Los demas tambien llevan el codo vivo.
+		for an in ("idle", "walk"):
+			for g_ in A[an][0]:
+				for L in ("Left", "Right"): doblar(g_, L + "ForeArm", (1, 0, 0), {"monje": -.75, "cazadora": -.5}[quien])
 	if quien == "nela":
 		for an in ("idle",):
 			for i in range(len(A[an][0])): doblar(A[an][0][i], "LowerBack", (1, 0, 0), .3); doblar(A[an][0][i], "Neck", (1, 0, 0), -.22)
@@ -185,7 +194,7 @@ def animaciones(quien, J):
 	if quien == "vagabundo":
 		g, r, _ = ciclo(J, "79_68", 2.4, 8.2, 1.6, 2.6, mezcla=10); A["idle"] = (g, r * [0, 0, 1], {"bucle": True})
 	g, r = clip(J, "79_69", 1.2, 4.5, 1.7); A["cheer"] = (g, r * [0, 0, 1], {"salta": True}); A["hurt"] = herida(*A["idle"][:2])
-	if quien in ("runa", "bastian", "nela"): A.pop("cheer"); A.pop("hurt")
+	if quien in ("runa", "bastian", "nela", "yrsa"): A.pop("cheer"); A.pop("hurt")
 	if quien == "granjero":
 		g, r, _ = ciclo(J, "79_87", 1.5, 5.2, 1.1, 1.7, mezcla=6); A["attack"] = (g, r * [0, 0, 1], {"golpe": len(g) // 2, "bucle": True})
 	if quien in HEROES: A.pop("cheer"); heroe(quien, J, A)
@@ -225,7 +234,7 @@ def contexto(quien, an, i, n, ex, P, G, J):
 	t = i / FPS; u = i / max(1, n); fr = lambda L: uni(G[ID[L + "Hand"]] @ (J[L + "Dedos"] - J[L + "Hand"]))  # noqa: E731
 	mano = lambda L: P[ID[L + "Hand"]] + fr(L) * np.linalg.norm(J[L + "Dedos"] - J[L + "Hand"]) * .62  # noqa: E731
 	c = {"quien": quien, "anim": an, "mano": mano, "dir": fr, "osc": math.sin(u * 2 * math.pi), "t": t}; ant = uni(P[ID["RightHand"]] - P[ID["RightForeArm"]]); mz = float(mano("Right")[2])
-	if quien == "caballero": c["arma"] = ant * .9 + np.array([-.05, -.25, .55]) if an in ("attack", "cast") else (-.15, -1 + .05 * c["osc"], -.36 if an == "idle" else -.24)
+	if quien == "caballero": c["arma"] = ant * .9 + np.array([-.05, -.25, .55]) if an in ("attack", "cast") else (-.12, -.80 + .03 * c["osc"], (.52 if an == "idle" else .58) + .05 * c["osc"])
 	if quien in ("bruja", "druida", "nela"):
 		c["atras"] = mz - .015
 		if an == "attack": k = curva([(0, 0), (.5, .15), (.74, 1), (1.3, .2)])(t); c["arma"] = (-.03, -.75 * k + .15 * (1 - k), 1); c["atras"] = .5

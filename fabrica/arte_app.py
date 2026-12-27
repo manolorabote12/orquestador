@@ -1234,6 +1234,7 @@ LUNA_ACTO_ED.update({
 	"horno": (_BASE + "one huge ancient volcanic stone furnace tower with a big dark empty round mouth in the middle, chains and iron plates, carved demonic face around the mouth, cold and unlit", 960, 1152, "M"),
 	"brasero": (_BASE + "one tall northern stone cairn tower with a huge empty black iron fire basket on top, wooden ladder, carved wolf heads, ropes, snow on the stones, no fire", 768, 1152, "M"),
 	"excavacion": (_BASE + "one archaeological dig in the sand, wooden crane with ropes lifting a carved golden stone tablet, shovels, baskets, half buried columns", 1152, 896, "M"),
+	"cueva": (_BASE + "one gigantic black rocky mountain cliff with a huge monster cave mouth at the bottom, the cave entrance is framed by giant fangs and curved bones, deep pure black inside, claw marks on the rock, skulls and broken weapons in front, jagged peak on top, wide solid rock mass", 1408, 1408, "M"),
 	"camara": (_BASE + "one ancient golden desert temple gate half buried in the sand, huge closed round stone door with sun and moon carvings, two broken statues", 1216, 1024, "M"),
 	"cantera": (_BASE + "one medieval stone quarry workshop, big wooden treadwheel crane lifting a black stone block, stacks of cut black volcanic stones, small shed, tools", 1088, 960, "M"),
 	"establo_real": (_BASE + "one medieval royal horse stable building with a thatched roof, open front with two empty wooden stalls, hay, saddles, a horse head sign, blue banners", 1152, 960, "M"),
