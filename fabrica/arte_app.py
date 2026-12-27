@@ -1215,7 +1215,33 @@ LUNA_ACTO_ED = {
 	"monumento_faro": (_BASE + "one majestic ancient stone monument, statue of a hooded woman lifting a golden lantern on a carved pedestal with golden runes", 896, 1216, "M"),
 	"barca": (_BASE + "one broken wooden river boat stranded on the shore with torn sails, blankets, baskets and barrels of refugees", 1280, 896, "M"),
 }
+## Acto 2: Ceniza, Helado y Dorado (27 dic).
+LUNA_ACTO.update({
+	"ret_yrsa": (LUNA_RET + "tough northern horse breeder woman of forty, weathered fair skin, thick blonde braid with small bone beads, brown fur collar, snowflakes, proud grin", 768, 768),
+	"pj_yrsa": ("tough northern horse breeder woman, thick blonde braid, brown fur coat to the knees, leather trousers, high boots, coiled rope on the belt, full body, standing, strict side view facing left, painterly fantasy illustration of a 2D game character, detailed oil painting rendering, bright even daylight, no ground, no shadow, on a perfectly flat solid pure bright green (#00ff00) background", 1024, 1024),
+	"lam_acto2": ("wide cinematic dark fantasy painting, a hooded queen on a white deer stops at a crossroads with an old stone signpost, three distant lands open in front of her: burning black volcanoes on the left, a frozen snowy forest in the middle, golden desert canyons on the right, giant blood red moon above, painterly, no text, no letters", 1600, 896),
+	"lam_contrato": ("wide cinematic dark fantasy painting, inside a volcanic cave a huge stone tablet with a glowing red handprint and burning runes, a tall figure in a black feathered robe with a smooth white porcelain mask points at it, a small hooded queen with a lantern looks up at it, rivers of lava, painterly, no readable text", 1600, 896),
+	"lam_nieve": ("wide cinematic dark fantasy painting, a frozen lake at night under a red moon, below the transparent ice a sleeping army of medieval soldiers with banners and shields, a hooded queen kneels on the ice with a lantern, three big bonfires burn on the shore, snow falling, painterly, no text", 1600, 896),
+	"lam_desierto": ("wide cinematic dark fantasy painting, a huge buried golden underground chamber in the desert, seven colossal stone statues of kings and queens in a circle, one empty pedestal, a beam of red moonlight falls on it, a small hooded queen with a lantern stands in front of the empty pedestal, painterly, no text", 1600, 896),
+	"lam_fin2": ("wide cinematic dark fantasy painting, a hooded queen on a white deer leads an army with torches, cavalry and banners towards a gigantic ruined gothic castle on a black hill, a giant blood red moon cracked in the sky right behind the towers, painterly, dramatic light, no text", 1600, 896),
+})
+LUNA_ACTO_ED.update({
+	"horno": (_BASE + "one huge ancient volcanic stone furnace tower with a big dark empty round mouth in the middle, chains and iron plates, carved demonic face around the mouth, cold and unlit", 960, 1152, "M"),
+	"brasero": (_BASE + "one tall northern stone cairn tower with a huge empty black iron fire basket on top, wooden ladder, carved wolf heads, ropes, snow on the stones, no fire", 768, 1152, "M"),
+	"excavacion": (_BASE + "one archaeological dig in the sand, wooden crane with ropes lifting a carved golden stone tablet, shovels, baskets, half buried columns", 1152, 896, "M"),
+	"camara": (_BASE + "one ancient golden desert temple gate half buried in the sand, huge closed round stone door with sun and moon carvings, two broken statues", 1216, 1024, "M"),
+	"cantera": (_BASE + "one medieval stone quarry workshop, big wooden treadwheel crane lifting a black stone block, stacks of cut black volcanic stones, small shed, tools", 1088, 960, "M"),
+	"establo_real": (_BASE + "one medieval royal horse stable building with a thatched roof, open front with two empty wooden stalls, hay, saddles, a horse head sign, blue banners", 1152, 960, "M"),
+	"caravasar": (_BASE + "one desert caravanserai trading house, sandstone walls, colorful striped awnings, carpets, spices, amphoras, brass lanterns, small golden dome", 1152, 960, "M"),
+	"monumento_yunque": (_BASE + "one majestic ancient stone monument, a giant black iron anvil with glowing orange runes on a carved pedestal, a huge hammer standing on it", 960, 1216, "M"),
+	"monumento_loba": (_BASE + "one majestic ancient white stone monument, statue of a howling she-wolf with two cubs on a carved pedestal with blue glowing runes, snow", 960, 1216, "M"),
+	"monumento_sol": (_BASE + "one majestic ancient sandstone monument, giant golden sun dial disc held by two carved lions on a pedestal with golden runes", 960, 1216, "M"),
+	"campo_hielo": (_BASE + "one frozen abandoned northern soldier camp, torn tent covered with ice, frozen spears and shields, icicles", 1152, 768, "M"),
+})
 LUNA_EDITA = {
+	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
+	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
+	"muro4_d2": ("muro4", "Almost destroyed version of this black stone tower: one upper side collapsed, huge hole showing the green background, rubble at the base, same position, same green background"),
 	"muro1_d1": ("muro1", "Damage this wooden palisade: deep claw marks, cracked and splintered logs, two broken log tips, same position, same size, same green background"),
 	"muro1_d2": ("muro1", "Almost destroyed version of this wooden palisade: several logs snapped in half, big holes showing the green background, hanging ropes, splinters, same position, same green background"),
 	"muro2_d1": ("muro2", "Damage this stone wall: big cracks, several stones missing, chipped battlements, same position, same size, same green background"),
@@ -1233,6 +1259,7 @@ _POSE_EXTRA = {"aldeano": "neutral face", "arquero": "quiver on the back, hood o
 	"ingeniera": "a beautiful young woman inventor with a feminine face and long red ponytail, copper goggles on her forehead, fitted brown leather coat, no gun", "druida": "long white beard, deer antlers headdress, green leaf cloak behind the back, robe ending at the calves, no staff",
 	"runa": "young woman, short copper hair, white shirt with rolled sleeves, leather apron, no hammer", "bastian": "grey beard, leather cap, long leather coat, no papers, no tools", "nela": "old grandmother, white braided hair, red shawl, long brown skirt ending at the ankles, shoes visible, no staff, no lantern",
 	"lancero": "helmet, breastplate, no shield, no spear", "vagabundo": "hooded patched coat ending at the knees, legs visible, no stick"}
+_POSE_EXTRA["yrsa"] = "northern woman with a thick blonde braid, brown fur coat ending at the knees, trousers, high boots, no rope in the hands"
 for _k, _x in _POSE_EXTRA.items():
 	LUNA_EDITA["r_" + _k] = ("ref_" + _k, _POSE_A.format(extra=_x))
 ## Monstruos y bestias para el esqueleto 3D.
