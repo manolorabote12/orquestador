@@ -95,3 +95,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   pintadas, consejo del dia arriba y no sobre los pies, boton de accion mas grande, copas de los arboles de
   fondo sin corte recto, fuera la bola amarilla del farol. Kit con anuncios de CrazyGames (solo web).
   Prueba nueva: qa/prueba_vuelo.tscn.
+- v9.3 (27 dic, tras las críticas de Daniel): bosques cerrados de verdad (lr_cerrado_*, a pantalla completa y sin cielo; el
+  cambio de paisaje se cruza andando, por columnas), 20 paisajes lejanos nuevos con recorte limpio, 41 objetos repintados,
+  suelo, hierba, trigo, estacas, andamio y cuervos pintados (antes por código), puestos separados y con color propio,
+  sin decorado encima de los sitios, sombra de contacto y base hundida, hoguera viva. Efectos al construir (golpes, polvo,
+  astillas, rebote, celebración) y al reclutar. 21 efectos de sonido (antes solo pitidos) y música nueva: bosque oscuro
+  y asedio. Pruebas: vuelo bien, vigía 0 fallos, recorrido y mono sin errores. RunPod: ~0,3 $.
