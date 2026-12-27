@@ -1137,7 +1137,29 @@ LUNA_PJ2 = {
 	"bruja": ("young witch woman with pale face and red hair, wide pointed violet hat, violet dress with gold trim, staff with a bright green flame", "right", "M"),
 	"cazadora": ("elf huntress woman with pale face and long white hair, silver-blue light armor, aiming a glowing blue bow to the right", "right", "V"),
 	"monje": ("bald warrior monk man with short beard, orange robes with white sash, prayer beads, fists wrapped in golden light, fighting stance", "right", "V"),
+	"arquero": ("medieval archer man with a short beard, emerald green hood and tunic, brown leather armor, quiver on the back, aiming a big longbow to the right", "right", "M"),
+	"vagabundo": ("ragged bearded beggar with a hood, patched beige and grey cloak, bent back, leaning on a wooden stick, walking to the right", "right", "V"),
+	"caballero": ("heroic knight, shining golden plate armor, open helmet with visible face, white flowing cape, big glowing longsword pointing to the right", "right", "V"),
+	"ingeniera": ("inventor woman, copper goggles on the forehead, red hair, brown leather coat, aiming a big brass blunderbuss to the right", "right", "V"),
+	"druida": ("old druid man with a long white beard, deer antlers headdress, green leaf cloak, gnarled glowing staff", "right", "M"),
 	"jefe_desierto": ("colossal scorpion monster seen exactly from the side, golden armored shell, six legs, two huge pincers in front on the left, long segmented tail curved over its back with a glowing red stinger", "left", "V"),
+}
+LUNA_MON_EST = ("painterly dark fantasy illustration of a video game monster, detailed oil painting rendering, spectacular and menacing, vivid glowing details, strong bright rim light, readable mid-tone values, "
+	"strict side view facing left, full body, all limbs visible, nothing cropped, wide margin around, no ground, no shadow, no text, single creature on a perfectly flat solid {fondo} background")
+LUNA_MON = {
+	"sombra": ("lean hunched shadow imp demon running to the left, violet-grey skin with glowing crimson cracks, very long claws, burning red eyes, big toothed grin, curved horns, spikes on the back", "V"),
+	"ahogado": ("drowned undead sailor warrior, pale teal rotten skin, seaweed and barnacles, torn clothes, swinging a rusty anchor, glowing cyan eyes and mouth", "M"),
+	"lobo": ("spectral dire wolf leaping to the left, dark blue shaggy fur, icy cyan glowing eyes, ice spikes along the spine, open jaws with fangs", "M"),
+	"golem": ("huge hulking stone golem made of cracked black rocks, bright orange lava glowing in the cracks, giant fists, small burning head", "V"),
+	"escorpion": ("giant scorpion monster, dark violet armored shell with glowing magenta crystals, huge pincers in front, raised segmented tail with glowing stinger", "V"),
+	"espectro": ("floating hooded wraith, torn pale teal robes dissolving into mist at the bottom, skeletal face with glowing eyes, raising a big spectral scythe", "M"),
+	"bruto": ("gigantic muscular horned ogre demon, dark crimson skin, bone and iron armor plates, huge spiked club raised, tusks, glowing yellow eyes", "V"),
+	"alado": ("flying gargoyle demon with big spread bat wings, crimson leathery skin, long claws reaching to the left, glowing orange eyes", "V"),
+	"jefe_ciervo": ("colossal demonic stag, black fur with glowing red runes, skull face, gigantic burning antlers with flames, embers", "V"),
+	"jefe_cienaga": ("colossal swamp troll queen, moss and mushrooms growing on the back, long green hair of vines, giant claws, glowing yellow eyes, belt of skulls", "M"),
+	"jefe_ceniza": ("colossal volcanic dragon on four legs, black scales with bright lava cracks, half open wings, fire burning in the open mouth", "V"),
+	"jefe_nieve": ("colossal white wolf king with a crown of ice, huge frozen spikes along the back, glowing blue eyes, snarling jaws", "V"),
+	"jefe_ruinas": ("towering undead king, skull face, rusted ornate black and gold armor, ghostly blue flaming crown, torn purple cape, enormous greatsword", "V"),
 }
 LUNA_EDITA = {
 	"muro1_d1": ("muro1", "Damage this wooden palisade: deep claw marks, cracked and splintered logs, two broken log tips, same position, same size, same green background"),
@@ -1188,6 +1210,8 @@ def luna(cli, ids: str) -> None:
 		todo["p_" + k] = (t + ", " + LUNA_PJ_EST.format(lado=lado, fondo=_VERDE if c == "V" else _MAGENTA), 1152 if ancho else 1024, 1024)
 	for k, (t, lado, c) in LUNA_PJ2.items():
 		todo["q_" + k] = (t + ", " + LUNA_PJ_EST2.format(lado=lado, fondo=_VERDE if c == "V" else _MAGENTA), 1024, 1024)
+	for k, (t, c) in LUNA_MON.items():
+		todo["w_" + k] = (t + ", " + LUNA_MON_EST.format(fondo=_VERDE if c == "V" else _MAGENTA), 1152, 1024)
 	todo["moneda"] = ("one single thick round shiny gold medieval coin with an engraved crescent moon and a beaded rim, seen exactly from the front, painterly fantasy game item, "
 		"rich warm gold, crisp edges, no text, no shadow, centered on a perfectly flat solid pure blue background", 1024, 1024)
 	for k, t in LUNA_VISTAS.items():
