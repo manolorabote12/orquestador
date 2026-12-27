@@ -107,3 +107,8 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   Murallas en 3 estados (`lr_muroN_d1`, `_d2`) y derrumbe. Moneda pintada que gira. Reina: quieta, paso, galope y encabritada.
   Todo se funde con el mapa: base oscurecida, hierba contra la base, velo de color por valle. Noche más legible.
   Pruebas: vuelo bien, vigía 0 fallos, recorrido y mono sin errores. RunPod: ~1,6 $. Pendiente: animar las 5 monturas.
+- v9.5 (27 dic, con capturas de referencia de Daniel): terreno con grosor (`lr_talud`, SUELO 562, agua 56 px mas abajo y reflejo claro);
+  ciudad de 5 niveles (`lr_ciudad1..5`: campamento, casona, fortaleza, castillo, castillo real; niveles 4 y 5 nuevos, 20 y 32 monedas: muros +20 %
+  y 3 monedas al amanecer por nivel) con fondo que pasa de empalizada a casas y muralla, y casas que van apareciendo; portales dentro de
+  una mole de roca con remolino pintado; `_matorral` a los lados de cada construccion. Dibujo en mallas: de ~800 a ~395 llamadas. RunPod: 0,10 $.
+  Pendiente: ciudades propias de cada valle (desierto, nieve...), monturas, campana (ver doc LUNA-ROJA-CAMPANA).
