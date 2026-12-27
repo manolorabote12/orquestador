@@ -88,7 +88,15 @@ class Farol:
 		d = hacer.uni(d); q = lambda z: g + d * z * k  # noqa: E731
 		s.c.poner([g, q(.05)], [.005 * k, .005 * k]); s.o.poner([q(.045), q(.075), q(.082), q(.083), q(.084)], [.006 * k, .046 * k, .046 * k, .02 * k, .004 * k]); s.l.poner([q(.084), q(.1), q(.145), q(.165)], [.028 * k, .038 * k, .038 * k, .02 * k]); s.b.poner([q(.16), q(.168), q(.182)], [.03 * k, .043 * k, .036 * k]); return np.array([g, q(.18)])
 
+class LanzaLarga:
+	"""Lanza de caballeria con banderola: en alto al paso, baja y firme al cargar."""
+	def __init__(s): s.m = hacer.Pieza(2, hacer.MADERA); s.p = hacer.Pieza(4, hacer.ACERO, True, 6); s.v = hacer.Pieza(4, (.55, .03, .04), False, 4)
+	def poner(s, g, k, d, onda):
+		d = hacer.uni(d); a = g - d * .42 * k; b = g + d * .86 * k; s.m.poner([a, b], [.013 * k, .01 * k]); s.p.poner([b - d * .01 * k, b + d * .03 * k, b + d * .06 * k, b + d * .16 * k], [.012 * k, .032 * k, .028 * k, .001], aplasta=.45); f = b - d * .1 * k; t = np.array([0, .16, -.05]) * k; w = lambda u: np.array([0, 0, .03 * k * math.sin(onda + u * 3)])  # noqa: E731
+		s.v.poner([f, f + t * .5 + w(.4), f + t + w(.8), f + t * 1.5 + w(1.3)], [.05 * k, .046 * k, .034 * k, .004 * k], lado=(1, 0, 0), aplasta=.12); return np.array([a, b + d * .16 * k, f + t * 1.5])
+
 MONTURA = {
+	"jinete": dict(bestia="m_caballo", silla=(.07, .66), k=.86, persona="lancero", alt=185.0, esc_j=2.9),
 	"reina": dict(bestia="ciervo", silla=(.03, .575), k=.68, blanco=True),
 	"reina_caballo": dict(bestia="m_caballo", silla=(.07, .66), k=.86), "reina_oso": dict(bestia="m_oso", silla=(.1, .76), k=.84), "reina_lobo": dict(bestia="m_lobo", silla=(.1, .68), k=.84), "reina_grifo": dict(bestia="m_grifo", silla=(.0, .5), k=.76), "reina_dragon": dict(bestia="m_dragon", silla=(.0, .47), k=.74)}
 
@@ -127,14 +135,15 @@ def flanco(B, N=48):
 	return f
 
 def jinete(q, solo=None):
-	M = MONTURA[q]; d = F[M["bestia"]]; ob, v = carga(M["bestia"], d); B = Bestia(ob, v, d); ALT = 250.0
+	M = MONTURA[q]; d = F[M["bestia"]]; ob, v = carga(M["bestia"], d); B = Bestia(ob, v, d); ALT = M.get("alt", 250.0); persona = M.get("persona", "reina")
 	if "brillo" in d: d["brillo"](ob)
 	if M.get("blanco"): albino(ob)
 	manta(ob, B, M["silla"][0] + .01, M["silla"][1] + .06, *M.get("manta", (.16, .25)))
-	ro, rv = rig.cargar(f"{hacer.GLB}/reina.glb", False); J = rig.articulaciones(rv, M.get("aj") or {"hombro_x": .085}); rig.poner(ro, rv); W = rig.pesos(ro, rv, J)
+	ro, rv = rig.cargar(f"{hacer.GLB}/{persona}.glb", False); J = rig.articulaciones(rv, M.get("aj") or ({"hombro_x": .085} if persona == "reina" else {})); rig.poner(ro, rv); W = rig.pesos(ro, rv, J)
 	for L in ("Left", "Right"): rv = hacer.cerrar(rv, W, J, L, 1.0)
-	cw = rig.capa(rv, W, J, .035, .8, .3); escena.mate(ro); monstruos.aclara(1.35, .78)(ro); fuera = flanco(B); fa = Farol(); k = M["k"]; H = {}; il = B.ix["Lomo"]; st = np.array([0, M["silla"][0], M["silla"][1]]); rie = hacer.Pieza(5, (.12, .06, .03)); ab = d.get("bocado", d["lomo"][6])
+	cw = rig.capa(rv, W, J, .035, .8, .3) if persona == "reina" else np.zeros(len(rv)); escena.mate(ro); persona == "reina" and monstruos.aclara(1.35, .78)(ro); fuera = flanco(B); fa = Farol() if persona == "reina" else LanzaLarga(); k = M["k"]; H = {}; il = B.ix["Lomo"]; st = np.array([0, M["silla"][0], M["silla"][1]]); rie = hacer.Pieza(5, (.12, .06, .03)); ab = d.get("bocado", d["lomo"][6])
 	an_ = {"idle": (reposo(B, 36, .8), 0), "walk": marcha(B, d.get("anda", "paso"), 26), "run": marcha(B, "galope", 14, 1.05), "hurt": (herida(B, 12), 0)}
+	if persona != "reina": an_["attack"] = (ataque(B, "mordisco", 24, 13), 0)
 	if d.get("bipedo"): an_["walk"] = bipedo(B, 28); an_["run"] = bipedo(B, 16, True); [e.update(sueltas=bestia.BRAZOS) for a in ("idle", "hurt") for e in an_[a][0]]
 	if "alas" in d:
 		for a in ("idle", "walk", "hurt"):
@@ -146,17 +155,19 @@ def jinete(q, solo=None):
 		if d.get("mira"): mirar(E, d["mira"])
 		V, X = [], []; n = len(E)
 		for i, e in enumerate(E):
-			p, P, G = B.posar(e); as_ = P[il] + G[il] @ (st - B.O[il]); R = rig_orto(np.eye(3) * .65 + G[il] * .35); g = montada(J, an, i / n, 0); g = np.einsum("ij,bjk->bik", R, g); rp, RP = rig.posar(rv, W, J, g, np.zeros(3)); w = 2 * math.pi * i / n
+			p, P, G = B.posar(e); as_ = P[il] + G[il] @ (st - B.O[il]); R = rig_orto(np.eye(3) * .65 + G[il] * .35); g = montada(J, an, i / n, 0); cg = bestia.suave([(0, 0), (.4, .5), (.54, 1), (.7, .9), (1, 0)])(i / n) if an == "attack" else (1 if an == "run" else 0)
+			if persona != "reina": [hacer.doblar(g, "RightArm", (1, 0, 0), .62 + .1 * cg), hacer.doblar(g, "RightForeArm", (1, 0, 0), -.75 + .55 * cg)]
+			g = np.einsum("ij,bjk->bik", R, g); rp, RP = rig.posar(rv, W, J, g, np.zeros(3)); w = 2 * math.pi * i / n
 			## Capa: colgada del cuello; con el galope vuela hacia atras en ondas.
-			o = J["Neck"] + [0, .03, -.02]; on = RP[rig.ID["Neck"]] + g[rig.ID["Spine1"]] @ np.array([0, .03, -.02]); q_ = rv - o; dp = np.clip(-q_[:, 2], 0, 1); a0, am = {"idle": (.3, .03), "walk": (.42, .07), "run": (1.02, .16), "hurt": (.5, .1)}[an]; A = a0 * np.clip(dp / .12, 0, 1) ** .7 + am * np.sin(w - dp * 5) * np.clip(dp * 2.5, 0, 1); c_ = np.stack([q_[:, 0] * (1 + .15 * dp), q_[:, 1] * np.cos(A) + dp * np.sin(A), np.where(q_[:, 2] < 0, -dp * np.cos(A) + q_[:, 1] * np.sin(A) * .3, q_[:, 2])], 1) + on
+			o = J["Neck"] + [0, .03, -.02]; on = RP[rig.ID["Neck"]] + g[rig.ID["Spine1"]] @ np.array([0, .03, -.02]); q_ = rv - o; dp = np.clip(-q_[:, 2], 0, 1); a0, am = {"idle": (.3, .03), "walk": (.42, .07), "run": (1.02, .16), "hurt": (.5, .1), "attack": (.5, .1)}[an]; A = a0 * np.clip(dp / .12, 0, 1) ** .7 + am * np.sin(w - dp * 5) * np.clip(dp * 2.5, 0, 1); c_ = np.stack([q_[:, 0] * (1 + .15 * dp), q_[:, 1] * np.cos(A) + dp * np.sin(A), np.where(q_[:, 2] < 0, -dp * np.cos(A) + q_[:, 1] * np.sin(A) * .3, q_[:, 2])], 1) + on
 			rp = rp * (1 - cw)[:, None] + c_ * cw[:, None]; base = RP[0].copy(); f = lambda x: (x - base) * k + as_ + [0, 0, .04]  # noqa: E731
 			mano = lambda L: f(RP[rig.ID[L + "Hand"]] + g[rig.ID[L + "Hand"]] @ (J[L + "Dedos"] - J[L + "Hand"]) * .6)  # noqa: E731
-			ic = B.ix["Cabeza"]; boca = P[ic] + G[ic] @ (np.array([0, ab[0], ab[1]]) - B.O[ic]) * .8; V.append(p); rp = f(rp); lo = (rp - P[il]) @ G[il] + B.O[il]; wd = fuera(lo[:, 1], lo[:, 2]); hx = np.where(np.abs(lo[:, 0]) < wd, np.where(lo[:, 0] >= 0, 1, -1) * wd, lo[:, 0]); rp = rp + (hx - lo[:, 0])[:, None] * G[il][:, 0]; X.append((rp, mano("Right"), mano("Left"), boca, [.0, .25 * (an == "run") + .12 * math.sin(w + .5) * (an != "idle") + .04 * math.sin(w), -1]))
-		H[an] = (V, 16 if an in ("idle", "hurt") else 24, {"zancada": z}, X)
-	top = max(float(H[a][3][0][0][:, 2].max()) for a in H); print("alto total", round(top, 3)); px = ALT / top; esc = d.get("esc_j", 2.3)
+			ic = B.ix["Cabeza"]; boca = P[ic] + G[ic] @ (np.array([0, ab[0], ab[1]]) - B.O[ic]) * .8; V.append(p); rp = f(rp); lo = (rp - P[il]) @ G[il] + B.O[il]; wd = fuera(lo[:, 1], lo[:, 2]); hx = np.where(np.abs(lo[:, 0]) < wd, np.where(lo[:, 0] >= 0, 1, -1) * wd, lo[:, 0]); rp = rp + (hx - lo[:, 0])[:, None] * G[il][:, 0]; X.append((rp, mano("Right"), mano("Left"), boca, [.0, .25 * (an == "run") + .12 * math.sin(w + .5) * (an != "idle") + .04 * math.sin(w), -1] if persona == "reina" else [-.02, .1 * (1 - cg) - 1.0 * cg + .03 * math.sin(w), 1 - 1.02 * cg]))
+		H[an] = (V, 16 if an in ("idle", "hurt") else 24, {"zancada": z, **({"golpe": 13} if an == "attack" else {})}, X)
+	top = max(float(H[a][3][0][0][:, 2].max()) for a in H); print("alto total", round(top, 3)); px = ALT / top; esc = M.get("esc_j", d.get("esc_j", 2.3))
 	for a in H: H[a][2]["zancada"] = H[a][2]["zancada"] / top
 	def pon(an, i, n, x):
-		rm, mr, ml, bo, dr = x; rig.poner(ro, rm); fp = fa.poner(mr, k, np.array(dr, float)); m = (ml + bo) / 2 - [0, 0, .035]; rie.poner([ml, ml * .6 + m * .4 - [0, 0, .008], m, bo * .6 + m * .4, bo], [.005] * 5); return np.vstack([rm[::40], fp])
+		rm, mr, ml, bo, dr = x; rig.poner(ro, rm); fp = fa.poner(mr, k, np.array(dr, float)) if persona == "reina" else fa.poner(mr, k, np.array(dr, float), i * .9); m = (ml + bo) / 2 - [0, 0, .035]; rie.poner([ml, ml * .6 + m * .4 - [0, 0, .008], m, bo * .6 + m * .4, bo], [.005] * 5); return np.vstack([rm[::40], fp])
 	m, vi = dibuja(q, ob, H, px, esc, d.get("ang", 290), None, pon)
 	for a in m: m[a]["alto"] = ALT
 	return m, vi
@@ -173,4 +184,4 @@ def hacer_uno(q, solo=None):
 	return dibuja(q, ob, H, d["alto"], d["esc"], d.get("ang", 290), solo)
 
 if __name__ == "__main__":
-	q = sys.argv[1]; so = sys.argv[2].split(",") if len(sys.argv) > 2 else None; m, vi = (globals()["jinete"](q, so) if q.startswith("reina") else hacer_uno(q, so)); PRE or json.dump(m, open(f"{hacer.SAL}/lr_{q}.json", "w"), default=float); hacer.tira(vi, f"{hacer.SAL}/tira_{q}.png", 1 if PRE else 3)
+	q = sys.argv[1]; so = sys.argv[2].split(",") if len(sys.argv) > 2 else None; m, vi = (globals()["jinete"](q, so) if q in MONTURA else hacer_uno(q, so)); PRE or json.dump(m, open(f"{hacer.SAL}/lr_{q}.json", "w"), default=float); hacer.tira(vi, f"{hacer.SAL}/tira_{q}.png", 1 if PRE else 3)

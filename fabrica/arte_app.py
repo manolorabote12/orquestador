@@ -1123,6 +1123,7 @@ LUNA_VISTAS = {
 
 
 ## Personajes de Luna Roja, segunda vuelta (27 dic): claros de leer sobre bosque oscuro, perfil estricto, para animar con Wan.
+LUNA_VISTAS["pasado"] = "a happy medieval kingdom long ago at golden hour, tall white castle with blue banners in the middle, colorful village houses with flowers, market stalls, stone bridges, warm lights in the windows, green trees, peaceful sky"
 LUNA_PJ_EST = ("dark fantasy hand-painted 2D game character sprite, painterly, bold readable silhouette, vivid accent colors, bright rim light, mid-tone values not too dark, "
 	"strict side profile view facing {lado}, full body, dynamic ready pose, all limbs visible, feet on the same line, nothing cropped, wide margin around, "
 	"no ground, no shadow, no text, single character on a perfectly flat solid {fondo} background")
@@ -1226,6 +1227,10 @@ LUNA_ACTO.update({
 	"lam_fin2": ("wide cinematic dark fantasy painting, a hooded queen on a white deer leads an army with torches, cavalry and banners towards a gigantic ruined gothic castle on a black hill, a giant blood red moon cracked in the sky right behind the towers, painterly, dramatic light, no text", 1600, 896),
 })
 LUNA_ACTO_ED.update({
+	"cisne": ("one elegant white swan floating, seen exactly from the side facing left, full body, wings folded, no water, no plants, no ground", 832, 704, "V"),
+	"nenufar": ("one group of water lily pads with two pale pink glowing lotus flowers, seen from a low side angle, no water, no ground, no bushes", 1024, 576, "M"),
+	"farolillo": ("one small floating paper lantern on a wooden raft with a warm candle light inside, side view, no water, no ground, no plants", 640, 704, "V"),
+	"rey": ("one noble medieval king with a grey beard, long red cape and golden crown, walking holding the hand of a little girl with long black hair and a white dress, strict side view facing left, full body, no ground, no plants", 896, 1024, "V"),
 	"horno": (_BASE + "one huge ancient volcanic stone furnace tower with a big dark empty round mouth in the middle, chains and iron plates, carved demonic face around the mouth, cold and unlit", 960, 1152, "M"),
 	"brasero": (_BASE + "one tall northern stone cairn tower with a huge empty black iron fire basket on top, wooden ladder, carved wolf heads, ropes, snow on the stones, no fire", 768, 1152, "M"),
 	"excavacion": (_BASE + "one archaeological dig in the sand, wooden crane with ropes lifting a carved golden stone tablet, shovels, baskets, half buried columns", 1152, 896, "M"),
