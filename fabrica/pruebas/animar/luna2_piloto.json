@@ -10,22 +10,22 @@
      "que": "stands guard on the spot, breathing, cape swaying gently in the wind, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
      "frames": 12,
      "bucle": true,
-     "largo": 33
+     "largo": 29
     },
     "walk": {
      "que": "marches to the right in place, clear alternating steps, cape bouncing, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
      "frames": 12,
      "bucle": true,
-     "largo": 33
+     "largo": 29
     },
     "attack": {
      "que": "pulls the spear back then thrusts it hard and far to the right in a powerful lunge, then steps back to guard, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
      "frames": 12,
      "bucle": false,
-     "largo": 29
+     "largo": 25
     },
     "hurt": {
-     "que": "is hit hard, head and torso jerk backward to the left, stumbles back, side view, stays in the same place",
+     "que": "is suddenly hit hard right away, head and torso jerk backward to the left, stumbles back, side view, stays in the same place",
      "frames": 12,
      "bucle": false,
      "largo": 17
@@ -51,25 +51,19 @@
      "que": "runs fast to the left in place, long strides, claws swinging, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
      "frames": 12,
      "bucle": true,
-     "largo": 33
+     "largo": 29
     },
     "attack": {
      "que": "leaps forward to the left and slashes with both claws, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
      "frames": 12,
      "bucle": false,
-     "largo": 29
-    },
-    "hurt": {
-     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
-     "frames": 12,
-     "bucle": false,
-     "largo": 17
+     "largo": 25
     },
     "death": {
      "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
      "frames": 12,
      "bucle": false,
-     "largo": 33
+     "largo": 29
     }
    },
    "semilla": 7904,
