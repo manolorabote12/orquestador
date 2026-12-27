@@ -248,6 +248,7 @@ def contexto(quien, an, i, n, ex, P, G, J):
 	if quien == "lancero":
 		b = .05 * c["osc"]
 		if an == "attack": k = curva([(0, .35), (.4, .02), (.9, -.04), (1.25, .3)])(t); c["lanza"] = (.0, -1, k); c["lanza_atras"] = curva([(0, .5), (.5, .62), (.74, .5), (1.25, .5)])(t)
+		elif an == "run": c["lanza"] = (-.02, -1, .1 + b); c["lanza_atras"] = .5
 		elif an in ("walk",): c["lanza"] = (-.05, -.28 + b, 1); c["lanza_atras"] = .55
 		else: c["lanza"] = (-.04, -.1 + b * .5, 1); c["lanza_atras"] = float(P[ID["RightHand"]][2]) - .03 if an == "idle" else .5
 	if quien in CTX: CTX[quien](c, an, t, u, P, mano, ant, mz)

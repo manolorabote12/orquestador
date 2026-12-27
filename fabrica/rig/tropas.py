@@ -20,6 +20,14 @@ def pose(A, an, L, base, cuanto):
 def brazo(ref, L, hombro, codo, abre=0):
 	q = ref.copy(); s = 1 if L == "Left" else -1; doblar(q, L + "Arm", (1, 0, 0), hombro); doblar(q, L + "ForeArm", (1, 0, 0), codo); abre and doblar(q, L + "Arm", (0, 1, 0), s * abre); return q
 
+def embiste(J, A, m, izq=None, der=None, pose_=None, vel=1.0):
+	"""Carrera de carga: tronco adelantado, las piernas mandan y los brazos sujetan el arma."""
+	A["run"] = corre(J, vel)
+	for L, q in (("Left", izq), ("Right", der)):
+		if pose_ is not None: pose(A, "run", L, pose_, .85)
+		elif q: pose(A, "run", L, brazo(m, L, *q), .82)
+	for g in A["run"][0]: doblar(g, "LowerBack", (1, 0, 0), .16); doblar(g, "Neck", (1, 0, 0), -.12)
+
 def herida(A, n=12):
 	G, r, _ = A["idle"]; g = np.repeat(G[:1], n, 0).copy()
 	for i in range(n):
@@ -87,12 +95,13 @@ def escudero(J):
 	A = {"idle": quieta(J, "137_41", 3, 16), "walk": paso(J, "105_33", 3, 6.8)}; m = orto(A["walk"][0].mean(0))
 	for an, w in (("idle", .92), ("walk", .8)): pose(A, an, "Left", brazo(m, "Left", -.55, -1.05), w); pose(A, an, "Right", brazo(m, "Right", .15, -1.0), w)
 	A["attack"] = golpe(J, "02_05", [(0, 5.05), (.25, 5.25), (.4, 5.42), (.52, 5.68), (.64, 5.8), (1.0, 6.3)], .53)
-	A["block"] = cubrirse(A, .5, (("LeftArm", (1, 0, 0), -.3), ("RightArm", (1, 0, 0), .2)), 9); A["hurt"] = herida(A, 10); A["death"] = caida(J, 1.0); return A
+	A["block"] = cubrirse(A, .5, (("LeftArm", (1, 0, 0), -.3), ("RightArm", (1, 0, 0), .2)), 9); A["hurt"] = herida(A, 10); A["death"] = caida(J, 1.0); embiste(J, A, m, izq=(-.75, -1.0), der=(.35, -1.2)); return A
 
 def ctx_escudero(c, an, t, u, P, mano, ant, mz):
-	k = c["osc"]; c["escudo_n"] = (-.72, -.72, .06); c["escudo_o"] = (-.03, -.05, .02); q = min(1, u * 1.5)
+	k = c["osc"]; c["escudo_n"] = (-.72, -.72, .06); c["escudo_o"] = (-.03, -.015, .02); q = min(1, u * 1.5)
 	if an == "attack": c["arma"] = ant * .9 + np.array([-.05, -.6, .12]); c["escudo_o"] = (-.05, -.02, -.02)
-	elif an == "block": c["arma"] = (-.1, -.7, .5 + .4 * q); c["escudo_n"] = (-.72 + .16 * q, -.72 - .2 * q, .1); c["escudo_o"] = (-.03, -.05 - .04 * q, .02 - .02 * q)
+	elif an == "block": c["arma"] = (-.1, -.7, .5 + .4 * q); c["escudo_n"] = (-.72 + .16 * q, -.72 - .2 * q, .1); c["escudo_o"] = (-.03, -.015 - .02 * q, .02 - .02 * q)
+	elif an == "run": c["arma"] = (-.12, -.95, .42 + .08 * k); c["escudo_n"] = (-.6, -.8, .1); c["escudo_o"] = (-.03, -.02, -.02)
 	elif an == "death": c["arma"] = (-.35, -1, .3 - .3 * q); c["escudo_n"] = (-.5, -.4 * (1 - q), .2 + .9 * q); c["mano_"] = 1
 	else: c["arma"] = (-.12, -.75, .6 + .06 * k)
 
@@ -107,10 +116,10 @@ class Ballesta:
 def ballestero(J):
 	A = {"idle": quieta(J), "walk": paso(J, "08_01", .1, 2.2)}; q = clip(J, "79_96", 1.35, 1.45)[0][0]
 	for an, w in (("idle", .92), ("walk", .85)): pose(A, an, "Right", q, w); pose(A, an, "Left", q, w)
-	A["attack"] = golpe(J, "79_96", [(0, 1.5), (.3, 1.8), (.55, 2.1), (.75, 2.4), (1.1, 2.9)], .58); A["hurt"] = herida(A, 10); A["death"] = caida(J, 1.05); return A
+	embiste(J, A, orto(A["walk"][0].mean(0)), pose_=q); A["attack"] = golpe(J, "79_96", [(0, 1.5), (.3, 1.8), (.55, 2.1), (.75, 2.4), (1.1, 2.9)], .58); A["hurt"] = herida(A, 10); A["death"] = caida(J, 1.05); return A
 
 def ctx_ballestero(c, an, t, u, P, mano, ant, mz):
-	e = mano("Left") - mano("Right"); c["tensa"] = 1 if an != "attack" else (1 if t < .58 else 0); c["arma"] = uni(e) + np.array([0, -.9, .1]) if an == "attack" else (np.array([-.1, -.8, -.25 + .04 * c["osc"]]) if an != "death" else np.array([-.3, -1, .1]))
+	e = mano("Left") - mano("Right"); c["tensa"] = 1 if an != "attack" else (1 if t < .58 else 0); c["arma"] = uni(e) + np.array([0, -.9, .1]) if an != "death" else np.array([-.3, -1, .1])
 
 ## ------------------------------------------------------------- gigante
 class Tronco:
@@ -124,7 +133,7 @@ class Tronco:
 def gigante(J):
 	A = {"idle": quieta(J, "137_41", 3, 40), "walk": paso(J, "17_08", 2, 8, .82, .95, 1.8)}; m = orto(A["walk"][0].mean(0))
 	for an, w in (("idle", .9), ("walk", .72)): pose(A, an, "Right", brazo(m, "Right", -.2, -1.0), w); pose(A, an, "Left", brazo(m, "Left", 0, -.45, .15), w * .8)
-	A["attack"] = golpe(J, "02_07", [(0, 2.45), (.45, 2.85), (.68, 3.05), (.86, 3.42), (1.0, 3.68), (1.45, 3.95)], .92); A["hurt"] = herida(A); A["death"] = caida(J, .72); return A
+	A["attack"] = golpe(J, "02_07", [(0, 2.45), (.45, 2.85), (.68, 3.05), (.86, 3.42), (1.0, 3.68), (1.45, 3.95)], .92); A["hurt"] = herida(A); A["death"] = caida(J, .72); embiste(J, A, m, izq=(-.3, -1.0), der=(-.5, -1.1), vel=.72); return A
 
 ## ------------------------------------------------------------- curandera
 def curandera(J):
@@ -133,12 +142,13 @@ def curandera(J):
 	for i in range(n):
 		u = k(i / FPS); doblar(g[i], "Spine", (1, 0, 0), -.08 * u)
 		for L, al in (("Right", 1.35), ("Left", 1.6)): doblar(g[i], L + "Arm", (1, 0, 0), -al * u); doblar(g[i], L + "ForeArm", (1, 0, 0), .35 * u)
-	A["cast"] = [g, r * 0, {"k": k, "golpe": int(.4 * FPS)}]; A["hurt"] = herida(A, 10); A["death"] = caida(J, 1.0); return A
+	A["cast"] = [g, r * 0, {"k": k, "golpe": int(.4 * FPS)}]; A["hurt"] = herida(A, 10); A["death"] = caida(J, 1.0); embiste(J, A, m, izq=None, der=(-.1, -1.0)); return A
 
 def ctx_curandera(c, an, t, u, P, mano, ant, mz):
 	c["atras"] = mz - .015 if an != "death" else .3; c["arma"] = (0, -.03, 1)
 	if an == "cast": c["atras"] = min(mz - .015, .5); c["arma"] = (-.03, -.18 * curva([(0, 0), (.3, 1), (.85, 1), (1.12, 0)])(t), 1)
 	elif an == "walk": c["arma"] = (0, .16 + .16 * c["osc"], 1)
+	elif an == "run": c["atras"] = .5; c["arma"] = (-.1, -.75, .8 + .08 * c["osc"])
 	elif an == "death": c["arma"] = (-.1, -1.2 * min(1, u * 2), 1 - .9 * min(1, u * 1.6))
 
 ## ------------------------------------------------------------- sombra con escudo: la luna aprende de tus arqueros
@@ -155,11 +165,16 @@ def escudado(J):
 def ctx_escudado(c, an, t, u, P, mano, ant, mz): c["escudo_n"] = (-.6, -.8, .08) if an != "death" else (-.5, -.4 * (1 - u), .2 + u); c["escudo_o"] = (-.05, -.03, -.13)
 
 def solo_caida(q):
-	"""Los soldados que ya existian solo necesitan caer."""
-	return lambda J: {**H.animaciones(q, J), "death": caida(J, 1.05)}
+	"""Los soldados que ya existian solo necesitan caer y correr."""
+	def f(J):
+		A = {**H.animaciones(q, J), "death": caida(J, 1.05)}; m = orto(A["walk"][0].mean(0)); A["walk"] = list(A["walk"])
+		if q == "lancero": embiste(J, A, m, izq=(-.7, -1.0), der=(.15, -1.1))
+		elif q == "arquero": embiste(J, A, m, izq=(-.35, -.55), der=None)
+		return A
+	return f
 
 H.MON.update(dama=dama, escudero=escudero, ballestero=ballestero, gigante=gigante, curandera=curandera, escudado=escudado, **{q: solo_caida(q) for q in ("arquero", "lancero", "constructor", "granjero")})
 H.HERRAMIENTA.update(dama=Acero, escudero=EspadaPaves, ballestero=Ballesta, gigante=Tronco, curandera=lambda: H.Baston("hoja"), escudado=Porton)
 H.CTX.update(dama=ctx_dama, escudero=ctx_escudero, ballestero=ctx_ballestero, gigante=M.ctx_arma((-.12, -.45, .9), .12, .5), curandera=ctx_curandera, escudado=ctx_escudado)
-H.BRILLO.update(dama=M.aclara(1.35, .78), escudado=M.varios(M.aclara(1.25, .9)))
+H.BRILLO.update(ballestero=M.aclara(1.4, .8), gigante=M.aclara(1.05, .92, .62), escudero=M.aclara(1.08, .95), curandera=M.aclara(.95, 1.0, 1.05), dama=M.aclara(1.35, .78), escudado=M.varios(M.aclara(1.25, .9)))
 H.CAPA.update(dama=capa_dama); H.AJ.update(dama={"hombro_x": .085}); H.ALTOS.update(gigante=290, dama=205, escudado=195, escudero=205, ballestero=205, curandera=205); H.ESCS.update(gigante=2.9, escudero=2.6, dama=2.7, curandera=2.6, escudado=2.8, lancero=2.9); H.CORONILLA.update(escudado=.93)

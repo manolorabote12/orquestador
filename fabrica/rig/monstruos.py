@@ -103,11 +103,11 @@ def grietas(col, fuerza, desde=88, hasta=97):
 		for m in ob.data.materials: n, l = m.node_tree.nodes, m.node_tree.links; b = next(x for x in n if x.type == "BSDF_PRINCIPLED"); g = n.new("ShaderNodeAttribute"); g.attribute_name = "lava"; r = n.new("ShaderNodeMath"); r.operation = "MULTIPLY"; r.inputs[1].default_value = fuerza; l.new(g.outputs["Fac"], r.inputs[0]); l.new(r.outputs[0], b.inputs["Emission Strength"]); b.inputs["Emission Color"].default_value = (*col, 1)
 	return f
 
-def aclara(k, g=.8):
+def aclara(k, g=.8, sat=1.15):
 	"""Los muy oscuros se pierden de noche: sube el color base."""
 	def f(ob):
 		for m in ob.data.materials:
-			n, l = m.node_tree.nodes, m.node_tree.links; b = next(x for x in n if x.type == "BSDF_PRINCIPLED"); c = b.inputs["Base Color"].links[0].from_socket; h = n.new("ShaderNodeHueSaturation"); h.inputs["Value"].default_value = k; h.inputs["Saturation"].default_value = 1.15; y = n.new("ShaderNodeGamma"); y.inputs[1].default_value = g; l.new(c, y.inputs[0]); l.new(y.outputs[0], h.inputs["Color"]); l.new(h.outputs[0], b.inputs["Base Color"])
+			n, l = m.node_tree.nodes, m.node_tree.links; b = next(x for x in n if x.type == "BSDF_PRINCIPLED"); c = b.inputs["Base Color"].links[0].from_socket; h = n.new("ShaderNodeHueSaturation"); h.inputs["Value"].default_value = k; h.inputs["Saturation"].default_value = sat; y = n.new("ShaderNodeGamma"); y.inputs[1].default_value = g; l.new(c, y.inputs[0]); l.new(y.outputs[0], h.inputs["Color"]); l.new(h.outputs[0], b.inputs["Base Color"])
 	return f
 
 def varios(*fs): return lambda ob: [f(ob) for f in fs]
