@@ -1,0 +1,10 @@
+s17 0.047
+s02 0.062
+s08 0.077
+s12 0.093
+s06 0.109
+s19 0.124
+s16 0.14
+s24 0.156
+s22 0.171
+{"piezas": {"s17": {"fotogramas": 53, "usd_acumulado": 0.047}, "s02": {"fotogramas": 53, "usd_acumulado": 0.062}, "s08": {"fotogramas": 53, "usd_acumulado": 0.077}, "s12": {"fotogramas": 53, "usd_acumulado": 0.093}, "s06": {"fotogramas": 53, "usd_acumulado": 0.109}, "s19": {"fotogramas": 53, "usd_acumulado": 0.124}, "s16": {"fotogramas": 53, "usd_acumulado": 0.14}, "s24": {"fotogramas": 53, "usd_acumulado": 0.156}, "s22": {"fotogramas": 53, "usd_acumulado": 0.171}}, "usd": 0.1713}
