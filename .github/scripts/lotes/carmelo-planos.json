@@ -1,0 +1,195 @@
+{
+ "paso": "planos",
+ "estilo": "Hand-drawn 2D cartoon animation frame, bold clean ink outlines, flat cel shading, exaggerated funny proportions, expressive faces, bright saturated warm colors, painted background",
+ "fichas": ".github/scripts/lotes/carmelo",
+ "personajes": {
+  "carmelo": "a chubby cheerful Spanish bakery delivery man in his forties with a huge round belly, a big black moustache, rosy cheeks, a small white baker cap, a red and white striped t-shirt, a white apron with chocolate stains and blue trousers",
+  "paqui": "a tall skinny Spanish woman in her forties with big curly orange hair, a yellow headband, large hoop earrings, a green polka dot dress and pink slippers",
+  "jefe": "a short very round grumpy boss with a completely bald shiny head, huge angry black eyebrows, a red face, no moustache, a purple waistcoat over a white shirt, a mustard yellow tie and a gold watch"
+ },
+ "planos": [
+  {
+   "id": "s01",
+   "quienes": [],
+   "prompt": "wide shot, a small vintage rounded delivery van painted cream and sky blue with a giant croissant on the roof parked in front of a small village bakery at dawn, warm light in the bakery window, whitewashed Andalusian houses, purple and orange sky",
+   "semilla": 300
+  },
+  {
+   "id": "s02",
+   "quienes": [
+    "carmelo",
+    "paqui"
+   ],
+   "prompt": "in a colorful Spanish kitchen, CARMELO sits at the table looking sadly at a plate with a single green cabbage leaf, PAQUI stands beside him pointing at the plate with a strict face",
+   "semilla": 331
+  },
+  {
+   "id": "s03",
+   "quienes": [
+    "carmelo",
+    "paqui"
+   ],
+   "prompt": "CARMELO is stuck in a narrow kitchen doorway because of his huge belly, sweating and embarrassed, PAQUI wags her finger at him",
+   "semilla": 362
+  },
+  {
+   "id": "s04",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "medium shot, CARMELO with one hand on his heart and an innocent angelic smile, a chocolate pastry sticking out of his apron pocket, kitchen background",
+   "semilla": 393
+  },
+  {
+   "id": "s05",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO happily carries a big tray stacked with golden rectangular puff pastries with dark chocolate filling (pain au chocolat) towards the open back doors of a small vintage rounded delivery van painted cream and sky blue with a giant croissant on the roof, a sunny whitewashed Andalusian village street",
+   "semilla": 424
+  },
+  {
+   "id": "s06",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "inside the cabin of the van, side view, CARMELO drives holding the steering wheel with one hand while the other hand sneaks towards a big box of golden rectangular puff pastries with dark chocolate filling (pain au chocolat) on the passenger seat, village seen through the window",
+   "semilla": 455
+  },
+  {
+   "id": "s07",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "close medium shot inside the van, CARMELO takes a huge bite of a pastry with eyes closed in ecstasy, chocolate all over his moustache, crumbs flying",
+   "semilla": 486
+  },
+  {
+   "id": "s08",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO dances joyfully in the middle of a sunny whitewashed Andalusian village street with arms up and a jiggling belly while golden rectangular puff pastries with dark chocolate filling (pain au chocolat) rain from the blue sky",
+   "semilla": 517
+  },
+  {
+   "id": "s09",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO floats on his back in a river of melted chocolate and whipped cream like a swimming pool, big belly up, smiling, surrounded by floating golden rectangular puff pastries with dark chocolate filling (pain au chocolat), candy colored dream landscape",
+   "semilla": 548
+  },
+  {
+   "id": "s10",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "at a village house door, CARMELO hands one single pastry to a tiny confused old lady with grey hair bun, while he hides three pastries behind his back, his cheeks full of food",
+   "semilla": 579
+  },
+  {
+   "id": "s11",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO sits on the roof of a small vintage rounded delivery van painted cream and sky blue with a giant croissant on the roof, the van squashed under his weight, he eats a pastry happily, golden sunset over the village",
+   "semilla": 610
+  },
+  {
+   "id": "s12",
+   "quienes": [
+    "carmelo",
+    "jefe"
+   ],
+   "prompt": "inside a bakery workshop, JEFE screams furiously with a gigantic open mouth and spit flying at CARMELO, who leans backwards with his hat flying off, scared",
+   "semilla": 641
+  },
+  {
+   "id": "s13",
+   "quienes": [
+    "carmelo",
+    "jefe"
+   ],
+   "prompt": "in an office with piles of gold coins, JEFE sits behind a big desk smoking with greed and drops one tiny coin into the open hand of sad CARMELO",
+   "semilla": 672
+  },
+  {
+   "id": "s14",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "at night in the rain, inside the van seen from the front through the windshield, CARMELO drives exhausted with huge dark bags under his half closed eyes, yawning",
+   "semilla": 703
+  },
+  {
+   "id": "s15",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "front view of a small vintage rounded delivery van painted cream and sky blue with a giant croissant on the roof driving on a country road between olive trees, tilted to one side by the weight, the huge belly and head of CARMELO squeezing out of the side window, he eats a pastry, pastries flying behind",
+   "semilla": 734
+  },
+  {
+   "id": "s16",
+   "quienes": [
+    "carmelo",
+    "jefe"
+   ],
+   "prompt": "dramatic red lighting, CARMELO on the left trembles with rage, face bright red and steam coming out of his ears, fists clenched, JEFE on the right shouts pointing at him",
+   "semilla": 765
+  },
+  {
+   "id": "s17",
+   "quienes": [
+    "carmelo",
+    "jefe"
+   ],
+   "prompt": "CARMELO smashes a big cream cake with cherries on top of the bald head of JEFE, cream splashing everywhere, JEFE shocked with wide eyes, comic action",
+   "semilla": 796
+  },
+  {
+   "id": "s18",
+   "quienes": [
+    "carmelo",
+    "jefe"
+   ],
+   "prompt": "CARMELO heroic pose with raised fist throwing his apron away, low angle, sun rays behind him, JEFE sits on the floor covered in white cream and cherries, crying",
+   "semilla": 827
+  },
+  {
+   "id": "s19",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "grand opening of a beautiful new pastry shop with a big golden croissant over the door and a shop window full of golden rectangular puff pastries with dark chocolate filling (pain au chocolat), CARMELO in front with open arms, confetti and colorful bunting, happy neighbours clapping",
+   "semilla": 858
+  },
+  {
+   "id": "s20",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO behind the counter of his bright pastry shop throws golden rectangular puff pastries with dark chocolate filling (pain au chocolat) in the air to a crowd of cheerful neighbours raising their hands",
+   "semilla": 889
+  },
+  {
+   "id": "s21",
+   "quienes": [
+    "carmelo",
+    "paqui"
+   ],
+   "prompt": "CARMELO and PAQUI dance rumba together at night in a village square with string lights, laughing, neighbours clapping around them",
+   "semilla": 920
+  },
+  {
+   "id": "s22",
+   "quienes": [
+    "carmelo",
+    "paqui"
+   ],
+   "prompt": "at night in a dark kitchen lit by the open fridge, PAQUI is caught sitting on the floor with her cheeks full and chocolate all over her face, holding golden rectangular puff pastries with dark chocolate filling (pain au chocolat), CARMELO in the doorway with his jaw dropped in surprise",
+   "semilla": 951
+  }
+ ]
+}
