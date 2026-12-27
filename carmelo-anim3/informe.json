@@ -1,0 +1,21 @@
+{
+ "piezas": {
+  "s01": {
+   "fotogramas": 81,
+   "usd_acumulado": 0.077
+  },
+  "s25": {
+   "fotogramas": 81,
+   "usd_acumulado": 0.1
+  },
+  "s26": {
+   "fotogramas": 81,
+   "usd_acumulado": 0.124
+  },
+  "s27": {
+   "fotogramas": 81,
+   "usd_acumulado": 0.147
+  }
+ },
+ "usd": 0.1469
+}
