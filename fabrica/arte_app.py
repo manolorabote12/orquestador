@@ -1223,6 +1223,14 @@ LUNA_EDITA = {
 	"muro3_d1": ("muro3", "Damage this stone tower: long cracks, missing stones, broken battlements, torn flag, same position, same size, same green background"),
 	"muro3_d2": ("muro3", "Almost destroyed version of this stone tower: one upper side collapsed, huge hole showing the green background, rubble at the base, same position, same green background"),
 }
+## Fichas para el esqueleto 3D: el mismo personaje de frente, en pose A y con las manos vacias.
+_POSE_A = ("Redraw this exact same character as a 3D modeling reference sheet: full body from head to boots, seen exactly from the front, facing the camera, standing perfectly upright and symmetrical "
+	"in A-pose, both arms straight and held away from the body at 45 degrees, hands open and empty, legs straight and slightly apart with a clear gap between them, {extra}. Same face, same clothes, same colors, "
+	"same painterly style, no weapon, no tools, no props, even soft lighting, no shadow, plain light grey background")
+_POSE_EXTRA = {"aldeano": "neutral face", "arquero": "quiver on the back, hood on the shoulders and head, no bow, no arrows in the hands", "constructor": "stout round belly, leather apron",
+	"lancero": "helmet, breastplate, no shield, no spear", "vagabundo": "hooded patched coat ending at the knees, legs visible, no stick"}
+for _k, _x in _POSE_EXTRA.items():
+	LUNA_EDITA["r_" + _k] = ("ref_" + _k, _POSE_A.format(extra=_x))
 LUNA_PJ = {
 	"lancero": ("medieval spearman soldier, polished steel helmet and breastplate, bright crimson tabard and short cape, round shield with a white moon, long spear held in both hands pointing forward", "right", "V"),
 	"arquero": ("medieval archer, emerald green hood and tunic, brown leather, quiver of arrows on the back, holding a big longbow in front", "right", "M"),
