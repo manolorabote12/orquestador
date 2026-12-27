@@ -1,0 +1,5 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+toma 1: wer 0.061
+toma 2: wer 0.066
+toma 3: wer 0.108
+{"piezas": {"toma_1": {"wer": 0.061, "problemas": []}, "toma_2": {"wer": 0.066, "problemas": []}, "toma_3": {"wer": 0.108, "problemas": []}}, "usd": 0.0861}
