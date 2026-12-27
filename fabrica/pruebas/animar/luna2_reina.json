@@ -1,0 +1,46 @@
+{
+ "tipo_video": "A hand-painted 2D fantasy video game character",
+ "personajes": [
+  {
+   "id": "lr_reina",
+   "descripcion": "a dark hooded queen with a black cape and a small lantern riding a big white deer with antlers",
+   "ficha": "fabrica/pruebas/animar/luna/lr_reina.png",
+   "semilla": 8101,
+   "ocupa": [
+    0.6,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   },
+   "movimientos": {
+    "idle": {
+     "que": "stands still on the spot, the deer breathes, flicks its ears and tail, the cape waves gently, the lantern swings, side view, never turns, seamless loop",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks to the right in place, the deer moves its four legs in a natural walking gait, cape waving, side view, never turns, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "run": {
+     "que": "gallops fast to the right in place, the deer stretches and gathers its four legs in a powerful gallop, cape flying behind, side view, never turns, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "hurt": {
+     "que": "is suddenly hit, the deer rears up on its hind legs frightened, the queen holds on, then it lands again, side view",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    }
+   }
+  }
+ ]
+}
