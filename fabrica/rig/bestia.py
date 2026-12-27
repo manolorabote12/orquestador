@@ -110,7 +110,7 @@ def alas(B, rot, a, pliega, punta=None):
 	"""a: aleteo (rad, + sube). pliega: 0 abiertas, 1 recogidas hacia atras."""
 	k = 0
 	while f"Ala{k}_I" in B.ix:
-		for l, sg in (("I", 1), ("D", -1)): rot[f"Ala{k}_{l}"] = RY(-sg * (a if k == 0 else (.55 * a if punta is None else punta))) @ RZ(-sg * pliega * (.9 if k == 0 else -.25))
+		for l, sg in (("I", 1), ("D", -1)): rot[f"Ala{k}_{l}"] = RZ(sg * pliega * (1 if k == 0 else .12)) @ RY(-sg * (a if k == 0 else (.55 * a if punta is None else punta)))
 		k += 1
 
 def reposo(B, n, amp=1.0):
@@ -224,7 +224,8 @@ class Escorpion:
 		B_ = e.get("base", np.eye(3)); c = np.array([0, 0, .2]); q = (p - c) @ B_.T + c + [0, *e.get("raiz", (0, 0))]; suelo = np.where((self.u > 0) & (self.id < N), self.u, 0)[:, None] if not e.get("suelto") else 0; return q * (1 - suelo) + (p + [0, 0, 0]) * suelo, None, None
 
 def escorpion(B, an, n, golpe=12):
-	E = []; K = len(B.C) - 1; h = B.np // 2; L = .3; g = golpe / n
+	dc = np.diff(B.C, axis=0); th = np.arctan2(-dc[:, 1], dc[:, 2]); th = np.unwrap(th); apunta = lambda q: np.diff(np.r_[0, np.interp(np.linspace(0, 1, K), np.linspace(0, 1, len(q)), q) - th])  # noqa: E731
+	K = len(B.C) - 1; pica, tumba = apunta([-.15, .5, 1.0, 1.4, 1.8, 2.45]), apunta([-1.5, -1.45, -1.6, -1.75, -1.95, -2.1]); E = []; h = B.np // 2; L = .3; g = golpe / n
 	for i in range(n):
 		t = i / n; w = 2 * math.pi * t; e = {"cola": [.03 * math.sin(w * (2 if an == "walk" else 1) - k * .6) for k in range(K)], "cola_z": [.04 * math.sin(w - k * .7) for k in range(K)], "pinza": {j: (.08 * math.sin(w + j * 2), .04 * math.sin(w + 1 + j), 0) for j in (0, 1)}}
 		if an == "walk":
@@ -233,9 +234,9 @@ def escorpion(B, an, n, golpe=12):
 				f = (t + (j % h) * .34 + (.5 if j >= h else 0)) % 1; duty = .6; P[j] = (-S / 2 + S * f / duty, 0) if f < duty else (S / 2 - S * _s((f - duty) / (1 - duty)), .1 * math.sin(math.pi * (f - duty) / (1 - duty)))
 			e.update(pies=P, raiz=(0, .012 * math.sin(2 * w)), base=RY(.025 * math.sin(w)) @ RZ(.035 * math.sin(w)))
 		elif an == "attack":
-			c = suave([(0, 0), (g * .7, 1), (g, 0), (1, 0)])(t); s = suave([(g * .72, 0), (g, 1), (g + .12, .92), (1, 0)])(t); e.update(cola=[-.16 * c + .78 * s] + [-.12 * c + .42 * s] + [-.06 * c - .1 * s] * (K - 4) + [.1 * c - .4 * s, .2 * c - .45 * s], raiz=(.05 * c - .16 * s, -.02 * c + .03 * s), base=RX(-.08 * c + .1 * s), pinza={j: (.35 * c - .2 * s, -.35 * c + .1 * s, .12 * s) for j in (0, 1)})
+			c = suave([(0, 0), (g * .7, 1), (g, 0), (1, 0)])(t); s = suave([(g * .72, 0), (g, 1), (g + .12, .92), (1, 0)])(t); e.update(cola=[s * pica[k] + c * (-.14 if k < 2 else (-.05 if k < K - 2 else .12)) for k in range(K)], raiz=(.05 * c - .16 * s, -.02 * c + .03 * s), base=RX(-.08 * c + .1 * s), pinza={j: (.35 * c - .2 * s, -.35 * c + .1 * s, .12 * s) for j in (0, 1)})
 		elif an == "hurt": k = math.sin(min(1, i / 3) * math.pi / 2) * (1 - max(0, (i - 3) / (n - 4)) ** 1.4); e.update(raiz=(.08 * k, .02 * k), base=RX(-.14 * k), cola=[-.12 * k] * K, pinza={j: (.3 * k, -.4 * k, 0) for j in (0, 1)})
 		else:
-			t = i / (n - 1); a = suave([(0, 0), (.4, 1)])(t); b = suave([(.3, 0), (.7, 1)])(t); x = suave([(.5, 0), (1, 1)])(t); e = {"suelto": 1, "base": RY(2.95 * b), "raiz": (0, .22 * math.sin(math.pi * b) + .1 * b), "cola": [-.25 * a * (1 - b) + .75 * b] + [-.42 * b] * (K - 1), "pinza": {j: (-.5 * x, .5 * a, 0) for j in (0, 1)}, "pies": {j: (.03 * math.sin(j * 2 + t * 30) * (1 - x), .1 * x + .02 * math.sin(j + t * 34) * (1 - x)) for j in range(B.np)}}
+			t = i / (n - 1); a = suave([(0, 0), (.4, 1)])(t); b = suave([(.3, 0), (.7, 1)])(t); x = suave([(.5, 0), (1, 1)])(t); e = {"suelto": 1, "base": RY(2.95 * b), "raiz": (0, .22 * math.sin(math.pi * b)), "cola": [(-.2 * a * (1 - b) if k < 2 else 0) + b * tumba[k] for k in range(K)], "pinza": {j: (-.5 * x, .5 * a, 0) for j in (0, 1)}, "pies": {j: (.03 * math.sin(j * 2 + t * 30) * (1 - x), .1 * x + .02 * math.sin(j + t * 34) * (1 - x)) for j in range(B.np)}}
 		E.append(e)
 	return E

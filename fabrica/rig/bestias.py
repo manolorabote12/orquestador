@@ -90,7 +90,7 @@ class Farol:
 
 MONTURA = {
 	"reina": dict(bestia="ciervo", silla=(.03, .575), k=.68, blanco=True),
-	"reina_caballo": dict(bestia="m_caballo", silla=(.08, .67), k=.72), "reina_oso": dict(bestia="m_oso", silla=(.12, .77), k=.66), "reina_lobo": dict(bestia="m_lobo", silla=(.1, .69), k=.7), "reina_grifo": dict(bestia="m_grifo", silla=(.0, .5), k=.64), "reina_dragon": dict(bestia="m_dragon", silla=(-.02, .47), k=.6)}
+	"reina_caballo": dict(bestia="m_caballo", silla=(.07, .66), k=.86), "reina_oso": dict(bestia="m_oso", silla=(.1, .76), k=.84), "reina_lobo": dict(bestia="m_lobo", silla=(.1, .68), k=.84), "reina_grifo": dict(bestia="m_grifo", silla=(.0, .5), k=.76), "reina_dragon": dict(bestia="m_dragon", silla=(.0, .47), k=.74)}
 
 def albino(ob):
 	for m in ob.data.materials:
@@ -111,7 +111,7 @@ def montada(J, an, u, vel):
 
 def manta(ob, B, y, z, medio=.15, caida=.2, col=(.2, .012, .03)):
 	"""Pano de montar pintado sobre el lomo (granate con ribete de oro): va con la piel, asi que nunca se separa."""
-	v = B.v; u = np.abs(v[:, 1] - y) / medio; t = (z - v[:, 2]) / caida; e = np.maximum(u, t); a = np.clip((1 - e) / .05, 0, 1); o = a * np.clip((e - .8) / .05, 0, 1)
+	v = B.v; u = np.abs(v[:, 1] - y) / medio; t = (z - v[:, 2]) / caida; e = np.maximum(u, t); a = np.clip((1 - e) / .05, 0, 1) * (B.W[:, [i for i, x in enumerate(B.N) if x[:3] == "Ala" or x[1:3] in ("C_", "P_")]].sum(1) < .3); o = a * np.clip((e - .8) / .05, 0, 1)
 	for n_, x in (("manta", a), ("ribete", o)): ob.data.attributes.new(n_, "FLOAT", "POINT").data.foreach_set("value", x.astype(np.float32))
 	for mt in ob.data.materials:
 		n, l = mt.node_tree.nodes, mt.node_tree.links; b = next(x for x in n if x.type == "BSDF_PRINCIPLED"); c = b.inputs["Base Color"].links[0].from_socket
@@ -136,7 +136,11 @@ def jinete(q, solo=None):
 	cw = rig.capa(rv, W, J, .035, .8, .3); escena.mate(ro); monstruos.aclara(1.75, .85)(ro); fuera = flanco(B); fa = Farol(); k = M["k"]; H = {}; il = B.ix["Lomo"]; st = np.array([0, M["silla"][0], M["silla"][1]]); rie = hacer.Pieza(5, (.12, .06, .03)); ab = d.get("bocado", d["lomo"][6])
 	an_ = {"idle": (reposo(B, 36, .8), 0), "walk": marcha(B, d.get("anda", "paso"), 26), "run": marcha(B, "galope", 14, 1.05), "hurt": (herida(B, 12), 0)}
 	if d.get("bipedo"): an_["walk"] = bipedo(B, 28); an_["run"] = bipedo(B, 16, True); [e.update(sueltas=bestia.BRAZOS) for a in ("idle", "hurt") for e in an_[a][0]]
-	if d.get("vuela"): [bestia.alas(B, e["rot"], .55 * math.sin(2 * math.pi * i / 14), 0, .35 * math.sin(2 * math.pi * i / 14 - .9)) for i, e in enumerate(an_["run"][0])]
+	if "alas" in d:
+		for a in ("idle", "walk", "hurt"):
+			m = len(an_[a][0]); [bestia.alas(B, e["rot"], -.62 + .06 * math.sin(2 * math.pi * i / m), 1.12, -.12) for i, e in enumerate(an_[a][0])]
+		if d.get("bipedo"): m = len(an_["run"][0]); [bestia.alas(B, e["rot"], .55 * math.sin(2 * math.pi * i / m) - .05, .55, .35 * math.sin(2 * math.pi * i / m - .9)) for i, e in enumerate(an_["run"][0])]
+	if d.get("vuela"): [bestia.alas(B, e["rot"], .55 * math.sin(2 * math.pi * i / 14) - .05, .5, .35 * math.sin(2 * math.pi * i / 14 - .9)) for i, e in enumerate(an_["run"][0])]
 	for an, (E, z) in an_.items():
 		if solo and an not in solo: continue
 		if d.get("mira"): mirar(E, d["mira"])
