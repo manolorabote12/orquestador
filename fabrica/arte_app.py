@@ -1188,6 +1188,31 @@ LUNA_CIU = {
 	"seco_a": ("one wide cluster of dry thorny brown bushes and dead branches with small rocks with a flat bottom", 1152, 640, "V"),
 	"nevado_a": ("one wide cluster of snow covered bushes, small firs and snowy rocks with a flat bottom", 1152, 640, "V"),
 }
+## Acto 1 (27 dic): retratos, personajes, edificios que se descubren y laminas.
+LUNA_RET = ("painterly dark fantasy portrait, bust, three quarter view, expressive face, dramatic warm rim light, detailed oil painting, dark blurred background, no text, no frame, ")
+LUNA_ACTO = {
+	"ret_reina": (LUNA_RET + "young queen with pale face, dark hair, thin golden crown, black hooded cloak with fur, determined look", 768, 768),
+	"ret_runa": (LUNA_RET + "strong blacksmith woman, short messy copper hair, soot on her cheeks, leather apron, confident half smile, forge glow", 768, 768),
+	"ret_nela": (LUNA_RET + "wise old healer grandmother, white braided hair, green shawl, herbs and small bottles hanging, kind tired eyes", 768, 768),
+	"ret_bastian": (LUNA_RET + "old bearded master builder man, grey beard, leather cap, scar on the eyebrow, loyal worried look", 768, 768),
+	"ret_mercader": (LUNA_RET + "ghostly pale blue translucent merchant with a big hat, long coat, mysterious smile, glowing eyes, lantern light", 768, 768),
+	"ret_heraldo": (LUNA_RET + "sinister herald of the red moon, tall figure with a smooth white porcelain mask with a red crescent, black feathered robe, red light", 768, 768),
+	"pj_runa": ("strong blacksmith woman with short copper hair, leather apron, holding a big hammer on her shoulder, full body, standing, strict side view facing left, " + "painterly fantasy illustration of a 2D game character, detailed oil painting rendering, bright even daylight, no ground, no shadow, on a perfectly flat solid pure bright green (#00ff00) background", 1024, 1024),
+	"pj_nela": ("old healer grandmother with white braids, dark red shawl, long skirt, leaning on a staff with a small lantern, full body, standing, strict side view facing left, " + "painterly fantasy illustration of a 2D game character, detailed oil painting rendering, bright even daylight, no ground, no shadow, on a perfectly flat solid pure bright green (#00ff00) background", 1024, 1024),
+	"pj_heraldo": ("tall sinister herald floating, long black feathered robe dissolving into smoke at the bottom, smooth white porcelain mask with a red crescent, arms open, full body, strict side view facing left, " + "painterly dark fantasy illustration of a 2D game character, vivid red rim light, no ground, no shadow, on a perfectly flat solid pure bright green (#00ff00) background", 1024, 1024),
+	"lam_acto1": ("wide cinematic dark fantasy painting, a young hooded queen riding a white deer arrives at a ruined village in a green valley under a giant blood red moon, distant castle, a few survivors around a small campfire, painterly, dramatic light, no text", 1600, 896),
+	"lam_padre": ("wide cinematic dark fantasy painting, a desperate old king kneeling in front of a glowing magenta rift inside a stone chamber, holding a sleeping little princess in his arms, a tall masked figure with a red crescent mask offers its hand, painterly, dramatic light, no text", 1600, 896),
+	"lam_fin1": ("wide cinematic dark fantasy painting, a hooded queen on a white deer seen from behind at the top of a hill, looks at a road that goes to burning volcanic mountains, an army with banners follows her, red moon in the sky, painterly, no text", 1600, 896),
+}
+LUNA_ACTO_ED = {
+	"botica": (_BASE + "one small medieval herbalist apothecary house with a mossy roof, hanging dried herbs, colorful bottles in the lit window, wooden sign with a green leaf", 1024, 960, "M"),
+	"forja_ruina": (_BASE + "one abandoned ruined blacksmith forge with a broken stone chimney, collapsed wooden roof, cold rusty anvil, cobwebs", 1024, 832, "M"),
+	"faro": (_BASE + "one old tall stone lantern tower with an iron lamp cage on top, unlit, moss and chains", 768, 1216, "M"),
+	"pieza": (_BASE + "one broken fragment of an ancient carved stone statue half buried in the ground, glowing golden runes", 960, 704, "M"),
+	"monumento_ciervo": (_BASE + "one majestic ancient stone monument, statue of a rearing stag with golden antlers on a carved pedestal with golden runes", 1024, 1216, "M"),
+	"monumento_faro": (_BASE + "one majestic ancient stone monument, statue of a hooded woman lifting a golden lantern on a carved pedestal with golden runes", 896, 1216, "M"),
+	"barca": (_BASE + "one broken wooden river boat stranded on the shore with torn sails, blankets, baskets and barrels of refugees", 1280, 896, "M"),
+}
 LUNA_EDITA = {
 	"muro1_d1": ("muro1", "Damage this wooden palisade: deep claw marks, cracked and splintered logs, two broken log tips, same position, same size, same green background"),
 	"muro1_d2": ("muro1", "Almost destroyed version of this wooden palisade: several logs snapped in half, big holes showing the green background, hanging ropes, splinters, same position, same green background"),
@@ -1239,6 +1264,10 @@ def luna(cli, ids: str) -> None:
 		todo["q_" + k] = (t + ", " + LUNA_PJ_EST2.format(lado=lado, fondo=_VERDE if c == "V" else _MAGENTA), 1024, 1024)
 	for k, (t, c) in LUNA_MON.items():
 		todo["w_" + k] = (t + ", " + LUNA_MON_EST.format(fondo=_VERDE if c == "V" else _MAGENTA), 1152, 1024)
+	for k, (t, w, h) in LUNA_ACTO.items():
+		todo["a_" + k] = (t, w, h)
+	for k, (t, w, h, c) in LUNA_ACTO_ED.items():
+		todo["a_" + k] = (t + ", " + LUNA_CIU_EST.format(base="", fondo=_VERDE if c == "V" else _MAGENTA), w, h)
 	for k, (t, w, h, c) in LUNA_CIU.items():
 		todo["c_" + k] = (t + ", " + LUNA_CIU_EST.format(base="", fondo=_VERDE if c == "V" else _MAGENTA), w, h)
 	todo["fx_vortice"] = ("one perfectly round magenta and dark violet swirling magic vortex portal seen exactly from the front, spiral arms, bright pink core, hand-painted 2D game effect, painterly, fills the image, on a perfectly flat solid pure black background, no text", 896, 896)
