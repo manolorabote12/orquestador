@@ -46,8 +46,8 @@ def sonda() -> None:
 				d = json.loads(b)
 				print(json.dumps(d["paths"].get("/pods") or d["paths"].get("/v2/pods"))[:3000])
 				for n, e in d.get("components", {}).get("schemas", {}).items():
-					if "pod" in n.lower() and ("create" in n.lower() or "input" in n.lower() or "request" in n.lower()):
-						print("ESQUEMA", n, json.dumps(e)[:6000])
+					if n in ("ContainerConfig", "CreateGpuConfig", "Mounts", "PodRestartPolicy", "Cloud"):
+						print("ESQUEMA", n, json.dumps(e)[:7000])
 			else:
 				print(b[:600])
 		except urllib.error.HTTPError as e:
