@@ -1,0 +1,60 @@
+{
+ "paso": "planos",
+ "estilo": "Hand-drawn 2D cartoon animation frame, bold clean ink outlines, flat cel shading, exaggerated funny proportions, expressive faces, bright saturated warm colors, painted background",
+ "fichas": ".github/scripts/lotes/carmelo",
+ "personajes": {
+  "carmelo": "a chubby cheerful Spanish bakery delivery man in his forties with a huge round belly, a big black moustache, rosy cheeks, a small white baker cap, a red and white striped t-shirt, a white apron with chocolate stains and blue trousers",
+  "paqui": "a tall skinny Spanish woman in her forties with big curly orange hair, a yellow headband, large hoop earrings, a green polka dot dress and pink slippers",
+  "jefe": "a short very round grumpy boss with a completely bald shiny head, huge angry black eyebrows, a red face, no moustache, a purple waistcoat over a white shirt, a mustard yellow tie and a gold watch"
+ },
+ "planos": [
+  {
+   "id": "s04a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO seen from the side in a kitchen, one hand on his heart, innocent angelic smile with a small golden halo floating over his hat, his other hand behind his back with crossed fingers",
+   "semilla": 2500
+  },
+  {
+   "id": "s04b",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO seen from the side in a kitchen, one hand on his heart, innocent angelic smile with a small golden halo floating over his hat, his other hand behind his back with crossed fingers",
+   "semilla": 3477
+  },
+  {
+   "id": "s18a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "low angle heroic shot, CARMELO alone with his fist raised high and a huge proud laugh, yellow sun rays bursting behind him, white cream drops and cherries flying in the air, bakery workshop",
+   "semilla": 2531
+  },
+  {
+   "id": "s18b",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "low angle heroic shot, CARMELO alone with his fist raised high and a huge proud laugh, yellow sun rays bursting behind him, white cream drops and cherries flying in the air, bakery workshop",
+   "semilla": 3508
+  },
+  {
+   "id": "s24a",
+   "quienes": [
+    "jefe"
+   ],
+   "prompt": "JEFE alone sitting on the bakery floor crying loudly like a baby with streams of tears, thick white whipped cream and cherries on top of his bald head, cream puddle around him, only one person",
+   "semilla": 2562
+  },
+  {
+   "id": "s24b",
+   "quienes": [
+    "jefe"
+   ],
+   "prompt": "JEFE alone sitting on the bakery floor crying loudly like a baby with streams of tears, thick white whipped cream and cherries on top of his bald head, cream puddle around him, only one person",
+   "semilla": 3539
+  }
+ ]
+}
