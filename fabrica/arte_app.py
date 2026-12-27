@@ -1212,6 +1212,14 @@ def luna(cli, ids: str) -> None:
 		todo["q_" + k] = (t + ", " + LUNA_PJ_EST2.format(lado=lado, fondo=_VERDE if c == "V" else _MAGENTA), 1024, 1024)
 	for k, (t, c) in LUNA_MON.items():
 		todo["w_" + k] = (t + ", " + LUNA_MON_EST.format(fondo=_VERDE if c == "V" else _MAGENTA), 1152, 1024)
+	fx = "hand-painted 2D game visual effect, painterly, glowing, single effect centered with margin, on a perfectly flat solid pure black background, no character, no weapon, no text"
+	for k, t in {"fx_tajo": "one curved crescent sword slash trail, white hot core with golden edge", "fx_golpe": "one explosive star shaped impact burst, white core, orange sparks",
+		"fx_garra": "three parallel curved claw slash marks, crimson red glowing", "fx_onda": "one flat horizontal ground shockwave of dust and light seen from the side, wide and low",
+		"fx_tinta": "one splash of violet and black demon blood with glowing magenta droplets, radial splatter", "fx_fogonazo": "one gun muzzle flash pointing to the right, orange fire and sparks"}.items():
+		todo[k] = (t + ", " + fx, 768, 768)
+	esc = "painterly fantasy game assets, clearly separated from each other with wide gaps, no text, no shadow, on a perfectly flat solid pure green #00c83c background"
+	todo["trozos_piedra"] = ("eight different broken grey stone wall chunks and rubble pieces arranged in a grid, " + esc, 1024, 1024)
+	todo["trozos_madera"] = ("eight different broken brown wooden log pieces and splinters arranged in a grid, " + esc, 1024, 1024)
 	todo["moneda"] = ("one single thick round shiny gold medieval coin with an engraved crescent moon and a beaded rim, seen exactly from the front, painterly fantasy game item, "
 		"rich warm gold, crisp edges, no text, no shadow, centered on a perfectly flat solid pure blue background", 1024, 1024)
 	for k, t in LUNA_VISTAS.items():
