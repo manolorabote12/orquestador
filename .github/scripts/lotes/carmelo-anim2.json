@@ -1,0 +1,104 @@
+{
+ "paso": "animar",
+ "estilo": "Funny exaggerated 2D cartoon animation, lively motion, the drawing style stays flat and inked, static camera",
+ "planos": [
+  {
+   "id": "s03",
+   "imagen": ".github/scripts/lotes/carmelo/s03.jpg",
+   "prompt": "The chubby man struggles and wiggles side to side stuck in the doorway, sweat drops fly, his belly jiggles, the woman wags her finger scolding him",
+   "fotogramas": 81,
+   "semilla": 993
+  },
+  {
+   "id": "s04",
+   "imagen": ".github/scripts/lotes/carmelo/s04.jpg",
+   "prompt": "The man nods with an innocent smile, blinks, his moustache wiggles, the golden halo above his hat glows and bobs",
+   "fotogramas": 81,
+   "semilla": 1024
+  },
+  {
+   "id": "s05",
+   "imagen": ".github/scripts/lotes/carmelo/s05.jpg",
+   "prompt": "The man walks towards the camera carrying the tray, bouncing happily, his belly jiggles, he sniffs the pastries",
+   "fotogramas": 81,
+   "semilla": 1055
+  },
+  {
+   "id": "s07",
+   "imagen": ".github/scripts/lotes/carmelo/s07.jpg",
+   "prompt": "The man chews with huge pleasure, cheeks moving, crumbs flying, the car shakes, scenery passes behind the windows",
+   "fotogramas": 81,
+   "semilla": 1117
+  },
+  {
+   "id": "s09",
+   "imagen": ".github/scripts/lotes/carmelo/s09.jpg",
+   "prompt": "The man floats and bobs in the chocolate river, laughing, moving his arms, pastries float past, chocolate waves",
+   "fotogramas": 81,
+   "semilla": 1179
+  },
+  {
+   "id": "s10",
+   "imagen": ".github/scripts/lotes/carmelo/s10.jpg",
+   "prompt": "The man chews quickly with full cheeks and hands the pastry to the old lady, she shakes her head confused",
+   "fotogramas": 81,
+   "semilla": 1210
+  },
+  {
+   "id": "s11",
+   "imagen": ".github/scripts/lotes/carmelo/s11.jpg",
+   "prompt": "The man eats the pastry happily and laughs, the van bounces up and down under his weight, sun shining",
+   "fotogramas": 81,
+   "semilla": 1241
+  },
+  {
+   "id": "s13",
+   "imagen": ".github/scripts/lotes/carmelo/s13.jpg",
+   "prompt": "The bald boss slowly drops one tiny coin into the man's hand, the man looks at it disappointed, smoke rises",
+   "fotogramas": 81,
+   "semilla": 1303
+  },
+  {
+   "id": "s14",
+   "imagen": ".github/scripts/lotes/carmelo/s14.jpg",
+   "prompt": "Heavy rain falls, the windshield wipers move, the tired man yawns widely, his head nods falling asleep and wakes up suddenly",
+   "fotogramas": 81,
+   "semilla": 1334
+  },
+  {
+   "id": "s15",
+   "imagen": ".github/scripts/lotes/carmelo/s15.jpg",
+   "prompt": "The van drives fast along the road bouncing, trees move past, the man leaning out of the window eats the pastry and laughs",
+   "fotogramas": 81,
+   "semilla": 1365
+  },
+  {
+   "id": "s18",
+   "imagen": ".github/scripts/lotes/carmelo/s18.jpg",
+   "prompt": "The man pumps his fist in the air laughing proudly, his belly bounces, sun rays rotate behind him, cherries and cream fly",
+   "fotogramas": 81,
+   "semilla": 1458
+  },
+  {
+   "id": "s20",
+   "imagen": ".github/scripts/lotes/carmelo/s20.jpg",
+   "prompt": "The man throws pastries into the air, the crowd cheers, jumps and catches them",
+   "fotogramas": 81,
+   "semilla": 1520
+  },
+  {
+   "id": "s21",
+   "imagen": ".github/scripts/lotes/carmelo/s21.jpg",
+   "prompt": "The chubby man and the red haired woman dance together, swinging hips and arms, the neighbours clap to the rhythm",
+   "fotogramas": 81,
+   "semilla": 1551
+  },
+  {
+   "id": "s23",
+   "imagen": ".github/scripts/lotes/carmelo/s23.jpg",
+   "prompt": "The woman on the floor eats the pastry quickly, the man shakes his head in shock with hands on his head, jaw dropping",
+   "fotogramas": 81,
+   "semilla": 1613
+  }
+ ]
+}

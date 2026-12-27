@@ -1,0 +1,60 @@
+{
+ "paso": "planos",
+ "estilo": "Hand-drawn 2D cartoon animation frame, bold clean ink outlines, flat cel shading, exaggerated funny proportions, expressive faces, bright saturated warm colors, painted background",
+ "fichas": ".github/scripts/lotes/carmelo",
+ "personajes": {
+  "carmelo": "a chubby cheerful Spanish bakery delivery man in his forties with a huge round belly, a big black moustache, rosy cheeks, a small white baker cap, a red and white striped t-shirt, a white apron with chocolate stains and blue trousers",
+  "paqui": "a tall skinny Spanish woman in her forties with big curly orange hair, a yellow headband, large hoop earrings, a green polka dot dress and pink slippers",
+  "jefe": "a short very round grumpy boss with a completely bald shiny head, huge angry black eyebrows, a red face, no moustache, a purple waistcoat over a white shirt, a mustard yellow tie and a gold watch"
+ },
+ "planos": [
+  {
+   "id": "s25a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "in a small village bedroom before sunrise, blue light, CARMELO sleeps in bed under a blanket that rises over his huge belly, a smile on his face, hugging a giant golden puff pastry with chocolate filling like a teddy bear, an old alarm clock on the bedside table",
+   "semilla": 3500
+  },
+  {
+   "id": "s25b",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "in a small village bedroom before sunrise, blue light, CARMELO sleeps in bed under a blanket that rises over his huge belly, a smile on his face, hugging a giant golden puff pastry with chocolate filling like a teddy bear, an old alarm clock on the bedside table",
+   "semilla": 4477
+  },
+  {
+   "id": "s26a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO rides a giant golden rectangular chocolate puff pastry flying like a magic carpet through the blue sky above a white Andalusian village, arms open, joyful, clouds of whipped cream",
+   "semilla": 3531
+  },
+  {
+   "id": "s26b",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO rides a giant golden rectangular chocolate puff pastry flying like a magic carpet through the blue sky above a white Andalusian village, arms open, joyful, clouds of whipped cream",
+   "semilla": 4508
+  },
+  {
+   "id": "s27a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "at a shop door, a tall thin angry customer man in a grey suit turns an empty cardboard pastry box upside down and only crumbs fall out, CARMELO next to him looks away innocently whistling, chocolate all over his moustache and crumbs on his belly",
+   "semilla": 3562
+  },
+  {
+   "id": "s27b",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "at a shop door, a tall thin angry customer man in a grey suit turns an empty cardboard pastry box upside down and only crumbs fall out, CARMELO next to him looks away innocently whistling, chocolate all over his moustache and crumbs on his belly",
+   "semilla": 4539
+  }
+ ]
+}
