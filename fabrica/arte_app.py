@@ -1126,6 +1126,27 @@ LUNA_VISTAS = {
 LUNA_PJ_EST = ("dark fantasy hand-painted 2D game character sprite, painterly, bold readable silhouette, vivid accent colors, bright rim light, mid-tone values not too dark, "
 	"strict side profile view facing {lado}, full body, dynamic ready pose, all limbs visible, feet on the same line, nothing cropped, wide margin around, "
 	"no ground, no shadow, no text, single character on a perfectly flat solid {fondo} background")
+LUNA_PJ_EST2 = ("painterly fantasy illustration of a 2D game character, detailed oil painting rendering, rich materials, bright even daylight on the character, "
+	"clearly visible face with natural skin, eyes and expression, strict side view facing {lado}, full body, all limbs visible, nothing cropped, wide margin around, "
+	"no ground, no shadow, no text, single character on a perfectly flat solid {fondo} background")
+LUNA_PJ2 = {
+	"lancero": ("medieval soldier walking to the right, steel helmet with open face, steel breastplate over a crimson tunic, short crimson cape, small round shield, holding a long spear horizontally, the spear tip points to the right in front of him", "right", "V"),
+	"granjero": ("smiling medieval farmer woman with brown braid, wide straw hat, blue dress, cream apron, holding a pitchfork", "right", "V"),
+	"aldeano": ("young medieval villager man, messy brown hair, cream linen shirt, leather vest, brown trousers, worn boots, empty hands", "right", "V"),
+	"constructor": ("stout bearded medieval carpenter, leather apron, rolled cream sleeves, tool belt, holding a big hammer in both hands", "right", "V"),
+	"bruja": ("young witch woman with pale face and red hair, wide pointed violet hat, violet dress with gold trim, staff with a bright green flame", "right", "M"),
+	"cazadora": ("elf huntress woman with pale face and long white hair, silver-blue light armor, aiming a glowing blue bow to the right", "right", "V"),
+	"monje": ("bald warrior monk man with short beard, orange robes with white sash, prayer beads, fists wrapped in golden light, fighting stance", "right", "V"),
+	"jefe_desierto": ("colossal scorpion monster seen exactly from the side, golden armored shell, six legs, two huge pincers in front on the left, long segmented tail curved over its back with a glowing red stinger", "left", "V"),
+}
+LUNA_EDITA = {
+	"muro1_d1": ("muro1", "Damage this wooden palisade: deep claw marks, cracked and splintered logs, two broken log tips, same position, same size, same green background"),
+	"muro1_d2": ("muro1", "Almost destroyed version of this wooden palisade: several logs snapped in half, big holes showing the green background, hanging ropes, splinters, same position, same green background"),
+	"muro2_d1": ("muro2", "Damage this stone wall: big cracks, several stones missing, chipped battlements, same position, same size, same green background"),
+	"muro2_d2": ("muro2", "Almost destroyed version of this stone wall: upper part collapsed, huge breach showing the green background, rubble at the base, same position, same green background"),
+	"muro3_d1": ("muro3", "Damage this stone tower: long cracks, missing stones, broken battlements, torn flag, same position, same size, same green background"),
+	"muro3_d2": ("muro3", "Almost destroyed version of this stone tower: one upper side collapsed, huge hole showing the green background, rubble at the base, same position, same green background"),
+}
 LUNA_PJ = {
 	"lancero": ("medieval spearman soldier, polished steel helmet and breastplate, bright crimson tabard and short cape, round shield with a white moon, long spear held in both hands pointing forward", "right", "V"),
 	"arquero": ("medieval archer, emerald green hood and tunic, brown leather, quiver of arrows on the back, holding a big longbow in front", "right", "M"),
@@ -1165,6 +1186,10 @@ def luna(cli, ids: str) -> None:
 	for k, (t, lado, c) in LUNA_PJ.items():
 		ancho = k in ("lobo", "escorpion", "alado", "jefe_ciervo", "jefe_ceniza", "jefe_nieve", "jefe_desierto")
 		todo["p_" + k] = (t + ", " + LUNA_PJ_EST.format(lado=lado, fondo=_VERDE if c == "V" else _MAGENTA), 1152 if ancho else 1024, 1024)
+	for k, (t, lado, c) in LUNA_PJ2.items():
+		todo["q_" + k] = (t + ", " + LUNA_PJ_EST2.format(lado=lado, fondo=_VERDE if c == "V" else _MAGENTA), 1024, 1024)
+	todo["moneda"] = ("one single thick round shiny gold medieval coin with an engraved crescent moon and a beaded rim, seen exactly from the front, painterly fantasy game item, "
+		"rich warm gold, crisp edges, no text, no shadow, centered on a perfectly flat solid pure blue background", 1024, 1024)
 	for k, t in LUNA_VISTAS.items():
 		todo["v_" + k] = (LUNA_VISTA + t, 1600, 704)
 	for k, (t, w, h, c) in LUNA_SPR.items():
@@ -1177,7 +1202,13 @@ def luna(cli, ids: str) -> None:
 			if cli.usd >= tope():
 				print("tope de gasto")
 				return
-			if k.startswith("s_"):
+			if k in LUNA_EDITA:
+				ref, orden = LUNA_EDITA[k]
+				wf_e = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "editar_klein.json").read_text(encoding="utf-8"))
+				cli.subir_imagen(f"{ref}.png", (RAIZ / "fabrica" / "pruebas" / "animar" / "luna2" / f"{ref}.png").read_bytes())
+				datos = cli.generar(wf_e, {"PROMPT": orden, "SEED": 6900 + v * 31, "REF1": f"{ref}.png"})[0]
+				Image.open(io.BytesIO(datos)).convert("RGB").save(destino / f"{k}_{v}.png")
+			elif k.startswith("s_"):
 				from arte import sfx_ia
 				wf_s = json.loads((Path(__file__).parent / "plantillas" / "runpod" / "sfx_stableaudio.json").read_text(encoding="utf-8"))
 				desc, seg = LUNA_SFX[k[2:]]
