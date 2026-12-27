@@ -1,0 +1,186 @@
+{
+ "tipo_video": "A hand-painted 2D fantasy video game character",
+ "personajes": [
+  {
+   "id": "lr_arquero",
+   "descripcion": "a medieval archer with a green hood and a longbow",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_arquero.png",
+   "movimientos": {
+    "idle": {
+     "que": "lowers the bow and stands on guard breathing, cloak swaying gently, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks quickly to the right in place holding the bow, clear alternating steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "pulls the bowstring back fully, holds tension, then releases the arrow to the right with recoil, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, head and torso jerk backward to the left, stumbles back, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    }
+   },
+   "semilla": 7717,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#FF00FF"
+   }
+  },
+  {
+   "id": "lr_constructor",
+   "descripcion": "a stout bearded carpenter with a leather apron and a big hammer",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_constructor.png",
+   "movimientos": {
+    "idle": {
+     "que": "stands on the spot breathing, taps the hammer on his palm, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks to the right in place, clear alternating steps, belly bouncing, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "raises the hammer high over his head and slams it down hard in front of him, then lifts it again, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    }
+   },
+   "semilla": 7734,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_granjero",
+   "descripcion": "a farmer woman with a straw hat, blue dress and a pitchfork",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_granjero.png",
+   "movimientos": {
+    "idle": {
+     "que": "stands on the spot breathing, wipes her forehead, dress swaying, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks to the right in place, clear alternating steps, dress swaying, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "digs with the pitchfork into the ground in front of her and lifts it up with straw, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    }
+   },
+   "semilla": 7751,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_aldeano",
+   "descripcion": "a young villager man with a cream shirt and leather vest",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_aldeano.png",
+   "movimientos": {
+    "idle": {
+     "que": "stands on the spot breathing, looks around, shifts his weight, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks to the right in place, clear alternating steps, arms swinging, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "cheer": {
+     "que": "jumps up with joy raising both fists in the air and lands, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 25
+    }
+   },
+   "semilla": 7768,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_vagabundo",
+   "descripcion": "a ragged hooded beggar with a wooden stick",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_vagabundo.png",
+   "movimientos": {
+    "idle": {
+     "que": "shivers and breathes on the spot leaning on his stick, rubs his arm, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "limps to the right in place leaning on his stick, clear alternating steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "cheer": {
+     "que": "looks up surprised, straightens his back and raises his stick with joy, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 25
+    }
+   },
+   "semilla": 7785,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  }
+ ]
+}

@@ -1,0 +1,292 @@
+{
+ "tipo_video": "A hand-painted 2D fantasy video game character",
+ "personajes": [
+  {
+   "id": "lr_ahogado",
+   "descripcion": "a drowned undead warrior with a rusty anchor and glowing cyan eyes",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_ahogado.png",
+   "movimientos": {
+    "walk": {
+     "que": "drags itself to the left in place with heavy limping steps, dripping water, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "swings the heavy anchor over its head and smashes it down to the left, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 7921,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#FF00FF"
+   }
+  },
+  {
+   "id": "lr_lobo",
+   "descripcion": "a spectral blue dire wolf with ice spikes",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_lobo.png",
+   "movimientos": {
+    "walk": {
+     "que": "gallops fast to the left in place, legs stretching and gathering, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "leaps forward to the left and bites with open jaws, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 7938,
+   "ocupa": [
+    0.5,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#FF00FF"
+   }
+  },
+  {
+   "id": "lr_golem",
+   "descripcion": "a huge black stone golem with glowing lava cracks",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_golem.png",
+   "movimientos": {
+    "walk": {
+     "que": "walks heavily to the left in place, clear alternating stomping steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "raises both giant fists over its head and smashes them down to the left, lava flares, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 7955,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_escorpion",
+   "descripcion": "a giant violet scorpion with glowing magenta crystals",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_escorpion.png",
+   "movimientos": {
+    "walk": {
+     "que": "crawls fast to the left in place, legs moving in waves, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "strikes forward to the left with its stinger tail over its head, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 7972,
+   "ocupa": [
+    0.5,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_espectro",
+   "descripcion": "a floating hooded teal wraith with a big scythe",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_espectro.png",
+   "movimientos": {
+    "walk": {
+     "que": "floats to the left in place, torn robes flowing like smoke, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "swings the big scythe in a wide fast arc to the left, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 7989,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#FF00FF"
+   }
+  },
+  {
+   "id": "lr_bruto",
+   "descripcion": "a gigantic horned red ogre with a spiked club",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_bruto.png",
+   "movimientos": {
+    "walk": {
+     "que": "walks heavily to the left in place, clear alternating stomping steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "lifts the spiked club high and smashes it down hard to the left, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 8006,
+   "ocupa": [
+    0.5,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_alado",
+   "descripcion": "a flying crimson winged demon",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_alado.png",
+   "movimientos": {
+    "walk": {
+     "que": "flies to the left in place flapping its big wings strongly, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "dives to the left with its claws forward, wings folded, then flaps back, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 8023,
+   "ocupa": [
+    0.5,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  }
+ ]
+}

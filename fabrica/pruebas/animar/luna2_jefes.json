@@ -1,0 +1,215 @@
+{
+ "tipo_video": "A hand-painted 2D fantasy video game character",
+ "personajes": [
+  {
+   "id": "lr_jefe_ciervo",
+   "descripcion": "a colossal demonic stag with a skull face and burning antlers",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_jefe_ciervo.png",
+   "movimientos": {
+    "walk": {
+     "que": "trots to the left in place, clear alternating steps, antlers burning, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "lowers its burning antlers and charges to the left with a powerful headbutt, flames burst, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 8040,
+   "ocupa": [
+    0.5,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_jefe_cienaga",
+   "descripcion": "a colossal swamp troll with moss, green vine hair and giant claws",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_jefe_cienaga.png",
+   "movimientos": {
+    "walk": {
+     "que": "walks heavily to the left in place, clear alternating stomping steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "roars and slashes to the left with a giant claw, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 8057,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#FF00FF"
+   }
+  },
+  {
+   "id": "lr_jefe_ceniza",
+   "descripcion": "a colossal black dragon with lava cracks and wings",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_jefe_ceniza.png",
+   "movimientos": {
+    "walk": {
+     "que": "stalks to the left in place with heavy alternating steps, wings moving, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "rears its head back and breathes a stream of fire to the left, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 8074,
+   "ocupa": [
+    0.5,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_jefe_nieve",
+   "descripcion": "a colossal white wolf king with a crown of ice spikes",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_jefe_nieve.png",
+   "movimientos": {
+    "walk": {
+     "que": "prowls to the left in place, clear alternating steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "leaps forward to the left and bites, icy breath bursts from its jaws, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 8091,
+   "ocupa": [
+    0.5,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_jefe_desierto",
+   "descripcion": "a colossal golden scorpion with a glowing red stinger",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_jefe_desierto.png",
+   "movimientos": {
+    "walk": {
+     "que": "crawls to the left in place, legs moving in waves, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "strikes forward to the left with its stinger tail over its head, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 8108,
+   "ocupa": [
+    0.5,
+    0.66
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_jefe_ruinas",
+   "descripcion": "a towering undead king with a blue flaming crown, black and gold armor and a greatsword",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_jefe_ruinas.png",
+   "movimientos": {
+    "walk": {
+     "que": "strides to the left in place, clear alternating heavy steps, cape flowing, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "lifts the greatsword with both hands and slashes down to the left in a huge arc, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 8125,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  }
+ ]
+}

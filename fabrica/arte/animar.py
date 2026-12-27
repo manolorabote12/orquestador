@@ -163,7 +163,7 @@ def animar(p: dict, carpeta: Path, cli) -> dict:
 	semilla = int(p.get("semilla", 4242))
 	## 1 - Ficha nitida del personaje (la que se anima): o se dibuja, o se usa la del juego («ficha»: PNG recortado).
 	if p.get("ficha"):
-		ficha = _ficha_propia(RAIZ.parent / p["ficha"], chroma)
+		ficha = _ficha_propia(RAIZ.parent / p["ficha"], chroma, p.get("ocupa"))
 	else:
 		datos = cli.generar(crear, {"PROMPT": prompt_ficha(p), "SEED": semilla, "ANCHO": 1024, "ALTO": 1024})[0]
 		ficha = Image.open(io.BytesIO(datos)).convert("RGB")
@@ -180,7 +180,7 @@ def animar(p: dict, carpeta: Path, cli) -> dict:
 			continue
 		try:
 			vid = cli.generar(wan, {"PROMPT": prompt_video(p, anim), "SEED": semilla + 101 * (i + 1), "REF1": "ref.png",
-				"ANCHO": {"width": 480, "height": 480, "length": 33}})[0]
+				"ANCHO": {"width": 480, "height": 480, "length": int(cfg.get("largo", 33))}})[0]
 		except TopeGPU as e:
 			informe["errores"][anim] = str(e)
 			break
@@ -206,14 +206,15 @@ def animar(p: dict, carpeta: Path, cli) -> dict:
 	return informe
 
 
-def _ficha_propia(ruta: Path, chroma: tuple[int, int, int]) -> Image.Image:
+def _ficha_propia(ruta: Path, chroma: tuple[int, int, int], ocupa: list | None = None) -> Image.Image:
 	"""Un sprite ya recortado del juego, centrado sobre el croma (ocupa ~62% del alto, pies abajo)."""
 	spr = Image.open(ruta).convert("RGBA")
 	bb = spr.getbbox()
 	if bb:
 		spr = spr.crop(bb)
 	lado = 1024
-	esc = min(lado * 0.62 / spr.height, lado * 0.8 / spr.width)
+	alto_u, ancho_u = ocupa or (0.62, 0.8)
+	esc = min(lado * alto_u / spr.height, lado * ancho_u / spr.width)
 	spr = spr.resize((max(1, round(spr.width * esc)), max(1, round(spr.height * esc))), Image.LANCZOS)
 	fondo = Image.new("RGBA", (lado, lado), chroma + (255,))
 	fondo.alpha_composite(spr, ((lado - spr.width) // 2, round(lado * 0.86) - spr.height))

@@ -1,0 +1,87 @@
+{
+ "tipo_video": "A hand-painted 2D fantasy video game character",
+ "personajes": [
+  {
+   "id": "lr_lancero",
+   "descripcion": "a medieval spearman in steel armor and crimson cape with a round shield and a long spear",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_lancero.png",
+   "movimientos": {
+    "idle": {
+     "que": "stands guard on the spot, breathing, cape swaying gently in the wind, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "marches to the right in place, clear alternating steps, cape bouncing, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "pulls the spear back then thrusts it hard and far to the right in a powerful lunge, then steps back to guard, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, head and torso jerk backward to the left, stumbles back, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    }
+   },
+   "semilla": 7700,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_sombra",
+   "descripcion": "a shadow imp demon with glowing red cracks, horns and long claws",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_sombra.png",
+   "movimientos": {
+    "walk": {
+     "que": "runs fast to the left in place, long strides, claws swinging, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "leaps forward to the left and slashes with both claws, then returns to its pose, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "hurt": {
+     "que": "is hit hard, recoils violently backward to the right, head thrown back with a roar of pain, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    },
+    "death": {
+     "que": "is struck by a final blow, screams, falls to the ground and dissolves into dark smoke and glowing embers until it disappears, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    }
+   },
+   "semilla": 7904,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  }
+ ]
+}

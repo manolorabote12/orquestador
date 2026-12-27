@@ -1,0 +1,287 @@
+{
+ "tipo_video": "A hand-painted 2D fantasy video game character",
+ "personajes": [
+  {
+   "id": "lr_caballero",
+   "descripcion": "a golden armored knight with a white cape and a glowing longsword",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_caballero.png",
+   "movimientos": {
+    "idle": {
+     "que": "stands on guard with the sword, breathing, white cape waving in the wind, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "strides to the right in place, clear alternating steps, cape flowing, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "raises the sword over the shoulder and slashes down to the right in a huge fast arc with a bright trail, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "cast": {
+     "que": "raises the glowing sword to the sky, bright golden light bursts from the blade, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    },
+    "hurt": {
+     "que": "is hit hard, staggers backward to the left, one knee bends, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    }
+   },
+   "semilla": 7802,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_bruja",
+   "descripcion": "a witch with a pointed hat and dress, holding a staff with a green flame",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_bruja.png",
+   "movimientos": {
+    "idle": {
+     "que": "stands on the spot, the green flame flickers, dress and hair sway, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks to the right in place, dress swaying, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "swings the staff forward to the right throwing the green flame, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "cast": {
+     "que": "raises the staff high with both hands, the green flame explodes bright and swirls around her, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    },
+    "hurt": {
+     "que": "is hit hard, head jerks back, stumbles backward to the left, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    }
+   },
+   "semilla": 7819,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#FF00FF"
+   }
+  },
+  {
+   "id": "lr_cazadora",
+   "descripcion": "an elf huntress with long white hair, silver armor and a glowing blue bow",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_cazadora.png",
+   "movimientos": {
+    "idle": {
+     "que": "lowers the bow and stands on guard, long hair waving in the wind, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "runs lightly to the right in place, clear alternating steps, hair flowing, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "pulls the glowing bowstring back fully then releases a blue arrow to the right with recoil, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "cast": {
+     "que": "aims the bow up to the sky charging a bright blue arrow and shoots it up, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    },
+    "hurt": {
+     "que": "is hit hard, head jerks back, stumbles backward to the left, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    }
+   },
+   "semilla": 7836,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_monje",
+   "descripcion": "a bald warrior monk in orange robes with glowing golden fists",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_monje.png",
+   "movimientos": {
+    "idle": {
+     "que": "holds his fighting stance, breathing, robes swaying, golden light pulsing on his fists, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks to the right in place in a martial way, clear alternating steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "throws a fast powerful straight punch to the right followed by a kick, golden light trail, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "cast": {
+     "que": "joins his palms in prayer, a warm golden aura grows around him, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    },
+    "hurt": {
+     "que": "is hit hard, head jerks back, stumbles backward to the left, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    }
+   },
+   "semilla": 7853,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_ingeniera",
+   "descripcion": "an inventor woman with goggles, red hair, a brown leather coat and a brass blunderbuss",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_ingeniera.png",
+   "movimientos": {
+    "idle": {
+     "que": "stands on guard holding the gun, breathing, coat swaying, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks to the right in place holding the gun, clear alternating steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "fires the blunderbuss to the right with a big orange muzzle flash and strong recoil backward, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "cast": {
+     "que": "pulls out a round bomb with a lit fuse and throws it up to the right, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    },
+    "hurt": {
+     "que": "is hit hard, head jerks back, stumbles backward to the left, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    }
+   },
+   "semilla": 7870,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_druida",
+   "descripcion": "an old druid with antlers, a long white beard, a green leaf cloak and a glowing staff",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_druida.png",
+   "movimientos": {
+    "idle": {
+     "que": "stands on the spot leaning on his staff, breathing, beard and leaves swaying, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "walk": {
+     "que": "walks to the right in place with his staff, clear alternating steps, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 33
+    },
+    "attack": {
+     "que": "strikes the staff forward to the right, golden light shoots out, snappy game animation with strong anticipation and follow through, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 29
+    },
+    "cast": {
+     "que": "slams the staff on the ground, golden light and green leaves swirl around him, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 33
+    },
+    "hurt": {
+     "que": "is hit hard, stumbles backward to the left, side view, stays in the same place",
+     "frames": 12,
+     "bucle": false,
+     "largo": 17
+    }
+   },
+   "semilla": 7887,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#FF00FF"
+   }
+  }
+ ]
+}
