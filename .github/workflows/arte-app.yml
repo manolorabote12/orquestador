@@ -8,7 +8,7 @@ on:
       que:
         description: "generos o carteles"
         type: choice
-        options: [generos, carteles, mascota, poses, fondos, musica, objetos, icono, gana_mascotas, gana_poses, gana_poses_retro, gana_arte, gana_sonido, reflejo, luna]
+        options: [generos, carteles, mascota, poses, fondos, musica, objetos, icono, gana_mascotas, gana_poses, gana_poses_retro, gana_arte, gana_sonido, reflejo, luna, pod3d]
         default: generos
       ids:
         description: "generos/poses: solo estos (separados por comas); mascota: cuantos candidatos"
@@ -36,8 +36,13 @@ jobs:
             app/public/mascota
             gana/arte_fuente
             .github/scripts
+            nube
       - run: pip install pillow numpy && sudo apt-get update -qq >/dev/null && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: Modelos 3D (pod temporal con TRELLIS.2)
+        if: inputs.que == 'pod3d'
+        run: python3 nube/pod3d.py "${{ inputs.ids }}"
       - name: Generar
+        if: inputs.que != 'pod3d'
         run: |
           id=$(python3 .github/scripts/runpod_eps.py orq-imagenes)
           if [ -z "$id" ]; then echo "::error::No encuentro el endpoint orq-imagenes"; exit 1; fi
