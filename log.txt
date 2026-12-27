@@ -1,0 +1,1 @@
+{"piezas": {"carmelo": 1, "paqui": 1, "jefe": 1}, "usd": 0.0414}
