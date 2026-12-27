@@ -122,3 +122,11 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   esqueleto y pesos automaticos + captura de movimiento de CMU -> hojas pintadas a 24/16 fps (`fabrica/rig/hacer.py`, rama web-crazygames).
   Modelos y capturas en la rama `esqueletos`. Armas en 3D que siguen las manos, capas que cuelgan, arcos que se tensan. RunPod ~0,50 $.
   Pendiente: monstruos, jefes, la reina y las monturas por el mismo camino.
+- v9.8 (27 dic, tarde; feedback de Daniel): **todos los monstruos, los 7 jefes, la reina y sus 6 monturas con esqueleto** y
+  captura de movimiento (`fabrica/rig/bestias.py` para cuatro patas, dragones y escorpiones). Efectos simulados con fluido propio
+  (`fabrica/rig/efectos.py`): fuego, humo, polvo, sangre, aliento de dragón, raíces; estelas que siguen al arma. Héroes: cargan el
+  golpe antes de pegar, los efectos salen del arma y la onda llega a cada enemigo a su tiempo. Agua nueva (olas por espectro, espuma,
+  camino de luna, hielo en la nieve) con muelle y barcas. Pantalla de carga con cinemática. Arreglado: portal que se quedaba «en
+  asalto» para siempre (ahora guarda el daño, vuelven cada mañana y se derrumba por trozos) y arqueros fuera de la torre. Mapas un
+  30% más largos; desbloqueos por valle; pesca, comercio con caravana, molino, torre de fuego y fiesta en la plaza.
+  Bot: valle 1 en 21-25 días, valle 2 en 21. Vigía: 0 fallos.
