@@ -94,7 +94,7 @@ MONTURA = {
 
 def albino(ob):
 	for m in ob.data.materials:
-		n, l = m.node_tree.nodes, m.node_tree.links; b = next(x for x in n if x.type == "BSDF_PRINCIPLED"); c = b.inputs["Base Color"].links[0].from_socket; bw = n.new("ShaderNodeRGBToBW"); r = n.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position, e[1].position = .0, .24; e[0].color = (.16, .17, .24, 1); e[1].color = (.93, .92, .9, 1); x = e.new(.07); x.color = (.5, .52, .6, 1); l.new(c, bw.inputs[0]); l.new(bw.outputs[0], r.inputs["Fac"]); l.new(r.outputs[0], b.inputs["Base Color"])
+		n, l = m.node_tree.nodes, m.node_tree.links; b = next(x for x in n if x.type == "BSDF_PRINCIPLED"); c = b.inputs["Base Color"].links[0].from_socket; bw = n.new("ShaderNodeRGBToBW"); r = n.new("ShaderNodeValToRGB"); e = r.color_ramp.elements; e[0].position, e[1].position = .0, .24; e[0].color = (.2, .16, .16, 1); e[1].color = (.98, .93, .84, 1); x = e.new(.07); x.color = (.6, .53, .48, 1); l.new(c, bw.inputs[0]); l.new(bw.outputs[0], r.inputs["Fac"]); l.new(r.outputs[0], b.inputs["Base Color"])
 
 def montada(J, an, u, vel):
 	"""Postura de la reina a caballo; u = fase del ciclo."""
@@ -111,7 +111,7 @@ def montada(J, an, u, vel):
 
 def manta(ob, B, y, z, medio=.15, caida=.2, col=(.2, .012, .03)):
 	"""Pano de montar pintado sobre el lomo (granate con ribete de oro): va con la piel, asi que nunca se separa."""
-	v = B.v; u = np.abs(v[:, 1] - y) / medio; t = (z - v[:, 2]) / caida; e = np.maximum(u, t); a = np.clip((1 - e) / .05, 0, 1) * (B.W[:, [i for i, x in enumerate(B.N) if x[:3] == "Ala" or x[1:3] in ("C_", "P_")]].sum(1) < .3); o = a * np.clip((e - .8) / .05, 0, 1)
+	v = B.v; u = np.abs(v[:, 1] - y) / medio; t = (z - v[:, 2]) / caida; e = np.maximum(u, t); a = np.clip((1 - e) / .05, 0, 1) * (v[:, 2] < z + .05) * (B.W[:, [i for i, x in enumerate(B.N) if x[:3] == "Ala" or x[1:3] in ("C_", "P_")]].sum(1) < .3); o = a * np.clip((e - .8) / .05, 0, 1)
 	for n_, x in (("manta", a), ("ribete", o)): ob.data.attributes.new(n_, "FLOAT", "POINT").data.foreach_set("value", x.astype(np.float32))
 	for mt in ob.data.materials:
 		n, l = mt.node_tree.nodes, mt.node_tree.links; b = next(x for x in n if x.type == "BSDF_PRINCIPLED"); c = b.inputs["Base Color"].links[0].from_socket
@@ -133,7 +133,7 @@ def jinete(q, solo=None):
 	manta(ob, B, M["silla"][0] + .01, M["silla"][1] + .06, *M.get("manta", (.16, .25)))
 	ro, rv = rig.cargar(f"{hacer.GLB}/reina.glb", False); J = rig.articulaciones(rv, M.get("aj") or {"hombro_x": .085}); rig.poner(ro, rv); W = rig.pesos(ro, rv, J)
 	for L in ("Left", "Right"): rv = hacer.cerrar(rv, W, J, L, 1.0)
-	cw = rig.capa(rv, W, J, .035, .8, .3); escena.mate(ro); monstruos.aclara(1.75, .85)(ro); fuera = flanco(B); fa = Farol(); k = M["k"]; H = {}; il = B.ix["Lomo"]; st = np.array([0, M["silla"][0], M["silla"][1]]); rie = hacer.Pieza(5, (.12, .06, .03)); ab = d.get("bocado", d["lomo"][6])
+	cw = rig.capa(rv, W, J, .035, .8, .3); escena.mate(ro); monstruos.aclara(1.35, .78)(ro); fuera = flanco(B); fa = Farol(); k = M["k"]; H = {}; il = B.ix["Lomo"]; st = np.array([0, M["silla"][0], M["silla"][1]]); rie = hacer.Pieza(5, (.12, .06, .03)); ab = d.get("bocado", d["lomo"][6])
 	an_ = {"idle": (reposo(B, 36, .8), 0), "walk": marcha(B, d.get("anda", "paso"), 26), "run": marcha(B, "galope", 14, 1.05), "hurt": (herida(B, 12), 0)}
 	if d.get("bipedo"): an_["walk"] = bipedo(B, 28); an_["run"] = bipedo(B, 16, True); [e.update(sueltas=bestia.BRAZOS) for a in ("idle", "hurt") for e in an_[a][0]]
 	if "alas" in d:
