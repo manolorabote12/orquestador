@@ -1,0 +1,92 @@
+{
+ "tipo_video": "A hand-painted 2D fantasy video game character",
+ "personajes": [
+  {
+   "id": "lr_runa",
+   "descripcion": "a young red haired blacksmith woman in a leather apron with a big hammer on her shoulder",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_runa.png",
+   "movimientos": {
+    "idle": {
+     "que": "breathes calmly on the spot, the hammer moves gently on her shoulder, hair waving in the breeze, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 29
+    },
+    "walk": {
+     "que": "strides confidently to the right in place, clear alternating steps, hammer resting on her shoulder, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 29
+    }
+   },
+   "semilla": 8110,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_bastian",
+   "descripcion": "an old grey bearded master builder in a long leather coat with rolled plans under his arm",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_bastian.png",
+   "movimientos": {
+    "idle": {
+     "que": "breathes calmly on the spot, nods slightly, coat waving gently in the breeze, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 29
+    },
+    "walk": {
+     "que": "walks to the right in place, clear alternating steps, coat swinging, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 29
+    }
+   },
+   "semilla": 8111,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  },
+  {
+   "id": "lr_nela",
+   "descripcion": "an old healer grandmother with a red shawl, leaning on a staff with a lantern",
+   "ficha": "fabrica/pruebas/animar/luna2/lr_nela.png",
+   "movimientos": {
+    "idle": {
+     "que": "breathes slowly on the spot leaning on her staff, the lantern swings gently, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 29
+    },
+    "walk": {
+     "que": "walks slowly to the right in place leaning on her staff, clear small steps, the lantern swinging, strictly side view, never turns to the camera, seamless looping cycle, stays centered",
+     "frames": 12,
+     "bucle": true,
+     "largo": 29
+    }
+   },
+   "semilla": 8112,
+   "ocupa": [
+    0.56,
+    0.62
+   ],
+   "estilo": {
+    "familia": "painterly",
+    "descripcion": "painterly dark fantasy 2D game art",
+    "fondo_chroma": "#00FF00"
+   }
+  }
+ ]
+}
