@@ -29,8 +29,11 @@ jobs:
           git init -q libre && cd libre
           git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" libre
           git checkout -q FETCH_HEAD -- "$NOMBRE/proyecto.zip"
+          git checkout -q FETCH_HEAD -- "$NOMBRE/debug.keystore" || true
           mkdir -p ../juego && cd ../juego && unzip -q "../libre/$NOMBRE/proyecto.zip"
       - name: Godot, plantillas y clave de depuracion
+        env:
+          NOMBRE: ${{ inputs.nombre }}
         run: |
           V=4.6.3
           wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_linux.x86_64.zip -O /tmp/g.zip
@@ -42,6 +45,8 @@ jobs:
           mkdir -p ~/.local/share/godot/keystores ~/.config/godot
           keytool -genkeypair -v -keystore ~/.local/share/godot/keystores/debug.keystore -storepass android -alias androiddebugkey \
             -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1
+          # Clave de pruebas fija (si la hay): asi cada version se instala encima de la anterior sin perder la partida.
+          test -f "libre/$NOMBRE/debug.keystore" && cp "libre/$NOMBRE/debug.keystore" ~/.local/share/godot/keystores/debug.keystore || true
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' \
             "$ANDROID_HOME" "$JAVA_HOME_17_X64" "$HOME/.local/share/godot/keystores/debug.keystore" > ~/.config/godot/editor_settings-4.6.tres
       - name: Exportar
@@ -70,6 +75,8 @@ jobs:
       - name: Guardar el apk
         run: |
           cd apk
+          # GitHub no admite archivos de mas de 100 MB: los grandes van en trozos.
+          for f in *.apk; do if [ $(stat -c %s "$f") -gt 95000000 ]; then split -b 90M "$f" "$f.parte_"; rm "$f"; fi; done
           git init -q -b apk && git add -A
           git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "APK"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk

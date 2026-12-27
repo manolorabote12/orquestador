@@ -168,7 +168,7 @@ def animaciones(quien, J):
 		for n_ in (L + "Shoulder", L + "Arm", L + "ForeArm", L + "Hand"): b = ID[n_]; A[an][0][:, b] = orto(A[an][0][:, b] * (1 - cuanto) + base[b] * cuanto)
 	if quien in ("caballero", "bruja", "druida", "nela", "granjero"):
 		## Brazo del arma: cae natural y sujeta; el resto del cuerpo sigue con la captura.
-		m_ = orto(A["walk"][0].mean(0)); q = m_.copy(); doblar(q, "RightArm", (1, 0, 0), .05); doblar(q, "RightForeArm", (1, 0, 0), {"caballero": -1.12}.get(quien, -.95)); brazo("idle", "Right", q, .93); brazo("walk", "Right", q, .72)
+		m_ = orto(A["walk"][0].mean(0)); q = m_.copy(); doblar(q, "RightArm", (1, 0, 0), {"caballero": -.3}.get(quien, .05)); doblar(q, "RightForeArm", (1, 0, 0), {"caballero": -1.12}.get(quien, -.95)); brazo("idle", "Right", q, .93); brazo("walk", "Right", q, .72)
 		if quien != "granjero": brazo("idle", "Left", m_, .85)
 		if quien == "caballero":
 			## Guardia: codos doblados, hombros atras y pecho fuera; nada de brazos colgando.
