@@ -1206,6 +1206,18 @@ LUNA_ACTO = {
 	"lam_padre": ("wide cinematic dark fantasy painting, a desperate old king with a grey beard kneeling in a stone chamber in front of a glowing magenta rift, he holds a sleeping little girl with long straight black hair and a white dress in his arms, in front of him stands a tall figure in a black feathered robe wearing a smooth white porcelain face mask with a small red crescent on the forehead, offering its hand, painterly, dramatic light, no text", 1600, 896),
 	"lam_fin1": ("wide cinematic medieval dark fantasy painting, a hooded queen on a white deer seen from behind on a grassy hill, she looks at a distant burning volcanic mountain range, a narrow muddy medieval footpath winds through dark fields, medieval soldiers with torches and banners walk behind her, red moon in the sky, painterly, no paved road, no text", 1600, 896),
 }
+## (28 dic) Tropas de la v10: nacen ya de frente y en pose de modelado.
+_TROPA = ("3D modeling reference sheet of one single character: full body from head to boots, seen exactly from the front, facing the camera, standing perfectly upright and symmetrical in A-pose, both arms straight and held away "
+	"from the body at 45 degrees, hands open and empty, legs straight and slightly apart with a clear gap between them, {x}. Realistic proportions, painterly dark fantasy, detailed oil painting rendering, rich materials, "
+	"no weapon, no shield, no tools, no props, even soft lighting, no shadow, plain light grey background")
+for _k, _x in {"escudero": "stocky veteran medieval man-at-arms, open steel kettle helmet, short brown beard, riveted steel breastplate over a dark red gambeson ending at the thighs, steel pauldrons, thick leather gloves, steel greaves",
+	"ballestero": "lean medieval crossbowman, dark green hood over a chainmail coif, padded green and brown gambeson ending at the thighs, leather bracers, belt with a bolt case, brown trousers, high leather boots",
+	"gigante": "huge muscular friendly giant man, bald head with a long braided grey beard, bare chest with blue tribal tattoos, thick leather shoulder straps, wide iron belt, short fur kilt, iron bracers, heavy fur boots, massive arms and shoulders",
+	"curandera": "young medieval battle healer woman, white linen head scarf, cream white robe split at the front ending above the ankles, green sash belt with small bottles, brown leather gloves, simple boots, kind face"}.items():
+	LUNA_ACTO["t_" + _k] = (_TROPA.format(x=_x), 1024, 1024)
+LUNA_ACTO["nido"] = ("side view seamless game background, inside of a gigantic monster cave, black wet rock columns, giant rib bones forming arches, glowing red veins and pulsing organic membranes on the far walls, hanging cocoons, faint red mist, "
+	"empty flat dark ground at the bottom, painterly dark fantasy illustration, deep depth, no characters, no text", 1600, 896)
+
 LUNA_ACTO_ED = {
 	"botica": (_BASE + "one small medieval herbalist apothecary house with a mossy roof, hanging dried herbs, colorful bottles in the lit window, wooden sign with a green leaf", 1024, 960, "M"),
 	"forja_ruina": (_BASE + "one abandoned ruined blacksmith forge with a broken stone chimney, collapsed wooden roof, cold rusty anvil, cobwebs", 1024, 832, "M"),
@@ -1234,6 +1246,8 @@ LUNA_ACTO_ED.update({
 	"horno": (_BASE + "one huge ancient volcanic stone furnace tower with a big dark empty round mouth in the middle, chains and iron plates, carved demonic face around the mouth, cold and unlit", 960, 1152, "M"),
 	"brasero": (_BASE + "one tall northern stone cairn tower with a huge empty black iron fire basket on top, wooden ladder, carved wolf heads, ropes, snow on the stones, no fire", 768, 1152, "M"),
 	"excavacion": (_BASE + "one archaeological dig in the sand, wooden crane with ropes lifting a carved golden stone tablet, shovels, baskets, half buried columns", 1152, 896, "M"),
+	"corazon": ("one gigantic monstrous beating heart cocoon, dark flesh and black rock shell cracked open, glowing crimson red inside, thick roots and veins spreading on the ground around the base, bone spikes", 1024, 1024, "V"),
+	"ballesta": ("one big medieval wall ballista siege crossbow on a rotating wooden stand with iron plates, strict side view facing left, loaded with one huge bolt", 960, 768, "M"),
 	"cueva": (_BASE + "one gigantic black rocky mountain cliff with a huge monster cave mouth at the bottom, the cave entrance is framed by giant fangs and curved bones, deep pure black inside, claw marks on the rock, skulls and broken weapons in front, jagged peak on top, wide solid rock mass", 1408, 1408, "M"),
 	"camara": (_BASE + "one ancient golden desert temple gate half buried in the sand, huge closed round stone door with sun and moon carvings, two broken statues", 1216, 1024, "M"),
 	"cantera": (_BASE + "one medieval stone quarry workshop, big wooden treadwheel crane lifting a black stone block, stacks of cut black volcanic stones, small shed, tools", 1088, 960, "M"),
