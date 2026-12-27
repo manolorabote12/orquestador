@@ -1228,6 +1228,10 @@ _POSE_A = ("Redraw this exact same character as a 3D modeling reference sheet: f
 	"in A-pose, both arms straight and held away from the body at 45 degrees, hands open and empty, legs straight and slightly apart with a clear gap between them, {extra}. Same face, same clothes, same colors, "
 	"same painterly style, no weapon, no tools, no props, even soft lighting, no shadow, plain light grey background")
 _POSE_EXTRA = {"aldeano": "neutral face", "arquero": "quiver on the back, hood on the shoulders and head, no bow, no arrows in the hands", "constructor": "stout round belly, leather apron",
+	"granjero": "wide straw hat, dress ending at the calves, boots visible, no scythe", "caballero": "golden plate armor without helmet, white cape hanging behind the back, no sword",
+	"bruja": "wide pointed hat, purple and black dress ending at the knees, boots visible, no staff", "cazadora": "silver-blue armor, long white hair, no bow", "monje": "orange and white robes ending at the knees, prayer beads, no staff",
+	"ingeniera": "copper goggles, brown leather coat, no gun", "druida": "long white beard, deer antlers headdress, green leaf cloak behind the back, robe ending at the calves, no staff",
+	"runa": "young woman, short copper hair, white shirt with rolled sleeves, leather apron, no hammer", "bastian": "grey beard, leather cap, long leather coat, no papers, no tools", "nela": "old grandmother, white braided hair, red shawl, long brown skirt ending at the ankles, shoes visible, no staff, no lantern",
 	"lancero": "helmet, breastplate, no shield, no spear", "vagabundo": "hooded patched coat ending at the knees, legs visible, no stick"}
 for _k, _x in _POSE_EXTRA.items():
 	LUNA_EDITA["r_" + _k] = ("ref_" + _k, _POSE_A.format(extra=_x))
