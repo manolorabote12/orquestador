@@ -197,7 +197,7 @@ def animaciones(quien, J):
 		m = [(0, 5.05), (.35, 5.25), (.55, 5.42), (.72, 5.68), (.86, 5.78), (1.25, 6.3)]; g, r = clip(J, "02_05", 0, 0, tiempos=m); A["attack"] = (g, r * [0, 0, 1], {"golpe": int(.74 * FPS)})
 	return A
 
-CTX = {}; MON, AJ, ALTOS, DEFORMA = {}, {}, {}, {}; ESCS = {"lancero": 2.9}
+PESADA = []; CTX, BRILLO = {}, {}; MON, AJ, ALTOS, DEFORMA = {}, {}, {}, {}; ESCS = {"lancero": 2.9}
 HEROES = ("caballero", "bruja", "cazadora", "monje", "ingeniera", "druida")
 
 def heroe(quien, J, A):
@@ -252,7 +252,9 @@ def hacer(quien, solo=None):
 	ob, v = rig.cargar(f"{GLB}/{quien}.glb"); v = v / CORONILLA.get(quien, 1.0); J = rig.articulaciones(v, {**AJ.get(quien, {}), **json.loads(os.environ.get("RIG_AJ", "{}"))}); dy = J["Hips"][1]; v[:, 1] -= dy; J = {k: x - [0, dy, 0] for k, x in J.items()}; rig.poner(ob, v); W = rig.pesos(ob, v, J)
 	for L in ("Left", "Right"):
 		v = cerrar(v, W, J, L, 1.0 if quien in HERRAMIENTA else .42)
-	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA else None; A = MON[quien](J) if quien in MON else animaciones(quien, J); ALTO = ALTOS.get(quien, 162); SS = 1.8; ESC = ESCS.get(quien, 2.4); SS = SS if ALTO < 200 else 1.5; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 14, .62)
+	if quien in BRILLO: BRILLO[quien](ob)
+	if quien.startswith("jefe"): PESADA.append(1)
+	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA else None; A = MON[quien](J) if quien in MON else animaciones(quien, J); ALTO = ALTOS.get(quien, 162); SS = 1.8; ESC = ESCS.get(quien, 2.4); SS = SS if ALTO < 200 else 1.5; PRE = int(os.environ.get("RIG_PREVIA", 0)); SS = .8 * 162 / ALTO if PRE else SS; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 5 if PRE else 14, .62)
 	cw = capas(quien, ob, v, W, J)
 	pies = (W[:, [ID[x] for x in ("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase")]].sum(1) > .5); meta = {}; vista = []
 	for an, (G, r, ex) in A.items():
@@ -266,26 +268,30 @@ def hacer(quien, solo=None):
 		if ex.get("salta"): base = np.convolve(np.pad(sue - r[:, 2], 4, "edge"), np.ones(9) / 9, "valid"); dz = -(np.minimum(sue, sue + 0)) ; dz = np.where(r[:, 2] - np.median(r[:, 2]) > .03, dz + (r[:, 2] - np.median(r[:, 2]) - .03), dz)
 		else: dz = -sue
 		if ex.get("bucle"): dz = (np.roll(dz, 1) + 2 * dz + np.roll(dz, -1)) / 4
+		if ex.get("flota"): dz = dz + ex["flota"]
 		for i, (p, P) in enumerate(PV):
+			if PRE and i % max(1, round(n / PRE)): continue
 			cad = P[0] * [1, 1, 0]; q = np.array([0, 0, dz[i]]) - cad * 0; p = p + q; P = P + q; rig.poner(ob, p)
 			if her: her.poner(contexto(quien, an, i * FPS / fps, n * FPS / fps, ex, P, G[i], J))
 			tmp = f"/tmp/_f{os.getpid()}.png"; escena.foto(tmp, escena.marco(np.vstack([p[::40]] + ([x.o.data.vertices[k].co[:] for x in piezas(her) for k in (0, len(x.o.data.vertices) - 1)] if her else [])))); F.append(cv2.imread(tmp, cv2.IMREAD_UNCHANGED))
 		F = [pintar(f, SS) for f in F]; al = np.stack([f[..., 3] for f in F]).max(0) > 24; yy, xx = np.where(al); y0, y1, x0, x1 = max(0, yy.min() - 2), yy.max() + 3, max(0, xx.min() - 2), xx.max() + 3; H, L_ = F[0].shape[:2]
 		w, h = x1 - x0, y1 - y0; col = max(1, min(n, 2040 // w)); fil = (n + col - 1) // col; hoja = np.zeros((h * fil, w * col, 4), np.uint8)
-		for i, f in enumerate(F): c = f[y0:y1, x0:x1]; hoja[(i // col) * h:(i // col) * h + c.shape[0], (i % col) * w:(i % col) * w + c.shape[1]] = c
-		os.makedirs(SAL, exist_ok=True); Image.fromarray(cv2.cvtColor(hoja, cv2.COLOR_BGRA2RGBA)).save(f"{SAL}/lr_{quien}_{an}.webp", quality=90, method=6)
+		for i, f in enumerate(F):
+			if PRE: break
+			c = f[y0:y1, x0:x1]; hoja[(i // col) * h:(i // col) * h + c.shape[0], (i % col) * w:(i % col) * w + c.shape[1]] = c
+		os.makedirs(SAL, exist_ok=True); PRE or Image.fromarray(cv2.cvtColor(hoja, cv2.COLOR_BGRA2RGBA)).save(f"{SAL}/lr_{quien}_{an}.webp", quality=90, method=6)
 		pie_y = (H / 2 + (.62 - 0) * ALTO * math.cos(.06)); meta[an] = {"n": n, "c": col, "w": int(w), "h": int(h), "alto": float(ALTO), "px": round(L_ / 2 - x0, 1), "py": round(pie_y - y0, 1), "golpe": ex.get("golpe", 0), "dur": round(n / fps, 2), "fps": fps}
 		if ex.get("zancada"): meta[an]["zancada"] = round(ex["zancada"], 3)
 		vista.append((an, F)); print(quien, an, meta[an], flush=True)
 	return meta, vista
 
-def capas(quien, ob, v, W, J): return rig.capa_blanca(ob, v, W, J) if quien == "caballero" else (rig.capa(v, W, J, *CAPA[quien]) if quien in CAPA else None)
+def capas(quien, ob, v, W, J): return rig.capa_blanca(ob, v, W, J) if quien == "caballero" else (CAPA[quien](ob, v, W, J) if callable(CAPA.get(quien)) else (rig.capa(v, W, J, *CAPA[quien]) if quien in CAPA else None))
 
 CAPA = {"druida": (.075, .74, .34), "cazadora": (.075, .84, .2)}
 
 def colgar(p, P, v, J, cw, G, i, an):
 	"""La capa cuelga del cuello: sigue el giro del cuerpo pero solo un poco la inclinacion, y se mueve con retraso."""
-	n = len(G); lag = G[(i - 4) % n if an in ("idle", "walk") else max(0, i - 2), ID["Spine1"]]; f = lag[:, 1]; h = math.atan2(f[0], f[1]); Y = np.array([[math.cos(-h), -math.sin(-h), 0], [math.sin(-h), math.cos(-h), 0], [0, 0, 1]]); k = .28 if an != "attack" else .85; R = orto(Y * (1 - k) + lag * k)
+	n = len(G); cw = cw * max(0, 1 - 3.0 * i / n) if an == "death" else cw; lag = G[(i - 4) % n if an in ("idle", "walk") else max(0, i - 2), ID["Spine1"]]; f = lag[:, 1]; h = math.atan2(f[0], f[1]); Y = np.array([[math.cos(-h), -math.sin(-h), 0], [math.sin(-h), math.cos(-h), 0], [0, 0, 1]]); k = .28 if an != "attack" else (.85 if len(G) < 40 and not PESADA else .35); R = orto(Y * (1 - k) + lag * k)
 	a = {"walk": .16 + .07 * math.sin(4 * math.pi * i / n), "idle": .02 * math.sin(2 * math.pi * i / n)}.get(an, .06); c, s = math.cos(a), math.sin(a); R = R @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]]); o = J["Neck"] + [0, .03, -.03]; ob_ = P[ID["Neck"]] + G[i, ID["Spine1"]] @ np.array([0, .03, -.03])
 	return p * (1 - cw)[:, None] + (ob_ + (v - o) @ R.T) * cw[:, None]
 
@@ -302,11 +308,11 @@ def pintar(f, ss):
 def tira(vista, ruta, cada=3, H=170):
 	R = []
 	for an, F in vista:
-		Q = F[::cada][:16]; h, w = Q[0].shape[:2]; m = int(w * .2); I = []
-		for q in Q: q = q[:, m:w - m].astype(np.float32); k = q[..., 3:] / 255; I.append(q[..., :3] * k + np.array([105, 125, 95]) * (1 - k))
+		Q = F[::cada][:16]; h, w = Q[0].shape[:2]; al = np.stack([q[..., 3] for q in F]).max(0) > 20; yy, xx = np.where(al); m, m2, t0, t1 = max(0, xx.min() - 3), xx.max() + 3, max(0, yy.min() - 3), yy.max() + 3; I = []
+		for q in Q: q = q[t0:t1, m:m2].astype(np.float32); k = q[..., 3:] / 255; I.append(q[..., :3] * k + np.array([105, 125, 95]) * (1 - k))
 		x = np.hstack(I).astype(np.uint8); x = np.ascontiguousarray(x); cv2.putText(x, an, (4, 14), 0, .45, (255, 255, 255)); R.append(x)
 	W = max(r.shape[1] for r in R); cv2.imwrite(ruta, np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0))) for r in R]))
 
 if __name__ == "__main__":
 	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos  # noqa: E401, F401
-	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); json.dump(m, open(f"{SAL}/lr_{q}.json", "w"), default=float); tira(vi, f"{SAL}/tira_{q}.png")
+	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); P_ = os.environ.get("RIG_PREVIA"); P_ or json.dump(m, open(f"{SAL}/lr_{q}.json", "w"), default=float); tira(vi, f"{SAL}/tira_{q}.png", 1 if P_ else 3)

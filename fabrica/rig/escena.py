@@ -10,7 +10,9 @@ def preparar(ob, lado=300, esc=1.35, ang=292, muestras=20, centro=.5):
 	def sol(az, el, fuerza, col, suave=.5):
 		l = bpy.data.lights.new("s", "SUN"); l.energy = fuerza; l.color = col; l.angle = suave; o = bpy.data.objects.new("s", l); a = r + math.radians(az); o.rotation_euler = (math.pi / 2 - math.radians(el), 0, a); s.collection.objects.link(o)
 	sol(38, 48, 3.6, (1, .93, .8)); sol(-150, 30, 3.0, (.75, .85, 1.0), .2); sol(165, 40, 1.8, (1, .85, .6), .2)
-	bpy.context.view_layer.update()
+	bpy.context.view_layer.update(); mate(ob)
+
+def mate(ob):
 	for m in ob.data.materials:
 		b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
 		if b:

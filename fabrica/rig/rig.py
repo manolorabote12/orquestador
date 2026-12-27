@@ -9,9 +9,10 @@ HUESOS = [("Hips", -1), ("LeftUpLeg", 0), ("LeftLeg", 1), ("LeftFoot", 2), ("Lef
 N = [h[0] for h in HUESOS]; PADRE = [h[1] for h in HUESOS]; ID = {n: i for i, n in enumerate(N)}
 C = np.array([[1, 0, 0], [0, 0, -1], [0, 1, 0]], float)   # CMU (Y arriba, mira a +Z) -> Blender (Z arriba, mira a -Y)
 
-def cargar(glb):
-	bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.gltf(filepath=glb)
-	ob = max((o for o in bpy.data.objects if o.type == "MESH"), key=lambda o: len(o.data.vertices))
+def cargar(glb, limpia=True):
+	if limpia: bpy.ops.wm.read_factory_settings(use_empty=True)
+	ya = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=glb); bpy.ops.object.select_all(action="DESELECT")
+	ob = max((o for o in bpy.data.objects if o.type == "MESH" and o not in ya), key=lambda o: len(o.data.vertices))
 	bpy.context.view_layer.objects.active = ob; ob.select_set(True); bpy.ops.object.parent_clear(type="CLEAR_KEEP_TRANSFORM"); bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
 	v = np.empty(len(ob.data.vertices) * 3); ob.data.vertices.foreach_get("co", v); v = v.reshape(-1, 3)
 	alto = v[:, 2].max() - v[:, 2].min(); v[:, 2] -= v[:, 2].min(); v /= alto
