@@ -1122,12 +1122,49 @@ LUNA_VISTAS = {
 }
 
 
+## Personajes de Luna Roja, segunda vuelta (27 dic): claros de leer sobre bosque oscuro, perfil estricto, para animar con Wan.
+LUNA_PJ_EST = ("dark fantasy hand-painted 2D game character sprite, painterly, bold readable silhouette, vivid accent colors, bright rim light, mid-tone values not too dark, "
+	"strict side profile view facing {lado}, full body, dynamic ready pose, all limbs visible, feet on the same line, nothing cropped, wide margin around, "
+	"no ground, no shadow, no text, single character on a perfectly flat solid {fondo} background")
+LUNA_PJ = {
+	"lancero": ("medieval spearman soldier, polished steel helmet and breastplate, bright crimson tabard and short cape, round shield with a white moon, long spear held in both hands pointing forward", "right", "V"),
+	"arquero": ("medieval archer, emerald green hood and tunic, brown leather, quiver of arrows on the back, holding a big longbow in front", "right", "M"),
+	"constructor": ("stout bearded medieval carpenter, orange-brown leather apron, rolled white sleeves, holding a big hammer in both hands", "right", "V"),
+	"granjero": ("medieval farmer woman, wide straw hat, blue dress and cream apron, holding a scythe", "right", "V"),
+	"aldeano": ("young medieval villager man, cream shirt, blue vest, brown trousers and boots, empty hands", "right", "V"),
+	"vagabundo": ("ragged hooded beggar in patched grey-brown cloak, bent back, leaning on a wooden stick", "right", "V"),
+	"caballero": ("heroic knight in shining golden plate armor, white flowing cape, huge glowing longsword", "right", "V"),
+	"bruja": ("young witch, wide pointed hat, purple and black dress, staff with a bright green flame", "right", "M"),
+	"cazadora": ("elegant moon huntress, silver-blue armor, long white hair, ornate glowing blue bow", "right", "V"),
+	"monje": ("warrior monk, orange and white robes, shaved head, prayer beads, glowing golden fists", "right", "V"),
+	"ingeniera": ("inventor woman, copper goggles, red hair, brown leather coat, holding a big brass blunderbuss cannon", "right", "V"),
+	"druida": ("old druid with a long white beard, deer antlers headdress, green leaf cloak, gnarled staff", "right", "M"),
+	"sombra": ("small hunched shadow imp, violet-black skin with glowing crimson cracks, huge claws, burning red eyes, wide toothed grin, small horns", "left", "V"),
+	"ahogado": ("drowned undead warrior, pale teal rotten skin, dripping seaweed, rusty anchor weapon, glowing cyan eyes", "left", "M"),
+	"lobo": ("spectral dire wolf, dark blue fur, icy cyan glowing eyes and spine spikes, bared fangs, running pose", "left", "M"),
+	"golem": ("huge hulking stone golem made of black rocks with bright orange lava in the cracks, giant fists", "left", "V"),
+	"escorpion": ("giant scorpion monster, purple black shell with glowing magenta crystals, huge pincers, raised stinger", "left", "V"),
+	"espectro": ("floating hooded wraith, torn pale teal robes, skeletal face with glowing white eyes, holding a big spectral scythe, no legs", "left", "M"),
+	"bruto": ("gigantic muscular horned demon brute, dark crimson skin, bone armor plates, spiked club, glowing yellow eyes", "left", "V"),
+	"alado": ("flying gargoyle demon with big spread bat wings, dark red skin, long claws, glowing orange eyes", "left", "V"),
+	"jefe_ciervo": ("colossal demonic stag, black body with glowing red runes, gigantic burning antlers, skull face", "left", "V"),
+	"jefe_cienaga": ("colossal swamp monster hag with moss hair, giant claws, glowing sickly yellow eyes, skulls on her belt", "left", "M"),
+	"jefe_ceniza": ("colossal volcanic dragon standing on four legs, black scales with bright lava cracks, wings half open, fire in the mouth", "left", "V"),
+	"jefe_nieve": ("colossal white ice wolf king with an ice crown, frozen spikes along the back, bright blue eyes", "left", "V"),
+	"jefe_desierto": ("colossal scorpion emperor with golden armor plates and a glowing red stinger, huge pincers", "left", "V"),
+	"jefe_ruinas": ("towering undead king in rusted ornate armor, ghostly blue crown, torn purple cape, enormous greatsword", "left", "V"),
+}
+
+
 def luna(cli, ids: str) -> None:
 	import subprocess
 	from arte import musica_ia
 	todo = {}
 	for k, t in LUNA_FONDOS.items():
 		todo["fondo_" + k] = (LUNA_FONDO + t, 1600, 900)
+	for k, (t, lado, c) in LUNA_PJ.items():
+		ancho = k in ("lobo", "escorpion", "alado", "jefe_ciervo", "jefe_ceniza", "jefe_nieve", "jefe_desierto")
+		todo["p_" + k] = (t + ", " + LUNA_PJ_EST.format(lado=lado, fondo=_VERDE if c == "V" else _MAGENTA), 1152 if ancho else 1024, 1024)
 	for k, t in LUNA_VISTAS.items():
 		todo["v_" + k] = (LUNA_VISTA + t, 1600, 704)
 	for k, (t, w, h, c) in LUNA_SPR.items():
