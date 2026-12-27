@@ -1235,6 +1235,22 @@ _POSE_EXTRA = {"aldeano": "neutral face", "arquero": "quiver on the back, hood o
 	"lancero": "helmet, breastplate, no shield, no spear", "vagabundo": "hooded patched coat ending at the knees, legs visible, no stick"}
 for _k, _x in _POSE_EXTRA.items():
 	LUNA_EDITA["r_" + _k] = ("ref_" + _k, _POSE_A.format(extra=_x))
+## Monstruos y bestias para el esqueleto 3D.
+_POSE_BESTIA = ("Redraw this exact same creature as a 3D modeling reference sheet: full body, three quarter view from the front left, {pose}, neutral symmetrical rig pose, all limbs clearly separated from each other and fully visible, "
+	"{extra}. Same colors, same design, same painterly style, even soft lighting, no rider, no saddle, no ground, no shadow, no effects, plain light grey background")
+_CUATRO = "standing still on four straight vertical legs like a natural history illustration, all four feet flat on the same level, neck raised, head facing forward, mouth closed"
+for _k, _x in {"sombra": "small horned shadow demon, violet black skin, thick arms, big claws open, tail hanging behind", "ahogado": "bald drowned zombie, no anchor, no weapon, ragged loincloth", "golem": "huge rock golem, both feet on the floor, thick legs clearly separated",
+	"bruto": "red horned demon warrior, no hammer, bone armor", "espectro": "hooded ghost with a long torn teal robe that covers the feet, hands visible, no scythe", "jefe_cienaga": "swamp monster hag with green moss hair and mushrooms, skull belt",
+	"jefe_ruinas": "undead skeleton king in black and gold armor, crown of blue flames, purple cape hanging straight behind the back, no sword"}.items():
+	LUNA_EDITA["r_" + _k] = ("ref_" + _k, _POSE_A.format(extra=_x).replace("character", "creature"))
+LUNA_EDITA["r_reina"] = ("ref_reina", _POSE_A.format(extra="only the woman without the deer: young pale queen, thin golden crown, black hooded cape hanging straight behind the back, black and gold riding dress ending at the knees, tall boots, empty hands"))
+for _k, (_p, _x) in {"alado": ("standing on its two hind legs, both wings fully spread to the sides, symmetrical", "small red dragon gargoyle with two big spread bat wings, tail hanging"), "lobo": (_CUATRO, "blue dire wolf with ice spikes on the back, tail hanging"),
+	"jefe_ciervo": (_CUATRO, "black demonic stag with a deer skull face, red runes and huge antlers of fire"), "jefe_ceniza": (_CUATRO, "black lava dragon with orange cracks, both wings spread upwards and symmetrical, long tail straight behind"),
+	"jefe_nieve": (_CUATRO, "giant white wolf with a mane of blue ice crystals"), "escorpion": ("standing flat on its eight legs spread to the sides, both pincers forward, tail curved up over the back", "purple black scorpion with magenta crystals"),
+	"jefe_desierto": ("standing flat on its eight legs spread to the sides, both pincers forward, tail curved up over the back", "golden armored scorpion with a glowing red stinger"), "m_ciervo": (_CUATRO, "only the animal: white stag with big antlers and a leather bridle"),
+	"m_caballo": (_CUATRO, "black war horse with dark steel armor plates"), "m_oso": (_CUATRO, "big brown bear with leather harness"), "m_grifo": (_CUATRO, "only the animal: griffin with white eagle head, golden wings folded against the body, lion hind legs, tail"),
+	"m_lobo": (_CUATRO, "only the animal: giant pale blue white wolf, leather harness, tail hanging"), "m_dragon": (_CUATRO, "only the animal: crimson red dragon, both wings half open upwards and symmetrical, long tail straight behind, leather harness"), "ciervo": (_CUATRO, "brown red deer stag with antlers")}.items():
+	LUNA_EDITA["r_" + _k] = ("ref_" + _k, _POSE_BESTIA.format(pose=_p, extra=_x))
 LUNA_PJ = {
 	"lancero": ("medieval spearman soldier, polished steel helmet and breastplate, bright crimson tabard and short cape, round shield with a white moon, long spear held in both hands pointing forward", "right", "V"),
 	"arquero": ("medieval archer, emerald green hood and tunic, brown leather, quiver of arrows on the back, holding a big longbow in front", "right", "M"),
