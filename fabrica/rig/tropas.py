@@ -162,4 +162,4 @@ H.MON.update(dama=dama, escudero=escudero, ballestero=ballestero, gigante=gigant
 H.HERRAMIENTA.update(dama=Acero, escudero=EspadaPaves, ballestero=Ballesta, gigante=Tronco, curandera=lambda: H.Baston("hoja"), escudado=Porton)
 H.CTX.update(dama=ctx_dama, escudero=ctx_escudero, ballestero=ctx_ballestero, gigante=M.ctx_arma((-.12, -.45, .9), .12, .5), curandera=ctx_curandera, escudado=ctx_escudado)
 H.BRILLO.update(dama=M.aclara(1.35, .78), escudado=M.varios(M.aclara(1.25, .9)))
-H.CAPA.update(dama=capa_dama); H.AJ.update(dama={"hombro_x": .085}); H.ALTOS.update(gigante=250); H.ESCS.update(gigante=2.9, escudero=2.6, dama=2.7, curandera=2.6, escudado=2.8, lancero=2.9); H.CORONILLA.update(escudado=.93)
+H.CAPA.update(dama=capa_dama); H.AJ.update(dama={"hombro_x": .085}); H.ALTOS.update(gigante=290, dama=205, escudado=195, escudero=205, ballestero=205, curandera=205); H.ESCS.update(gigante=2.9, escudero=2.6, dama=2.7, curandera=2.6, escudado=2.8, lancero=2.9); H.CORONILLA.update(escudado=.93)

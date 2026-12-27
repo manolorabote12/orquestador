@@ -4,10 +4,10 @@ import json, math, os, sys
 os.environ["RIG_PREVIA"] = ""; os.environ.pop("RIG_PREVIA")
 import numpy as np, cv2, bpy
 from PIL import Image
-import hacer, escena, monstruos
-E = {"caballero": ("h", 1, -1, (255, 236, 190), 1), "jefe_ruinas": ("h", 1, -1, (120, 210, 255), 1), "bruto": ("c", 0, -1, (235, 205, 170), .75), "ahogado": ("a", 5, 0, (190, 225, 215), .7), "espectro": ("", 0, -1, (170, 240, 255), .9)}
+import hacer, escena, monstruos, tropas
+E = {"dama": ("h", 1, -1, (205, 218, 255), 1), "gigante": ("m", 3, -1, (235, 210, 175), .8), "escudero": ("h", 1, -1, (225, 228, 235), .8), "caballero": ("h", 1, -1, (255, 236, 190), 1), "jefe_ruinas": ("h", 1, -1, (120, 210, 255), 1), "bruto": ("c", 0, -1, (235, 205, 170), .75), "ahogado": ("a", 5, 0, (190, 225, 215), .7), "espectro": ("", 0, -1, (170, 240, 255), .9)}
 
-def main(q):
+def main(q, anim="attack"):
 	at, a, b, col, fz = E[q]; T = []; P0 = hacer.Pieza.poner; act = {}
 	def poner(self, pts, *r, **k): self.pts = np.asarray(pts, float).copy(); P0(self, pts, *r, **k)
 	hacer.Pieza.poner = poner; H0 = hacer.HERRAMIENTA[q]
@@ -15,8 +15,8 @@ def main(q):
 	hacer.HERRAMIENTA[q] = crea
 	def foto(*_):
 		h = act["h"]; pz = getattr(h, at) if at else max(hacer.piezas(h), key=lambda p: p.pts[-1][2] * 0 - np.linalg.norm(p.pts[0] - p.pts[-1]) if False else p.pts[:, 2].max()); s = bpy.context.scene.camera; R = np.array(s.matrix_world.to_3x3()); T.append([((x - np.array(s.location)) @ R)[:2] for x in (pz.pts[a], pz.pts[b])])
-	escena.foto = foto; sal, hacer.SAL = hacer.SAL, "/tmp/_estela"; g = np.zeros((40, 40, 4), np.uint8); g[5:35, 5:35] = 255; hacer.pintar = lambda f, s: g.copy(); hacer.hacer(q, ["attack"]); T = np.array(T)
-	m = json.load(open(f"{sal}/lr_{q}.json"))["attack"]; f = f"{sal}/lr_{q}_attack.webp"; im = np.array(Image.open(f).convert("RGBA")).astype(np.float32); n, c, w, h, al = (int(m[k]) for k in ("n", "c", "w", "h", "alto")); assert n == len(T), (n, len(T))
+	escena.foto = foto; sal, hacer.SAL = hacer.SAL, "/tmp/_estela"; g = np.zeros((40, 40, 4), np.uint8); g[5:35, 5:35] = 255; hacer.pintar = lambda f, s: g.copy(); hacer.hacer(q, [anim]); T = np.array(T)
+	m = json.load(open(f"{sal}/lr_{q}.json"))[anim]; f = f"{sal}/lr_{q}_{anim}.webp"; im = np.array(Image.open(f).convert("RGBA")).astype(np.float32); n, c, w, h, al = (int(m[k]) for k in ("n", "c", "w", "h", "alto")); assert n == len(T), (n, len(T))
 	X = np.stack([m["px"] + T[..., 0] * al, m["py"] - .62 * al * math.cos(.06) - T[..., 1] * al], -1); sub = 8; t = np.linspace(0, n - 1, (n - 1) * sub + 1); i0 = np.clip(t.astype(int), 0, n - 2); u = (t - i0)[:, None, None]; p = lambda k: X[np.clip(i0 + k, 0, n - 1)]  # noqa: E731
 	C = .5 * (2 * p(0) + (p(1) - p(-1)) * u + (2 * p(-1) - 5 * p(0) + 4 * p(1) - p(2)) * u ** 2 + (3 * p(0) - p(-1) - 3 * p(1) + p(2)) * u ** 3); vel = np.r_[0, np.linalg.norm(np.diff(C[:, 1], axis=0), axis=1)] * sub
 	for i in range(n):
@@ -31,4 +31,4 @@ def main(q):
 	Image.fromarray(im.clip(0, 255).astype(np.uint8)).save(f, quality=90, method=6); print("estela", q, vel.max())
 
 if __name__ == "__main__":
-	sys.modules["hacer"] = hacer; main(sys.argv[1])
+	sys.modules["hacer"] = hacer; main(*sys.argv[1:3])
