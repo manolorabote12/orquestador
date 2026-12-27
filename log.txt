@@ -1,0 +1,9 @@
+[animar] idle: 29 fotogramas -> 12 en la hoja
+[animar] walk: 29 fotogramas -> 12 en la hoja
+{"personaje": "lr_runa", "animaciones": {"idle": {"frames": 12, "video_frames": 29, "fps": 10, "bucle": true}, "walk": {"frames": 12, "video_frames": 29, "fps": 10, "bucle": true}}, "errores": {}, "segundos": 213.5, "usd": 0.0804, "segundos_gpu": 187.4}
+[animar] idle: 29 fotogramas -> 12 en la hoja
+[animar] walk: 29 fotogramas -> 12 en la hoja
+{"personaje": "lr_bastian", "animaciones": {"idle": {"frames": 12, "video_frames": 29, "fps": 10, "bucle": true}, "walk": {"frames": 12, "video_frames": 29, "fps": 10, "bucle": true}}, "errores": {}, "segundos": 95.1, "usd": 0.113, "segundos_gpu": 275.1}
+[animar] idle: 29 fotogramas -> 12 en la hoja
+[animar] walk: 29 fotogramas -> 12 en la hoja
+{"personaje": "lr_nela", "animaciones": {"idle": {"frames": 12, "video_frames": 29, "fps": 10, "bucle": true}, "walk": {"frames": 12, "video_frames": 29, "fps": 10, "bucle": true}}, "errores": {}, "segundos": 98.7, "usd": 0.1475, "segundos_gpu": 367.9}

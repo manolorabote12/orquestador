@@ -1,0 +1,21 @@
+{
+ "personaje": "lr_nela",
+ "animaciones": {
+  "idle": {
+   "frames": 12,
+   "video_frames": 29,
+   "fps": 10,
+   "bucle": true
+  },
+  "walk": {
+   "frames": 12,
+   "video_frames": 29,
+   "fps": 10,
+   "bucle": true
+  }
+ },
+ "errores": {},
+ "segundos": 98.7,
+ "usd": 0.1475,
+ "segundos_gpu": 367.9
+}
