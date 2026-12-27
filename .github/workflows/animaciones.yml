@@ -160,7 +160,7 @@ jobs:
           ep=$(python3 nube/animaciones.py endpoint)
           mkdir -p dibujos/${{ inputs.personaje }}
           set -o pipefail
-          ORQ_COMFY="runpod://$ep" python3 .github/scripts/videoclip_prueba.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
+          ORQ_COMFY="runpod://$ep" python3 .github/scripts/clip_historia.py .github/scripts/lotes/${{ inputs.personaje }}.json dibujos/${{ inputs.personaje }} 2>&1 | tee dibujos/log.txt
           echo "::notice::$(tail -c 1500 dibujos/log.txt)"
       ## Prueba real de un cuento ilustrado (texto fijo del lote) -> rama «dibujos».
       - name: Libro
@@ -208,9 +208,9 @@ jobs:
         run: |
           [ -d dibujos ] || exit 0
           cd dibujos
-          git init -q -b dibujos && git add -A
+          git init -q -b salida-${{ inputs.personaje }} && git add -A
           git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "Dibujos (${{ inputs.personaje }})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dibujos
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" salida-${{ inputs.personaje }}
       - name: Subir a la rama animaciones
         if: always() && inputs.accion == 'animar'
         run: |
