@@ -130,3 +130,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   asalto» para siempre (ahora guarda el daño, vuelven cada mañana y se derrumba por trozos) y arqueros fuera de la torre. Mapas un
   30% más largos; desbloqueos por valle; pesca, comercio con caravana, molino, torre de fuego y fiesta en la plaza.
   Bot: valle 1 en 21-25 días, valle 2 en 21. Vigía: 0 fallos.
+
+- v9.9 (27 dic): Acto 2 (Ceniza: 3 hornos con emboscadas; Helado: 3 torres de aviso y Yrsa; Dorado: mapa que solo se ve en el
+  reflejo), orden a elegir en el mapa; cantera (muralla negra), establo real (jinetes) y caravasar; tres monumentos.
+  Agua nueva (ondas, salpicaduras, lava, hielo, oasis, peces, cisnes, farolillos, ahogados; en luna roja refleja el reino de antes
+  y un cofre escondido). La noche no acaba hasta matar a todas las sombras. Montaña-cueva en los extremos. Pescadores visibles.
+  Guardia nueva de caballero, cazadora y monje. Boton de prueba para saltar al Acto 2 (solo version de pruebas).
