@@ -112,3 +112,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   y 3 monedas al amanecer por nivel) con fondo que pasa de empalizada a casas y muralla, y casas que van apareciendo; portales dentro de
   una mole de roca con remolino pintado; `_matorral` a los lados de cada construccion. Dibujo en mallas: de ~800 a ~395 llamadas. RunPod: 0,10 $.
   Pendiente: ciudades propias de cada valle (desierto, nieve...), monturas, campana (ver doc LUNA-ROJA-CAMPANA).
+- v9.6 (27 dic): **Acto 1 de la campaña** (`historia.gd` textos y datos, `acto.gd` objetivos y encuentros, `dialogo.gd` ventana,
+  láminas y charlas). Valle 1: Bastián, Runa y la vieja forja, herrería (armas y escudos), Heraldo antes de la Luna Roja, asedio
+  final. Valle 2: escolta de refugiados, Nela, botica (curas por noche), carta del rey y final del acto. Monumento por valle en 3
+  piezas con mejora permanente. 6 decisiones guardadas en Estado.d.historia. El pueblo se ensancha 170 px por lado.
+  Giro de personajes sin aplastar; la reina frena, se gira y arranca. RunPod ~0,31 $.
+  Bot de campaña: valle 1 ganado en días 17 y 20, valle 2 en día 15. Textos nuevos solo en español.
