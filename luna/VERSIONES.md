@@ -101,3 +101,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   sin decorado encima de los sitios, sombra de contacto y base hundida, hoguera viva. Efectos al construir (golpes, polvo,
   astillas, rebote, celebración) y al reclutar. 21 efectos de sonido (antes solo pitidos) y música nueva: bosque oscuro
   y asedio. Pruebas: vuelo bien, vigía 0 fallos, recorrido y mono sin errores. RunPod: ~0,3 $.
+- v9.4 (27 dic): 26 personajes, monstruos y jefes rediseñados en estilo pintado y 94 animaciones nuevas (Wan 2.2); hojas .webp
+  con ficha en `assets/libre/anim/hojas.json` (escala y pisada comunes). Motor nuevo: el paso sigue lo que avanza, el golpe del dibujo
+  coincide con el golpe real, giro con cuerpo, retroceso, choques entre monstruos, pisadas pesadas, sangre, escombros que rebotan.
+  Murallas en 3 estados (`lr_muroN_d1`, `_d2`) y derrumbe. Moneda pintada que gira. Reina: quieta, paso, galope y encabritada.
+  Todo se funde con el mapa: base oscurecida, hierba contra la base, velo de color por valle. Noche más legible.
+  Pruebas: vuelo bien, vigía 0 fallos, recorrido y mono sin errores. RunPod: ~1,6 $. Pendiente: animar las 5 monturas.
