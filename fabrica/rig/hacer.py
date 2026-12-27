@@ -197,6 +197,7 @@ def animaciones(quien, J):
 		m = [(0, 5.05), (.35, 5.25), (.55, 5.42), (.72, 5.68), (.86, 5.78), (1.25, 6.3)]; g, r = clip(J, "02_05", 0, 0, tiempos=m); A["attack"] = (g, r * [0, 0, 1], {"golpe": int(.74 * FPS)})
 	return A
 
+CTX = {}; MON, AJ, ALTOS, DEFORMA = {}, {}, {}, {}; ESCS = {"lancero": 2.9}
 HEROES = ("caballero", "bruja", "cazadora", "monje", "ingeniera", "druida")
 
 def heroe(quien, J, A):
@@ -240,6 +241,7 @@ def contexto(quien, an, i, n, ex, P, G, J):
 		if an == "attack": k = curva([(0, .35), (.4, .02), (.9, -.04), (1.25, .3)])(t); c["lanza"] = (.0, -1, k); c["lanza_atras"] = curva([(0, .5), (.5, .62), (.74, .5), (1.25, .5)])(t)
 		elif an in ("walk",): c["lanza"] = (-.05, -.28 + b, 1); c["lanza_atras"] = .55
 		else: c["lanza"] = (-.04, -.1 + b * .5, 1); c["lanza_atras"] = float(P[ID["RightHand"]][2]) - .03 if an == "idle" else .5
+	if quien in CTX: CTX[quien](c, an, t, u, P, mano, ant, mz)
 	if quien in ("arquero", "cazadora"):
 		if an == "attack":
 			k = ex["ten"](t); lv = curva([(0, 0), (.45, .8), (.7, 1), (1.3, 1), (1.6, .5)])(t); c.update(tension=k, flecha=.18 < t < 1.13, arco_dir=uni(uni(P[ID["LeftHand"]] - P[ID["RightHand"]]) * np.array([1, 1, .6]) * k + np.array([0, -1, -.6 * (1 - lv)]) * (1 - k) + np.array([0, -.3, 0])), arco_up=(-.12, 0, 1))
@@ -247,10 +249,10 @@ def contexto(quien, an, i, n, ex, P, G, J):
 	return c
 
 def hacer(quien, solo=None):
-	ob, v = rig.cargar(f"{GLB}/{quien}.glb"); v = v / CORONILLA.get(quien, 1.0); J = rig.articulaciones(v, json.loads(os.environ.get("RIG_AJ", "{}"))); dy = J["Hips"][1]; v[:, 1] -= dy; J = {k: x - [0, dy, 0] for k, x in J.items()}; rig.poner(ob, v); W = rig.pesos(ob, v, J)
+	ob, v = rig.cargar(f"{GLB}/{quien}.glb"); v = v / CORONILLA.get(quien, 1.0); J = rig.articulaciones(v, {**AJ.get(quien, {}), **json.loads(os.environ.get("RIG_AJ", "{}"))}); dy = J["Hips"][1]; v[:, 1] -= dy; J = {k: x - [0, dy, 0] for k, x in J.items()}; rig.poner(ob, v); W = rig.pesos(ob, v, J)
 	for L in ("Left", "Right"):
 		v = cerrar(v, W, J, L, 1.0 if quien in HERRAMIENTA else .42)
-	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA else None; A = animaciones(quien, J); ALTO = 162; SS = 1.8; ESC = 2.9 if quien == "lancero" else 2.4; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 14, .62)
+	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA else None; A = MON[quien](J) if quien in MON else animaciones(quien, J); ALTO = ALTOS.get(quien, 162); SS = 1.8; ESC = ESCS.get(quien, 2.4); SS = SS if ALTO < 200 else 1.5; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 14, .62)
 	cw = capas(quien, ob, v, W, J)
 	pies = (W[:, [ID[x] for x in ("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase")]].sum(1) > .5); meta = {}; vista = []
 	for an, (G, r, ex) in A.items():
@@ -259,7 +261,7 @@ def hacer(quien, solo=None):
 		fps = 16 if an in ("idle", "cheer", "hurt") else FPS
 		if fps != FPS: ix = np.round(np.arange(0, len(G), FPS / fps)).astype(int); ix = ix[ix < len(G)]; G, r = G[ix], r[ix]
 		F = []; n = len(G); sue = []; PV = []
-		for i in range(n): p, P = rig.posar(v, W, J, G[i], np.zeros(3)); p = colgar(p, P, v, J, cw, G, i, an) if cw is not None else p; sue.append(p[pies, 2].min()); PV.append((p, P))
+		for i in range(n): p, P = rig.posar(v, W, J, G[i], r[i] * [0, 1, 0] if ex.get("avance") else np.zeros(3)); p = colgar(p, P, v, J, cw, G, i, an) if cw is not None else p; p = DEFORMA[quien](p, v, J, P, i / n, an) if quien in DEFORMA else p; sue.append(p[:, 2].min() if ex.get("tumba") else p[pies, 2].min()); PV.append((p, P))
 		sue = np.array(sue)
 		if ex.get("salta"): base = np.convolve(np.pad(sue - r[:, 2], 4, "edge"), np.ones(9) / 9, "valid"); dz = -(np.minimum(sue, sue + 0)) ; dz = np.where(r[:, 2] - np.median(r[:, 2]) > .03, dz + (r[:, 2] - np.median(r[:, 2]) - .03), dz)
 		else: dz = -sue
@@ -306,4 +308,5 @@ def tira(vista, ruta, cada=3, H=170):
 	W = max(r.shape[1] for r in R); cv2.imwrite(ruta, np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0))) for r in R]))
 
 if __name__ == "__main__":
+	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos  # noqa: E401, F401
 	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); json.dump(m, open(f"{SAL}/lr_{q}.json", "w"), default=float); tira(vi, f"{SAL}/tira_{q}.png")
