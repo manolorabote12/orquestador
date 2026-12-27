@@ -118,3 +118,7 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   piezas con mejora permanente. 6 decisiones guardadas en Estado.d.historia. El pueblo se ensancha 170 px por lado.
   Giro de personajes sin aplastar; la reina frena, se gira y arranca. RunPod ~0,31 $.
   Bot de campaña: valle 1 ganado en días 17 y 20, valle 2 en día 15. Textos nuevos solo en español.
+- v9.7 (27 dic): **los 15 humanos con esqueleto**. Ficha en pose A (FLUX.2 klein) -> modelo 3D (TRELLIS.2 en un pod temporal, `nube/pod3d.py`) ->
+  esqueleto y pesos automaticos + captura de movimiento de CMU -> hojas pintadas a 24/16 fps (`fabrica/rig/hacer.py`, rama web-crazygames).
+  Modelos y capturas en la rama `esqueletos`. Armas en 3D que siguen las manos, capas que cuelgan, arcos que se tensan. RunPod ~0,50 $.
+  Pendiente: monstruos, jefes, la reina y las monturas por el mismo camino.
