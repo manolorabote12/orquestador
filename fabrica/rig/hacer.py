@@ -300,7 +300,7 @@ CAPA = {"druida": (.075, .74, .34), "cazadora": (.075, .84, .2)}
 
 def colgar(p, P, v, J, cw, G, i, an):
 	"""La capa cuelga del cuello: sigue el giro del cuerpo pero solo un poco la inclinacion, y se mueve con retraso."""
-	n = len(G); cw = cw * max(0, 1 - 3.0 * i / n) if an == "death" else cw; lag = G[(i - 4) % n if an in ("idle", "walk") else max(0, i - 2), ID["Spine1"]]; f = lag[:, 1]; h = math.atan2(f[0], f[1]); Y = np.array([[math.cos(-h), -math.sin(-h), 0], [math.sin(-h), math.cos(-h), 0], [0, 0, 1]]); k = .28 if an != "attack" else (.85 if len(G) < 40 and not PESADA else .35); R = orto(Y * (1 - k) + lag * k)
+	n = len(G); cw = cw * 0 if an == "roll" else (cw * max(0, 1 - 3.0 * i / n) if an == "death" else cw); lag = G[(i - 4) % n if an in ("idle", "walk") else max(0, i - 2), ID["Spine1"]]; f = lag[:, 1]; h = math.atan2(f[0], f[1]); Y = np.array([[math.cos(-h), -math.sin(-h), 0], [math.sin(-h), math.cos(-h), 0], [0, 0, 1]]); k = .28 if an != "attack" else (.85 if len(G) < 40 and not PESADA else .35); R = orto(Y * (1 - k) + lag * k)
 	a = {"walk": .16 + .07 * math.sin(4 * math.pi * i / n), "idle": .02 * math.sin(2 * math.pi * i / n)}.get(an, .06); c, s = math.cos(a), math.sin(a); R = R @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]]); o = J["Neck"] + [0, .03, -.03]; ob_ = P[ID["Neck"]] + G[i, ID["Spine1"]] @ np.array([0, .03, -.03])
 	return p * (1 - cw)[:, None] + (ob_ + (v - o) @ R.T) * cw[:, None]
 
@@ -323,5 +323,5 @@ def tira(vista, ruta, cada=3, H=170):
 	W = max(r.shape[1] for r in R); cv2.imwrite(ruta, np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0))) for r in R]))
 
 if __name__ == "__main__":
-	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos  # noqa: E401, F401
+	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas  # noqa: E401, F401
 	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); P_ = os.environ.get("RIG_PREVIA"); P_ or json.dump(m, open(f"{SAL}/lr_{q}.json", "w"), default=float); tira(vi, f"{SAL}/tira_{q}.png", 1 if P_ else 3)
