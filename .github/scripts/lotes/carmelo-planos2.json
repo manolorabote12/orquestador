@@ -1,0 +1,192 @@
+{
+ "paso": "planos",
+ "estilo": "Hand-drawn 2D cartoon animation frame, bold clean ink outlines, flat cel shading, exaggerated funny proportions, expressive faces, bright saturated warm colors, painted background",
+ "fichas": ".github/scripts/lotes/carmelo",
+ "personajes": {
+  "carmelo": "a chubby cheerful Spanish bakery delivery man in his forties with a huge round belly, a big black moustache, rosy cheeks, a small white baker cap, a red and white striped t-shirt, a white apron with chocolate stains and blue trousers",
+  "paqui": "a tall skinny Spanish woman in her forties with big curly orange hair, a yellow headband, large hoop earrings, a green polka dot dress and pink slippers",
+  "jefe": "a short very round grumpy boss with a completely bald shiny head, huge angry black eyebrows, a red face, no moustache, a purple waistcoat over a white shirt, a mustard yellow tie and a gold watch"
+ },
+ "planos": [
+  {
+   "id": "s01a",
+   "quienes": [],
+   "prompt": "simple flat 2D cartoon background painting, wide shot, a small vintage rounded delivery van painted cream and sky blue, plain front without any emblem or logo, with a giant croissant on the roof, parked in front of a small village bakery at dawn, warm light in the bakery window, whitewashed Andalusian houses, purple and orange sky, no logo, no brand",
+   "semilla": 1500
+  },
+  {
+   "id": "s01b",
+   "quienes": [],
+   "prompt": "simple flat 2D cartoon background painting, wide shot, a small vintage rounded delivery van painted cream and sky blue, plain front without any emblem or logo, with a giant croissant on the roof, parked in front of a small village bakery at dawn, warm light in the bakery window, whitewashed Andalusian houses, purple and orange sky, no logo, no brand",
+   "semilla": 2477
+  },
+  {
+   "id": "s06a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO sits in the driver seat of a van seen from the front, his left hand on the steering wheel, his right hand inside an open cardboard box full of golden rectangular puff pastries with dark chocolate filling next to him, sneaky guilty smile looking sideways, he has only two arms",
+   "semilla": 1531
+  },
+  {
+   "id": "s06b",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "CARMELO sits in the driver seat of a van seen from the front, his left hand on the steering wheel, his right hand inside an open cardboard box full of golden rectangular puff pastries with dark chocolate filling next to him, sneaky guilty smile looking sideways, he has only two arms",
+   "semilla": 2508
+  },
+  {
+   "id": "s10a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "at a village house door, CARMELO with his cheeks full of food hands one small pastry to a tiny confused old grandmother who wears a black dress, a purple shawl and glasses, he hides more pastries behind his back",
+   "semilla": 1562
+  },
+  {
+   "id": "s10b",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "at a village house door, CARMELO with his cheeks full of food hands one small pastry to a tiny confused old grandmother who wears a black dress, a purple shawl and glasses, he hides more pastries behind his back",
+   "semilla": 2539
+  },
+  {
+   "id": "s12a",
+   "quienes": [
+    "jefe",
+    "carmelo"
+   ],
+   "prompt": "JEFE screams furiously with a gigantic wide open mouth, veins on his bald head, pointing his finger; CARMELO on the right is scared, cowering, leaning backwards, sweating, mouth closed, his hands up protecting himself, bakery workshop",
+   "semilla": 1593
+  },
+  {
+   "id": "s12b",
+   "quienes": [
+    "jefe",
+    "carmelo"
+   ],
+   "prompt": "JEFE screams furiously with a gigantic wide open mouth, veins on his bald head, pointing his finger; CARMELO on the right is scared, cowering, leaning backwards, sweating, mouth closed, his hands up protecting himself, bakery workshop",
+   "semilla": 2570
+  },
+  {
+   "id": "s12c",
+   "quienes": [
+    "jefe",
+    "carmelo"
+   ],
+   "prompt": "JEFE screams furiously with a gigantic wide open mouth, veins on his bald head, pointing his finger; CARMELO on the right is scared, cowering, leaning backwards, sweating, mouth closed, his hands up protecting himself, bakery workshop",
+   "semilla": 3547
+  },
+  {
+   "id": "s14a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "at night in the rain, inside a sky blue vintage van seen from the front through the windshield, CARMELO drives exhausted holding the steering wheel, dark bags under his half closed eyes, yawning",
+   "semilla": 1624
+  },
+  {
+   "id": "s15a",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "side view of a small vintage rounded delivery van painted cream and sky blue, plain front without any emblem or logo, with a giant croissant on the roof, driving fast on a country road between olive trees, tilted by the weight, the upper body and huge belly of CARMELO squeezes out of the driver window, eating a pastry, only one person, the van windows are empty and dark",
+   "semilla": 1655
+  },
+  {
+   "id": "s15b",
+   "quienes": [
+    "carmelo"
+   ],
+   "prompt": "side view of a small vintage rounded delivery van painted cream and sky blue, plain front without any emblem or logo, with a giant croissant on the roof, driving fast on a country road between olive trees, tilted by the weight, the upper body and huge belly of CARMELO squeezes out of the driver window, eating a pastry, only one person, the van windows are empty and dark",
+   "semilla": 2632
+  },
+  {
+   "id": "s17a",
+   "quienes": [
+    "jefe"
+   ],
+   "prompt": "comic action close shot, a huge white cream cake with cherries has just been smashed upside down onto the bald head of JEFE, the cake sits on his head like a hat, white cream runs down his face and shoulders, cream splashes everywhere, his eyes are wide open in shock, a chubby arm in a red and white striped sleeve enters from the left pushing the cake, bakery workshop background",
+   "semilla": 1686
+  },
+  {
+   "id": "s17b",
+   "quienes": [
+    "jefe"
+   ],
+   "prompt": "comic action close shot, a huge white cream cake with cherries has just been smashed upside down onto the bald head of JEFE, the cake sits on his head like a hat, white cream runs down his face and shoulders, cream splashes everywhere, his eyes are wide open in shock, a chubby arm in a red and white striped sleeve enters from the left pushing the cake, bakery workshop background",
+   "semilla": 2663
+  },
+  {
+   "id": "s17c",
+   "quienes": [
+    "jefe"
+   ],
+   "prompt": "comic action close shot, a huge white cream cake with cherries has just been smashed upside down onto the bald head of JEFE, the cake sits on his head like a hat, white cream runs down his face and shoulders, cream splashes everywhere, his eyes are wide open in shock, a chubby arm in a red and white striped sleeve enters from the left pushing the cake, bakery workshop background",
+   "semilla": 3640
+  },
+  {
+   "id": "s18a",
+   "quienes": [
+    "carmelo",
+    "jefe"
+   ],
+   "prompt": "CARMELO stands in a heroic pose with his fist raised, laughing, sun rays behind him; JEFE sits on the floor crying, his whole head is covered with thick white whipped cream and red cherries like a wig, bakery workshop",
+   "semilla": 1717
+  },
+  {
+   "id": "s18b",
+   "quienes": [
+    "carmelo",
+    "jefe"
+   ],
+   "prompt": "CARMELO stands in a heroic pose with his fist raised, laughing, sun rays behind him; JEFE sits on the floor crying, his whole head is covered with thick white whipped cream and red cherries like a wig, bakery workshop",
+   "semilla": 2694
+  },
+  {
+   "id": "s18c",
+   "quienes": [
+    "carmelo",
+    "jefe"
+   ],
+   "prompt": "CARMELO stands in a heroic pose with his fist raised, laughing, sun rays behind him; JEFE sits on the floor crying, his whole head is covered with thick white whipped cream and red cherries like a wig, bakery workshop",
+   "semilla": 3671
+  },
+  {
+   "id": "s22a",
+   "quienes": [
+    "paqui"
+   ],
+   "prompt": "at night in a dark kitchen lit only by the open fridge, PAQUI is caught sitting on the floor in front of the fridge, looking at the viewer with huge guilty eyes, her cheeks full, chocolate smeared all around her mouth, holding golden rectangular puff pastries with dark chocolate filling in both hands, only one woman",
+   "semilla": 1748
+  },
+  {
+   "id": "s22b",
+   "quienes": [
+    "paqui"
+   ],
+   "prompt": "at night in a dark kitchen lit only by the open fridge, PAQUI is caught sitting on the floor in front of the fridge, looking at the viewer with huge guilty eyes, her cheeks full, chocolate smeared all around her mouth, holding golden rectangular puff pastries with dark chocolate filling in both hands, only one woman",
+   "semilla": 2725
+  },
+  {
+   "id": "s23a",
+   "quienes": [
+    "paqui",
+    "carmelo"
+   ],
+   "prompt": "at night in a dark kitchen lit by the open fridge, PAQUI sits on the floor eating golden rectangular puff pastries with dark chocolate filling with chocolate around her mouth, guilty; CARMELO stands in the doorway on the right in shock with his jaw dropped, hands on his head. One woman and one man only",
+   "semilla": 1779
+  },
+  {
+   "id": "s23b",
+   "quienes": [
+    "paqui",
+    "carmelo"
+   ],
+   "prompt": "at night in a dark kitchen lit by the open fridge, PAQUI sits on the floor eating golden rectangular puff pastries with dark chocolate filling with chocolate around her mouth, guilty; CARMELO stands in the doorway on the right in shock with his jaw dropped, hands on his head. One woman and one man only",
+   "semilla": 2756
+  }
+ ]
+}
