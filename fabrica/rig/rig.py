@@ -40,7 +40,7 @@ def articulaciones(v, aj=None):
 	for L, sg in (("Left", 1), ("Right", -1)):
 		lado = v[:, 0] * sg > .012
 		tob = corte(.05, .08, 2, lado); xt, yt = np.median(tob[:, 0]), np.median(tob[:, 1])
-		pie = corte(0, .03, 2, lado); cad = np.array([sg * aj.get("ancho_cadera", .052), medio(corte(zh - .07, zh - .04, 2, lado & (np.abs(v[:, 0]) < .13))) - .004, zh])
+		zp0 = v[lado & (v[:, 2] < .3), 2].min(); pie = corte(zp0, zp0 + .03, 2, lado); cad = np.array([sg * aj.get("ancho_cadera", .052), medio(corte(zh - .07, zh - .04, 2, lado & (np.abs(v[:, 0]) < .13))) - .004, zh])
 		J[L + "UpLeg"] = cad; tob_p = np.array([xt, medio(tob) + .012, .055]); rod = cad * .47 + tob_p * .53; r = corte(rod[2] - .02, rod[2] + .02, 2, lado); rod[1] = medio(r[np.abs(r[:, 0]) < .2]) - .008; rod[0] = .5 * rod[0] + .5 * np.median(r[:, 0])
 		J[L + "Leg"] = rod; J[L + "Foot"] = tob_p; J[L + "ToeBase"] = np.array([np.median(pie[:, 0]), pie[:, 1].min() + .045, .015]); J[L + "Punta"] = np.array([np.median(pie[:, 0]), pie[:, 1].min(), .012])
 		# brazo: linea por el centro de las rebanadas
@@ -84,7 +84,7 @@ def pesos(ob, v, J):
 	for n in N:
 		if n.startswith("Left") : W[p[:, 0] < -.03, ID[n]] = 0
 		if n.startswith("Right"): W[p[:, 0] > .03, ID[n]] = 0
-	cab = np.clip((p[:, 2] - J["Head"][2]) / .03, 0, 1) * (np.abs(p[:, 0]) < .12); W *= (1 - cab)[:, None]; W[:, ID["Head"]] += cab
+	cab = np.clip((p[:, 2] - J["Head"][2]) / .03, 0, 1) * (np.abs(p[:, 0]) < np.where(p[:, 2] > .93, .4, .12)); W *= (1 - cab)[:, None]; W[:, ID["Head"]] += cab
 	E = np.array([e.vertices[:] for e in me.edges]); W /= np.maximum(W.sum(1, keepdims=True), 1e-6)
 	for _ in range(6):
 		S = np.zeros_like(W); n_ = np.zeros(len(W)); np.add.at(S, E[:, 0], W[E[:, 1]]); np.add.at(S, E[:, 1], W[E[:, 0]]); np.add.at(n_, E.ravel(), 1); W = .5 * W + .5 * S / np.maximum(n_, 1)[:, None]
@@ -93,6 +93,31 @@ def pesos(ob, v, J):
 	kd.balance(); idx = np.array([kd.find(x)[1] for x in v])
 	for o in (c, ar): bpy.data.objects.remove(o)
 	return W[idx]
+
+def capa(v, W, J, atras=.075, alto=.8, ancho=.3):
+	"""Capas y melenas: hueso propio colgado de la espalda, para que caigan por su peso en vez de doblarse con el cuerpo."""
+	y0 = np.interp(v[:, 2], [J["Hips"][2], J["Spine1"][2], J["Neck"][2]], [J["Hips"][1], J["Spine1"][1], J["Neck"][1]]); q = np.clip((v[:, 1] - y0 - atras) / .03, 0, 1) * np.clip((alto - v[:, 2]) / .1, 0, 1) * (np.abs(v[:, 0]) < ancho); print("capa:", int((q > .5).sum())); return q
+
+def color(ob):
+	"""Color de cada vertice leido de su textura."""
+	n = len(ob.data.vertices); lo = np.empty(len(ob.data.loops), int); ob.data.loops.foreach_get("vertex_index", lo); uv = np.empty(len(lo) * 2); ob.data.uv_layers.active.data.foreach_get("uv", uv); uv = uv.reshape(-1, 2); nt = ob.data.materials[0].node_tree; b = next(x for x in nt.nodes if x.type == "BSDF_PRINCIPLED"); q = b.inputs["Base Color"].links[0].from_node
+	while q.type != "TEX_IMAGE": q = next(i.links[0].from_node for i in q.inputs if i.links)
+	w, h = q.image.size; px = np.empty(w * h * 4, np.float32); q.image.pixels.foreach_get(px); px = px.reshape(h, w, 4); c = np.zeros((n, 3)); c[lo] = px[np.clip((uv[:, 1] * h).astype(int), 0, h - 1), np.clip((uv[:, 0] * w).astype(int), 0, w - 1), :3]; return c
+
+def capa_blanca(ob, v, W, J):
+	c = color(ob); mx, mn = c.max(1), c.min(1); m = ((mx > .3) & ((mx - mn) / np.maximum(mx, .01) < .3) & (np.abs(v[:, 0]) < .33) & (v[:, 2] < .83) & (v[:, 1] > J["Spine1"][1] + .015)).astype(float); m = np.maximum(m, capa(v, W, J, .045, .84, .33) > .4); cl = (mx > .22) & ((mx - mn) / np.maximum(mx, .01) < .4); m = np.maximum(m, (v[:, 2] < .56) & (v[:, 2] > .09) & cl & (v[:, 1] > J["Hips"][1] - .02) & (np.abs(v[:, 0]) < .4)); m = np.maximum(m, (v[:, 2] < .48) & (v[:, 2] > .05) & (np.abs(v[:, 0]) > .165)); E = np.empty(len(ob.data.edges) * 2, int); ob.data.edges.foreach_get("vertices", E); E = E.reshape(-1, 2)
+	kd = mathutils.kdtree.KDTree(len(v)); [kd.insert(x, i) for i, x in enumerate(v)]; kd.balance(); q = v[:, 1] > J["Spine1"][1] - .02; o = m.copy()
+	cw_ = (mx > .12) & ((mx - mn) / np.maximum(mx, .01) < .42)
+	for _ in range(4):
+		for i in np.where((m < 1) & cw_ & (v[:, 2] < .8) & (v[:, 1] > J["Hips"][1] - .06))[0]:
+			if max(m[j] for _, j, _ in kd.find_n(v[i], 10)) >= 1: o[i] = 1
+		m = o.copy()
+	for i in np.where(q & (m < 1))[0]: o[i] = np.mean([m[j] for _, j, _ in kd.find_n(v[i], 14)])
+	## Las piernas nunca son capa: todo lo que cae dentro del tubo de cada pierna se queda con ella.
+	for L in ("Left", "Right"):
+		p0, p1, p2 = J[L + "UpLeg"], J[L + "Leg"], J[L + "Foot"]; z = v[:, 2]; cx = np.interp(z, [p2[2], p1[2], p0[2]], [p2[0], p1[0], p0[0]]); cy = np.interp(z, [p2[2], p1[2], p0[2]], [p2[1], p1[1], p0[1]]); rd = np.interp(z, [0, .06, p1[2], p0[2]], [.12, .075, .062, .078])
+		o[(np.hypot(v[:, 0] - cx, v[:, 1] - cy) < rd) & (z < p0[2]) & ~((mx > .3) & ((mx - mn) / np.maximum(mx, .01) < .24) & ((v[:, 1] > cy + .02) | (np.abs(v[:, 0]) > .16)))] = 0
+	print("capa blanca:", int(m.sum())); return np.clip((o - .08) / .3, 0, 1)
 
 def _min_rot(a, b):
 	a = a / np.linalg.norm(a); b = b / np.linalg.norm(b); x = np.cross(a, b); c = a @ b; K = np.array([[0, -x[2], x[1]], [x[2], 0, -x[0]], [-x[1], x[0], 0]]); return np.eye(3) + K + K @ K / (1 + c + 1e-9)
