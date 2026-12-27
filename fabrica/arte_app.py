@@ -1080,12 +1080,41 @@ LUNA_SFX = {
 	"lobo": ("lonely wolf howl far away in a forest at night", 2.0),
 }
 
+LUNA_VISTA = ("dark fantasy hand-painted 2D side-scroller parallax layer, painterly, muted atmospheric colors, straight side view at eye level, wide panorama, "
+	"continuous land across the whole width, one clean continuous skyline with crisp edges, fully opaque scenery, no clouds, no smoke, no mist above the skyline, no floating parts, "
+	"everything above the skyline is a perfectly flat solid {fondo} background, no characters, no text, ")
+LUNA_VISTAS = {
+	"lejos_ciervo": ("distant soft blue-grey rolling hills and mountains with a small castle on a hill", "M"),
+	"lejos_cienaga": ("distant grey-green flooded marshland with low hills and a ruined tower", "M"),
+	"lejos_ceniza": ("distant dark volcanic mountains with faint lava cracks", "V"),
+	"lejos_nieve": ("distant snowy mountains with an ice castle", "V"),
+	"lejos_desierto": ("distant golden sandstone mesas and one pyramid", "V"),
+	"lejos_ruinas": ("distant dusk purple hills with a big ruined gothic castle", "V"),
+	"medio_ciervo": ("dense row of dark green pine and oak trees behind a golden meadow", "M"),
+	"medio_cienaga": ("row of dead twisted trees and reeds at the edge of a grey swamp", "M"),
+	"medio_ceniza": ("row of burnt black trees and jagged dark rocks", "V"),
+	"medio_nieve": ("row of snow covered pine trees and snowy boulders", "V"),
+	"medio_desierto": ("sand dunes with ruined sandstone columns and dry bushes", "V"),
+	"medio_ruinas": ("broken ruined stone walls and arches with dark trees", "V"),
+	"bio_prado": ("green meadow hills with big round oak trees and old stone walls", "M"),
+	"bio_lago": ("wide calm misty lake with pine covered shores", "M"),
+	"bio_montana": ("steep grey rocky cliffs with pines and waterfalls", "M"),
+	"bio_montana_lejos": ("gigantic snowy grey mountain range", "V"),
+	"bio_dunas": ("big golden sand dunes with rock formations and cacti", "V"),
+	"bio_oasis": ("desert oasis with palm trees and a blue pond", "M"),
+	"bio_volcan": ("black volcanic rock field with glowing lava rivers", "V"),
+	"bio_cementerio": ("old gothic graveyard with tombstones, crypts and bare trees", "V"),
+}
+
+
 def luna(cli, ids: str) -> None:
 	import subprocess
 	from arte import musica_ia
 	todo = {}
 	for k, t in LUNA_FONDOS.items():
 		todo["fondo_" + k] = (LUNA_FONDO + t, 1600, 900)
+	for k, (t, c) in LUNA_VISTAS.items():
+		todo["v_" + k] = (LUNA_VISTA.format(fondo=_VERDE if c == "V" else _MAGENTA) + t, 1600, 704)
 	for k, (t, w, h, c) in LUNA_SPR.items():
 		todo[k] = (t + ", " + LUNA_OBJ.format(fondo=_VERDE if c == "V" else _MAGENTA), w, h)
 	destino = RAIZ / "app" / "public" / "luna"
