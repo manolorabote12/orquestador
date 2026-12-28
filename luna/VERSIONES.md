@@ -1,5 +1,11 @@
 # Bajo la Luna Roja
 
+## v13 (28 dic)
+- Acto 3 completo: cinco valles por recuperar con cinco tipos de mision, castillo en dos etapas y dos finales. 13 partidas en total.
+- Un monstruo propio por valle: chaman, escupidor, ascua, yeti, momia y capitan.
+- Artes de la corona: cinco habilidades de la reina, una por valle liberado.
+- Pescador animado. Dificultad Normal suavizada en los tres primeros valles.
+
 ## v12 (28 dic)
 - Ciudad que crece: barrios, taberna, iglesia, catedral, granero, gran molino y bastion de piedra. Ventanas encendidas de noche.
 - Ovejas, vacas, perro, ninos y gallinas; siega animada; ingresos al alba.
