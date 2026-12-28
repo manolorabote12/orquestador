@@ -1221,6 +1221,24 @@ for _k, _x in {"escudero": "stocky veteran medieval man-at-arms, open steel kett
 LUNA_ACTO["nido"] = ("side view seamless game background, inside of a gigantic monster cave, black wet rock columns, giant rib bones forming arches, glowing red veins and pulsing organic membranes on the far walls, hanging cocoons, faint red mist, "
 	"empty flat dark ground at the bottom, painterly dark fantasy illustration, deep depth, no characters, no text", 1600, 896)
 
+## v11: capas pintadas para niebla y efectos. Sobre negro puro: la claridad se convierte en transparencia.
+_FX = "isolated on a pure flat black background, nothing else in the image, visual effects element for a dark fantasy painterly 2d game, highly detailed soft brushwork, no text, no ground, no horizon, "
+LUNA_ACTO.update({
+	"fx_niebla1": (_FX + "one very wide low bank of thick rolling white fog seen from the side, dense and billowing at the bottom, breaking into soft curls at the top, fading to black above", 1600, 640),
+	"fx_niebla2": (_FX + "long thin horizontal wisps and torn shreds of drifting pale mist, delicate ribbons of vapor, lots of empty black between them", 1600, 640),
+	"fx_niebla3": (_FX + "very wide low creeping ghostly mist crawling to the right along the bottom, curling smoky tendrils and claw shaped fingers of white vapor rising from it, black above", 1600, 640),
+	"fx_humo1": (_FX + "one single round billowing puff of white smoke, volumetric, lit from above, soft edges, centered", 1024, 1024),
+	"fx_humo2": (_FX + "one single ragged cloud of white dust and smoke exploding outwards, volumetric, centered, soft torn edges", 1024, 1024),
+	"fx_fuego1": (_FX + "one single violent fireball explosion, white hot core, orange and deep red curling flames, sparks flying outwards, centered", 1024, 1024),
+	"fx_fuego2": (_FX + "one single ring shaped burst of fire and embers expanding outwards, curling flame tongues, dark center, centered", 1024, 1024),
+	"fx_chispa": (_FX + "one single burst of hot metal sparks from two swords clashing, bright white core, dozens of thin long golden streaks flying in every direction with different lengths, centered", 1024, 1024),
+	"fx_tajo": (_FX + "one single crescent shaped sword slash trail of pale silver light, thin sharp tapered tips, painterly motion streaks, centered", 1024, 1024),
+	"fx_magia": (_FX + "one single burst of magic light, white core, swirling glowing arcane ribbons and tiny star particles spiralling outwards, white and pale silver only, centered", 1024, 1024),
+	"fx_sangre1": ("one single violent splash of dark red blood flying to the right, liquid ribbons and droplets of many sizes, glossy highlights, isolated on a pure flat white background, painterly dark fantasy game effect, nothing else, no text", 1024, 1024),
+	"fx_sangre2": ("one single burst of dark crimson blood droplets and torn liquid strands exploding outwards from the center, glossy, isolated on a pure flat white background, painterly dark fantasy game effect, nothing else, no text", 1024, 1024),
+	"fx_mancha": ("one flat puddle stain of dark red blood seen at a very low angle on the floor, very wide and thin ellipse with irregular splattered edges, isolated on a pure flat white background, painterly, nothing else, no text", 1280, 640),
+})
+
 LUNA_ACTO_ED = {
 	"botica": (_BASE + "one small medieval herbalist apothecary house with a mossy roof, hanging dried herbs, colorful bottles in the lit window, wooden sign with a green leaf", 1024, 960, "M"),
 	"forja_ruina": (_BASE + "one abandoned ruined blacksmith forge with a broken stone chimney, collapsed wooden roof, cold rusty anvil, cobwebs", 1024, 832, "M"),
