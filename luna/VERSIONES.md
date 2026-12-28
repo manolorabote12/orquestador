@@ -198,3 +198,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - Bestiario y Salon de los heroes con figuras animadas (`libre/figura.gd`); siluetas para lo no visto.
 - Todos los paneles con marco, rotulo, botones, deslizadores y cierre pintados. Bendiciones, torres y tropas con dibujo.
 - Jefes: ya no saltan fuera de los muros ni se quedan en blanco.
+
+## 19 (28 dic): Costa de los Naufragios (isla 1, mapa 7, partidas 13 y 14)
+- Acto 4 «El mar detras de la puerta» y segunda hoja del mapa. La camara del rey (52) pasa a ser la ultima partida. Segunda etapa = 100 + valle en `Estado.caminos()`.
+- `libre/islas.gd` (misiones, textos, interiores) y `libre/marea.gd` (marea y galeon pirata).
+- Barcos hundidos y gruta donde se entra (`Mando.entrar_dentro`). Tropa arponero, heroina capitana, montura hipocampo, tres monstruos, jefe Almirante y arte Marea de plata.
+- Arreglos: columnas en el agua con mar bravo; en Normal los poderes no acaban la partida en los dos primeros mapas.
