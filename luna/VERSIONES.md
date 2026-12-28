@@ -1,7 +1,13 @@
 # Bajo la Luna Roja
 
+## v14 (28 dic)
+- Historia: seis recuerdos en el agua (uno por valle), conversaciones al amanecer, frases en el camino, cinco visitas distintas del Heraldo, consecuencias de las decisiones, epilogo y tercer final (con los seis recuerdos).
+- Ingles completo (1.260 textos). El portugues se quita hasta que este entero.
+- Moviles baratos: cerca de la mitad de memoria grafica al entrar en un valle, graficos bajos a 720p automaticos con poca memoria.
+- El castillo empieza con un campamento ya montado. Fondos sin cortes al repetirse.
+
 ## v13 (28 dic)
-- Acto 3 completo: cinco valles por recuperar con cinco tipos de mision, castillo en dos etapas y dos finales. 13 partidas en total.
+- Acto 3 completo: cinco valles por recuperar con cinco tipos de mision, castillo en dos etapas y dos finales. 12 partidas en total.
 - Un monstruo propio por valle: chaman, escupidor, ascua, yeti, momia y capitan.
 - Artes de la corona: cinco habilidades de la reina, una por valle liberado.
 - Pescador animado. Dificultad Normal suavizada en los tres primeros valles.
