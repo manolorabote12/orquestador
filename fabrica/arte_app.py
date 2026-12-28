@@ -1510,6 +1510,47 @@ LUNA_ACTO_ED.update({
 "barca_a": ("one small medieval fishing boat with a single patched cream sail, nets and barrels, exact side view facing right, no people, no water", 1280, 1024, "M"),
 "barca_b": ("one medium medieval trading cog ship with blue and white striped sail and a stag emblem, crates on deck, exact side view facing right, no people, no water", 1280, 1152, "M"),
 })
+## v18: menu principal vivo e interfaz pintada.
+_UI = "isolated on a pure flat chroma green background, game user interface element, dark fantasy, hand painted, crisp clean edges, front view, perfectly symmetrical, no text, no letters, "
+_MES = "isolated object, no plants, no trees, no ground, exact front view, warm firelight from the left, "
+LUNA_ACTO.update({
+"menu_fondo": ("wide moonlit valley camp clearing at night seen from the edge of a forest, dark flat grassy ground across the whole lower third completely empty, calm lake in the middle distance reflecting red light, ruined royal castle silhouette on a far hill, dark misty mountains, big empty dark red cloudy sky, tall black pine trees framing the left and right edges, painterly dark fantasy game background, no moon, no people, no animals, no text", 1664, 928),
+"menu_luna": (_FX + "one single gigantic full blood red moon with detailed craters, soft crimson glow around it, centered", 1024, 1024),
+})
+LUNA_ACTO_ED.update({
+"ui_marco": (_UI + "one single large rectangular window panel, dark navy leather flat empty center, thin elegant border of dark iron and antique gold with small simple corner ornaments, the border is thin and even on all four sides, nothing inside", 1408, 1024, "V"),
+"ui_rotulo": (_UI + "one single horizontal hanging title plaque, dark crimson velvet flat empty center, antique gold ornate border with a small moon phase ornament on top and pointed ends, wide", 1536, 512, "V"),
+"ui_btn": (_UI + "one single long horizontal button, dark navy stone flat empty center, thin antique gold border, small ruby at each end", 1536, 448, "V"),
+"ui_btn_oro": (_UI + "one single long horizontal button, bright polished gold flat empty center, embossed darker gold border, small ruby at each end", 1536, 448, "V"),
+"ui_cierra": (_UI + "one single round close button, dark crimson enamel disc with a thin antique gold ring and a bold gold X cross in the center", 1024, 1024, "V"),
+"ui_riel": (_UI + "one single long thin horizontal slider track, dark iron groove with antique gold rounded end caps, empty", 1536, 384, "V"),
+"ui_relleno": (_UI + "one single long thin horizontal glowing bar of crimson liquid energy with bright highlight, rounded ends", 1536, 384, "V"),
+"ui_pomo": (_UI + "one single round slider knob, polished ruby gem set in a thick antique gold ring", 1024, 1024, "V"),
+"ui_si": (_UI + "one single round red wax seal with a bold golden check mark embossed", 1024, 1024, "V"),
+"ui_no": (_UI + "one single round empty iron socket, dark hollow with a thin worn gray iron ring", 1024, 1024, "V"),
+"ui_lleno": (_UI + "one single small round glowing full moon gem, bright ivory and gold, thin gold ring", 1024, 1024, "V"),
+"ui_vacio": (_UI + "one single small round dark empty moon socket, almost black new moon, thin tarnished gold ring", 1024, 1024, "V"),
+"ic_fragmento": (_OBJ.format(x="one glowing crimson moon crystal shard, broken piece of the moon with craters, sharp"), 1024, 1024, "V"),
+"menu_altar": (_MES + "one ancient stone moon altar with carved moon phases, a big glowing crimson crystal shard floating above it, candles", 1024, 1152, "V"),
+"menu_mapa": (_MES + "one wooden campaign table with a big unrolled parchment map hanging over the front, compass, small flags and a lantern", 1152, 1024, "V"),
+"menu_libro": (_MES + "one carved wooden lectern with a huge open old monster bestiary book, claw marks, a candle and a small horned skull on top", 1024, 1152, "V"),
+"menu_trofeos": (_MES + "one tall wooden trophy stand with golden medals, a crown, a crossed pair of swords and a red banner with a white stag", 1024, 1280, "V"),
+"menu_puerta": (_MES + "one ancient standing stone arch portal with swirling crimson energy inside, chains and skulls", 1024, 1280, "V"),
+"menu_reto": (_MES + "one wooden notice post with a single wanted parchment nailed with a dagger, a red wax seal with a moon and a small hanging lantern", 896, 1280, "V"),
+"menu_carro": (_MES + "one small covered merchant wagon with a red cloth roof, open chests of gems and golden goods, hanging lanterns", 1152, 1024, "V"),
+"me_bolsa": (_OBJ.format(x="a fat leather coin purse full of gold coins"), 1024, 1024, "V"),
+"me_inicio": (_OBJ.format(x="a burning ember in two cupped stone hands bowl"), 1024, 1024, "V"),
+"me_farol": (_OBJ.format(x="a blessed golden lantern with bright white light"), 1024, 1024, "V"),
+"me_muros": (_OBJ.format(x="a small stone castle wall tower with iron plates"), 1024, 1024, "V"),
+"me_heroes": (_OBJ.format(x="a knight gauntlet shaking a hand, golden light"), 1024, 1024, "V"),
+"me_fuerza_heroes": (_OBJ.format(x="a legendary flaming golden sword"), 1024, 1024, "V"),
+"me_catapultas": (_OBJ.format(x="a big round glowing pale blue moon stone projectile"), 1024, 1024, "V"),
+"me_granjas": (_OBJ.format(x="a golden pumpkin with wheat and fertile dark soil"), 1024, 1024, "V"),
+"me_cuerno": (_OBJ.format(x="a carved ivory war horn with golden bands"), 1024, 1024, "V"),
+"me_arqueros": (_OBJ.format(x="three silver arrows tied with a blue ribbon"), 1024, 1024, "V"),
+"ic_medalla": (_OBJ.format(x="one golden medal with a stag head and a crimson ribbon"), 1024, 1024, "V"),
+"ic_tuerca": (_UI + "one single round button icon, antique gold cogwheel on a dark navy disc with a thin gold ring", 1024, 1024, "V"),
+})
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
