@@ -136,3 +136,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
   Agua nueva (ondas, salpicaduras, lava, hielo, oasis, peces, cisnes, farolillos, ahogados; en luna roja refleja el reino de antes
   y un cofre escondido). La noche no acaba hasta matar a todas las sombras. Montaña-cueva en los extremos. Pescadores visibles.
   Guardia nueva de caballero, cazadora y monje. Boton de prueba para saltar al Acto 2 (solo version de pruebas).
+
+## 10 (28 dic)
+- Reina a pie (combo, cargado, parada, esquiva), ordenes, manejar soldados, escudero/ballestero/gigante/curandera, torre con dos caminos, caidos, nidos y la luna que aprende.
+- Caballero, lancero y arquero nuevos. Cargas con grito, camara de batalla y choque a camara lenta. Botones de combate en la franja del agua.
+- Dificultad (facil, normal, dificil, pesadilla), portales con guardia y coraza, cuevas siempre activas, minimo de noches y ultima noche.
+- Arreglado: mision de los refugiados (faltaba decir que queda Nela); refugiados que se paraban; pausa con la lista de lo que falta; fondos con recortes blancos; muelles y barcas en tierra.
