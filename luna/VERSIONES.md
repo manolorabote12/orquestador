@@ -192,3 +192,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - Pueblo mas ancho en cada mapa (`Datos.dx`, `Datos.px`), casas nuevas, barcas y vecinos trabajando. Las casas de relleno se quitan donde construyes.
 - `libre/reino.gd`: madera, comida, consejo con cuatro trabajos, ofertas del puerto y baul del reino. Aserradero y casa del consejo.
 - Tirones: animaciones leidas en otro hilo, un paso de partida por imagen y dibujo mas barato.
+
+## 18 (28 dic): portada viva y paneles pintados
+- Portada (`libre/menu.gd`): campamento bajo la luna roja; se toca el portal, el altar, el mapa, el libro, los heroes, los trofeos y el reto.
+- Bestiario y Salon de los heroes con figuras animadas (`libre/figura.gd`); siluetas para lo no visto.
+- Todos los paneles con marco, rotulo, botones, deslizadores y cierre pintados. Bendiciones, torres y tropas con dibujo.
+- Jefes: ya no saltan fuera de los muros ni se quedan en blanco.
