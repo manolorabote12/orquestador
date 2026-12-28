@@ -187,3 +187,8 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - Monstruos fuertes con poder: golem, escorpion, espectro, capitan, bruto y alado. Proyectiles pintados.
 - Taller de asedio (`libre/taller.gd`): una sola catapulta movil con tres niveles. Sustituye a las dos fijas.
 - Un poder nunca acaba la partida al primer golpe; en Facil, nunca.
+
+## 17 (28 dic): el pueblo
+- Pueblo mas ancho en cada mapa (`Datos.dx`, `Datos.px`), casas nuevas, barcas y vecinos trabajando. Las casas de relleno se quitan donde construyes.
+- `libre/reino.gd`: madera, comida, consejo con cuatro trabajos, ofertas del puerto y baul del reino. Aserradero y casa del consejo.
+- Tirones: animaciones leidas en otro hilo, un paso de partida por imagen y dibujo mas barato.
