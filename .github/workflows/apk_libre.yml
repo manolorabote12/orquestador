@@ -28,8 +28,9 @@ jobs:
         run: |
           git init -q libre && cd libre
           git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" libre
-          git checkout -q FETCH_HEAD -- "$NOMBRE/proyecto.zip"
-          git checkout -q FETCH_HEAD -- "$NOMBRE/debug.keystore" || true
+          git checkout -q FETCH_HEAD -- "$NOMBRE"
+          ## Los proyectos de mas de 100 MB llegan en trozos (limite de GitHub por archivo).
+          if ls "$NOMBRE"/proyecto.zip.parte_* >/dev/null 2>&1; then cat "$NOMBRE"/proyecto.zip.parte_* > "$NOMBRE/proyecto.zip"; fi
           mkdir -p ../juego && cd ../juego && unzip -q "../libre/$NOMBRE/proyecto.zip"
       - name: Godot, plantillas y clave de depuracion
         env:

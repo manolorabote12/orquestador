@@ -255,6 +255,7 @@ def contexto(quien, an, i, n, ex, P, G, J):
 	if quien in ("arquero", "cazadora"):
 		if an == "attack":
 			k = ex["ten"](t); lv = curva([(0, 0), (.45, .8), (.7, 1), (1.3, 1), (1.6, .5)])(t); c.update(tension=k, flecha=.18 < t < 1.13, arco_dir=uni(uni(P[ID["LeftHand"]] - P[ID["RightHand"]]) * np.array([1, 1, .6]) * k + np.array([0, -1, -.6 * (1 - lv)]) * (1 - k) + np.array([0, -.3, 0])), arco_up=(-.12, 0, 1))
+		elif an == "death": q = min(1, t / .85); c.update(arco_dir=(-.3, -1 + .9 * q, -.35 + .2 * q), arco_up=(-.2, -.35 - q, .9 - .85 * q))
 		else: f = fr("Left"); c.update(arco_dir=(-.25, -1, -.35 + .12 * c["osc"]), arco_up=(-.2, -.35, .9))
 	return c
 
@@ -266,6 +267,7 @@ def hacer(quien, solo=None):
 	if quien.startswith("jefe"): PESADA.append(1)
 	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA else None; A = MON[quien](J) if quien in MON else animaciones(quien, J); ALTO = ALTOS.get(quien, 162); SS = 1.8; ESC = ESCS.get(quien, 2.4); SS = SS if ALTO < 200 else 1.5; PRE = int(os.environ.get("RIG_PREVIA", 0)); SS = .8 * 162 / ALTO if PRE else SS; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 5 if PRE else 14, .62)
 	cw = capas(quien, ob, v, W, J)
+	if quien in ROTOS: romper(ob, v, W, J, A, cw)
 	pies = (W[:, [ID[x] for x in ("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase")]].sum(1) > .5); meta = {}; vista = []
 	for an, (G, r, ex) in A.items():
 		if solo and an not in solo: continue
@@ -295,7 +297,7 @@ def hacer(quien, solo=None):
 		vista.append((an, F)); print(quien, an, meta[an], flush=True)
 	return meta, vista
 
-def capas(quien, ob, v, W, J): return rig.capa_blanca(ob, v, W, J) if quien == "caballero" else (CAPA[quien](ob, v, W, J) if callable(CAPA.get(quien)) else (rig.capa(v, W, J, *CAPA[quien]) if quien in CAPA else None))
+def capas(quien, ob, v, W, J): return rig.capa_blanca(ob, v, W, J) if quien == "caballero" and quien not in CAPA else (CAPA[quien](ob, v, W, J) if callable(CAPA.get(quien)) else (rig.capa(v, W, J, *CAPA[quien]) if quien in CAPA else None))
 
 CAPA = {"druida": (.075, .74, .34), "cazadora": (.075, .84, .2)}
 
@@ -304,6 +306,18 @@ def colgar(p, P, v, J, cw, G, i, an):
 	n = len(G); cw = cw * 0 if an == "roll" else (cw * max(0, 1 - 3.0 * i / n) if an == "death" else cw); lag = G[(i - 4) % n if an in ("idle", "walk") else max(0, i - 2), ID["Spine1"]]; f = lag[:, 1]; h = math.atan2(f[0], f[1]); Y = np.array([[math.cos(-h), -math.sin(-h), 0], [math.sin(-h), math.cos(-h), 0], [0, 0, 1]]); k = .28 if an != "attack" else (.85 if len(G) < 40 and not PESADA else .35); R = orto(Y * (1 - k) + lag * k)
 	a = {"walk": .16 + .07 * math.sin(4 * math.pi * i / n), "idle": .02 * math.sin(2 * math.pi * i / n)}.get(an, .06); c, s = math.cos(a), math.sin(a); R = R @ np.array([[1, 0, 0], [0, c, -s], [0, s, c]]); o = J["Neck"] + [0, .03, -.03]; ob_ = P[ID["Neck"]] + G[i, ID["Spine1"]] @ np.array([0, .03, -.03])
 	return p * (1 - cw)[:, None] + (ob_ + (v - o) @ R.T) * cw[:, None]
+
+ROTOS = set()
+
+def romper(ob, v, W, J, A, cw, tope=3.2, largo=.045):
+	"""Quita las caras que se estiran como chicle entre partes que no van unidas (guantelete-falda, rodilla-rodilla)."""
+	import bmesh
+	E = np.empty(len(ob.data.edges) * 2, int); ob.data.edges.foreach_get("vertices", E); E = E.reshape(-1, 2); l0 = np.linalg.norm(v[E[:, 0]] - v[E[:, 1]], axis=1) + 1e-5; mal = np.zeros(len(E), bool)
+	for an, (G, r, ex) in A.items():
+		if an == "death": continue
+		for i in range(0, len(G), max(1, len(G) // 7)):
+			p, P = rig.posar(v, W, J, G[i], np.zeros(3)); p = colgar(p, P, v, J, cw, G, i, an) if cw is not None else p; l = np.linalg.norm(p[E[:, 0]] - p[E[:, 1]], axis=1); mal |= (l > largo) & (l / l0 > tope)
+	b = bmesh.new(); b.from_mesh(ob.data); b.edges.ensure_lookup_table(); f = {f for i in np.where(mal)[0] for f in b.edges[i].link_faces}; bmesh.ops.delete(b, geom=list(f), context="FACES_ONLY"); b.to_mesh(ob.data); b.free(); ob.data.update(); print("caras rotas:", len(f), "de", len(ob.data.polygons))
 
 def pintar(f, ss):
 	"""Baja a tamano de juego y le da acabado pintado: mas contraste, color vivo, detalle marcado y borde interior oscuro."""
