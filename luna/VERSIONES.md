@@ -1,5 +1,12 @@
 # Bajo la Luna Roja
 
+## v15 (28 dic)
+- Arreglado: monedas sin dibujo, seis monstruos andando hacia atras, arbustos que cambiaban al golpear el portal, escombros con forma de ladrillo.
+- Portales a distancias y en zonas distintas en cada mapa y etapa.
+- Dificultad nueva: enemigos mas duros, heroes menos fuertes y la luna aprieta mas tras cada noche comoda.
+- Artes de la corona como botones con recarga, tambien a caballo. Botones para mandar tropas a cada lado.
+- Cada valle esconde una montura distinta que se queda para siempre.
+
 ## v14 (28 dic)
 - Historia: seis recuerdos en el agua (uno por valle), conversaciones al amanecer, frases en el camino, cinco visitas distintas del Heraldo, consecuencias de las decisiones, epilogo y tercer final (con los seis recuerdos).
 - Ingles completo (1.260 textos). El portugues se quita hasta que este entero.
