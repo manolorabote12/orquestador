@@ -1,5 +1,11 @@
 # Bajo la Luna Roja
 
+## v12 (28 dic)
+- Ciudad que crece: barrios, taberna, iglesia, catedral, granero, gran molino y bastion de piedra. Ventanas encendidas de noche.
+- Ovejas, vacas, perro, ninos y gallinas; siega animada; ingresos al alba.
+- Portal y final de mapa propios en cada valle, en sitios distintos.
+- Mapas cada vez mas grandes y dificultad progresiva (primera luna roja mas suave).
+
 ## v11.1 (28 dic)
 - Manejar a cualquier soldado o heroe; la reina sigue sola (Regente).
 - Reparto de tropas izquierda/derecha y reparto automatico al alba.
