@@ -142,6 +142,8 @@ jobs:
           NOMBRE: ${{ inputs.nombre }}
         run: |
           cd aab
+          ## GitHub no admite archivos de mas de 100 MB: los grandes van en trozos (cat luna.aab.parte_* > luna.aab).
+          if [ "$(stat -c %s "$NOMBRE.aab")" -gt 95000000 ]; then split -b 90M "$NOMBRE.aab" "$NOMBRE.aab.parte_" && rm "$NOMBRE.aab"; fi
           git init -q -b "aab-$NOMBRE" && git add -A
           git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "AAB $NOMBRE v${{ inputs.version }}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "aab-$NOMBRE"
