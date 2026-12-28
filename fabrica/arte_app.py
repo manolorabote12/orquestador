@@ -1487,6 +1487,29 @@ LUNA_ACTO_ED.update({
 	"cata2": ("one sturdy medieval mangonel siege catapult reinforced with iron plates on four big iron rimmed wheels, exact side view facing right, wooden shield in front with a stag emblem, throwing arm lowered to the left with a big stone in the bucket, no people", 1280, 1024, "M"),
 	"cata3": ("one majestic royal siege catapult of dark wood and gold with four big golden wheels, exact side view facing right, stag head ornament in front, throwing arm lowered to the left holding a glowing pale blue moon stone, blue banner, no people", 1280, 1024, "M"),
 })
+## v17: pueblo mas ancho, madera, comida, consejo y baul.
+_OBJ = "one single game inventory icon, {x}, painted fantasy game art, thick readable silhouette, soft rim light, centered, nothing else"
+LUNA_ACTO_ED.update({
+"aserradero": (_BASE + "one medieval sawmill, open wooden shed with a big water wheel saw blade, stacked logs and planks in front, axe in a stump, warm lantern", 1408, 1024, "M"),
+"consejo": (_BASE + "one medieval town hall of a small kingdom, stone ground floor and timber upper floor, blue banner with a white stag, bell tower, notice board, warm lit windows", 1152, 1280, "M"),
+"baul": (_BASE + "one big royal treasure chest of dark wood and gold on a small stone pedestal under a little wooden roof, lid ajar, gold coins glowing inside", 1024, 1024, "M"),
+"casa_a": (_BASE + "one small cozy medieval timber framed house with thatched roof, flower boxes, smoking chimney, warm lit window", 1024, 1024, "M"),
+"casa_b": (_BASE + "one tall narrow medieval stone and timber house with blue slate roof, laundry line, warm lit windows", 896, 1152, "M"),
+"puesto": (_BASE + "one small medieval market stall with striped red awning, crates of apples, bread, pumpkins and cheese", 1024, 1024, "M"),
+"pozo": (_BASE + "one medieval stone water well with small wooden roof, bucket and rope, flowers", 1024, 1024, "M"),
+"carreta": (_BASE + "one wooden hay cart with two big wheels full of hay sacks and barrels, exact side view", 1280, 896, "M"),
+"farola": (_BASE + "one medieval iron street lantern on a carved wooden post with hanging flowers and a small blue pennant", 640, 1408, "M"),
+"ic_madera": (_OBJ.format(x="a neat bundle of three cut wooden logs tied with rope"), 1024, 1024, "M"),
+"ic_comida": (_OBJ.format(x="a round loaf of bread with a red apple and a wheat ear"), 1024, 1024, "M"),
+"ic_campo": (_OBJ.format(x="a golden wheat sheaf with a sickle"), 1024, 1024, "M"),
+"ic_bosque": (_OBJ.format(x="a woodcutter axe stuck in a tree stump"), 1024, 1024, "M"),
+"ic_puerto": (_OBJ.format(x="an iron anchor with rope and a small fish"), 1024, 1024, "M"),
+"ic_obras": (_OBJ.format(x="a mason hammer crossed with a chisel over a stone block"), 1024, 1024, "M"),
+"ic_baul": (_OBJ.format(x="a closed royal treasure chest of dark wood and gold"), 1024, 1024, "M"),
+"ic_vecino": (_OBJ.format(x="a smiling medieval villager bust with straw hat"), 1024, 1024, "M"),
+"barca_a": ("one small medieval fishing boat with a single patched cream sail, nets and barrels, exact side view facing right, no people, no water", 1280, 1024, "M"),
+"barca_b": ("one medium medieval trading cog ship with blue and white striped sail and a stag emblem, crates on deck, exact side view facing right, no people, no water", 1280, 1152, "M"),
+})
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
