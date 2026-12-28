@@ -1314,6 +1314,14 @@ for _k, _x in {
 	"capitan": "a tall cursed black knight captain, spiked blackened steel full plate armor with violet glowing runes, horned closed helmet with violet eyes, chainmail skirt ending at the thighs, steel boots, no cape"}.items():
 	LUNA_ACTO["t_" + _k] = (_TROPA.format(x=_x), 1024, 1024)
 
+## v13: laminas del Acto 3.
+for _k, _x in {
+	"lam_acto3": "a hooded queen on a white deer on a black hill looks back at five distant valleys whose lights go out one by one under a gigantic open red moon that looks like an eye, her torch-lit army behind her, a gothic castle in front",
+	"lam_camara": "a deep round stone chamber lit by candles, an old kneeling king in rusted black armor with long grey beard holds a glowing magenta rift closed with both hands, an empty stone pedestal beside him, a hooded queen with a crown stands at the open door, falling dust",
+	"lam_final_corona": "golden sunrise over six valleys seen from a castle tower, a small golden crown rests on an empty stone pedestal covered with white flowers, villagers of all ages light a big bonfire far below, birds in the sky, peaceful and bittersweet",
+	"lam_final_noche": "a warm night scene, a young queen without crown sits smiling among villagers, a blacksmith woman, an old healer and soldiers around big bonfires, a white deer resting beside her, a small distant red moon in a starry sky, broken stone tablet on the ground"}.items():
+	LUNA_ACTO[_k] = ("wide cinematic dark fantasy painting, " + _x + ", painterly, dramatic light, no text", 1600, 896)
+
 LUNA_ACTO_ED = {
 	"botica": (_BASE + "one small medieval herbalist apothecary house with a mossy roof, hanging dried herbs, colorful bottles in the lit window, wooden sign with a green leaf", 1024, 960, "M"),
 	"forja_ruina": (_BASE + "one abandoned ruined blacksmith forge with a broken stone chimney, collapsed wooden roof, cold rusty anvil, cobwebs", 1024, 832, "M"),
@@ -1351,6 +1359,11 @@ LUNA_ACTO_ED = {
 	"fin_nieve": (_BASE + "one colossal blue glacier cliff with a dark ice cavern entrance in the middle like a wolf mouth with icicle fangs, frozen warriors trapped in the ice", 1536, 1024, "M"),
 	"fin_desierto": (_BASE + "one colossal golden sandstone canyon cliff temple with two giant broken pharaoh statues and a dark tomb entrance in the middle, scarab carvings", 1536, 1024, "M"),
 	"fin_ruinas": (_BASE + "one colossal ruined black gothic castle gate with a giant skull keep, violet fire braziers, broken towers and a dark gate entrance in the middle", 1536, 1024, "V"),
+	"v_guarida": (_BASE + "one monster den made of giant bones and torn tree trunks with a dark entrance, claw marks, skulls on stakes, red moon runes", 1280, 896, "M"),
+	"v_campana": (_BASE + "one huge ancient cracked bronze bell hanging from a leaning wooden frame half sunk in mud, chains, moss, barnacles", 960, 1152, "M"),
+	"v_fumarola": (_BASE + "one tall broken obelisk seal stone wrapped in iron chains standing on a cracked round stone base, glowing violet runes, cracks with light inside", 896, 1216, "M"),
+	"v_jaula": (_BASE + "one big empty rusty iron prison cage on a wooden platform with spikes and hanging chains, door closed, old lantern", 1280, 960, "M"),
+	"v_estatua": (_BASE + "one ancient colossal stone king statue rising from the ground from the waist up, broken crown, sword held in front, gold inlays, cracked", 896, 1216, "M"),
 	"gallinas": ("three medieval farm hens pecking, one white, one brown and one black, side view, separated from each other", 1152, 640, "M"),
 	"fila1": (_BASE + "a long wide row of small humble medieval wooden village houses with thatched roofs standing side by side, chimneys, small fences, clotheslines, warm lit windows", 1600, 640, "M"),
 	"fila2": (_BASE + "a long wide row of tall medieval timber framed and stone town houses standing side by side, steep tiled roofs, balconies with flowers, chimneys, a small stone church tower in the middle, many warm lit windows", 1600, 832, "M"),

@@ -338,5 +338,9 @@ def tira(vista, ruta, cada=3, H=170):
 	W = max(r.shape[1] for r in R); cv2.imwrite(ruta, np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0))) for r in R]))
 
 if __name__ == "__main__":
-	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas  # noqa: E401, F401
-	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); P_ = os.environ.get("RIG_PREVIA"); P_ or json.dump(m, open(f"{SAL}/lr_{q}.json", "w"), default=float); tira(vi, f"{SAL}/tira_{q}.png", 1 if P_ else 3)
+	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas, oficios  # noqa: E401, F401
+	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); 
+	if q == "pescador":
+		## Punta de la cana en cada cuadro, medida desde los pies y en altos del personaje.
+		for an in m: m[an]["punta"] = [[round((x - .5) * ESCS[q], 3), round(.5 * ESCS[q] + .619 - (1 - y) * ESCS[q], 3)] for a_, x, y in oficios.PUNTAS if a_ == an]
+	P_ = os.environ.get("RIG_PREVIA"); P_ or json.dump(m, open(f"{SAL}/lr_{q}.json", "w"), default=float); tira(vi, f"{SAL}/tira_{q}.png", 1 if P_ else 3)
