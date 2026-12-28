@@ -85,12 +85,14 @@ python3 main.py --listen 0.0.0.0 --port 8188
 """
 
 
-def crear() -> dict:
+def crear(salta: int = 0) -> dict:
 	from datetime import datetime, timedelta, timezone
 	from desplegar import REST, ErrorRunPod, pedir
 	fallo = ""
-	for nube, gpus in (("COMMUNITY", ["NVIDIA GeForce RTX 4090", "NVIDIA GeForce RTX 3090"]), ("SECURE", ["NVIDIA RTX A5000", "NVIDIA GeForce RTX 3090", "NVIDIA L4", "NVIDIA RTX A6000", "NVIDIA GeForce RTX 4090"])):
-		for g in gpus:
+	## La 3090 es la que mejor arranca; tras cada maquina muerta se empieza por la siguiente de la lista, no por la misma.
+	todas = [("COMMUNITY", "NVIDIA GeForce RTX 3090"), ("SECURE", "NVIDIA RTX A5000"), ("SECURE", "NVIDIA GeForce RTX 3090"), ("SECURE", "NVIDIA GeForce RTX 4090"), ("SECURE", "NVIDIA RTX A6000"), ("SECURE", "NVIDIA L4"), ("COMMUNITY", "NVIDIA GeForce RTX 4090")]
+	for nube, g in todas[salta:] + todas[:salta]:
+		if True:
 			cuerpo = {"name": "orq-esqueletos", "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404", "cloud": nube, "disk": 60, "ports": ["8188/http", "8000/http"],
 				"args": 'bash -c "echo $ARRANQUE | base64 -d > /tmp/a.sh && bash /tmp/a.sh"', "env": {"ARRANQUE": base64.b64encode(ARRANQUE.encode()).decode()},
 				"gpu": {"id": g, "count": 1, "minCudaVersion": "12.8", "minRamPerGpu": 24},
@@ -140,10 +142,10 @@ def modelar(refs: list[str]) -> int:
 				print("pod muerto o mudo, otro:", pod["id"], int(time.time() - t1), "s", flush=True)
 				if vivo:
 					pedir("DELETE", REST + "/pods/" + pod["id"])
-				pod, t1, visto = crear(), time.time(), ""
+				pod, t1, visto = crear(muertos), time.time(), ""
 				precio = max(precio, float(pod.get("cost") or 0.9))
 				base, diario = (f"https://{pod['id']}-{p}.proxy.runpod.net" for p in (8188, 8000))
-			if usd() > limite or time.time() - t0 > 1500:
+			if usd() > limite or time.time() - t0 > 2100:
 				raise RuntimeError("el pod no arranca a tiempo")
 			try:
 				http("GET", base + "/system_stats", espera=15)
