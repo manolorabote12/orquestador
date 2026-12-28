@@ -1332,6 +1332,8 @@ for _k, _x in {
 	"lam_rec5": "a teenage girl with long black hair in a black feathered cloak seen from behind sits alone among seven colossal golden stone kings, she holds a smooth white porcelain mask in her hands and looks at it",
 	"lam_rec6": "a tall woman in a black feathered robe takes off her white porcelain mask in front of a broken castle mirror, in the mirror the face of a young pale queen with black hair, candle light, melancholic"}.items():
 	LUNA_ACTO[_k] = (_REC + _x + ", painterly, emotional, no text", 1600, 896)
+LUNA_ACTO["ret_hermana"] = (LUNA_RET + "very pale young woman without any crown, long loose black hair, big sad dark eyes, a single tear, heavy cloak of black raven feathers, she lowers a smooth white porcelain mask from her face with one hand, cold blue moonlight, vulnerable look", 768, 768)
+LUNA_ACTO["lam_rec3"] = (_REC + "an old king with a crown walks away through a black volcanic cave with rivers of lava carrying a sleeping little girl with long black hair and a white dress in his arms, behind him, left alone and barefoot on the ash, an identical little girl with the same long black hair and the same white dress watches them leave, painterly, emotional, no text", 1600, 896)
 LUNA_ACTO["lam_final_dos"] = ("wide cinematic fantasy painting, two identical young women with long black hair walk hand in hand out of a ruined gothic castle gate at dawn, one wears a golden crown and a dark cape, the other a black feathered cloak, a broken white mask lies on the steps, a white stag bows in front of them, warm sunrise and a pale moon fading, painterly, hopeful, no text", 1600, 896)
 
 LUNA_ACTO_ED = {
