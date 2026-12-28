@@ -1245,11 +1245,18 @@ LUNA_ACTO.update({
 	"fx_mancha": ("one flat puddle stain of dark red blood seen at a very low angle on the floor, very wide and thin ellipse with irregular splattered edges, isolated on a pure flat white background, painterly, nothing else, no text", 1280, 640),
 })
 
+## v11.1: cazadora nueva y una pieza de monumento distinta para cada valle.
+LUNA_ACTO["t_cazadora2"] = (_TROPA.format(x="a fearless female ranger archer hero with a deep green hooded cloak falling behind her back, brown fitted leather armor, golden leaf shoulder pads, long brown boots, quiver on her back, determined face, empty hands"), 1024, 1024)
+
 LUNA_ACTO_ED = {
 	"botica": (_BASE + "one small medieval herbalist apothecary house with a mossy roof, hanging dried herbs, colorful bottles in the lit window, wooden sign with a green leaf", 1024, 960, "M"),
 	"forja_ruina": (_BASE + "one abandoned ruined blacksmith forge with a broken stone chimney, collapsed wooden roof, cold rusty anvil, cobwebs", 1024, 832, "M"),
 	"faro": (_BASE + "one old tall stone lantern tower with an iron lamp cage on top, unlit, moss and chains", 768, 1216, "M"),
 	"herreria": (_BASE + "one medieval blacksmith forge workshop, open front with a glowing orange furnace fire and anvil inside, stone chimney, thick wooden beams, hammers and swords hanging on the wall", 1024, 960, "M"),
+	"pieza_cienaga": (_BASE + "one huge broken carved stone hand of an ancient statue holding a big stone lantern with a glowing golden flame, lying on the ground, moss, glowing golden runes", 960, 704, "M"),
+	"pieza_ceniza": (_BASE + "one huge broken piece of a giant ancient black iron anvil with glowing orange cracks and golden runes, half buried on the ground", 960, 704, "M"),
+	"pieza_nieve": (_BASE + "one huge broken carved white stone wolf head of an ancient statue lying on the ground with glowing pale blue runes, patches of snow", 960, 704, "M"),
+	"pieza_desierto": (_BASE + "one huge broken piece of an ancient golden stone sundial disc with carved sun rays and glowing golden runes, half buried in the sand", 960, 704, "M"),
 	"pieza": (_BASE + "one huge broken carved stone deer head of an ancient statue lying on the ground with glowing golden runes, very little grass", 960, 704, "M"),
 	"monumento_ciervo": (_BASE + "one majestic ancient stone monument, statue of a rearing stag with golden antlers on a carved pedestal with golden runes", 1024, 1216, "M"),
 	"monumento_faro": (_BASE + "one majestic ancient stone monument, statue of a hooded woman lifting a golden lantern on a carved pedestal with golden runes", 896, 1216, "M"),
