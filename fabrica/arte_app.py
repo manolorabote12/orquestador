@@ -1421,6 +1421,44 @@ LUNA_ACTO_ED.update({
 	"monumento_sol": (_BASE + "one majestic ancient sandstone monument, giant golden sun dial disc held by two carved lions on a pedestal with golden runes", 960, 1216, "M"),
 	"campo_hielo": (_BASE + "one frozen abandoned northern soldier camp, torn tent covered with ice, frozen spears and shields, icicles", 1152, 768, "M"),
 })
+
+## v15: Acto 4, Costa de los Naufragios. Capas: lo de encima del paisaje va en color plano para recortarlo.
+_CAPA = ("very wide seamless parallax background layer for a side scrolling dark fantasy game, strict side view, {x}, spans the full width from the left edge to the right edge, "
+	"painterly storybook illustration with clean shapes, muted storm colors, everything above the landscape is one perfectly flat solid pure magenta #ff00ff color, no sky, no clouds, no text")
+_CIELO = "very wide painterly dark fantasy sky background for a side scrolling game, {x}, only sky, horizon line at the very bottom, no land, no birds, no text"
+LUNA_ACTO.update({
+	"cielo_dia_costa": (_CIELO.format(x="stormy sea morning, dramatic layered teal and slate grey clouds with golden sunbeams breaking through, distant rain curtains"), 1600, 912),
+	"cielo_noche_costa": (_CIELO.format(x="deep blue night over the ocean, bright stars and milky way, thin silver clouds, faint turquoise glow near the horizon"), 1600, 912),
+	"lejos_costa": (_CAPA.format(x="distant misty sea horizon with tall blue grey rocky islands, sea stacks and one tiny lighthouse"), 1600, 512),
+	"medio_costa": (_CAPA.format(x="row of dark windswept rocks, tall dune grass, broken wooden piers and leaning old ship masts with torn sails"), 1600, 576),
+	"bio_acantilado": (_CAPA.format(x="towering chalk and dark slate sea cliffs with waterfalls, seabird nests, sea caves and small wooden stairs and houses hanging on the rock"), 1600, 704),
+	"bio_naufragio": (_CAPA.format(x="graveyard of huge broken wooden galleons stranded on dark sand, giant ribs of hulls, torn sails, anchors, green ghostly lanterns"), 1600, 704),
+	"t_arponero": (_TROPA.format(x="a rugged medieval whaler harpooner man, short dark beard, dark blue knitted cap, oiled brown leather coat ending at the thighs over a cream wool sweater, thick rope across the chest, leather gloves, high sea boots"), 1024, 1024),
+	"t_capitana": (_TROPA.format(x="a charismatic pirate captain woman hero, long wavy copper red hair, black tricorn hat with a white feather, fitted dark teal long coat with golden buttons open at the front and ending at the knees, white shirt, wide leather belt, dark trousers, high boots, confident smile"), 1024, 1024),
+	"t_pirata": (_TROPA.format(x="a cursed drowned skeleton pirate monster, bare skull with glowing green eyes, torn red bandana, ragged dark blue sailor coat with barnacles and seaweed, broken ribs visible, torn trousers ending at the knees, bony feet"), 1024, 1024),
+	"t_cangrejo": (_TROPA.format(x="a hulking armored crab man monster, thick orange and dark teal shell covering back and shoulders with barnacles, two huge heavy pincer claws instead of hands, small eye stalks, stout legs"), 1024, 1024),
+	"t_sirena": (_TROPA.format(x="an eerie deep sea siren monster woman standing on two legs, pale turquoise skin with scales, long dark green hair, sharp fins on the arms and head, glowing white eyes, ragged seaweed dress ending above the ankles, webbed feet"), 1024, 1024),
+	"t_almirante": (_TROPA.format(x="a colossal drowned ghost admiral boss, swollen pale green skin, long beard of octopus tentacles, rusted ornate navy admiral coat with golden epaulettes covered in coral, big bicorne hat with barnacles, heavy sea boots, massive arms"), 1024, 1024),
+	"t_hipocampo": (_ANIMAL.format(x="one majestic sea horse steed with a normal horse body and four strong horse legs with small fins on the hooves, deep teal and pearl white scales, a flowing mane like sea foam, small coral crest, leather and gold saddle"), 1024, 1024),
+	"ret_capitana": (LUNA_RET + "charismatic pirate captain woman, long wavy copper red hair, black tricorn hat with a white feather, dark teal coat with golden buttons, scar on the cheek, confident half smile, sea light", 768, 768),
+	"lam_acto4": ("wide cinematic dark fantasy painting, a huge ancient castle door stands open and instead of a room there is a stormy moonlit sea inside, a hooded queen with a crown and a white stag stand on the threshold looking at a distant chain of islands that climbs towards a giant red moon, painterly, epic, no text", 1600, 896),
+	"lam_creciente": ("wide cinematic dark fantasy painting, a gentle giant woman made of silver moonlight with a thin crescent moon on her forehead sleeps curled up inside a shipwreck at the bottom of a sea cave, tiny boats float around her like toys, turquoise water light, painterly, tender and mysterious, no text", 1600, 896),
+})
+LUNA_ACTO_ED.update({
+	"arbol_costa": ("one tall windswept maritime pine tree bent by the wind with a dark twisted trunk and flat blue green crown", 896, 1280, "M"),
+	"portal_costa": (_BASE.replace("dense bushes, ferns, rocks and tall grass", "wet rocks, barnacles and seaweed") + "one evil portal made of the broken bow of a giant black galleon standing upright with a monstrous carved figurehead, coral, chains and anchors, green ghost fire, the big empty oval opening in the hull filled with flat pure black", 1152, 1152, "M"),
+	"fin_costa": (_BASE.replace("dense bushes, ferns, rocks and tall grass", "wet rocks and seaweed") + "one colossal black sea cliff shaped like a skull with a dark sea cave entrance in the mouth, crashed pirate ships hanging on its teeth, green lanterns", 1536, 1024, "M"),
+	"v_pecio": (_BASE.replace("dense bushes, ferns, rocks and tall grass", "dark sand, rocks and seaweed") + "one big wrecked wooden galleon lying on its side with a large dark hole in the hull as an entrance, a hanging lit lantern and a rope ladder next to the hole", 1408, 1024, "M"),
+	"v_bolardo": (_BASE.replace("dense bushes, ferns, rocks and tall grass", "wet rocks and seaweed") + "one ancient carved stone tide pillar with a big bronze wheel and a crescent moon symbol glowing pale turquoise, chains going down", 768, 1216, "M"),
+	"faro_costa": (_BASE + "one tall white and grey medieval stone lighthouse with a big warm glowing lamp on top, spiral stairs outside, small keeper house at the foot", 896, 1536, "M"),
+	"astillero": (_BASE + "one medieval shipyard workshop with a half built wooden ship on a slipway, crane with ropes, planks and barrels, lanterns", 1408, 1024, "M"),
+	"hito_ballena": (_BASE.replace("dense bushes, ferns, rocks and tall grass", "dark sand and dune grass") + "one gigantic ancient whale skeleton with huge white ribs forming an arch, moss and hanging lanterns", 1536, 832, "M"),
+	"monumento_costa": (_BASE + "one majestic ancient stone monument, statue of a woman holding a golden crescent moon above big stone waves, on a carved pedestal with golden runes", 896, 1216, "M"),
+	"pieza_costa": (_BASE + "one huge broken golden crescent moon of an ancient statue lying on the ground with glowing pale turquoise runes, shells", 960, 704, "M"),
+	"barco_costa": ("one medieval pirate brig ship, exact side view facing right, two masts with dark red patched sails, lanterns, wooden hull with golden ornaments", 1408, 1152, "M"),
+	"barco_pirata": ("one cursed ghost pirate galleon, exact side view facing left, black rotten hull with green glowing windows, torn black sails, skull figurehead, seaweed hanging", 1536, 1216, "M"),
+	"ag_costa": ("one giant sea turtle monster swimming, strict side view facing right, ancient shell covered with coral and a tiny ruined tower on top, wise face, big flippers, whole body horizontal", 1408, 832, "M"),
+})
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
