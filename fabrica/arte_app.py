@@ -1236,6 +1236,12 @@ LUNA_ACTO.update({
 	"fx_magia": (_FX + "one single burst of magic light, white core, swirling glowing arcane ribbons and tiny star particles spiralling outwards, white and pale silver only, centered", 1024, 1024),
 	"fx_sangre1": ("one single violent splash of dark red blood flying to the right, liquid ribbons and droplets of many sizes, glossy highlights, isolated on a pure flat white background, painterly dark fantasy game effect, nothing else, no text", 1024, 1024),
 	"fx_sangre2": ("one single burst of dark crimson blood droplets and torn liquid strands exploding outwards from the center, glossy, isolated on a pure flat white background, painterly dark fantasy game effect, nothing else, no text", 1024, 1024),
+	"fx_rayo1": (_FX + "one single tall jagged lightning bolt striking down from the top to the bottom, bright white core with pale blue glow, several thin branches", 768, 1344),
+	"fx_rayo2": (_FX + "one single tall crooked forked lightning bolt from the top to the bottom, white core, violet glow, many fine branches", 768, 1344),
+	"fx_gota": (_FX + "one small crown shaped water splash from a rain drop hitting the ground, side view, tiny droplets, centered", 768, 768),
+	"fx_hojas": ("eight separate small autumn leaves, oak and maple and birch, orange, brown, dark red and olive green, each one in a different angle, arranged in a clean grid of four columns and two rows with wide gaps, isolated on a pure flat white background, painterly game sprites, no shadow, no text", 1280, 640),
+	"fx_nieve": ("one long horizontal strip of thick fresh snow covering the ground, side view, soft uneven rounded top edge with small drifts, snow clumps hanging at the lower edge, pale blue shadows, painterly game asset, on a perfectly flat solid pure magenta #ff00ff background, nothing else, no text", 1600, 512),
+	"fx_charco": ("one long flat rain puddle on dark earth seen at a very low angle, very wide thin irregular shape, sky reflection, painterly game asset, isolated on a perfectly flat solid pure magenta #ff00ff background, nothing else, no text", 1280, 512),
 	"fx_mancha": ("one flat puddle stain of dark red blood seen at a very low angle on the floor, very wide and thin ellipse with irregular splattered edges, isolated on a pure flat white background, painterly, nothing else, no text", 1280, 640),
 })
 
