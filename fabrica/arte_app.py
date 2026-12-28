@@ -1296,6 +1296,14 @@ LUNA_ACTO.update({
 ## v11.1: cazadora nueva y una pieza de monumento distinta para cada valle.
 LUNA_ACTO["t_cazadora2"] = (_TROPA.format(x="a fearless female ranger archer hero with a deep green hooded cloak falling behind her back, brown fitted leather armor, golden leaf shoulder pads, long brown boots, quiver on her back, determined face, empty hands"), 1024, 1024)
 
+## v12: animales de la ciudad (para el esqueleto 3D), ninos y edificios que evolucionan.
+_ANIMAL = ("3D modeling reference sheet of {x}, full body, exact side view facing left, standing still on four straight vertical legs clearly separated from each other, all four feet flat on the same level, "
+	"head facing forward, mouth closed, painterly dark fantasy storybook style, even soft lighting, no ground, no shadow, plain light grey background")
+LUNA_ACTO["t_oveja"] = (_ANIMAL.format(x="one fluffy cream white medieval sheep with a dark brown face and dark legs, small bronze bell on a collar"), 1024, 1024)
+LUNA_ACTO["t_vaca"] = (_ANIMAL.format(x="one brown and white medieval dairy cow with short horns and a leather collar with a bell"), 1024, 1024)
+LUNA_ACTO["t_perro"] = (_ANIMAL.format(x="one scruffy grey and tan medieval shepherd dog, alert ears, tail raised, red scarf on the neck"), 1024, 1024)
+LUNA_ACTO["t_nino"] = (_TROPA.format(x="a cheerful medieval village child about eight years old, messy brown hair, cream shirt, green vest, short brown trousers, little boots, empty hands"), 1024, 1024)
+
 LUNA_ACTO_ED = {
 	"botica": (_BASE + "one small medieval herbalist apothecary house with a mossy roof, hanging dried herbs, colorful bottles in the lit window, wooden sign with a green leaf", 1024, 960, "M"),
 	"forja_ruina": (_BASE + "one abandoned ruined blacksmith forge with a broken stone chimney, collapsed wooden roof, cold rusty anvil, cobwebs", 1024, 832, "M"),
@@ -1316,6 +1324,12 @@ LUNA_ACTO_ED = {
 	"barco_nieve": ("one viking longship with a carved wolf head prow, exact side view facing right, one mast with a big white and blue striped sail, round shields along the hull, furs and crates, frost on the wood", 1408, 1152, "M"),
 	"barco_desierto": ("one elegant desert dhow sailing boat, exact side view facing right, big triangular orange and gold lateen sail, carved golden hull, cargo of amphoras, carpets and spices", 1280, 1152, "V"),
 	"barco_ruinas": ("one old royal galleon with torn violet sails and glowing pale lanterns, exact side view facing right, dark wood, silver ornaments, cargo of books and relics", 1408, 1152, "V"),
+	"ed_molino2": (_BASE + "one grand medieval stone windmill with four big cloth sails, attached wooden granary barn with sacks of flour and carts, warm lit windows", 1024, 1280, "M"),
+	"ed_establo3": (_BASE + "one big medieval farmstead, large timber framed barn with open doors full of hay, animal pen, hay bales, water trough, chicken coop, warm lanterns", 1408, 960, "M"),
+	"ed_taberna": (_BASE + "one cozy medieval tavern inn with two floors, crooked tiled roof, smoking chimney, hanging wooden sign with a mug, barrels and outdoor tables, very warm lit windows", 1152, 1152, "M"),
+	"ed_iglesia": (_BASE + "one medieval stone chapel with a tall bell tower with a visible bronze bell, stained glass window glowing, small garden", 896, 1408, "M"),
+	"ed_torre3": ("one tall round medieval stone archer bastion tower with crenellated battlements on top, wooden hoardings, arrow slits, crimson banners, two iron braziers lit, exact side elevation", 832, 1536, "M"),
+	"gallinas": ("three medieval farm hens pecking, one white, one brown and one black, side view, separated from each other", 1152, 640, "M"),
 	"fila1": (_BASE + "a long wide row of small humble medieval wooden village houses with thatched roofs standing side by side, chimneys, small fences, clotheslines, warm lit windows", 1600, 640, "M"),
 	"fila2": (_BASE + "a long wide row of tall medieval timber framed and stone town houses standing side by side, steep tiled roofs, balconies with flowers, chimneys, a small stone church tower in the middle, many warm lit windows", 1600, 832, "M"),
 	"fila3": (_BASE + "a long wide skyline row of a grand medieval capital city, tall stone houses, a huge gothic cathedral with two towers and a glowing rose window in the middle, domes, bridges between towers, blue banners, hundreds of warm lit windows", 1600, 1024, "M"),
