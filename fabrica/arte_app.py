@@ -1304,6 +1304,16 @@ LUNA_ACTO["t_vaca"] = (_ANIMAL.format(x="one brown and white medieval dairy cow 
 LUNA_ACTO["t_perro"] = (_ANIMAL.format(x="one scruffy grey and tan medieval shepherd dog, alert ears, tail raised, red scarf on the neck"), 1024, 1024)
 LUNA_ACTO["t_nino"] = (_TROPA.format(x="a cheerful medieval village child about eight years old, messy brown hair, cream shirt, green vest, short brown trousers, little boots, empty hands"), 1024, 1024)
 
+## v13: un monstruo propio por valle, todos de pie para el esqueleto.
+for _k, _x in {
+	"chaman": "a gaunt hunched shadow shaman monster wearing a stag skull mask with small broken antlers, dark violet skin, ragged fur and bone necklaces, tattered brown loincloth ending at the knees, long clawed fingers, bare feet",
+	"escupidor": "a fat bloated swamp toad man monster, huge wide mouth and swollen glowing green throat sac, warty dark green skin, slimy moss on the shoulders, short thick legs, webbed hands and feet",
+	"ascua": "a small stocky living ember monster made of cracked black coal with a big round glowing orange belly about to burst, glowing cracks, tiny horns, short legs, thick arms",
+	"yeti": "a huge furious ice yeti monster, thick white and pale blue fur, massive arms and shoulders, blue face with big fangs, curved ice horns, ice crystals on the back",
+	"momia": "an ancient desert mummy warrior monster wrapped in torn sand coloured bandages, golden pharaoh collar and bracers, glowing turquoise eyes, broken golden mask covering half of the face, short linen kilt",
+	"capitan": "a tall cursed black knight captain, spiked blackened steel full plate armor with violet glowing runes, horned closed helmet with violet eyes, chainmail skirt ending at the thighs, steel boots, no cape"}.items():
+	LUNA_ACTO["t_" + _k] = (_TROPA.format(x=_x), 1024, 1024)
+
 LUNA_ACTO_ED = {
 	"botica": (_BASE + "one small medieval herbalist apothecary house with a mossy roof, hanging dried herbs, colorful bottles in the lit window, wooden sign with a green leaf", 1024, 960, "M"),
 	"forja_ruina": (_BASE + "one abandoned ruined blacksmith forge with a broken stone chimney, collapsed wooden roof, cold rusty anvil, cobwebs", 1024, 832, "M"),
