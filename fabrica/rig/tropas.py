@@ -169,7 +169,7 @@ def solo_caida(q):
 	def f(J):
 		A = {**H.animaciones(q, J), "death": caida(J, 1.05)}; m = orto(A["walk"][0].mean(0)); A["walk"] = list(A["walk"])
 		if q == "lancero": embiste(J, A, m, izq=(-.12, -1.0), der=(.15, -1.1))
-		elif q == "arquero":
+		elif q in ("arquero", "cazadora"):
 			A["idle"] = list(A["idle"]); pose(A, "idle", "Left", brazo(m, "Left", -.2, -.75, .08), .93); pose(A, "idle", "Right", brazo(m, "Right", .05, -.35, .06), .9); pose(A, "walk", "Left", brazo(m, "Left", -.15, -.7), .7); embiste(J, A, m, izq=(-.35, -.55), der=None)
 		return A
 	return f
@@ -200,7 +200,7 @@ def ctx_caballero(c, an, t, u, P, mano, ant, mz):
 class Mandoble(H.Espada):
 	def __init__(self): super().__init__(); self.h.o.data.materials[0] = brillo((.62, .62, .68), .16)
 
-H.MON.update(caballero=caballero, dama=dama, escudero=escudero, ballestero=ballestero, gigante=gigante, curandera=curandera, escudado=escudado, **{q: solo_caida(q) for q in ("arquero", "lancero", "constructor", "granjero")})
+H.MON.update(caballero=caballero, cazadora=solo_caida("cazadora"), dama=dama, escudero=escudero, ballestero=ballestero, gigante=gigante, curandera=curandera, escudado=escudado, **{q: solo_caida(q) for q in ("arquero", "lancero", "constructor", "granjero")})
 def ctx_suelta(c, an, t, u, P, mano, ant, mz):
 	"""Al caer, el arma acaba tumbada junto al cuerpo."""
 	if an == "death": q = min(1, t / .85); c["lanza"] = uni(np.array([-.06, -.1 - 1.3 * q, 1 - .97 * q])); c["lanza_atras"] = .5
@@ -208,5 +208,5 @@ def ctx_suelta(c, an, t, u, P, mano, ant, mz):
 
 H.HERRAMIENTA.update(caballero=Mandoble, dama=Acero, escudero=EspadaPaves, ballestero=Ballesta, gigante=Tronco, curandera=lambda: H.Baston("hoja"), escudado=Porton)
 H.CTX.update(lancero=ctx_suelta, caballero=ctx_caballero, dama=ctx_dama, escudero=ctx_escudero, ballestero=ctx_ballestero, gigante=M.ctx_arma((-.12, -.45, .9), .12, .5), curandera=ctx_curandera, escudado=ctx_escudado)
-H.BRILLO.update(arquero=M.aclara(1.5, .78), lancero=M.aclara(1.25, .85), ballestero=M.aclara(1.4, .8), gigante=M.aclara(1.05, .92, .62), escudero=M.aclara(1.08, .95), curandera=M.aclara(.95, 1.0, 1.05), dama=M.aclara(1.35, .78), escudado=M.varios(M.aclara(1.25, .9)))
-H.CAPA.update(dama=capa_dama, caballero=capa_caballero); H.ROTOS.update({"caballero", "lancero", "arquero"}); H.AJ.update(dama={"hombro_x": .085}); H.ALTOS.update(gigante=290, dama=205, escudado=195, escudero=205, ballestero=205, curandera=205, caballero=210, lancero=205, arquero=205); H.ESCS.update(gigante=2.9, escudero=2.6, dama=2.7, curandera=2.6, escudado=2.8, lancero=2.9); H.CORONILLA.update(escudado=.93)
+H.BRILLO.update(cazadora=M.aclara(1.25, .85, .85), arquero=M.aclara(1.5, .78), lancero=M.aclara(1.25, .85), ballestero=M.aclara(1.4, .8), gigante=M.aclara(1.05, .92, .62), escudero=M.aclara(1.08, .95), curandera=M.aclara(.95, 1.0, 1.05), dama=M.aclara(1.35, .78), escudado=M.varios(M.aclara(1.25, .9)))
+H.CAPA.update(dama=capa_dama, caballero=capa_caballero); H.ROTOS.update({"caballero", "lancero", "arquero", "cazadora"}); H.AJ.update(dama={"hombro_x": .085}); H.ALTOS.update(gigante=290, dama=205, escudado=195, escudero=205, ballestero=205, curandera=205, caballero=210, cazadora=208, lancero=205, arquero=205); H.ESCS.update(gigante=2.9, escudero=2.6, dama=2.7, curandera=2.6, escudado=2.8, lancero=2.9); H.CORONILLA.update(escudado=.93)
