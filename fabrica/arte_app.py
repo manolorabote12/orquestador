@@ -1322,6 +1322,18 @@ for _k, _x in {
 	"lam_final_noche": "a warm night scene, a young queen without crown sits smiling among villagers, a blacksmith woman, an old healer and soldiers around big bonfires, a white deer resting beside her, a small distant red moon in a starry sky, broken stone tablet on the ground"}.items():
 	LUNA_ACTO[_k] = ("wide cinematic dark fantasy painting, " + _x + ", painterly, dramatic light, no text", 1600, 896)
 
+## v14: recuerdos en el agua y tercer final.
+_REC = "wide cinematic dark fantasy painting seen as if through still dark water, cold blue and silver tones with one warm light, soft ripples at the edges, "
+for _k, _x in {
+	"lam_rec1": "a young medieval queen with long white hair and a kind face sings next to a wooden cradle by a tall castle window, six small moons in the night sky, one of them slightly red",
+	"lam_rec2": "a barefoot white haired queen in a white nightgown walks alone into a misty swamp at night towards the reflection of a red moon, on the far bank a white stag made of light rises from the water",
+	"lam_rec3": "an old king with a crown kneels in a volcanic cave holding a sleeping little girl with black hair in a white dress, right behind him stands a second identical pale barefoot little girl looking at them, unnoticed",
+	"lam_rec4": "three medieval royal guards with lanterns kneel in the snow in front of a small pale barefoot girl with black hair in a white dress, one of them puts a big cloak of black feathers on her shoulders, frozen forest at night",
+	"lam_rec5": "a teenage girl with long black hair in a black feathered cloak seen from behind sits alone among seven colossal golden stone kings, she holds a smooth white porcelain mask in her hands and looks at it",
+	"lam_rec6": "a tall woman in a black feathered robe takes off her white porcelain mask in front of a broken castle mirror, in the mirror the face of a young pale queen with black hair, candle light, melancholic"}.items():
+	LUNA_ACTO[_k] = (_REC + _x + ", painterly, emotional, no text", 1600, 896)
+LUNA_ACTO["lam_final_dos"] = ("wide cinematic fantasy painting, two identical young women with long black hair walk hand in hand out of a ruined gothic castle gate at dawn, one wears a golden crown and a dark cape, the other a black feathered cloak, a broken white mask lies on the steps, a white stag bows in front of them, warm sunrise and a pale moon fading, painterly, hopeful, no text", 1600, 896)
+
 LUNA_ACTO_ED = {
 	"botica": (_BASE + "one small medieval herbalist apothecary house with a mossy roof, hanging dried herbs, colorful bottles in the lit window, wooden sign with a green leaf", 1024, 960, "M"),
 	"forja_ruina": (_BASE + "one abandoned ruined blacksmith forge with a broken stone chimney, collapsed wooden roof, cold rusty anvil, cobwebs", 1024, 832, "M"),

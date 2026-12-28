@@ -61,4 +61,4 @@ H.MON.update(chaman=_chaman,
 H.HERRAMIENTA.update(chaman=lambda: H.Baston("hoja"), capitan=M.Mandoble)
 H.CTX.update(chaman=_ctx_chaman, capitan=M.ctx_arma((-.15, -1, -.28), 0))
 H.ALTOS.update(yeti=215, capitan=190, chaman=180, momia=172, escupidor=175, ascua=165); H.ESCS.update(yeti=2.8, capitan=3.0, chaman=3.0, momia=2.7, escupidor=2.7, ascua=2.7)
-H.BRILLO.update(capitan=M.aclara(1.7, .8), chaman=M.aclara(1.35, .85), ascua=M.varios(M.aclara(1.25, .9), M.grietas((1, .3, .03), 5)))
+H.BRILLO.update(capitan=M.aclara(.62, 1.15, 1.2), chaman=M.aclara(1.35, .85), ascua=M.varios(M.aclara(1.25, .9), M.grietas((1, .3, .03), 5)))
