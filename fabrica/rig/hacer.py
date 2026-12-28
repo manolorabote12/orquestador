@@ -157,11 +157,11 @@ def animaciones(quien, J):
 			k = math.sin(min(1, i / 3) * math.pi / 2) * (1 - max(0, (i - 4) / 9) ** 1.5)
 			doblar(g[i], "Spine", (1, 0, 0), -.42 * k); doblar(g[i], "Neck", (1, 0, 0), .6 * k); doblar(g[i], "LeftArm", (1, 0, 0), .5 * k); doblar(g[i], "RightArm", (1, 0, 0), .35 * k); doblar(g[i], "LeftUpLeg", (1, 0, 0), .1 * k)
 		return g, z, {}
-	quieto = {"aldeano": ("137_28", 3, 29), "arquero": ("137_28", 3, 29), "constructor": ("137_41", 3, 40), "lancero": ("137_41", 3, 16), "caballero": ("137_41", 3, 40), "bruja": ("137_28", 3, 29), "cazadora": ("137_28", 3, 29), "monje": ("137_41", 3, 40),
+	quieto = {"aldeano": ("137_28", 3, 29), "nino": ("137_28", 3, 29), "arquero": ("137_28", 3, 29), "constructor": ("137_41", 3, 40), "lancero": ("137_41", 3, 16), "caballero": ("137_41", 3, 40), "bruja": ("137_28", 3, 29), "cazadora": ("137_28", 3, 29), "monje": ("137_41", 3, 40),
 		"ingeniera": ("137_28", 3, 29), "druida": ("137_28", 3, 29), "granjero": ("137_28", 3, 29), "runa": ("137_41", 3, 40), "bastian": ("137_28", 3, 29), "yrsa": ("137_28", 3, 29), "nela": ("137_28", 3, 29)}.get(quien)
 	if quieto:
 		g, r, _ = ciclo(J, quieto[0], quieto[1], quieto[2], 2.2, 3.2, mezcla=14, calma=1.2); A["idle"] = (g, r * [0, 0, 1], {"bucle": True})
-	and_ = {"aldeano": ("142_08", 2.6, 5.7, 1.0), "arquero": ("07_01", .1, 2.6, 1.0), "constructor": ("17_08", 2, 8, 1.0), "lancero": ("105_33", 3, 6.8, 1.0), "vagabundo": ("142_07", 5, 12, 1.15), "caballero": ("137_42", 2, 8, 1.0), "bruja": ("137_29", 2, 4.4, 1.0), "cazadora": ("07_01", .1, 2.6, 1.0),
+	and_ = {"aldeano": ("142_08", 2.6, 5.7, 1.0), "nino": ("142_08", 2.6, 5.7, 1.15), "arquero": ("07_01", .1, 2.6, 1.0), "constructor": ("17_08", 2, 8, 1.0), "lancero": ("105_33", 3, 6.8, 1.0), "vagabundo": ("142_07", 5, 12, 1.15), "caballero": ("137_42", 2, 8, 1.0), "bruja": ("137_29", 2, 4.4, 1.0), "cazadora": ("07_01", .1, 2.6, 1.0),
 		"monje": ("137_42", 2, 8, 1.0), "ingeniera": ("08_01", .1, 2.2, 1.0), "druida": ("17_08", 2, 8, 1.0), "granjero": ("142_08", 2.6, 5.7, 1.0), "runa": ("137_42", 2, 8, 1.0), "bastian": ("17_08", 2, 8, 1.0), "yrsa": ("17_08", 2, 8, 1.0), "nela": ("142_07", 5, 12, 1.1)}[quien]
 	g, r, av = ciclo(J, and_[0], and_[1], and_[2], .8, 1.5, and_[3]); A["walk"] = (g, r * [0, 0, 1], {"bucle": True, "zancada": av})
 	def brazo(an, L, base, cuanto):
