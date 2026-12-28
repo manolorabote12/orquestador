@@ -110,6 +110,7 @@ jobs:
               "gradle_build/use_gradle_build": True, "gradle_build/export_format": 1,
               "gradle_build/min_sdk": "24", "gradle_build/target_sdk": "36",
               "package/unique_name": os.environ["PAQUETE"], "package/name": os.environ["TITULO"],
+              "architectures/armeabi-v7a": True, "architectures/arm64-v8a": True,
               "package/signed": True, "version/code": v, "version/name": f"1.{max(0, v - 1)}"})
           s = (p / "project.godot").read_text(encoding="utf-8")
           s = re.sub(r'config/name="[^"]*"', 'config/name="%s"' % os.environ["TITULO"], s)
