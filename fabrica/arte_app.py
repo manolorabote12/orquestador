@@ -1572,6 +1572,7 @@ LUNA_ACTO_ED.update({
 	"ola_agua": (_SUELO.format(x="tall crashing teal sea waves with white foam crests and spray"), 1024, 896, "M"),
 	"marea": ("one very wide horizontal strip of shallow dark teal sea water seen from the exact side, gentle white foam crest along the whole top edge, soft ripples below, fills the full width from the left edge to the right edge, seamless, flat color above the water, nothing else", 1600, 512, "M"),
 	"d_concha": ("one giant open spiral sea shell on wet sand with a soft pearl glow, exact side view, flat horizontal bottom", 768, 640, "M"),
+	"v_gruta_costa": (_BASE.replace("dense bushes, ferns, rocks and tall grass", "wet rocks, shells and seaweed") + "one wide rocky sea cave entrance with a tall dark arched opening filled with soft pale turquoise light, giant pearl shells and lit candles around it, a carved crescent moon above the arch", 1280, 1024, "M"),
 	"p_ancla": ("one single small ship anchor with a short piece of chain, rusty dark iron, diagonal", 768, 768, "M"),
 })
 LUNA_ACTO.update({
