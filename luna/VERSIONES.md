@@ -142,3 +142,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - Caballero, lancero y arquero nuevos. Cargas con grito, camara de batalla y choque a camara lenta. Botones de combate en la franja del agua.
 - Dificultad (facil, normal, dificil, pesadilla), portales con guardia y coraza, cuevas siempre activas, minimo de noches y ultima noche.
 - Arreglado: mision de los refugiados (faltaba decir que queda Nela); refugiados que se paraban; pausa con la lista de lo que falta; fondos con recortes blancos; muelles y barcas en tierra.
+
+## 11, parte 1 (28 dic): noches de cine, efectos y tiempo
+- Luz nueva (`libre/noche.gd`): antorchas con relieve sobre la piedra, filo de luna, niebla con volumen, noche distinta por luna.
+- Tiempo (`libre/meteo.gd`): lluvia, tormenta, viento con hojas, niebla, nieve, ventisca, arena y ceniza; suelo mojado, nieve cuajada, charcos y hojarasca.
+- Efectos por capas pintadas: explosiones, impactos, polvo y sangre. Agua de luna roja mas oscura.
+- Ajustes: graficos altos o bajos y fluidez en pantalla; si va lento, se bajan solos.
