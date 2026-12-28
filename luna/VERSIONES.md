@@ -181,3 +181,9 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - Tiempo (`libre/meteo.gd`): lluvia, tormenta, viento con hojas, niebla, nieve, ventisca, arena y ceniza; suelo mojado, nieve cuajada, charcos y hojarasca.
 - Efectos por capas pintadas: explosiones, impactos, polvo y sangre. Agua de luna roja mas oscura.
 - Ajustes: graficos altos o bajos y fluidez en pantalla; si va lento, se bajan solos.
+
+## 16 (28 dic): jefes, poderes y taller
+- Jefes nuevos (`libre/jefes.gd`): cuatro a seis ataques cada uno con aviso, fintas, tres fases y castigo a quien se queda quieto.
+- Monstruos fuertes con poder: golem, escorpion, espectro, capitan, bruto y alado. Proyectiles pintados.
+- Taller de asedio (`libre/taller.gd`): una sola catapulta movil con tres niveles. Sustituye a las dos fijas.
+- Un poder nunca acaba la partida al primer golpe; en Facil, nunca.
