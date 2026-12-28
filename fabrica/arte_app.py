@@ -1551,6 +1551,38 @@ LUNA_ACTO_ED.update({
 "ic_medalla": (_OBJ.format(x="one golden medal with a stag head and a crimson ribbon"), 1024, 1024, "V"),
 "ic_tuerca": (_UI + "one single round button icon, antique gold cogwheel on a dark navy disc with a thin gold ring", 1024, 1024, "V"),
 })
+## v19: Costa de los Naufragios. La ciudad crece con restos de barcos; dos sitios donde se entra.
+_MARB = "the foot of the building is hidden by wet rocks, dune grass, barrels and coiled ropes on a flat horizontal ground line, "
+LUNA_ACTO_ED.update({
+	"ciudad1_costa": (_MARB + "one shelter made from an overturned old fishing boat hull propped on wooden posts, warm lantern light inside, fishing nets, one oar banner", 1152, 896, "M"),
+	"ciudad2_costa": (_MARB + "one large seaside great hall whose roof is a whole overturned ship keel, wooden plank walls, big double door in the center, lit round portholes, hanging nets and buoys", 1280, 1024, "M"),
+	"ciudad3_costa": (_MARB + "one tall timber harbor fortress of three floors built from ship planks, a ship bow with a carved wooden mermaid over the central gate, mast with a red sail as a banner, balconies, lit portholes", 1280, 1152, "M"),
+	"ciudad4_costa": (_MARB + "one white stone seaside castle keep with two round towers with teal copper roofs, arched gate in the center, one tower holds a small lighthouse lamp, lit windows, red banners", 1408, 1152, "M"),
+	"ciudad5_costa": (_MARB + "one majestic white stone sea palace with five towers, teal copper domes, a great glowing lighthouse as the central tower, stained glass shell window, arched gate in the center, golden banners, lit windows", 1536, 1280, "M"),
+	"casa_a_costa": (_MARB + "one small white washed fisherman cottage with a teal wooden door, slate roof, drying fish and nets, lit window", 1024, 896, "M"),
+	"casa_b_costa": (_MARB + "one narrow two floor wooden stilt house by the sea with a small balcony, hanging lanterns and buoys, lit windows", 832, 1088, "M"),
+	"casa_n2_costa": (_MARB + "one two floor seaside tavern made of ship planks with a ship wheel over the door, round lit portholes and a barrel terrace", 1024, 1024, "M"),
+	"pieza_costa": (_BASE + "one huge plain smooth golden crescent moon sculpture lying half buried on the ground, plain polished metal without any engraving, soft pale turquoise glow, shells", 960, 704, "M"),
+	"d_ancla": ("one big rusty ship anchor stuck in the sand with a broken chain, barnacles, exact side view, flat horizontal bottom", 768, 896, "M"),
+	"d_redes": ("one wooden rack with hanging fishing nets, glass floats and drying fish, exact side view, flat horizontal bottom", 896, 768, "M"),
+	"d_coral": ("one cluster of big coral branches and giant shells on wet rocks, orange pink and turquoise, exact side view, flat horizontal bottom", 896, 640, "M"),
+	"d_barca": ("one old rowing boat lying on the sand with oars and ropes, exact side view, flat horizontal bottom", 1024, 576, "M"),
+	"d_mastil": ("one leaning broken ship mast with torn sail cloth and ropes planted in rocks, exact side view, flat horizontal bottom", 768, 1152, "M"),
+	"p_arpon": ("one single whaling harpoon, strictly horizontal, barbed steel tip pointing right, wooden shaft, short rope at the back", 1024, 384, "M"),
+	"ola_agua": (_SUELO.format(x="tall crashing teal sea waves with white foam crests and spray"), 1024, 896, "M"),
+	"marea": ("one very wide horizontal strip of shallow dark teal sea water seen from the exact side, gentle white foam crest along the whole top edge, soft ripples below, fills the full width from the left edge to the right edge, seamless, flat color above the water, nothing else", 1600, 512, "M"),
+	"d_concha": ("one giant open spiral sea shell on wet sand with a soft pearl glow, exact side view, flat horizontal bottom", 768, 640, "M"),
+	"p_ancla": ("one single small ship anchor with a short piece of chain, rusty dark iron, diagonal", 768, 768, "M"),
+})
+LUNA_ACTO.update({
+	"pecio": ("side view seamless game background, inside of the huge cargo hold of an ancient sunken pirate galleon, curved wooden ribs like a cathedral, hanging lanterns with green flames, broken cannons, nets, barrels and treasure in the back, shafts of teal light through holes in the hull, flat wet plank floor along the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"gruta": ("side view seamless game background, inside of a gigantic sea cave with a black mirror water floor, pale silver moonlight falling from a hole in the roof, columns of rock with glowing turquoise plankton, giant pearl shells, a boat skeleton in the distance, flat rock floor along the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"esc_jefe_costa": ("wide cinematic dark fantasy painting, a colossal drowned admiral with an octopus beard and a tricorn hat rising from a stormy sea, holding a giant anchor, green lantern eyes, black galleon behind, red moon, painterly, dramatic light, no text", 1600, 896),
+	"ret_creciente": (LUNA_RET + "a gentle silver skinned young woman spirit with long floating white hair, closed eyes slowly opening glowing pale turquoise, a thin crescent moon on her forehead, wet shells in her hair", 1024, 1024),
+	"mapa_mar": ("top down fantasy sea chart painting on old parchment, dark teal ocean with waves, six distinct islands far apart: one with cliffs and shipwrecks at the lower left, one dense green jungle with a temple at the upper left, one covered with hundreds of tiny floating paper lanterns at the top center, one half sunken city with towers in the water at the lower center, one group of floating sky islands with waterfalls at the upper right, and one giant red moon rising from a whirlpool at the lower right, burnt parchment border, no text, no letters, no compass", 1600, 896),
+	"lam_costa": ("wide cinematic dark fantasy painting, a young queen with long black hair on a white stag stands on a cliff above a coast full of shipwrecks at dawn, a dark lighthouse on the horizon, painterly, dramatic light, no text", 1600, 896),
+})
+
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
