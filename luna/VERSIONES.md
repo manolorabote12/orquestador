@@ -1,5 +1,13 @@
 # Bajo la Luna Roja
 
+## v11.1 (28 dic)
+- Manejar a cualquier soldado o heroe; la reina sigue sola (Regente).
+- Reparto de tropas izquierda/derecha y reparto automatico al alba.
+- Los ladrones se llevan las brasas en un saco; se recuperan si los cazas.
+- Cazadora nueva; pieza de monumento propia en cada valle.
+- Criaturas del agua por valle, barcos mercantes, muelle recto de tres niveles.
+- Banda sonora nueva (10 pistas), 42 efectos, 9 capas de ambiente.
+
 Estrategia de conquista sin conexión en scroll lateral (horizontal). De día la reina, a lomos de un ciervo
 blanco, paga brasas para reclutar vagabundos, comprarles herramientas (arquero, constructor, granjero,
 lancero) y construir; de noche las sombras salen de las grietas de los dos extremos y atacan los muros.
