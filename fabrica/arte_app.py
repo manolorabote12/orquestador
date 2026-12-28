@@ -1459,6 +1459,34 @@ LUNA_ACTO_ED.update({
 	"barco_pirata": ("one cursed ghost pirate galleon, exact side view facing left, black rotten hull with green glowing windows, torn black sails, skull figurehead, seaweed hanging", 1536, 1216, "M"),
 	"ag_costa": ("one giant sea turtle monster swimming, strict side view facing right, ancient shell covered with coral and a tiny ruined tower on top, wise face, big flippers, whole body horizontal", 1408, 832, "M"),
 })
+
+## v16: poderes de jefes y monstruos, y taller con catapulta de campana.
+LUNA_ACTO.update({
+	"py_fuego": (_FX + "one single flying fireball projectile moving to the right, white hot core, long orange and crimson flame tail trailing to the left, sparks, exact side view, centered", 1024, 640),
+	"py_hielo": (_FX + "one single flying shard spear of glowing blue ice moving to the right, sharp crystal tip on the right, frosty mist tail trailing to the left, exact side view, centered", 1024, 640),
+	"py_acido": (_FX + "one single flying blob of glowing green acid slime moving to the right, bubbles, dripping tail trailing to the left, exact side view, centered", 1024, 640),
+	"py_alma": (_FX + "one single flying ghostly violet screaming skull spirit projectile moving to the right, long wispy purple and pale blue smoke tail trailing to the left, exact side view, centered", 1024, 640),
+	"py_luna": (_FX + "one single crescent shaped blade of crimson moonlight energy flying to the right, thin bright white edge on the right, dark red trailing energy to the left, exact side view, centered", 1024, 640),
+	"fx_aviso": (_FX + "one single flat magic warning circle on the ground seen from directly above, thin glowing crimson ring with moon phase runes and cracks of light, dark empty center, perfectly centered", 1024, 1024),
+	"fx_escudo": (_FX + "one single round translucent magic shield bubble, thin glowing violet rim, faint hexagonal rune pattern, dark empty center, centered", 1024, 1024),
+	"fx_onda": (_FX + "one single circular shockwave ring of dust and crimson light expanding on the ground, seen from a low side angle as a wide flat ellipse, centered", 1280, 640),
+})
+_SUELO = "one single cluster of {x} bursting violently out of the ground, exact side view, flat horizontal bottom, taller in the middle, nothing else"
+LUNA_ACTO_ED.update({
+	"ola_hielo": (_SUELO.format(x="huge sharp pale blue ice spikes with frost and snow at the base"), 1024, 1024, "M"),
+	"ola_raices": (_SUELO.format(x="thick black thorny roots with glowing red veins, leaning forward to the right like claws"), 1024, 1024, "M"),
+	"ola_lava": (_SUELO.format(x="jagged black volcanic rock spikes with bright orange lava between them and flames"), 1024, 1024, "V"),
+	"ola_arena": (_SUELO.format(x="golden sandstone spikes and swirling sand with small scarabs"), 1024, 1024, "M"),
+	"ola_hueso": (_SUELO.format(x="giant pale bones, ribs and rusted swords with violet ghost fire at the base"), 1024, 1024, "V"),
+	"ola_limo": (_SUELO.format(x="twisted mossy tentacles and slimy green swamp vines with small mushrooms"), 1024, 1024, "M"),
+	"py_roca": ("one single flying round boulder of dark cracked rock with glowing orange cracks, centered, nothing else", 1024, 1024, "V"),
+	"py_pua": ("one single long curved venomous black scorpion stinger spike pointing exactly to the right, dripping violet venom, horizontal, centered, nothing else", 1280, 640, "V"),
+	"py_espada": ("one single huge ancient cursed greatsword pointing exactly straight down, black and gold blade with violet runes, vertical, centered, nothing else", 640, 1408, "V"),
+	"taller": (_BASE + "one medieval siege engineer workshop, open wooden hall with a big crane, giant cogwheels, a half built catapult inside, piles of round stones, blueprints on a board, warm lanterns", 1408, 1024, "M"),
+	"cata1": ("one small simple wooden field catapult on four wooden wheels, exact side view facing right, throwing arm lowered to the left with a stone in the bucket, ropes, no people", 1280, 1024, "M"),
+	"cata2": ("one sturdy medieval mangonel siege catapult reinforced with iron plates on four big iron rimmed wheels, exact side view facing right, wooden shield in front with a stag emblem, throwing arm lowered to the left with a big stone in the bucket, no people", 1280, 1024, "M"),
+	"cata3": ("one majestic royal siege catapult of dark wood and gold with four big golden wheels, exact side view facing right, stag head ornament in front, throwing arm lowered to the left holding a glowing pale blue moon stone, blue banner, no people", 1280, 1024, "M"),
+})
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
