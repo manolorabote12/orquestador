@@ -1,5 +1,12 @@
 # Bajo la Luna Roja
 
+## v26 (29 dic, manana)
+- Tres pueblos nuevos con su ciudad, su tropa y su heroe: Hielo (Bosque Helado, cazador del hielo, Yrsa), Sol (Canon Dorado, guardia del sol, Nefru) y Fuego (Picos de Ceniza, forjador, Ignar).
+- Otros pueblos en los mapas, desde la Cienaga. Los que obedecen a la luna mandan soldados contra ti: entra con cinco, vencelos y decide si se arrasan (el oro va al baul) o se quedan y les pones rey entre tres.
+- Los pueblos solos aceptan un pacto, y una noche pediran ayuda. Lo que decidas se recuerda de un mapa a otro y los reyes pagan tributo.
+- Las calles de cada pueblo ya no mezclan casas del Ciervo.
+- En Normal, los poderes del jefe ya no tiran la corona antes del dia 8.
+
 ## v25 (29 dic)
 - Ultimo mapa: Dentro de la Luna, con dos partidas. Ya estan los 12 mapas y las 24 partidas.
 - Cada noche la casa repite lo peor de una isla (enredaderas, oscuridad, agua o viento) y la hermana de esa isla ayuda.
