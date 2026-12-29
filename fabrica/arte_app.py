@@ -2013,6 +2013,65 @@ LUNA_ACTO.update({
 
 LUNA_ACTO_ED["estatua_hielo"] = ("one tall carved blue ice statue of a bear warrior standing guard with a big ice shield, translucent, glowing cold light inside, facing right, full body, small snow base", 768, 1152, "M")
 
+## v30: el pueblo del Sol y el pueblo del Fuego. Misma lista que el Hielo.
+_SOLP = "an ancient desert people human with dark brown skin, "
+_FUEP = "a volcano people human with grey ash stained skin, "
+LUNA_ACTO.update({
+	"t_salvera": (_TROPA.format(x=_SOLP + "a slim young adult woman river archer, short black bob hair with golden beads, white linen short tunic ending at the thighs with turquoise belt, golden collar, leather bracers, sandals with leg straps"), 1024, 1024),
+	"t_embalsamador": (_TROPA.format(x=_SOLP + "a tall thin solemn adult man wearing a black jackal half mask over the eyes, bare arms wrapped in linen bandages, long white and black linen skirt ending at the shins, golden collar, belt with small clay jars, sandals"), 1024, 1024),
+	"t_cobrera": (_TROPA.format(x=_SOLP + "an elegant adult woman snake charmer, long black braid, emerald green cloth top and short skirt over baggy trousers, golden snake bracelets around the arms, a golden cobra headband, sandals"), 1024, 1024),
+	"t_espejero": (_TROPA.format(x=_SOLP + "a strong bald adult man temple guard, bare chest with a wide golden sun pectoral, orange and white knee length kilt, golden greaves and bracers, golden sunburst headpiece behind the head, sandals"), 1024, 1024),
+	"t_camellera": (_TROPA.format(x=_SOLP + "a fierce adult desert rider woman, sand colored head scarf covering the hair, bronze scale vest, red sash, loose beige trousers, tall leather boots"), 1024, 1024),
+	"t_camello": (_ANIMAL.format(x="one tall strong light brown war camel with one hump, red and gold woven saddle blanket, small bronze plates on the chest, golden tassels on the reins"), 1024, 1024),
+	"t_coloso": (_TROPA.format(x="a massive living sandstone golem statue of a pharaoh warrior, very broad cracked stone body, thick arms and legs, faded blue and gold paint, glowing amber eyes, hieroglyph carvings, stone kilt"), 1024, 1024),
+	"t_imhet": (_TROPA.format(x=_SOLP + "a wise old man architect with a short white beard, clean white knee length robe with a blue geometric hem, measuring rope coils across the chest, golden square amulet, a rolled papyrus in the belt, sandals"), 1024, 1024),
+	"t_selka": (_TROPA.format(x=_SOLP + "a dangerous adult scorpion queen woman, black hair in many braids, black and dark red scorpion shell armor with segmented shoulder plates, short armored skirt over dark trousers, golden crown shaped like a scorpion, black boots"), 1024, 1024),
+	"t_horan": (_TROPA.format(x=_SOLP + "a tall imposing adult judge man with a falcon shaped golden helmet, dark blue and gold long feathered cape on the back, white pleated knee length kilt, golden breastplate with a balance scale symbol, golden greaves"), 1024, 1024),
+	"t_ramsa": (_TROPA.format(x=_SOLP + "a cocky muscular adult charioteer man with short black hair and a small goatee, red leather armor vest with golden studs, white knee length kilt, golden arm rings, red cloth headband, leather boots"), 1024, 1024),
+	"t_aldeano_sol": (_TROPA.format(x=_SOLP + "a simple young villager man, plain white linen knee length kilt and a beige shoulder cloth, short black hair, sandals"), 1024, 1024),
+	"t_constructor_sol": (_TROPA.format(x=_SOLP + "a sturdy adult stone mason man, sleeveless beige tunic with dust, wide leather belt with pouches, white head cloth, short trousers, sandals"), 1024, 1024),
+	"t_granjero_sol": (_TROPA.format(x=_SOLP + "a smiling adult farmer woman, pale yellow linen dress ending at the knees with a green sash, straw hat, sandals"), 1024, 1024),
+	"ret_imhet": (LUNA_RET + "a wise old desert architect with dark brown skin, short white beard, white robe with blue geometric collar, calm proud smile", 1024, 1024),
+	"ret_selka": (LUNA_RET + "a dangerous desert scorpion queen woman with dark brown skin, many black braids, golden scorpion crown, black shell armor, cold smile", 1024, 1024),
+	"ret_horan": (LUNA_RET + "an imposing desert judge man with dark brown skin wearing an open golden falcon helmet, dark blue feather cape, stern eyes lined with kohl", 1024, 1024),
+	"ret_ramsa": (LUNA_RET + "a cocky desert charioteer man with dark brown skin, small goatee, red headband, red leather armor with golden studs, confident grin", 1024, 1024),
+	"t_mortero": (_TROPA.format(x=_FUEP + "a tough adult artillery woman, short spiky red hair, thick dark leather apron over a grey shirt, brass goggles on the forehead, belt with round iron bombs, heavy trousers and boots"), 1024, 1024),
+	"t_lanzallamas": (_TROPA.format(x=_FUEP + "a burly adult man with a round iron furnace strapped on the back, a brass welding mask, dark red leather coat ending at the knees, thick gloves, heavy boots"), 1024, 1024),
+	"t_fundidor": (_TROPA.format(x=_FUEP + "a kind strong bald adult smelter man, grey beard with ember glow, leather apron with burn marks, bare arms, belt with tongs and iron rivets, thick trousers, heavy boots"), 1024, 1024),
+	"t_ceniza": (_TROPA.format(x=_FUEP + "a lean hooded adult assassin, dark grey tattered short cloak and hood, black cloth over the mouth, faint orange glowing cracks on the arms, tight dark clothes, soft boots"), 1024, 1024),
+	"t_sabueso": (_ANIMAL.format(x="one big muscular hound made of cracked black volcanic rock with glowing orange lava inside the cracks, iron spiked collar, four strong legs, short tail"), 1024, 1024),
+	"t_escoria": (_TROPA.format(x="a massive titan golem made of dark iron slag and black rock plates with molten orange metal between the plates, very broad shoulders, small head without neck, thick arms and legs"), 1024, 1024),
+	"t_sahra": (_TROPA.format(x=_FUEP + "a graceful adult fire dancer woman, long dark red hair in a high ponytail, black and orange cropped top and flame shaped skirt over tight black trousers, golden anklets, bare arms with ember tattoos"), 1024, 1024),
+	"t_golo": (_TROPA.format(x=_FUEP + "a very broad old blind miner man, white cloth over the eyes, long braided grey beard, iron miner helmet, dark brown leather coat ending at the thighs, thick trousers, huge iron boots"), 1024, 1024),
+	"t_brida": (_TROPA.format(x=_FUEP + "a tall solemn adult bell ringer woman, shaved sides and long black hair, dark bronze breastplate shaped like a bell, long dark red skirt ending at the shins open in front, bronze bracers, boots"), 1024, 1024),
+	"t_cardo": (_ANIMAL.format(x="one young wingless dragon with dark red and black scales, broken iron chains around the neck and the legs, orange glow in the throat, curved horns, four strong legs, long tail"), 1024, 1024),
+	"t_aldeano_fuego": (_TROPA.format(x=_FUEP + "a simple young villager man, dark grey rough shirt, brown vest, patched trousers, worn boots, soot on the face"), 1024, 1024),
+	"t_constructor_fuego": (_TROPA.format(x=_FUEP + "a sturdy adult builder woman, rolled sleeves rust red shirt, leather apron, iron tool belt, hair under a cloth, heavy boots"), 1024, 1024),
+	"t_granjero_fuego": (_TROPA.format(x=_FUEP + "an old farmer man, dark ochre tunic ending at the thighs, wide leather hat, white moustache, thick trousers, boots"), 1024, 1024),
+	"ret_sahra": (LUNA_RET + "a graceful volcano fire dancer woman with ash grey skin, dark red high ponytail, ember tattoos glowing on her cheek, playful look", 1024, 1024),
+	"ret_golo": (LUNA_RET + "a very broad old blind miner man with ash grey skin, white cloth over the eyes, braided grey beard, iron miner helmet with a small lamp, gentle smile", 1024, 1024),
+	"ret_brida": (LUNA_RET + "a tall solemn bell ringer woman with ash grey skin, shaved sides and long black hair, dark bronze armor, sad determined eyes", 1024, 1024),
+	"ret_cardo": (LUNA_RET + "the head of a young dark red and black dragon with curved horns, broken iron chain around the neck, orange glow in the throat, intelligent golden eyes", 1024, 1024),
+})
+LUNA_ACTO_ED.update({
+	"muro1_desierto": ("one short section of a defensive wall made of palm logs, reeds and mud bricks tied with rope, front view", 768, 768, "M"),
+	"muro2_desierto": ("one short thick section of a defensive wall made of big sandstone blocks with bronze spikes on top, front view", 768, 960, "M"),
+	"muro3_desierto": ("one short thick section of a tall fortified sandstone wall with painted blue and red hieroglyph bands, stepped battlements and a white and gold banner, front view", 768, 1152, "M"),
+	"muro4_desierto": ("one short thick section of a colossal temple wall of polished white and golden stone with a huge golden sun disc in the middle, two carved falcon statues at the sides, battlements covered with gold, front view", 768, 1216, "M"),
+	"torre_desierto": ("one tall square sandstone watchtower with an open platform on top under a striped white and red cloth awning, front view", 768, 1280, "M"),
+	"torre3_desierto": ("one tall slim temple tower of white stone with golden bands, an open platform on top with columns and a golden pyramid roof, front view", 768, 1408, "M"),
+	"puesto_desierto": (_ARC + "one small open bazaar stall with colorful striped cloth, clay jars, spices, bronze tools and carpets, no people", 1024, 896, "M"),
+	"establo_desierto": (_ARC + "one low wide mud brick stable for camels with palm roof, straw, water jars and woven saddles hanging, no animals", 1152, 896, "M"),
+	"muro1_ceniza": ("one short section of a defensive wall made of scorched black logs reinforced with rusty iron plates and nails, front view", 768, 768, "M"),
+	"muro2_ceniza": ("one short thick section of a defensive wall made of big rough black basalt blocks with rusty iron spikes on top and faint ember glow between stones, front view", 768, 960, "M"),
+	"muro3_ceniza": ("one short thick section of a tall fortified wall of basalt and riveted dark iron plates, battlements with small burning braziers and a dark red banner, front view", 768, 1152, "M"),
+	"muro4_ceniza": ("one short thick section of a colossal fortress wall of black iron and obsidian with rivers of molten metal running down inside carved channels, two huge anvil shaped buttresses, spiky battlements, front view", 768, 1216, "M"),
+	"torre_ceniza": ("one tall square watchtower of dark iron beams and basalt with a railed platform and a rusty sheet metal roof, a hanging lantern, front view", 768, 1280, "M"),
+	"torre3_ceniza": ("one tall round tower of black basalt with glowing lava cracks, an open platform on top with iron battlements and a chimney roof, front view", 768, 1408, "M"),
+	"puesto_ceniza": (_ARC + "one small open blacksmith market stall of dark wood and iron with hanging tools, bombs, coal baskets and a small forge, no people", 1024, 896, "M"),
+	"establo_ceniza": (_ARC + "one low wide basalt kennel with heavy iron bars, chains, warm lava glow inside and straw, no animals", 1152, 896, "M"),
+})
+
 LUNA_EDITA = {
 	"muro1_nieve_d1": ("muro1_nieve", "Damage this bone and snow wall: several ribs cracked and broken, ropes loose, claw marks, same position, same size, same magenta background"),
 	"muro1_nieve_d2": ("muro1_nieve", "Almost destroyed version of this bone and snow wall: half of the ribs snapped, big holes showing the magenta background, same position, same magenta background"),
