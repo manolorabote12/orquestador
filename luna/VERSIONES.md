@@ -1,5 +1,13 @@
 # Bajo la Luna Roja
 
+## v37
+- Combate con más peso: cada golpe suena según dónde da (carne, coraza, piedra o madera); el remate clava al enemigo un instante, empuja la cámara y lanza más lejos a los caídos. Tumbar a cuatro o más de una vez se celebra, y el último de la noche cae a cámara lenta.
+- La cámara ya no tiembla al azar: se mueve con un muelle hacia el golpe.
+- 27 héroes de cuerpo a cuerpo tienen un remate con su propio gesto, y cada golpe se ve entero antes de empezar el siguiente.
+- Red de la redera dibujada: vuela, se abre, cae y tiembla con los que atrapa.
+- Multijugador: la luna empieza floja y acaba fuerte (La luna contra la aldea); en el Duelo la primera noche solo hay monstruos pequeños y la presión crece cada día.
+- Zefira y Nefru, algo menos fuertes.
+
 ## v36
 - Corregido: en Supervivencia, retos y duelos las farolas y otras piezas de las islas salían como un rectángulo liso. También los héroes por rescatar de los pueblos nuevos.
 - Corregido: algunas tropas de apoyo (medusas, calígrafos, curanderas de otros pueblos...) podían desaparecer un instante al gritar.
