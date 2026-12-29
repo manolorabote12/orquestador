@@ -209,3 +209,8 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - `libre/maleza.gd` (enredaderas que se comen los muros), `libre/trampas.gd` (pinchos, losa de dardos, hachas) dentro de los templos.
 - Tropa cerbatanero (veneno), heroe Oru el Centinela, montura pantera, monstruos sonambulo, flor carnicera y mono, jefe El Jardinero, arte Sueno de luna llena.
 - Arreglo: heroes y tropas se quedaban clavados en la postura del golpe cuando el enemigo moria o se apartaba (`_cuadro_ataque`).
+
+## 21 (29 dic): combate
+- `libre/combate.gd`: guardia, bloqueo, esquiva, retirada, habilidades cuando convienen; monstruos que esperan turno, pican y se asustan.
+- Hojas nuevas `guard`, `block` y golpes enlazados con la guardia para 16 personajes y 21 monstruos (`fabrica/rig/combate.py`, comun a todos).
+- Los heroes que siguen a la reina ya usan sus habilidades (antes no las usaban).
