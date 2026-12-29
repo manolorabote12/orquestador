@@ -1,5 +1,12 @@
 # Bajo la Luna Roja
 
+## v30 (29 dic, mediodia)
+- Pueblo del Sol: se abre al liberar el Canon Dorado. Coloso, embalsamador, encantadora de cobras, portador del espejo, arquera del rio y jinete de camello. Heroes: Nefru, Imhet, Selka, Horan y Ramsa.
+- Pueblo del Fuego: se abre al liberar los Picos de Ceniza. Titan de escoria, lanzallamas, encapuchado de ceniza, fundidor, artillera de mortero y sabueso de lava. Heroes: Ignar, Sahra, Golo, Brida y Cardo.
+- Cada uno con su regla, sus murallas (con version rota), torres, puestos, vecinos y 36 escenas de historia.
+- Los arqueros se suben al balcon de verdad en las torres de cada pueblo.
+- Heroes de la Corona un poco mas fuertes.
+
 ## v29 (29 dic, media manana)
 - Segundo pueblo jugable: el Pueblo del Hielo. Se elige al empezar partida, una vez liberado el Bosque Helado.
 - Siete tropas propias: hondera, cazador, trampero (cepos), oso blanco, jinete de lobo, tamborera y hechicera de la aurora.
