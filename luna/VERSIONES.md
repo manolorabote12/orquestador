@@ -1,5 +1,9 @@
 # Bajo la Luna Roja
 
+## v35
+- Banda sonora completa: 19 piezas propias con instrumentos reales. Cada valle tiene la suya, con sus instrumentos y su escala.
+- La luna roja y los jefes suenan por capas: amenaza, asalto y jefe.
+
 ## v34
 - Efectos de sonido rehechos: 130 archivos con varias versiones de cada uno, volumen igualado y sin saturar. Se oye de qué lado viene cada cosa y lo lejano suena apagado.
 - Música nueva en el Valle del Ciervo y en todas las noches, con instrumentos reales (VSCO 2 CE y VCSL, CC0). La noche tiene tres capas que suben con el peligro.
