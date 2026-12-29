@@ -141,7 +141,57 @@ def luz(n=26, W=190, H=150):
 		vuelan(P, -.02, .93, .045); F_.append(fin(chispas(pinta(s, R, ((90, 60, 40), (190, 150, 110)), .5, .8), P, (255, 250, 220), (250, 170, 60)), i, n, 8))
 	return F_, W, H, 24
 
-HOJAS = {"explosion": explosion, "explosion_verde": explosion_verde, "aliento": aliento, "fogata": fogata, "polvo": polvo, "polvo_nieve": lambda: polvo(col=((150, 168, 196), (244, 248, 255))), "sangre": sangre, "sangre2": sangre2, "impacto": impacto, "luz": luz}
+class _Cuadro:
+	"""Foto de los campos del fluido, suavizada: lo que despues se pinta."""
+	def __init__(s, hu, te): s.hu, s.te = hu, te
+
+def _foto(s, b=.75): return cv2.GaussianBlur(np.clip(s.hu, 0, 4), (0, 0), b * 1.5), cv2.GaussianBlur(np.clip(s.te, 0, 1.3), (0, 0), b)
+
+def _bucle(C, n, m):
+	"""Bucle sin salto: se funden los campos (humo y calor), no los dibujos, asi no quedan fantasmas."""
+	A = [C[m + i] for i in range(n)]
+	for i in range(m): k = (i + 1) / (m + 1); k = k * k * (3 - 2 * k); a, b = A[n - m + i], C[i]; A[n - m + i] = tuple(np.maximum(x * (1 - k) + y * k, np.minimum(x, y)) * (1 + .5 * k * (1 - k)) for x, y in zip(a, b))
+	return A
+
+def _bordes(im, abajo, lado):
+	yy = np.linspace(0, 1, im.shape[0])[:, None]; xx = np.abs(np.linspace(-1, 1, im.shape[1]))[None]; im[..., 3] *= np.clip(yy / abajo, 0, 1) * np.clip((1 - xx) / lado, 0, 1); return im
+
+LLAMA = [(0, (24, 6, 8)), (.14, (92, 16, 10)), (.32, (190, 48, 12)), (.52, (238, 104, 20)), (.72, (252, 172, 56)), (.9, (255, 226, 132)), (1, (255, 246, 206))]
+
+def incendio(n=32, W=190, H=230, ancho=60, sem=5, R=LLAMA, humo=HUMO, fuerza=1.0, m=10, brillo=.62, focos=9):
+	"""Edificio en llamas: varios focos sobre un frente ancho, lenguas que se arrancan y humo negro que sale de ellas."""
+	r = np.random.default_rng(sem); s = Fluido(W, H, buoy=.36, vort=.5, enfria=.047, quema=.5, expande=.3, disipa=.012, freno=.03); cx = W / 2; C = []; E = []; P = []; foc = [(x, r.uniform(0, 6.3), r.uniform(.12, .26), r.uniform(.6, 1.15)) for x in np.linspace(-ancho, ancho, focos)]
+	for i in range(50 + n + m):
+		for x, f, w, k in foc: q = max(0, .55 + .6 * math.sin(i * w + f)) * k * fuerza * (1 - .4 * abs(x) / max(1, ancho)); s.mete(cx + x + r.uniform(-3, 3), 7, 7.5, te=.24 * q, fu=.32 * q, hu=.34 * q, vy=1.1 * q)
+		for _ in range(2): agita(s, r, .2, 15); s.paso()
+		if r.random() < .8: P += brasas(r, 1, cx + r.uniform(-ancho, ancho), r.uniform(15, 70), 1.0, 2.8, .9, 2.2, 1.6)
+		vuelan(P, -.035, .985, .03)
+		if i >= 50: C.append(_foto(s)); E.append([list(q) for q in P])
+	F_ = [_bordes(chispas(pinta(_Cuadro(*c), R, humo, .9, brillo, 3), E[min(len(E) - 1, m + i)], esc=3), .12, .14) for i, c in enumerate(_bucle(C, n, m))]; F_ = [cv2.resize(x, (W * 2, H * 2), interpolation=cv2.INTER_AREA) for x in F_]; return F_, W, 10, 20
+
+def lengua(n=26, W=90, H=150, sem=11): return incendio(n, W, H, 9, sem, fuerza=.62, m=8, brillo=.66, focos=3)
+
+def humareda(n=36, W=170, H=230, sem=7, m=12):
+	"""Columna de humo negro con el vientre encendido."""
+	r = np.random.default_rng(sem); s = Fluido(W, H, buoy=.42, vort=.42, enfria=.02, quema=.3, expande=.3, disipa=.003, freno=.02); cx = W / 2; C = []
+	for i in range(80 + n + m):
+		for x in (-18, -6, 7, 19): s.mete(cx + x + r.uniform(-5, 5), 12, 12, te=.1, hu=.3 + .1 * math.sin(i * .3 + x), vy=1.5, vx=.12 * math.sin(i * .11))
+		for _ in range(3): agita(s, r, .16, 19); s.paso()
+		if i >= 80: C.append(_foto(s, 1.1))
+	F_ = [_bordes(pinta(_Cuadro(h, np.clip(c - .16, 0, 1) * .9), LLAMA, ((16, 14, 20), (92, 84, 92)), 1.1, .8), .3, .16) for h, c in _bucle(C, n, m)]
+	for x in F_: x[..., 3] *= np.clip(np.linspace(0, 1, x.shape[0])[:, None] / .35, 0, 1)
+	return F_, W, 10, 16
+
+def derrumbe(n=36, W=300, H=150, col=((58, 50, 46), (188, 172, 150))):
+	"""Un muro que se viene abajo: el polvo sale a presion por los dos lados, rueda y se queda flotando."""
+	s = Nube(W, H, 9); r = s.r; cx = W / 2; F_ = []; P = [[cx + r.uniform(-34, 34), r.uniform(4, 50), r.uniform(-7, 7), r.uniform(1, 6), 2.0, r.integers(2, 6)] for _ in range(50)]
+	for i in range(n):
+		if i < 10:
+			for _ in range(int(34 * (1 - i / 12))): sg = r.choice([-1, 1]); v = r.uniform(.5, 13) * (1 - i / 16); s.echa(cx + sg * r.uniform(0, 40), r.uniform(4, 46 if i < 5 else 18), sg * v, r.uniform(0, 3.4) * (1.25 - v / 14), r.uniform(6, 11), r.uniform(18, 32), r.uniform(20, 36), r.uniform(.5, .95), 0)
+		s.paso(.88, .06, 1); vuelan(P, .27, .98, .05); F_.append(fin(pinta(s, FUEGO, col, .8, 0), i, n, 20))
+	return F_, W, 3, 24
+
+HOJAS = {"explosion": explosion, "explosion_verde": explosion_verde, "aliento": aliento, "fogata": fogata, "polvo": polvo, "polvo_nieve": lambda: polvo(col=((150, 168, 196), (244, 248, 255))), "sangre": sangre, "sangre2": sangre2, "impacto": impacto, "luz": luz, "incendio": incendio, "lengua": lengua, "humareda": humareda, "derrumbe": derrumbe, "derrumbe_nieve": lambda: derrumbe(col=((140, 160, 192), (242, 248, 255)))}
 
 def hoja(nombre, carpeta):
 	from PIL import Image

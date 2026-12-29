@@ -2012,6 +2012,14 @@ LUNA_ACTO.update({
 })
 
 LUNA_EDITA = {
+	"muro1_nieve_d1": ("muro1_nieve", "Damage this bone and snow wall: several ribs cracked and broken, ropes loose, claw marks, same position, same size, same magenta background"),
+	"muro1_nieve_d2": ("muro1_nieve", "Almost destroyed version of this bone and snow wall: half of the ribs snapped, big holes showing the magenta background, same position, same magenta background"),
+	"muro2_nieve_d1": ("muro2_nieve", "Damage this ice block wall: deep cracks, several blocks missing on the top, same position, same size, same magenta background"),
+	"muro2_nieve_d2": ("muro2_nieve", "Almost destroyed version of this ice block wall: upper half collapsed, huge hole showing the magenta background, ice rubble at the base, same position, same magenta background"),
+	"muro3_nieve_d1": ("muro3_nieve", "Damage this tall ice wall: long cracks, broken beams, missing battlements, same position, same size, same magenta background"),
+	"muro3_nieve_d2": ("muro3_nieve", "Almost destroyed version of this tall ice wall: one upper side collapsed, huge hole showing the magenta background, ice rubble at the base, same position, same magenta background"),
+	"muro4_nieve_d1": ("muro4_nieve", "Damage this crystal ice fortress wall: long cracks, one broken tusk, torn banners, dimmer runes, same position, same size, same magenta background"),
+	"muro4_nieve_d2": ("muro4_nieve", "Almost destroyed version of this crystal ice fortress wall: one upper side collapsed, both tusks broken, dark runes, huge hole showing the magenta background, rubble at the base, same position, same magenta background"),
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
 	"muro4_d2": ("muro4", "Almost destroyed version of this black stone tower: one upper side collapsed, huge hole showing the green background, rubble at the base, same position, same green background"),
