@@ -6,6 +6,7 @@
 - Cuatro heroes nuevos (Uki, Siku, Tarrak y Nanuq) ademas de Yrsa, con poderes propios.
 - Murallas de cuatro niveles con su version agrietada y medio caida, torres, puesto, establo y vecinos propios.
 - La historia cambia en cada etapa si juegas con ellos: 36 escenas.
+- El juego ocupa 86 MB menos sin perder calidad. La nieve se posa limpia en los bordes.
 - Dificil y Pesadilla bajan un poco y suben por dias. El zarpazo del oso se ve.
 
 ## v28 (29 dic, manana)
