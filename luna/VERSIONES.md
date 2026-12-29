@@ -1,5 +1,13 @@
 # Bajo la Luna Roja
 
+## v41
+- El Castillo: un sitio entre partidas con seis edificios que crecen (el salón cambia según tu pueblo).
+- Árbol de la Luna: 56 mejoras en cuatro ramas, 128 niveles. Muchas cambian cómo se juega.
+- Cartas de héroes y tropas: se suben con trozos y, a los niveles 4 y 8, eliges uno de dos poderes.
+- Equipo de la reina: 24 piezas en cuatro huecos y cuatro rarezas.
+- Cofres solo jugando, con las probabilidades a la vista y piezas buenas aseguradas cada cierto número. Metas de la semana.
+- Al ganar te llevas veteranos al siguiente mapa; al perder, fragmentos según lo aguantado. Con todo al máximo se es cerca del doble de fuerte, y los monstruos aguantan más a partir del quinto mapa.
+
 ## v40
 - Segundo pueblo en los mapas 6 a 12, enemistado con el primero. Si ayudas a uno, el otro viene a por ti por la noche. Puedes firmar la paz (con la confianza del primero o pagando), cambiar de bando o echarlos. En paz, los dos mandan gente a tu muralla.
 - Golpes con más peso: las tropas grandes de cada pueblo levantan tierra y suenan según lo que llevan; las flechas se quedan clavadas en los monstruos y en el suelo; los jefes acusan los golpes fuertes y caen despacio, a trozos.
