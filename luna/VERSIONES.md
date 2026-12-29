@@ -1,5 +1,11 @@
 # Bajo la Luna Roja
 
+## v23 (29 dic)
+- Cuarta isla: La Ciudad Hundida, con dos partidas (20 en total). De noche la cupula se raja y entra agua: hay que tapar los chorros.
+- Tomas el buzo (heroe, el hermano perdido de Nerea), triton (tropa), ajolote (montura con burbuja) y la jefa La Reina de Nacar.
+- Monstruos: hombre pez, cria de kraken y rape, que atrae a tu tropa con su luz. Poder nuevo: Cuarto menguante, que encoge a los enemigos.
+- Los botones de las artes ya no llenan la pantalla: tres a la vista y uno para pasar.
+
 ## v22 (29 dic)
 - Tercera isla: Los Mil Farolillos, con dos partidas nuevas (18 en total), pueblo de papel propio, dos mausoleos y el otro lado del espejo.
 - La luz importa: farolas que se encienden al pasar; fuera de la luz las animas casi no reciben dano y el apagador viene a soplarlas.
