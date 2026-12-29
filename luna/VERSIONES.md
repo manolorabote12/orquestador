@@ -1,5 +1,12 @@
 # Bajo la Luna Roja
 
+## v25 (29 dic)
+- Ultimo mapa: Dentro de la Luna, con dos partidas. Ya estan los 12 mapas y las 24 partidas.
+- Cada noche la casa repite lo peor de una isla (enredaderas, oscuridad, agua o viento) y la hermana de esa isla ayuda.
+- Vera, la hermana de la reina (heroina), Hijo de la luna (tropa que se cura al pegar), ciervo de luna (montura) y la jefa La Roja.
+- Monstruos: eco, coloso y la Nodriza, que saca ecos de su espejo. Poder nuevo: Eclipse rojo, que para la noche seis segundos.
+- El Heraldo se quita la mascara. La camara del rey cambia para que encaje con todo lo que se descubre en las islas.
+
 ## v24 (29 dic)
 - Quinta isla: Las Islas del Cielo, con dos partidas (22 en total). El viento cambia de bando: a favor ayuda a tu tropa y en contra a los monstruos. Se gira con las veletas.
 - Zefira (heroina de los abanicos), halconero (tropa que busca al mas peligroso), pegaso (montura) y el jefe El Senor del Trueno.
