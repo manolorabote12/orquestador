@@ -339,7 +339,7 @@ def tira(vista, ruta, cada=3, H=170):
 	W = max(r.shape[1] for r in R); cv2.imwrite(ruta, np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0))) for r in R]))
 
 if __name__ == "__main__":
-	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas, oficios, costa, selva, farol, hundida, cielo, lunares, combate  # noqa: E401, F401
+	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas, oficios, costa, selva, farol, hundida, cielo, lunares, razas, combate  # noqa: E401, F401
 	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); 
 	if q == "pescador":
 		## Punta de la cana en cada cuadro, medida desde los pies y en altos del personaje.
