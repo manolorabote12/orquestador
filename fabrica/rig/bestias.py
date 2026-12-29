@@ -210,7 +210,7 @@ def jinete(q, solo=None):
 	manta(ob, B, M["silla"][0] + .01, M["silla"][1] + .06, *M.get("manta", (.16, .25)))
 	ro, rv = rig.cargar(f"{hacer.GLB}/{persona}.glb", False); J = rig.articulaciones(rv, M.get("aj") or ({"hombro_x": .085} if persona == "reina" else {})); rig.poner(ro, rv); W = rig.pesos(ro, rv, J)
 	for L in ("Left", "Right"): rv = hacer.cerrar(rv, W, J, L, 1.0)
-	cw = rig.capa(rv, W, J, .035, .8, .3) if persona == "reina" else np.zeros(len(rv)); escena.mate(ro); persona == "reina" and monstruos.aclara(1.35, .78)(ro); fuera = flanco(B); tira = M.get("tira"); fa = Farol() if persona == "reina" else (LanzaLarga() if not tira else (hacer.Arco() if tira == "arco" else hacer.HERRAMIENTA[persona]())); k = M["k"]; H = {}; il = B.ix["Lomo"]; st = np.array([0, M["silla"][0], M["silla"][1]]); rie = hacer.Pieza(5, (.12, .06, .03)); ab = d.get("bocado", d["lomo"][6])
+	cw = rig.capa(rv, W, J, .035, .8, .3) if persona == "reina" else np.zeros(len(rv)); escena.mate(ro); persona == "reina" and monstruos.aclara(1.35, .78)(ro); fuera = flanco(B); tira = M.get("tira"); fa = Farol() if persona == "reina" else (LanzaLarga() if not tira else (hacer.Arco() if tira == "arco" else __import__("protas").Orbe())); k = M["k"]; H = {}; il = B.ix["Lomo"]; st = np.array([0, M["silla"][0], M["silla"][1]]); rie = hacer.Pieza(5, (.12, .06, .03)); ab = d.get("bocado", d["lomo"][6])
 	an_ = {"idle": (reposo(B, 36, .8), 0), "walk": marcha(B, d.get("anda", "paso"), 26), "run": marcha(B, "galope", 14, 1.05), "hurt": (herida(B, 12), 0)}
 	an_["attack"] = (ataque(B, "mordisco" if persona != "reina" else "encabrita", 24 if persona != "reina" else 28, 13 if persona != "reina" else 16), 0)
 	if tira: an_["attack"] = (reposo(B, 22, 1.0), 0)

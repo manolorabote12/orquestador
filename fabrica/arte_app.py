@@ -2222,6 +2222,16 @@ LUNA_ACTO.update({
 	"ret_celso": (LUNA_RET + 'an absent minded old astronomer man with pale silver skin, tall dark blue star hat, long white beard with a pencil in it, one eye magnified by a lens', 1024, 1024),
 	"ret_hila": (LUNA_RET + 'a quiet shadow seamstress woman with pale silver skin, black hair with silver pins, sewing a living shadow with a glowing needle, mysterious calm face', 1024, 1024),
 	"ret_argo": (LUNA_RET + 'the head of a big loyal silver white wolfhound dog with a glowing crescent moon mark on the forehead, dark blue star collar, deep kind eyes', 1024, 1024),
+	"ret_iker": (LUNA_RET + 'a tired lonely hunter man in his thirties, short brown beard, tanned skin, moss green hooded cloak, a quiver of crow feather arrows on his shoulder, guilty kind eyes', 1024, 1024),
+	"ret_sira": (LUNA_RET + 'a young clever scholar woman with short curly dark hair, round glasses, brown skin, dark navy coat with a white scarf, ink stains on her cheek, holding a glowing pale blue rune stone, curious excited smile', 1024, 1024),
+	"ret_elia": (LUNA_RET + 'a sixty year old translator woman with grey curly hair, tired sleepless eyes, small glasses hanging from a cord, brown skin, dark green shawl, ink stained fingers, sad proud smile', 1024, 1024),
+	"ret_paciencia": (LUNA_RET + 'the head of a brown pack mule with long ears, very judgmental unimpressed look, leather bridle, funny and dignified', 1024, 1024),
+	"ret_borron": (LUNA_RET + 'the head of a big black woolly ram with curled pale horns, chewing a page torn from a dictionary, ink stains on his nose, funny innocent look', 1024, 1024),
+	"ret_ciervo": (LUNA_RET + 'the head of a white stag with glowing golden eyes and silver antlers, sad wise human look, falling light motes', 1024, 1024),
+	"lam_iker1": ("wide cinematic dark fantasy painting, a bearded hunter in a green hooded cloak kneels in a night forest holding a bow, looking at a trail of glowing golden blood drops that leads to a wounded white stag between the trees, a brown mule behind him, blood red moon, painterly, melancholic, no text", 1600, 896),
+	"lam_iker2": ("wide cinematic dark fantasy painting, inside a luminous white moon landscape a bearded hunter in a green cloak has just pulled a black arrow from a luminous woman in white who smiles at him, stag antlers of light fading above her head, a brown mule watching, painterly, tender, no text", 1600, 896),
+	"lam_sira1": ("wide cinematic dark fantasy painting, a young scholar woman with short curly dark hair, round glasses and a navy coat reads a glowing carved moon stone at night with a wooden staff, open books and papers flying, a big black ram eating a page beside her, blood red moon, painterly, hopeful, no text", 1600, 896),
+	"lam_sira2": ("wide cinematic dark fantasy painting, a young scholar woman with curly dark hair and glasses and her old grey haired mother sit together inside a luminous white moon hall writing one letter on a giant glowing page, a big black ram sleeping next to them, painterly, warm, tender, no text", 1600, 896),
 })
 LUNA_ACTO_ED.update({
 	"muro1_cielo": ('one short freestanding fence made of light wood poles, ropes and colorful cloth flags, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 768, 768, "M"),
@@ -2240,6 +2250,11 @@ LUNA_ACTO_ED.update({
 	"torre3_luna": ('one tall observatory tower of white moon stone with an open balcony platform, a silver dome and a telescope on top, no people, no ground, no snow, the entire object is visible and centered with empty margin around, front view', 768, 1408, "M"),
 	"puesto_luna": ('one small open market stall with a dark violet cloth roof with stars, glowing crystals, bottles of light and moon flowers, no people, no ground, no snow, the entire object is visible and centered with empty margin around, front view', 896, 896, "M"),
 	"establo_luna": ('one wide open shed of silver columns and dark violet roof with stars, blue glowing hay and crystals, no animals, no people, no ground, no snow, the entire object is visible and centered with empty margin around, front view', 1152, 896, "M"),
+})
+
+LUNA_ACTO_ED.update({
+	"piedra_lunar": ('one tall ancient standing stone of pale grey rock covered with carved glowing pale blue moon symbols, moss at the base, the entire object is visible and centered with empty margin around, front view', 768, 1024, "M"),
+	"rastro": ('one small patch of fresh green grass and tiny white flowers with glowing golden droplets and one broken black feather arrow on it, the entire object is visible and centered with empty margin around, front view', 896, 640, "M"),
 })
 
 LUNA_EDITA = {
