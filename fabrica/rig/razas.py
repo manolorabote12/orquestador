@@ -22,7 +22,7 @@ class Mazo:
 	L, R = .62, 1.0
 	def __init__(self): self.m, self.c, self.b = Pieza(2, NEGRO), Pieza(4, (.12, .1, .1), True, 6), [Pieza(2, COBRE, True, 6) for _ in range(2)]; self.e = Pieza(2, (1, .3, .05), False, 6); self.e.o.data.materials[0] = H.brillo((1.0, .32, .05), 1.4)
 	def poner(self, ctx):
-		p = ctx["mano"]("Right"); d = uni(ctx["arma"]); a = p - d * ctx["atras"]; b = a + d * self.L; f = uni(np.cross(d, X)); r = self.R; self.m.poner([a, b], [.017, .018]); c = b + d * .03; self.c.poner([c - f * .12 * r, c - f * .09 * r, c + f * .09 * r, c + f * .12 * r], [.058 * r, .072 * r, .072 * r, .058 * r]); self.e.poner([c + f * .118 * r, c + f * .135 * r], [.055 * r, .05 * r])
+		p = ctx["mano"]("Right"); d = uni(ctx["arma"]); a = p - d * ctx["atras"]; b = a + d * self.L; f = uni(np.cross(d, X)); r = self.R; self.m.poner([a, b], [.017, .018]); c = b + d * .03; self.c.poner([c - f * .12 * r, c - f * .09 * r, c + f * .09 * r, c + f * .12 * r], [.058 * r, .072 * r, .072 * r, .058 * r]); self.e.poner([c - f * .118 * r, c - f * .135 * r], [.055 * r, .05 * r])
 		for x, s in zip(self.b, (-1, 1)): o = c + f * s * .062 * r; x.poner([o - f * .012, o + f * .012], [.077 * r, .077 * r])
 class MazoRey(Mazo): L, R = .74, 1.35
 
@@ -30,13 +30,13 @@ class Hachas:
 	"""Dos hachas de mano del norte."""
 	def __init__(self): self.v = {q: (Pieza(2, (.16, .09, .05)), Pieza(3, (.6, .66, .74), True, 6)) for q in ("Right", "Left")}
 	def poner(self, ctx):
-		for q, (m, h) in self.v.items(): p = ctx["mano"](q); d = uni(ctx["arma"] if q == "Right" else ctx.get("izq", (.08, -.8, .55))); f = uni(np.cross(X, d)); f = f if f @ np.array([0, -1, -.3]) > 0 else -f; b = p + d * .32; m.poner([p - d * .09, b + d * .02], [.013, .013]); h.poner([b - d * .02 - f * .03, b - d * .03 + f * .05, b - d * .03 + f * .115], [.03, .05, .085], lado=(1, 0, 0), aplasta=.16)
+		for q, (m, h) in self.v.items(): p = ctx["mano"](q); d = uni(ctx["arma"] if q == "Right" else ctx.get("izq", (.08, -.8, .55))); f = uni(np.cross(X, d)); b = p + d * .32; m.poner([p - d * .09, b + d * .02], [.013, .013]); h.poner([b - d * .02 - f * .03, b - d * .03 + f * .05, b - d * .03 + f * .115], [.03, .05, .085], lado=(1, 0, 0), aplasta=.16)
 
 class SolBaston:
 	"""Baston fino con un disco de sol entre dos cuernos."""
 	def __init__(self): self.m, self.s, self.c = Pieza(3, ORO, True), Pieza(4, (1, .75, .3), False, 14), Pieza(9, ORO, True, 6); self.s.o.data.materials[0] = H.brillo((1.0, .72, .22), 1.6)
 	def poner(self, ctx):
-		p = ctx["mano"]("Right"); d = uni(ctx["arma"]); a = p - d * ctx["atras"]; b = a + d * 1.02; self.m.poner([a, p, b], [.012, .013, .011]); f = uni(np.cross(d, X)); c = b + d * .1; k = 1 + .25 * ctx.get("k", 0); self.s.poner([c - X * .012, c - X * .008, c + X * .008, c + X * .012], [.03 * k, .06 * k, .06 * k, .03 * k], lado=(0, 1, 0)); self.c.poner([c + (f * math.sin(t) - d * math.cos(t)) * .095 for t in np.linspace(-2.2, 2.2, 9)], [.003, .009, .012, .014, .014, .014, .012, .009, .003])
+		p = ctx["mano"]("Right"); d = uni(ctx["arma"]); a = p - d * ctx["atras"]; b = a + d * 1.02; self.m.poner([a, p, b], [.012, .013, .011]); f = uni(np.cross(d, X)); c = b + d * .1; k = 1 + .25 * ctx.get("k", 0); self.s.poner([c + np.array(X) * v for v in (-.012, -.008, .008, .012)], [.03 * k, .06 * k, .06 * k, .03 * k], lado=(0, 1, 0)); self.c.poner([c + (f * math.sin(t) - d * math.cos(t)) * .095 for t in np.linspace(-2.2, 2.2, 9)], [.003, .009, .012, .014, .014, .014, .012, .009, .003])
 
 def yrsa(J):
 	A = {"idle": T.quieta(J), "walk": T.paso(J, "105_33", 3, 6.8)}; m = orto(A["walk"][0].mean(0))
@@ -67,4 +67,4 @@ H.HERRAMIENTA.update(cazahielo=LanzaHielo, solar=Khopesh, forjador=Mazo, ignar=M
 H.CTX.update(cazahielo=U.ctx_triton, solar=T.ctx_escudero, forjador=U.ctx_buzo, ignar=U.ctx_buzo, yrsa=ctx_corte((-.08, -.95, .55), .05), nefru=ctx_nefru)
 H.ALTOS.update(cazahielo=200, solar=203, forjador=206, yrsa=205, nefru=210, ignar=222)
 H.ESCS.update(cazahielo=2.7, solar=2.7, forjador=2.7, yrsa=2.8, nefru=2.8, ignar=2.8)
-H.BRILLO.update(cazahielo=M.aclara(1.05, .92), solar=M.aclara(1.05, .92), forjador=M.aclara(1.7, .95), yrsa=M.aclara(1.25, .92), nefru=M.aclara(1.05, .92), ignar=M.aclara(1.7, .95))
+H.BRILLO.update(cazahielo=M.aclara(1.05, .92), solar=M.aclara(1.05, .92), forjador=M.varios(M.aclara(1.7, .95), M.grietas((1.0, .35, .06), 1.2)), yrsa=M.aclara(1.25, .92), nefru=M.aclara(1.05, .92), ignar=M.varios(M.aclara(2.3, .95), M.grietas((1.0, .35, .06), 1.5)))

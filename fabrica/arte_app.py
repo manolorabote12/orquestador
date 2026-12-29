@@ -1947,6 +1947,21 @@ LUNA_ACTO_ED.update({
 	"empalizada_pueblo": ("one wide wooden village palisade gate with two log posts, open gate in the center, rope, small shields hanging, on a flat horizontal ground line, no stone platform under it", 1280, 896, "M"),
 })
 
+## v27: los otros dos protagonistas. Iker, el furtivo que hirio al ciervo blanco, y Sira, hija de la traductora que leyo mal el trato.
+LUNA_ACTO.update({
+	"t_iker": (_TROPA.format(x="a lean weathered poacher about thirty five years old, short messy brown hair and stubble, patched dark green hooded short cloak with the hood down, worn brown leather vest over a grey shirt, leather bracers, dark trousers, high soft boots, a small red cloth tied on the left arm, tired honest eyes"), 1024, 1024),
+	"t_sira": (_TROPA.format(x="a young moon mage woman about twenty years old, short curly dark hair, round thin glasses, ink stained fingers, long midnight blue scholar coat covering the chest with silver moon phases embroidery, open at the front below the waist, white shirt with high collar, dark trousers, short boots, a wide belt with small paper scrolls"), 1024, 1024),
+	"t_mula": (_ANIMAL.format(x="one strong stubborn brown mule with long ears, four strong legs, short dark mane, old leather saddle, two small rolled blankets and a brass bell"), 1024, 1024),
+	"t_carnero": (_ANIMAL.format(x="one giant majestic black ram steed with four strong legs, thick black wool with silver ink stains, two huge curved silver horns shaped like crescent moons, calm yellow eyes, dark blue and silver saddle"), 1024, 1024),
+	"ret_iker": (LUNA_RET + "a lean weathered poacher about thirty five years old, short messy brown hair and stubble, dark green hood down, red cloth, tired honest eyes, half smile", 1024, 1024),
+	"ret_sira": (LUNA_RET + "a young mage woman about twenty years old, short curly dark hair, round thin glasses reflecting the moon, midnight blue coat with silver moon embroidery, ink on the cheek, curious stubborn look", 1024, 1024),
+	"lam_iker1": ("wide cinematic dark fantasy painting, a poacher in a green hood kneels in a snowy moonlit forest holding an empty bow, far away a glowing white stag with one arrow in its shoulder looks back at him, huge red moon, painterly, sad, no text", 1600, 896),
+	"lam_iker2": ("wide cinematic dark fantasy painting, a poacher in a green hood without bow puts his hand gently on the neck of a glowing white stag, a broken arrow on the grass, sunrise, painterly, tender, no text", 1600, 896),
+	"lam_sira1": ("wide cinematic dark fantasy painting, a young woman with round glasses reads an ancient giant stone tablet covered with glowing unreadable red symbols at night, holding a candle, ink bottles and scrolls around, painterly, mysterious, no letters", 1600, 896),
+	"lam_sira2": ("wide cinematic dark fantasy painting, a young woman with round glasses paints one silver stroke on a giant red stone tablet, the red glow turns into silver light, a black ram with crescent horns beside her, painterly, hopeful, no letters", 1600, 896),
+	"p_orbe": ("one single glowing magic orb of pale blue and violet moonlight with a small silver crescent inside and a soft trail to the left, exact side view, nothing else", 768, 768),
+})
+
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
