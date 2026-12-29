@@ -1,5 +1,11 @@
 # Bajo la Luna Roja
 
+## v39
+- Los caminos se llenan: de 6 a 12 sitios nuevos por mapa. Campamentos de bandidos con un preso y botín (y si no los limpias, asaltan más tus caravanas), atalayas que se reparan y disparan, ruinas que registrar, refugios donde de noche nadie te toca y con atajo al fuego, mercader del camino, piedras antiguas y campanas.
+- Paisaje: bosques con claros y especies mezcladas en vez de filas del mismo árbol, un plano lejano con profundidad y escenas pequeñas propias de cada mapa.
+- Costa de los Naufragios: horizonte nuevo, con acantilados, faro y mar.
+- Mapa del mundo: cada mapa dice «Parte 1 de 2» o «Completado», y los botones de prueba van en uno solo.
+
 ## v38
 - Pueblos vecinos (en la historia): confianza de cuatro grados que sube al comerciar, ayudar o regalar, y baja si les fallas. Se maneja en Consejo, pestaña «Aliado», o entrando en el pueblo.
 - Comercio: cada pueblo vende lo suyo y paga bien lo que le falta. La caravana viaja de verdad por el mapa, los bandidos pueden asaltarla y se le puede poner escolta o ir a defenderla.
