@@ -1,5 +1,15 @@
 # Bajo la Luna Roja
 
+## v27 (29 dic, manana)
+- Guarida nueva: una ciudad oscura con guarnicion, colmenas, torres que disparan, puertas y capitan. De uno a cinco barrios segun el mapa. Antes, de dia, los monstruos huian hacia atras y se deshacian.
+- Dentro, los soldados obedecen: seguir, aguantar la posicion y cargar. El boton «Entrar en el nido» ya no se queda en pantalla.
+- Con los portales cerrados, los monstruos salen de las cuevas de los extremos.
+- El golpe de zona del jefe ya no mata de una vez a tropa sana. Al amanecer se dice quien ha caido y por que.
+- Dificil y Pesadilla mas bajas, y dentro de cada mapa suben poco a poco.
+- Heroes cuerpo a cuerpo: series de tres golpes con remate, contragolpe tras parar y barrido. Heroes reequilibrados.
+- Zarpazo del oso con animacion, impacto y empujon.
+- Los pueblos amigos mandan soldados cada tres noches y con luna roja.
+
 ## v26 (29 dic, manana)
 - Tres pueblos nuevos con su ciudad, su tropa y su heroe: Hielo (Bosque Helado, cazador del hielo, Yrsa), Sol (Canon Dorado, guardia del sol, Nefru) y Fuego (Picos de Ceniza, forjador, Ignar).
 - Otros pueblos en los mapas, desde la Cienaga. Los que obedecen a la luna mandan soldados contra ti: entra con cinco, vencelos y decide si se arrasan (el oro va al baul) o se quedan y les pones rey entre tres.
