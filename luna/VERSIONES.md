@@ -1,5 +1,13 @@
 # Bajo la Luna Roja
 
+## v29 (29 dic, media manana)
+- Segundo pueblo jugable: el Pueblo del Hielo. Se elige al empezar partida, una vez liberado el Bosque Helado.
+- Siete tropas propias: hondera, cazador, trampero (cepos), oso blanco, jinete de lobo, tamborera y hechicera de la aurora.
+- Cuatro heroes nuevos (Uki, Siku, Tarrak y Nanuq) ademas de Yrsa, con poderes propios.
+- Murallas de cuatro niveles con su version agrietada y medio caida, torres, puesto, establo y vecinos propios.
+- La historia cambia en cada etapa si juegas con ellos: 36 escenas.
+- Dificil y Pesadilla bajan un poco y suben por dias. El zarpazo del oso se ve.
+
 ## v28 (29 dic, manana)
 - Fuego nuevo, sacado de una simulacion de fluidos: llamas, humo negro y brasas. Las murallas a punto de caer arden.
 - Murallas, casas, puertas y torres se rompen en trozos de su propio dibujo, con polvo.
