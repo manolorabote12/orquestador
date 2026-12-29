@@ -1704,6 +1704,67 @@ LUNA_ACTO_ED.update({
 	"p_farolillo": ("one single small flying paper lantern with a strong warm flame inside and a short light trail to the left, exact side view, nothing else", 1024, 512, "M"),
 })
 
+## v23: La Ciudad Hundida. Una ciudad de nacar bajo una cupula de cristal en el fondo del mar; el cristal se agrieta de noche.
+_NAC = "the foot of the building is hidden by coral, sea anemones, big shells and wet sand on a flat horizontal ground line, no stone platform under it, "
+_CAPH = _CAPA.replace("muted storm colors", "deep teal blue and turquoise light colors")
+_MAR = "a sea folk warrior people, humanoid with smooth pale blue green skin, small fins on forearms and calves, webbed hands, big calm dark eyes, mother of pearl and coral armor, "
+LUNA_ACTO.update({
+	"cielo_dia_hundida": (_CIELO.format(x="view from the bottom of the sea through a gigantic glass dome with thin golden ribs, soft turquoise sunbeams falling through deep water, distant whale silhouettes and schools of fish above"), 1600, 912),
+	"cielo_noche_hundida": (_CIELO.format(x="view from the bottom of the sea through a gigantic glass dome with thin golden ribs at night, almost black blue water, glowing jellyfish and tiny bioluminescent dots far above, faint red moon glow through the water"), 1600, 912),
+	"lejos_hundida": (_CAPH.format(x="distant sunken city of tall slender mother of pearl spires and domes, broken aqueducts, soft blue haze"), 1600, 512),
+	"medio_hundida": (_CAPH.format(x="row of tall kelp forests, giant coral trees and half buried marble columns, small glowing lights"), 1600, 576),
+	"bio_coral": (_CAPH.format(x="huge colorful coral reef garden with giant fan corals, sponges, glowing anemones and sunken statues"), 1600, 704),
+	"bio_abismo": (_CAPH.format(x="dark abyss cliffs with enormous whale skeleton ribs, hydrothermal vents glowing orange, tall black rocks"), 1600, 704),
+	"t_triton": (_TROPA.format(x=_MAR + "slim strong male soldier, pearl breastplate, shell shoulder plates, short kilt of seaweed scales ending at the knees, tall fin crest on the head, bare feet"), 1024, 1024),
+	"t_buzo": (_TROPA.format(x="a sturdy human deep sea diver hero, antique heavy brass diving helmet with round glass window showing a kind bearded human face, thick patched blue canvas diving suit, leather belts, brass shoulder plates, heavy lead boots, a small blue fishing scarf"), 1024, 1024),
+	"t_pez": (_TROPA.format(x="a thin nasty fish man monster, silver grey scales, big round pale eyes, wide mouth with needle teeth, spiky dorsal fin, ragged net and rusty armor pieces, clawed webbed hands"), 1024, 1024),
+	"t_pulpo": (_TROPA.format(x="a hulking monster brute with an octopus head, short thick tentacle beard, dark purple wet skin with suckers, massive arms, barnacles and a broken anchor chain around the chest, thick legs"), 1024, 1024),
+	"t_rape": (_TROPA.format(x="a creepy anglerfish monster humanoid, huge head with enormous toothed jaw, one long curved antenna with a glowing yellow light ball in front of the face, black slimy skin, thin arms, short legs"), 1024, 1024),
+	"t_nacar": (_TROPA.format(x="a colossal drowned queen boss, pale blue giant woman, long torn wedding gown of black seaweed and pearls ending at the shins, tall broken mother of pearl crown, face covered by a cracked pearl mask with one glowing white eye, sharp long fingers"), 1024, 1024),
+	"t_ajolote": (_ANIMAL.format(x="one giant majestic axolotl steed with four strong legs, pale pink and turquoise skin, big feathery glowing coral gills around the head, friendly face, long finned tail, pearl and gold saddle"), 1024, 1024),
+	"ret_menguante": (LUNA_RET + "a beautiful melancholic mature woman spirit of the waning moon, half of her face is silver light and the other half fades into dark blue shadow, wet silver hair floating as underwater, tiny pearls, tired gentle smile", 1024, 1024),
+	"ret_buzo": (LUNA_RET + "a kind bearded sailor man of thirty years inside an antique brass diving helmet with the round window open, sun tanned face, sea blue eyes, small blue scarf, warm smile", 768, 768),
+	"lam_menguante": ("wide cinematic dark fantasy painting, a gigantic silver woman sleeps curled inside an enormous open pearl shell at the bottom of the sea, half of her body dissolves into dark water, small fish of light around, painterly, tender and sad, no text", 1600, 896),
+	"lam_hundida": ("wide cinematic dark fantasy painting, a young queen with long black hair on a white stag walks down a glass tunnel towards a glowing mother of pearl city under a gigantic glass dome at the bottom of the ocean, whales swim above, painterly, epic, no text", 1600, 896),
+	"esc_jefe_hundida": ("wide cinematic dark fantasy painting, a colossal drowned queen with a cracked pearl mask and a black seaweed wedding gown rises behind a cracked glass dome with water bursting in, red moon light through the water, face in the upper third, painterly, dramatic light, no text", 1600, 896),
+	"palacio_mar": ("side view seamless game background, inside of a gigantic sunken palace hall of mother of pearl and white marble, tall arches, broken stained glass, chandeliers of glowing jellyfish, coral growing on columns, flat wet marble floor along the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"concha_dentro": ("side view seamless game background, inside of a colossal iridescent sea shell, smooth curved pearl walls with silver and pink reflections, giant pearls, thin falling veils of water, soft moonlight, flat pearly floor along the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+})
+LUNA_ACTO_ED.update({
+	"ciudad1_hundida": (_NAC + "one small shelter made of a giant pink sea shell with coral supports and a warm lamp inside", 1152, 896, "M"),
+	"ciudad2_hundida": (_NAC + "one large hall of white mother of pearl with a wide shell shaped turquoise roof, big round double door in the center, glowing round windows", 1280, 1024, "M"),
+	"ciudad3_hundida": (_NAC + "one tall sea fortress of pearl white stone with three round towers topped by shell domes, coral battlements, big gate in the center, turquoise banners, lit windows", 1280, 1152, "M"),
+	"ciudad4_hundida": (_NAC + "one elegant sea castle of iridescent mother of pearl, tall spiral shell towers, golden domes, arched gate in the center, glowing windows, coral gardens", 1408, 1152, "M"),
+	"ciudad5_hundida": (_NAC + "one majestic royal palace of pearl and gold, five spiral towers like sea shells, a colossal open shell with a giant glowing pearl on the central tower, great gate in the center, waterfalls of light", 1536, 1280, "M"),
+	"casa_a_hundida": (_NAC + "one small cottage made of a big spiral snail shell with a round wooden door and lit round windows", 1024, 896, "M"),
+	"casa_b_hundida": (_NAC + "one narrow two floor house of white coral stone with a turquoise shell roof and glowing round windows, small balcony", 832, 1088, "M"),
+	"casa_n2_hundida": (_NAC + "one two floor pearl merchant workshop of coral stone with an open front full of big pearls, nets and glowing jars", 1024, 1024, "M"),
+	"arbol_hundida": ("one tall giant kelp and coral tree with a twisted turquoise trunk, long floating seaweed leaves and small glowing polyps", 896, 1280, "M"),
+	"portal_hundida": (_NAC + "one evil portal shaped like the giant open jaws of a sea monster skull made of black coral, barnacles, chains, purple glow, the big empty oval opening in the center filled with flat pure black", 1152, 1152, "M"),
+	"fin_hundida": (_NAC + "one colossal broken glass dome wall with thin golden ribs, huge cracks and a waterfall pouring in, giant coral", 1536, 1024, "M"),
+	"v_bomba": (_NAC + "one big ancient brass air pump machine with a large wheel, pipes and a round glass tank, switched off, covered with barnacles", 1024, 1088, "M"),
+	"v_bomba_on": (_NAC + "one big ancient brass air pump machine with a large wheel, pipes and a round glass tank full of bright glowing turquoise bubbles, clean polished brass", 1024, 1088, "M"),
+	"v_corazon_cristal": (_NAC + "one tall machine of golden ribs holding a colossal glowing turquoise crystal sphere, heart of a glass dome, thick pipes at both sides", 1024, 1280, "M"),
+	"v_palacio": (_NAC + "one sunken palace entrance of white marble and mother of pearl with a tall dark doorway, two glowing jellyfish lamps, broken stairs", 1280, 1024, "M"),
+	"v_concha": (_NAC + "one colossal half open iridescent sea shell as a cave entrance, soft silver light coming from inside", 1408, 1024, "M"),
+	"chorro": ("one tall vertical jet of water falling from above and splashing on the floor, white foam, exact side view, nothing else", 512, 1408, "M"),
+	"cristal_roto": ("one big jagged crack in thick turquoise glass with golden edge light, star shaped, front view, nothing else", 896, 896, "M"),
+	"tapon_coral": ("one round plug of bright living coral and golden resin sealing a hole, front view, nothing else", 768, 768, "M"),
+	"hito_triton": (_NAC + "one gigantic ancient marble statue of a sea king with a trident, broken arm, covered with coral", 960, 1280, "M"),
+	"monumento_hundida": (_NAC + "one majestic ancient monument of white marble, statue of a woman pouring water from a crescent moon shaped jar, coral and pearls", 896, 1216, "M"),
+	"pieza_hundida": (_NAC + "one huge broken piece of a silver waning moon half buried in the sand, soft glow, pearls", 960, 704, "M"),
+	"barco_hundida": ("one antique brass and wood submarine with a glass front and small fins, exact side view facing right, warm light inside", 1408, 896, "M"),
+	"ag_hundida": ("one giant friendly manta ray swimming, strict side view facing right, dark blue with glowing turquoise dots, whole body horizontal", 1408, 704, "M"),
+	"d_coral_tubo": ("one cluster of tall colorful tube corals and fan corals, pink orange and violet, exact side view, flat horizontal bottom", 896, 832, "M"),
+	"d_anemona": ("one cluster of glowing turquoise sea anemones with a small orange fish, exact side view, flat horizontal bottom", 832, 640, "M"),
+	"d_anfora": ("one cluster of old broken greek amphoras and pearls with coral, exact side view, flat horizontal bottom", 896, 640, "M"),
+	"d_kelp": ("one cluster of tall wavy green kelp seaweed, exact side view, flat horizontal bottom", 640, 1088, "M"),
+	"d_estatua_mar": ("one old fallen marble statue head of a sea goddess covered with coral and starfish, exact side view, flat horizontal bottom", 960, 768, "M"),
+	"d_medusa_luz": ("one glowing turquoise jellyfish lamp floating tied to a small coral rock by a thin rope, exact side view, flat horizontal bottom", 512, 1024, "M"),
+	"p_burbuja": ("one single perfect round soap like water bubble with bright rim light and small reflections, front view, nothing else", 640, 640, "M"),
+	"p_tinta": ("one single ball of black purple ink with a trail to the left, exact side view, nothing else", 1024, 512, "M"),
+})
+
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
