@@ -30,7 +30,7 @@ class Cobra:
 
 class Espejo:
 	"""Disco de oro bruñido con rayos, sujeto con las dos manos."""
-	def __init__(s): s.d, s.a, s.r = Pieza(4, (1, .85, .5), False, 22), Pieza(2, ORO, True, 22), [Pieza(2, ORO, True, 5) for _ in range(12)]; s.d.o.data.materials[0] = H.brillo((.95, .66, .24), .3)
+	def __init__(s): s.d, s.a, s.r = Pieza(4, (1, .85, .5), False, 22), Pieza(2, ORO, True, 22), [Pieza(2, ORO, True, 5) for _ in range(12)]; s.d.o.data.materials[0] = H.brillo((.8, .5, .14), .08)
 	def poner(s, ctx):
 		o = (ctx["mano"]("Left") + ctx["mano"]("Right")) / 2; n = uni(ctx.get("cara", (-.35, -.9, .2))); o = o + n * .05 + np.array([0, 0, .06]); s.d.poner([o - n * .012, o - n * .01, o + n * .014, o + n * .016], [.06, .15, .15, .06]); s.a.poner([o - n * .02, o + n * .008], [.168, .168]); u = uni(np.cross(n, (0, 0, 1))); w = np.cross(u, n)
 		for k, y in enumerate(s.r): t = 2 * math.pi * k / 12; q = u * math.cos(t) + w * math.sin(t); y.poner([o + q * .16, o + q * (.235 if k % 2 else .205)], [.016, .001], lado=n, aplasta=.4)
@@ -130,13 +130,23 @@ class Campana:
 	def poner(s, ctx):
 		p = ctx["mano"]("Right"); d = uni(ctx["arma"]); a = p - d * ctx["atras"]; b = a + d * .6; k = 1 + .06 * ctx.get("k", 0); s.m.poner([a, b], [.016, .018]); s.c.poner([b, b + d * .02, b + d * .05, b + d * .1, b + d * .17, b + d * .22, b + d * .255, b + d * .27], [.02, .05, .068, .076, .086, .102 * k, .124 * k, .128 * k]); s.a.poner([b + d * .19, b + d * .205], [.1, .1]); s.l.poner([b + d * .262, b + d * .266, b + d * .268], [.1, .1, .02]); s.b.poner([b + d * .24, b + d * .29, b + d * .32, b + d * .34], [.01, .02, .032, .012])
 
+def mole(J):
+	"""Gigantes sin arma: brazos caidos y un mazazo con los dos puños."""
+	A = {"idle": T.quieta(J, "137_41", 3, 40), "walk": T.paso(J, "17_08", 2, 8, .82, .95, 1.8)}; m = orto(A["walk"][0].mean(0))
+	for an, w in (("idle", .8), ("walk", .5)):
+		for L_ in ("Right", "Left"): T.pose(A, an, L_, T.brazo(m, L_, -.05, -.28, 0), w)
+	b = [(0, 0), (.4, -2.5), (.62, -2.75), (.82, -.55), (1.0, -.45), (1.45, 0)]; f = [(0, 0), (.4, .5), (.62, .55), (.82, .15), (1.0, .1), (1.45, 0)]
+	A["attack"] = acto(A, 36, [("RightArm", X, b), ("LeftArm", X, b), ("RightForeArm", X, f), ("LeftForeArm", X, f), ("Spine", X, [(0, 0), (.5, -.35), (.62, -.38), (.82, .55), (1.0, .5), (1.45, 0)]), ("Neck", X, [(0, 0), (.6, .2), (.82, -.35), (1.45, 0)])], .82)
+	A["hurt"] = T.herida(A); A["death"] = T.caida(J, .72); T.embiste(J, A, m, izq=(-.35, -.7), der=(-.35, -.7), vel=.72); return A
+
 GR = lambda k: M.grietas((1.0, .35, .06), k)  # noqa: E731
-H.MON.update(salvera=T.solo_caida("arquero"), embalsamador=T.curandera, cobrera=T.curandera, espejero=espejero, camellera=U.triton, colosol=T.gigante, imhet=T.curandera, selka=R.yrsa, horan=L.vera, ramsa=Q.tarrak,
-	mortero=T.ballestero, lanzallamas=lanzallamas, fundidor=U.buzo, ceniza=R.yrsa, escoria=T.gigante, sahra=sahra, golo=U.buzo, brida=U.buzo, **{q + s: (lambda q: lambda J: H.animaciones(q, J))(q) for q in ("aldeano", "constructor", "granjero") for s in ("_sol", "_fuego")})
+H.MON.update(salvera=T.solo_caida("arquero"), embalsamador=T.curandera, cobrera=T.curandera, espejero=espejero, camellera=U.triton, colosol=mole, imhet=T.curandera, selka=R.yrsa, horan=L.vera, ramsa=Q.tarrak,
+	mortero=T.ballestero, lanzallamas=lanzallamas, fundidor=U.buzo, ceniza=R.yrsa, escoria=mole, sahra=sahra, golo=U.buzo, brida=U.buzo, **{q + s: (lambda q: lambda J: H.animaciones(q, J))(q) for q in ("aldeano", "constructor", "granjero") for s in ("_sol", "_fuego")})
 H.HERRAMIENTA.update(salvera=H.HERRAMIENTA["arquero"], embalsamador=Cayado, cobrera=Cobra, espejero=Espejo, imhet=Regla, selka=Dagas, horan=Balanza, ramsa=Pica, mortero=Mortero, lanzallamas=Soplete, fundidor=Fragua, ceniza=DagasCeniza, sahra=Abanicos, golo=Pico, brida=Campana, **{q + s: H.HERRAMIENTA[q] for q in ("constructor", "granjero") for s in ("_sol", "_fuego")})
 H.CTX.update(embalsamador=T.ctx_curandera, cobrera=T.ctx_curandera, imhet=Q.ctx_aurora, espejero=ctx_espejero, selka=ctx_d, horan=L.ctx_corte((-.08, -.55, .9), .12), ramsa=Q.ctx_tarrak, mortero=ctx_mortero, lanzallamas=ctx_soplete, fundidor=U.ctx_buzo, ceniza=ctx_d, sahra=ctx_sahra, golo=U.ctx_buzo, brida=U.ctx_buzo)
 if "arquero" in H.CTX: H.CTX["salvera"] = H.CTX["arquero"]
 if "arquero" in H.ROTOS: H.ROTOS.add("salvera")
 H.ALTOS.update(salvera=203, embalsamador=214, cobrera=203, espejero=212, colosol=275, imhet=206, selka=210, horan=222, ramsa=212, mortero=203, lanzallamas=210, fundidor=208, ceniza=204, escoria=270, sahra=208, golo=206, brida=212, **{q + s: 198 for q in ("aldeano", "constructor", "granjero") for s in ("_sol", "_fuego")})
 H.ESCS.update(embalsamador=2.7, cobrera=2.7, espejero=2.5, colosol=2.6, imhet=2.9, selka=2.7, horan=2.9, ramsa=3.2, mortero=2.6, lanzallamas=2.8, fundidor=2.7, ceniza=2.7, escoria=2.6, sahra=2.7, golo=2.8, brida=2.8, **{q + s: 2.8 for q in ("constructor", "granjero") for s in ("_sol", "_fuego")})
-H.BRILLO.update({q: M.aclara(1.12, .85) for q in ("salvera", "embalsamador", "cobrera", "espejero", "imhet", "selka", "horan", "ramsa", "colosol", "aldeano_sol", "constructor_sol", "granjero_sol")}, **{q: M.aclara(1.5, .85) for q in ("mortero", "lanzallamas", "ceniza", "golo", "brida", "aldeano_fuego", "constructor_fuego", "granjero_fuego")}, fundidor=M.varios(M.aclara(1.5, .88), GR(1.0)), sahra=M.varios(M.aclara(1.4, .88), GR(1.2)), escoria=M.varios(M.aclara(1.7, .9), GR(1.6)))
+H.BRILLO.update({q: M.aclara(1.12, .85) for q in ("salvera", "embalsamador", "cobrera", "espejero", "imhet", "selka", "horan", "ramsa", "aldeano_sol", "constructor_sol", "granjero_sol")}, **{q: M.aclara(1.5, .85) for q in ("mortero", "lanzallamas", "ceniza", "golo", "brida", "aldeano_fuego", "constructor_fuego", "granjero_fuego")}, colosol=M.aclara(.82, .95, .8), fundidor=M.varios(M.aclara(1.5, .88), GR(1.0)), sahra=M.varios(M.aclara(1.4, .88), GR(1.2)), escoria=M.varios(M.aclara(1.7, .9), GR(1.6)))
+H.AJ.update(colosol={"brazo": [(.125, .775), (.165, .6), (.185, .47), (.185, .405)]})

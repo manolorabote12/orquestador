@@ -53,6 +53,9 @@ def articulaciones(v, aj=None):
 		k = max(3, len(cen) // 2); f = np.polyfit(cen[:k, 0], cen[:k, 2], 1); hom = np.array([sg * xh, np.median(cen[:3, 1]), min(aj.get("hombro_z", zc - .045), f[0] * sg * xh + f[1])])
 		lar = np.linalg.norm(pto - hom); en = lambda u: np.array([np.interp(abs(hom[0]) + (abs(pto[0]) - abs(hom[0])) * u, np.abs(np.r_[hom[0], cen[:, 0]]), np.r_[hom[i], cen[:, i]]) for i in range(3)])  # noqa: E731
 		J[L + "Arm"] = hom; J[L + "ForeArm"] = en(.43); J[L + "Hand"] = en(.79); J[L + "Dedos"] = pto; J[L + "Shoulder"] = np.array([sg * .022, hom[1], hom[2] + .008])
+		if "brazo" in aj:  # modelo con los brazos pegados al cuerpo: (x, z) de hombro, codo, muñeca y dedos a mano
+			for n_, (x, z) in zip(("Arm", "ForeArm", "Hand", "Dedos"), aj["brazo"]): q = v[(np.abs(v[:, 0] * sg - x) < .03) & (np.abs(v[:, 2] - z) < .02)]; J[L + n_] = np.array([sg * x, medio(q) if len(q) > 4 else hom[1], z])
+			J[L + "Shoulder"] = np.array([sg * .022, J[L + "Arm"][1], J[L + "Arm"][2] + .008])
 	zp = (J["LeftArm"][2] + J["RightArm"][2]) / 2
 	yc = J["LeftUpLeg"][1]; ya = (J["LeftArm"][1] + J["RightArm"][1]) / 2; en = lambda u: yc + (ya - yc) * u  # noqa: E731
 	J["Hips"] = np.array([0, yc, zh + .015]); J["LowerBack"] = np.array([0, en(.1), zh + .045]); J["Spine"] = np.array([0, en(.42), zh + (zp - zh) * .42]); J["Spine1"] = np.array([0, en(.72), zh + (zp - zh) * .72])

@@ -2012,6 +2012,7 @@ LUNA_ACTO.update({
 })
 
 LUNA_ACTO_ED["estatua_sol"] = ("one tall white and golden stone obelisk with carved hieroglyphs, a glowing golden pyramid tip and two small stone cobras at the base, standing on a small sandstone step, front view", 768, 1216, "M")
+LUNA_ACTO_ED["estatua_selva"] = ("one tall living wall of twisted roots growing from the ground with a carved wooden totem face in the middle, green leaves, small glowing green eyes, thorns, front view, nothing else", 768, 960, "M")
 LUNA_ACTO_ED["estatua_hielo"] = ("one tall carved blue ice statue of a bear warrior standing guard with a big ice shield, translucent, glowing cold light inside, facing right, full body, small snow base", 768, 1152, "M")
 
 ## v30: el pueblo del Sol y el pueblo del Fuego. Misma lista que el Hielo.
@@ -2109,7 +2110,7 @@ LUNA_ACTO.update({
 	"ret_yara": (LUNA_RET + 'a very old wise jungle grandmother with warm brown skin, long white braids, a living green snake around her shoulders, knowing smile', 1024, 1024),
 	"ret_kavi": (LUNA_RET + 'a joyful young adult jungle musician man with warm brown skin, curly black hair, red band, colorful poncho, wooden flute in the hand, big smile', 1024, 1024),
 	"ret_ixa": (LUNA_RET + 'a proud jungle bird tamer woman with warm brown skin, tall crown of blue and yellow macaw feathers, a colorful parrot on her shoulder, noble look', 1024, 1024),
-	"ret_tuka": (LUNA_RET + 'a fierce jungle jaguar warrior woman with warm brown skin, jaguar pelt hood, golden face paint, intense green eyes', 1024, 1024),
+	"ret_tuka": (LUNA_RET + "a fierce human young woman warrior with warm brown skin, her human face clearly visible with golden face paint and green eyes, wearing a jaguar fur hood with small ears over her black hair, jade necklace", 1024, 1024),
 })
 LUNA_ACTO_ED.update({
 	"muro1_costa": ('one short freestanding barricade made of old ship planks, driftwood and barrels tied with rope and fishing nets, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 768, 768, "M"),
@@ -2131,6 +2132,22 @@ LUNA_ACTO_ED.update({
 })
 
 LUNA_EDITA = {
+	"muro1_costa_d1": ("muro1_costa", "Damage this driftwood barricade: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro1_costa_d2": ("muro1_costa", "Almost destroyed version of this driftwood barricade: half of the pieces are missing, broken and shorter, wide gaps show the magenta background, splinters at the base, do not add anything above, same position, same magenta background"),
+	"muro2_costa_d1": ("muro2_costa", "Damage this ship hull wooden wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro2_costa_d2": ("muro2_costa", "Almost destroyed version of this ship hull wooden wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro3_costa_d1": ("muro3_costa", "Damage this grey coastal stone wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro3_costa_d2": ("muro3_costa", "Almost destroyed version of this grey coastal stone wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro4_costa_d1": ("muro4_costa", "Damage this blue grey sea fortress wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro4_costa_d2": ("muro4_costa", "Almost destroyed version of this blue grey sea fortress wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro1_selva_d1": ("muro1_selva", "Damage this bamboo palisade: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro1_selva_d2": ("muro1_selva", "Almost destroyed version of this bamboo palisade: half of the pieces are missing, broken and shorter, wide gaps show the magenta background, splinters at the base, do not add anything above, same position, same magenta background"),
+	"muro2_selva_d1": ("muro2_selva", "Damage this living tree trunk wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro2_selva_d2": ("muro2_selva", "Almost destroyed version of this living tree trunk wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro3_selva_d1": ("muro3_selva", "Damage this mossy jungle temple stone wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro3_selva_d2": ("muro3_selva", "Almost destroyed version of this mossy jungle temple stone wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro4_selva_d1": ("muro4_selva", "Damage this carved green jade wall with a golden serpent: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro4_selva_d2": ("muro4_selva", "Almost destroyed version of this carved green jade wall with a golden serpent: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
 	"muro1_desierto_d1": ("muro1_desierto", "Damage this mud brick and log palisade: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
 	"muro1_desierto_d2": ("muro1_desierto", "Almost destroyed version of this mud brick and log palisade: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
 	"muro2_desierto_d1": ("muro2_desierto", "Damage this sandstone block wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
