@@ -1,7 +1,12 @@
 # Bajo la Luna Roja
 
+## v36
+- Corregido: en Supervivencia, retos y duelos las farolas y otras piezas de las islas salían como un rectángulo liso. También los héroes por rescatar de los pueblos nuevos.
+- Corregido: algunas tropas de apoyo (medusas, calígrafos, curanderas de otros pueblos...) podían desaparecer un instante al gritar.
+- El letrero del día se lee siempre, hay menos ofertas en mitad de la batalla y las cartas del modo Luna caben enteras.
+
 ## v35
-- Banda sonora completa: 19 piezas propias con instrumentos reales. Cada valle tiene la suya, con sus instrumentos y su escala.
+- Banda sonora completa: 20 piezas propias con instrumentos reales. Cada valle tiene la suya, con sus instrumentos y su escala.
 - La luna roja y los jefes suenan por capas: amenaza, asalto y jefe.
 
 ## v34
