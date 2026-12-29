@@ -1728,7 +1728,7 @@ LUNA_ACTO.update({
 	"lam_hundida": ("wide cinematic dark fantasy painting, a young queen with long black hair on a white stag walks down a glass tunnel towards a glowing mother of pearl city under a gigantic glass dome at the bottom of the ocean, whales swim above, painterly, epic, no text", 1600, 896),
 	"esc_jefe_hundida": ("wide cinematic dark fantasy painting, a colossal drowned queen with a cracked pearl mask and a black seaweed wedding gown rises behind a cracked glass dome with water bursting in, red moon light through the water, face in the upper third, painterly, dramatic light, no text", 1600, 896),
 	"palacio_mar": ("side view seamless game background, inside of a gigantic sunken palace hall of mother of pearl and white marble, tall arches, broken stained glass, chandeliers of glowing jellyfish, coral growing on columns, flat wet marble floor along the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
-	"concha_dentro": ("side view seamless game background, inside of a colossal iridescent sea shell, smooth curved pearl walls with silver and pink reflections, giant pearls, thin falling veils of water, soft moonlight, flat pearly floor along the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"concha_dentro": ("side view seamless game background of a long underground cave hall, the whole wall is smooth shiny mother of pearl with silver and pink reflections and big curved ribs, round pearls in niches, thin falling veils of water, soft moonlight, flat pearly floor along the bottom, painterly dark fantasy, the cave fills the whole picture, empty foreground, no single shell object, no characters, no text", 2048, 720),
 })
 LUNA_ACTO_ED.update({
 	"ciudad1_hundida": (_NAC + "one small shelter made of a giant pink sea shell with coral supports and a warm lamp inside", 1152, 896, "M"),
@@ -1748,7 +1748,7 @@ LUNA_ACTO_ED.update({
 	"v_palacio": (_NAC + "one sunken palace entrance of white marble and mother of pearl with a tall dark doorway, two glowing jellyfish lamps, broken stairs", 1280, 1024, "M"),
 	"v_concha": (_NAC + "one colossal half open iridescent sea shell as a cave entrance, soft silver light coming from inside", 1408, 1024, "M"),
 	"chorro": ("one tall vertical jet of water falling from above and splashing on the floor, white foam, exact side view, nothing else", 512, 1408, "M"),
-	"cristal_roto": ("one big jagged crack in thick turquoise glass with golden edge light, star shaped, front view, nothing else", 896, 896, "M"),
+	"cristal_roto": ("thin white and turquoise crack lines spreading from one central impact hole like a spider web in broken window glass, only the crack lines, no glass shape, no frame, front view, nothing else", 896, 896, "M"),
 	"tapon_coral": ("one round plug of bright living coral and golden resin sealing a hole, front view, nothing else", 768, 768, "M"),
 	"hito_triton": (_NAC + "one gigantic ancient marble statue of a sea king with a trident, broken arm, covered with coral", 960, 1280, "M"),
 	"monumento_hundida": (_NAC + "one majestic ancient monument of white marble, statue of a woman pouring water from a crescent moon shaped jar, coral and pearls", 896, 1216, "M"),
