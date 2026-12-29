@@ -43,6 +43,15 @@ F = {
 	"m_dragon": dict(bipedo=True, brillo=monstruos.aclara(1.35, .9), lomo=[(0, .38), (-.1, .45), (-.25, .52), (-.35, .6), (-.42, .68), (-.46, .76), (-.62, .7)], cola=[(0, .08, .34), (.04, .25, .22), (.15, .43, .09), (.32, .63, .08)], TD=[(-.08, .35), (-.22, .22), (-.12, .12), (-.15, .04), (-.33, .01)], TI=[(-.02, .35), (-.08, .22), (.08, .15), (.03, .04), (-.13, .01)], delantera=[(-.3, .42), (-.27, .34), (-.34, .28), (-.37, .24), (-.36, .2)], xt=(.12, .13), xd=(.11, .09), alas=[(.1, -.22, .52), (.27, -.17, .82), (.45, -.1, .9), (.62, 0, .98)], esc_j=2.6),
 }
 
+def suelta(B, d):
+	"""La montura sin jinete: pasta o descansa, pasea y corre."""
+	an = {"idle": (pasta(B, 48, .55) if not d.get("bipedo") and "alas" not in d and not d.get("vuela") else (reposo(B, 40, .9), 0)), "walk": bipedo(B, 28) if d.get("bipedo") else marcha(B, d.get("anda", "paso"), 28), "run": bipedo(B, 16, True) if d.get("bipedo") else marcha(B, "galope", 14, 1.05)}
+	if "alas" in d:
+		for a in ("idle", "walk", "run"):
+			m = len(an[a][0]); [bestia.alas(B, e["rot"], -.62 + .06 * math.sin(2 * math.pi * i / m), 1.12, -.12) for i, e in enumerate(an[a][0])]
+	return an
+for _q in [k for k in F if k.startswith("m_")]: F["suelta_" + _q[2:]] = dict(F[_q], glb=_q, alto=175, esc=F[_q].get("esc_j", 2.3), anims=(lambda d: lambda B: suelta(B, d))(F[_q]))
+
 def vuelo_herido(B):
 	E, _ = vuelo(B, 10, .3)
 	for i, e in enumerate(E): k = math.sin(math.pi * i / 9); e["rot"]["Raiz"] = RX(-.1 - .4 * k); e["rot"]["Cuello1"] = RX(-.35 * k) @ RZ(.3 * k); e["raiz"] = (B.pierna * .2 * k, B.pierna * .1 * k)
@@ -155,10 +164,10 @@ def jinete(q, solo=None):
 	for L in ("Left", "Right"): rv = hacer.cerrar(rv, W, J, L, 1.0)
 	cw = rig.capa(rv, W, J, .035, .8, .3) if persona == "reina" else np.zeros(len(rv)); escena.mate(ro); persona == "reina" and monstruos.aclara(1.35, .78)(ro); fuera = flanco(B); fa = Farol() if persona == "reina" else LanzaLarga(); k = M["k"]; H = {}; il = B.ix["Lomo"]; st = np.array([0, M["silla"][0], M["silla"][1]]); rie = hacer.Pieza(5, (.12, .06, .03)); ab = d.get("bocado", d["lomo"][6])
 	an_ = {"idle": (reposo(B, 36, .8), 0), "walk": marcha(B, d.get("anda", "paso"), 26), "run": marcha(B, "galope", 14, 1.05), "hurt": (herida(B, 12), 0)}
-	if persona != "reina": an_["attack"] = (ataque(B, "mordisco", 24, 13), 0)
+	an_["attack"] = (ataque(B, "mordisco" if persona != "reina" else "encabrita", 24 if persona != "reina" else 28, 13 if persona != "reina" else 16), 0)
 	if d.get("bipedo"): an_["walk"] = bipedo(B, 28); an_["run"] = bipedo(B, 16, True); [e.update(sueltas=bestia.BRAZOS) for a in ("idle", "hurt") for e in an_[a][0]]
 	if "alas" in d:
-		for a in ("idle", "walk", "hurt"):
+		for a in ("idle", "walk", "hurt", "attack"):
 			m = len(an_[a][0]); [bestia.alas(B, e["rot"], -.62 + .06 * math.sin(2 * math.pi * i / m), 1.12, -.12) for i, e in enumerate(an_[a][0])]
 		if d.get("bipedo"): m = len(an_["run"][0]); [bestia.alas(B, e["rot"], .55 * math.sin(2 * math.pi * i / m) - .05, .55, .35 * math.sin(2 * math.pi * i / m - .9)) for i, e in enumerate(an_["run"][0])]
 	if d.get("vuela"): [bestia.alas(B, e["rot"], .55 * math.sin(2 * math.pi * i / 14) - .05, .5, .35 * math.sin(2 * math.pi * i / 14 - .9)) for i, e in enumerate(an_["run"][0])]
@@ -175,7 +184,7 @@ def jinete(q, solo=None):
 			rp = rp * (1 - cw)[:, None] + c_ * cw[:, None]; base = RP[0].copy(); f = lambda x: (x - base) * k + as_ + [0, 0, .04]  # noqa: E731
 			mano = lambda L: f(RP[rig.ID[L + "Hand"]] + g[rig.ID[L + "Hand"]] @ (J[L + "Dedos"] - J[L + "Hand"]) * .6)  # noqa: E731
 			ic = B.ix["Cabeza"]; boca = P[ic] + G[ic] @ (np.array([0, ab[0], ab[1]]) - B.O[ic]) * .8; V.append(p); rp = f(rp); lo = (rp - P[il]) @ G[il] + B.O[il]; wd = fuera(lo[:, 1], lo[:, 2]); hx = np.where(np.abs(lo[:, 0]) < wd, np.where(lo[:, 0] >= 0, 1, -1) * wd, lo[:, 0]); rp = rp + (hx - lo[:, 0])[:, None] * G[il][:, 0]; X.append((rp, mano("Right"), mano("Left"), boca, [.0, .25 * (an == "run") + .12 * math.sin(w + .5) * (an != "idle") + .04 * math.sin(w), -1] if persona == "reina" else [-.02, .1 * (1 - cg) - 1.0 * cg + .03 * math.sin(w), 1 - 1.02 * cg]))
-		H[an] = (V, 16 if an in ("idle", "hurt") else 24, {"zancada": z, **({"golpe": 13} if an == "attack" else {})}, X)
+		H[an] = (V, 16 if an in ("idle", "hurt") else 24, {"zancada": z, **({"golpe": 13 if persona != "reina" else 16} if an == "attack" else {})}, X)
 	top = max(float(H[a][3][0][0][:, 2].max()) for a in H); print("alto total", round(top, 3)); px = ALT / top; esc = M.get("esc_j", d.get("esc_j", 2.3))
 	for a in H: H[a][2]["zancada"] = H[a][2]["zancada"] / top
 	def pon(an, i, n, x):
