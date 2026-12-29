@@ -1,5 +1,12 @@
 # Bajo la Luna Roja
 
+## v38
+- Pueblos vecinos (en la historia): confianza de cuatro grados que sube al comerciar, ayudar o regalar, y baja si les fallas. Se maneja en Consejo, pestaña «Aliado», o entrando en el pueblo.
+- Comercio: cada pueblo vende lo suyo y paga bien lo que le falta. La caravana viaja de verdad por el mapa, los bandidos pueden asaltarla y se le puede poner escolta o ir a defenderla.
+- Soldados: guarnición en el pueblo, limpiar el camino y expediciones de dos días para liberar pueblos de otros mapas.
+- Asedios: cada pocos días la luna ataca al pueblo aliado. Puedes ir en persona, mandar a cuatro o negarte. Si cae, pasa a la luna.
+- A los pueblos de la luna se les puede pagar para que no ataquen tres noches. Con mucha confianza, su héroe viene las noches de luna roja.
+
 ## v37
 - Combate con más peso: cada golpe suena según dónde da (carne, coraza, piedra o madera); el remate clava al enemigo un instante, empuja la cámara y lanza más lejos a los caídos. Tumbar a cuatro o más de una vez se celebra, y el último de la noche cae a cámara lenta.
 - La cámara ya no tiembla al azar: se mueve con un muelle hacia el golpe.
