@@ -102,4 +102,4 @@ for q in ("constructor", "granjero"):
 	if q in H.CTX: H.CTX[q + "_hielo"] = H.CTX[q]
 H.ALTOS.update(hondera=198, trampero=200, aurora=210, tamborera=196, uki=205, siku=206, tarrak=228, nanuq=196, aldeano_hielo=196, constructor_hielo=198, granjero_hielo=196)
 H.ESCS.update(hondera=2.8, trampero=2.7, aurora=2.8, tamborera=2.4, uki=3.3, siku=2.8, tarrak=3.2, nanuq=2.5, constructor_hielo=2.6, granjero_hielo=2.8)
-H.BRILLO.update({q: M.aclara(1.1, .92) for q in ("hondera", "trampero", "tamborera", "uki", "siku", "nanuq", "aldeano_hielo", "constructor_hielo", "granjero_hielo")}, aurora=M.aclara(1.5, .95), tarrak=M.aclara(1.35, .92))
+H.BRILLO.update({q: M.aclara(1.12, .8) for q in ("hondera", "trampero", "tamborera", "uki", "siku", "nanuq", "aldeano_hielo", "constructor_hielo", "granjero_hielo")}, aurora=M.aclara(1.6, .85), tarrak=M.aclara(1.45, .6))
