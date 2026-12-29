@@ -241,9 +241,9 @@ def contexto(quien, an, i, n, ex, P, G, J):
 		elif an == "cast": c["arma"] = (-.03, -.12 * ex["k"](t), 1); c["atras"] = min(mz - .015, .52)
 		elif an == "walk": c["arma"] = (0, .16 + .16 * c["osc"], 1); c["atras"] = (mz - .02) * 1.0
 		else: c["arma"] = (0, -.03, 1)
-	if quien == "granjero": c["atras"] = min(.5, mz - .01); c["arma"] = (0, .12 + .04 * c["osc"], 1) if an != "attack" else uni(mano("Left") - mano("Right")) * .5 + np.array([-.1, -.75, -.62]); c["atras"] = .3 if an == "attack" else c["atras"]
+	if quien.split("_")[0] == "granjero": c["atras"] = min(.5, mz - .01); c["arma"] = (0, .12 + .04 * c["osc"], 1) if an != "attack" else uni(mano("Left") - mano("Right")) * .5 + np.array([-.1, -.75, -.62]); c["atras"] = .3 if an == "attack" else c["atras"]
 	if quien == "ingeniera": e = mano("Left") - mano("Right"); c["arma"] = uni(e) + np.array([0, -.9, .12]) if an == "attack" else ((-.1, -.35, 1) if an == "cast" else (-.1, -.8, .35 + .04 * c["osc"]))
-	if quien == "constructor":
+	if quien.split("_")[0] == "constructor":
 		ant = uni(P[ID["RightHand"]] - P[ID["RightForeArm"]]); c["golpe_eje"] = ant * .75 + np.array([0, 0, .1])
 	if quien == "lancero":
 		b = .05 * c["osc"]
