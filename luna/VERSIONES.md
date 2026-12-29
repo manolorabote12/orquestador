@@ -204,3 +204,8 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - `libre/islas.gd` (misiones, textos, interiores) y `libre/marea.gd` (marea y galeon pirata).
 - Barcos hundidos y gruta donde se entra (`Mando.entrar_dentro`). Tropa arponero, heroina capitana, montura hipocampo, tres monstruos, jefe Almirante y arte Marea de plata.
 - Arreglos: columnas en el agua con mar bravo; en Normal los poderes no acaban la partida en los dos primeros mapas.
+
+## 20 (29 dic): Selva Dormida (isla 2, mapa 8, partidas 15 y 16)
+- `libre/maleza.gd` (enredaderas que se comen los muros), `libre/trampas.gd` (pinchos, losa de dardos, hachas) dentro de los templos.
+- Tropa cerbatanero (veneno), heroe Oru el Centinela, montura pantera, monstruos sonambulo, flor carnicera y mono, jefe El Jardinero, arte Sueno de luna llena.
+- Arreglo: heroes y tropas se quedaban clavados en la postura del golpe cuando el enemigo moria o se apartaba (`_cuadro_ataque`).
