@@ -1,5 +1,9 @@
 # Bajo la Luna Roja
 
+## v33
+- Jugar con otra persona en el mismo wifi (en Supervivencia), sin cuentas ni servidor. Tres modos: Duelo, Juntos y La luna contra la aldea.
+- La compra del juego completo se confirma directamente con Google.
+
 ## v32
 - Pantalla de juego despejada: medallones con emblemas de oro, órdenes de tropa recogidas en un abanico, mapa pequeño solo de noche o al galope, nombres solo en el primer mapa.
 - Reliquias (25) y maestría de cada pueblo.
