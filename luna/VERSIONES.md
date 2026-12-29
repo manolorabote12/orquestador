@@ -1,5 +1,11 @@
 # Bajo la Luna Roja
 
+## v24 (29 dic)
+- Quinta isla: Las Islas del Cielo, con dos partidas (22 en total). El viento cambia de bando: a favor ayuda a tu tropa y en contra a los monstruos. Se gira con las veletas.
+- Zefira (heroina de los abanicos), halconero (tropa que busca al mas peligroso), pegaso (montura) y el jefe El Senor del Trueno.
+- Monstruos: cuervo que salta el muro con el viento, nimbo que lanza rayos y arpia que se lleva soldados. Poder nuevo: Suspiro azul.
+- Se descubre quien era la madre de la reina.
+
 ## v23 (29 dic)
 - Cuarta isla: La Ciudad Hundida, con dos partidas (20 en total). De noche la cupula se raja y entra agua: hay que tapar los chorros.
 - Tomas el buzo (heroe, el hermano perdido de Nerea), triton (tropa), ajolote (montura con burbuja) y la jefa La Reina de Nacar.
