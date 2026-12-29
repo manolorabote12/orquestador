@@ -1,5 +1,11 @@
 # Bajo la Luna Roja
 
+## v40
+- Segundo pueblo en los mapas 6 a 12, enemistado con el primero. Si ayudas a uno, el otro viene a por ti por la noche. Puedes firmar la paz (con la confianza del primero o pagando), cambiar de bando o echarlos. En paz, los dos mandan gente a tu muralla.
+- Golpes con más peso: las tropas grandes de cada pueblo levantan tierra y suenan según lo que llevan; las flechas se quedan clavadas en los monstruos y en el suelo; los jefes acusan los golpes fuertes y caen despacio, a trozos.
+- Arreglado: el jinete de lobo del Hielo vuelve a retirarse después de morder.
+- Las partidas guardadas recuerdan mejor las piedras, las campanas y las atalayas de los caminos.
+
 ## v39
 - Los caminos se llenan: de 6 a 12 sitios nuevos por mapa. Campamentos de bandidos con un preso y botín (y si no los limpias, asaltan más tus caravanas), atalayas que se reparan y disparan, ruinas que registrar, refugios donde de noche nadie te toca y con atajo al fuego, mercader del camino, piedras antiguas y campanas.
 - Paisaje: bosques con claros y especies mezcladas en vez de filas del mismo árbol, un plano lejano con profundidad y escenas pequeñas propias de cada mapa.
