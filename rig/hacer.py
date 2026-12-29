@@ -200,7 +200,7 @@ def animaciones(quien, J):
 	if quien in HEROES: A.pop("cheer"); heroe(quien, J, A)
 	if quien == "constructor":
 		g, r = clip(J, "79_01", 0, 0, tiempos=[(0, 1.95), (.28, 2.3), (.55, 2.62), (.68, 2.75), (.82, 3.1), (1.0, 3.3), (1.2, 3.75)]); A["attack"] = (g, r * [0, 0, 1], {"golpe": int(.82 * FPS), "bucle": True})
-	if quien in ("arquero", "cazadora"):
+	if quien in ("arquero", "cazadora", "salvera"):
 		tt = [(0, 2.15), (.2, 2.4), (.5, 2.8), (.85, 3.25), (1.05, 3.6), (1.12, 4.35), (1.25, 4.42), (1.5, 4.75)]; g, r = clip(J, "79_86", 0, 0, tiempos=tt); A["attack"] = (g, r * [0, 0, 1], {"golpe": int(1.14 * FPS), "ten": curva([(0, 0), (.45, 0), (.95, 1), (1.12, 1), (1.17, 0), (2, 0)])})
 	if quien == "lancero":
 		m = [(0, 5.05), (.35, 5.25), (.55, 5.42), (.72, 5.68), (.86, 5.78), (1.25, 6.3)]; g, r = clip(J, "02_05", 0, 0, tiempos=m); A["attack"] = (g, r * [0, 0, 1], {"golpe": int(.74 * FPS)})
@@ -252,7 +252,7 @@ def contexto(quien, an, i, n, ex, P, G, J):
 		elif an in ("walk",): c["lanza"] = (-.05, -.28 + b, 1); c["lanza_atras"] = .55
 		else: c["lanza"] = (-.04, -.1 + b * .5, 1); c["lanza_atras"] = float(P[ID["RightHand"]][2]) - .03 if an == "idle" else .5
 	if quien in CTX: CTX[quien](c, an, t, u, P, mano, ant, mz)
-	if quien in ("arquero", "cazadora"):
+	if quien in ("arquero", "cazadora", "salvera"):
 		if an == "attack":
 			k = ex["ten"](t); lv = curva([(0, 0), (.45, .8), (.7, 1), (1.3, 1), (1.6, .5)])(t); c.update(tension=k, flecha=.18 < t < 1.13, arco_dir=uni(uni(P[ID["LeftHand"]] - P[ID["RightHand"]]) * np.array([1, 1, .6]) * k + np.array([0, -1, -.6 * (1 - lv)]) * (1 - k) + np.array([0, -.3, 0])), arco_up=(-.12, 0, 1))
 		elif an == "death": q = min(1, t / .85); c.update(arco_dir=(-.3, -1 + .9 * q, -.35 + .2 * q), arco_up=(-.2, -.35 - q, .9 - .85 * q))
@@ -339,7 +339,7 @@ def tira(vista, ruta, cada=3, H=170):
 	W = max(r.shape[1] for r in R); cv2.imwrite(ruta, np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0))) for r in R]))
 
 if __name__ == "__main__":
-	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas, oficios, costa, selva, farol, hundida, cielo, lunares, razas, hielo, combate  # noqa: E401, F401
+	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas, oficios, costa, selva, farol, hundida, cielo, lunares, razas, hielo, solfuego, combate  # noqa: E401, F401
 	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); 
 	if q == "pescador":
 		## Punta de la cana en cada cuadro, medida desde los pies y en altos del personaje.
