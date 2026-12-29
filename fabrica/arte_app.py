@@ -1962,6 +1962,39 @@ LUNA_ACTO.update({
 	"p_orbe": ("one single glowing magic orb of pale blue and violet moonlight with a small silver crescent inside and a soft trail to the left, exact side view, nothing else", 768, 768),
 })
 
+## v28: el pueblo del Hielo entero: seis tropas, cuatro heroes, tres vecinos, murallas, torres, tienda y montura.
+_INU = "an arctic people human with warm brown skin, "
+LUNA_ACTO.update({
+	"t_hondera": (_TROPA.format(x=_INU + "a slim young adult woman with two long black braids, short white fox fur jacket with blue embroidery, a leather pouch belt full of round ice stones, dark hide trousers, white fur boots"), 1024, 1024),
+	"t_trampero": (_TROPA.format(x=_INU + "a stocky bearded old man with wooden slit snow goggles on the forehead, patched brown bear fur coat ending at the thighs, thick rope coils across the chest, hide trousers, big fur boots"), 1024, 1024),
+	"t_aurora": (_TROPA.format(x=_INU + "a tall thin shaman with a white owl bone mask covering the upper face, long dark blue fur robe open at the front ending at the shins with green and violet aurora patterns, feathers on the shoulders, fur boots"), 1024, 1024),
+	"t_tamborera": (_TROPA.format(x=_INU + "a strong cheerful round adult woman, red and white fur parka ending at the thighs with many little bone charms, short black hair, red face paint lines, thick mittens, fur boots"), 1024, 1024),
+	"t_jinetelobo": (_TROPA.format(x=_INU + "a lean fierce adult rider, tight black and white wolf fur armor, wolf head hood down on the back, bone shoulder plates, blue war paint across the eyes, hide trousers, fur boots"), 1024, 1024),
+	"t_osoblanco": (_ANIMAL.format(x="one huge white polar war bear with heavy blue ice and bone armor plates on the back and the head, thick legs"), 1024, 1024),
+	"t_loboblanco": (_ANIMAL.format(x="one giant grey and white arctic wolf with a red leather harness and a small fur saddle, tail hanging behind"), 1024, 1024),
+	"t_uki": (_TROPA.format(x=_INU + "a very old silent fisherman, long thin white beard, enormous pale seal skin coat ending at the knees with fish bone buttons, wide fur hat, hide trousers, seal boots"), 1024, 1024),
+	"t_siku": (_TROPA.format(x=_INU + "a proud adult woman sculptor with short white hair, sleeveless dark blue leather vest over a thick grey wool shirt, arms covered with frost, belt with small pouches, hide trousers, crystal ice bracers, fur boots"), 1024, 1024),
+	"t_tarrak": (_TROPA.format(x=_INU + "a gigantic very broad whale hunter man, black hair in a top knot, whale tattoos on the arms, black seal leather armor with whale bone ribs on the chest, thick hide trousers, heavy boots"), 1024, 1024),
+	"t_nanuq": (_TROPA.format(x=_INU + "a small cheerful young adult woman with a huge white owl feather cape on the shoulders, round snow owl hood down, light grey fur dress over trousers ending at the knees, feather boots"), 1024, 1024),
+	"t_aldeano_hielo": (_TROPA.format(x=_INU + "a simple young villager man, plain beige and brown fur parka, hide trousers and boots, black hair"), 1024, 1024),
+	"t_constructor_hielo": (_TROPA.format(x=_INU + "a sturdy adult builder woman, rolled sleeves grey fur coat, wide leather belt with bone pegs, hide trousers, fur boots, hair in a bun"), 1024, 1024),
+	"t_granjero_hielo": (_TROPA.format(x=_INU + "an old smiling fisher farmer man, yellow brown seal skin apron over a white fur parka, wool cap, hide trousers, fur boots"), 1024, 1024),
+	"ret_uki": (LUNA_RET + "a very old silent arctic fisherman with warm brown skin, long thin white beard, wide fur hat, pale eyes, a hint of a smile", 1024, 1024),
+	"ret_siku": (LUNA_RET + "a proud adult arctic woman sculptor with warm brown skin, short white hair, frost on her cheeks, dark blue leather vest, sharp look", 1024, 1024),
+	"ret_tarrak": (LUNA_RET + "a gigantic arctic whale hunter man with warm brown skin, black top knot, whale tattoos on the neck, whale bone armor, laughing", 1024, 1024),
+	"ret_nanuq": (LUNA_RET + "a small cheerful young adult arctic woman with warm brown skin, white owl feather cape, a snowy owl on her shoulder, curious big eyes", 1024, 1024),
+})
+LUNA_ACTO_ED.update({
+	"muro1_nieve": ("one short section of a defensive wall made of tall sharpened whale ribs and packed snow tied with rope, front view", 768, 768, "M"),
+	"muro2_nieve": ("one short thick section of a defensive wall made of big rough pale blue ice blocks with a row of bone spikes on top, front view", 768, 960, "M"),
+	"muro3_nieve": ("one short thick section of a tall fortified wall of carved blue ice blocks with driftwood beams, battlements of ice and a white and blue fur banner, front view", 768, 1152, "M"),
+	"muro4_nieve": ("one short thick section of a colossal wall of dark blue crystal ice with glowing pale runes inside, huge mammoth tusks curving outward, spiky battlements, two white banners, front view", 768, 1216, "M"),
+	"torre_nieve": ("one tall watchtower made of whale bones and driftwood on four legs with a railed platform and a small white hide roof, ropes, front view", 768, 1280, "M"),
+	"torre3_nieve": ("one tall round tower of blue ice blocks with an open platform on top, tusks as battlements and a cone roof of white fur, front view", 768, 1408, "M"),
+	"puesto_nieve": (_ARC + "one small open market stall made of bones and white hides with hanging fish, furs and bone tools on a counter, no people", 1024, 896, "M"),
+	"establo_nieve": (_ARC + "one low wide kennel stable of driftwood and hides for giant wolves, with straw, chains and a wooden sled leaning on it, no animals", 1152, 896, "M"),
+})
+
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
