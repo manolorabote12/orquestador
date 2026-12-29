@@ -1,11 +1,11 @@
 # Bajo la Luna Roja
 
 ## v31 (29 dic, tarde)
-- Pueblo del Mar: se abre al liberar la Costa de los Naufragios. Espadachin, mano de ancla, canonera, redera, vigia, y jinete de espuma. Heroes: Nerea, Tolo, Vesna, Anselmo e Ines.
-- Pueblo de la Selva: se abre al liberar la Selva Dormida. Cerbatanero, gorila de guerra, apicultora, plantador de raices, portador del totem, boleadora y jaguar. Heroes: Yara, Kavi, Ixa, Tuka.
-- Pueblo de los Farolillos: se abre al liberar los Mil Farolillos. Farolero, leon de festival, espadachina de papel, caligrafo, anciana de las velas, arquera de papel y zorro. Heroes: Lumen, Goro, Suri, Ren y Mei.
-- Cada uno con su regla, murallas (con version rota), torres, puestos, vecinos y 36 escenas de historia.
-- Dibujos grandes mejor comprimidos.
+- Los diez pueblos completos. Nuevos: Mar, Selva, Farolillos, Mar Hondo, Viento e Hijos de la Luna. Siete tropas y cinco o seis heroes cada uno, con su regla, murallas (con version rota), torres, puestos, vecinos y 36 escenas.
+- Campana de Iker (doce mapas): sigue el rastro del ciervo que hirio. Tira con arco a pie y montado; manteniendo, la flecha atraviesa. Se une al acabar el Acto 1.
+- Campana de Sira (doce mapas): 36 piedras lunares que traducir; acertar da bendicion, fallar llama a los monstruos. Orbes de luna. Se une al despertar a la primera hermana.
+- Modo Luna Roja (en Supervivencia): eres la luna, gastas sangre en monstruos y poderes y tienes cinco noches para apagar el fuego de cada pueblo.
+- Todas las hojas recomprimidas (brotli, celdas alineadas): los diez pueblos ocupan lo que antes cinco.
 
 ## v30 (29 dic, mediodia)
 - Pueblo del Sol: se abre al liberar el Canon Dorado. Coloso, embalsamador, encantadora de cobras, portador del espejo, arquera del rio y jinete de camello. Heroes: Nefru, Imhet, Selka, Horan y Ramsa.
