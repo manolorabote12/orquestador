@@ -1,5 +1,14 @@
 # Bajo la Luna Roja
 
+## v28 (29 dic, manana)
+- Fuego nuevo, sacado de una simulacion de fluidos: llamas, humo negro y brasas. Las murallas a punto de caer arden.
+- Murallas, casas, puertas y torres se rompen en trozos de su propio dibujo, con polvo.
+- Arrasar un pueblo es una escena: arde casa por casa y se viene abajo. Dias despues quedan rescoldos.
+- Las monturas de los establos y la que te espera al bajar estan vivas: pastan, pasean y corren hacia ti.
+- La herrera, la boticaria, la domadora y los refugiados dan paseos y te miran al acercarte.
+- Cada poder de montura (menos caballo, grifo y pegaso) tiene su animacion.
+- Heroes mas parejos.
+
 ## v27 (29 dic, manana)
 - Guarida nueva: una ciudad oscura con guarnicion, colmenas, torres que disparan, puertas y capitan. De uno a cinco barrios segun el mapa. Antes, de dia, los monstruos huian hacia atras y se deshacian.
 - Dentro, los soldados obedecen: seguir, aguantar la posicion y cargar. El boton «Entrar en el nido» ya no se queda en pantalla.
