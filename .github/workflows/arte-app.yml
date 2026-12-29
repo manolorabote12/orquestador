@@ -49,10 +49,12 @@ jobs:
           ORQ_COMFY="runpod://$id" python3 fabrica/arte_app.py "${{ inputs.que }}" "${{ inputs.ids }}"
       - name: Subir a la rama arte-app
         if: always()
+        env:
+          RAMA: ${{ inputs.que == 'pod3d' && 'arte-rig' || 'arte-app' }}
         run: |
           [ -d app/public ] || exit 0
           cd app/public
-          git init -q -b arte-app && git add -A
+          git init -q -b "$RAMA" && git add -A
           git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "Arte de la app (${{ inputs.que }})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" arte-app
-          echo "::notice::Imagenes en la rama arte-app"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$RAMA"
+          echo "::notice::Imagenes en la rama $RAMA"

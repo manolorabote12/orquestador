@@ -2074,6 +2074,22 @@ LUNA_ACTO_ED.update({
 })
 
 LUNA_EDITA = {
+	"muro1_desierto_d1": ("muro1_desierto", "Damage this mud brick and log palisade: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro1_desierto_d2": ("muro1_desierto", "Almost destroyed version of this mud brick and log palisade: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro2_desierto_d1": ("muro2_desierto", "Damage this sandstone block wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro2_desierto_d2": ("muro2_desierto", "Almost destroyed version of this sandstone block wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro3_desierto_d1": ("muro3_desierto", "Damage this tall sandstone gate wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro3_desierto_d2": ("muro3_desierto", "Almost destroyed version of this tall sandstone gate wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro4_desierto_d1": ("muro4_desierto", "Damage this white and gold temple wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro4_desierto_d2": ("muro4_desierto", "Almost destroyed version of this white and gold temple wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro1_ceniza_d1": ("muro1_ceniza", "Damage this scorched log palisade: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro1_ceniza_d2": ("muro1_ceniza", "Almost destroyed version of this scorched log palisade: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro2_ceniza_d1": ("muro2_ceniza", "Damage this black basalt block wall with lava glow: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro2_ceniza_d2": ("muro2_ceniza", "Almost destroyed version of this black basalt block wall with lava glow: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro3_ceniza_d1": ("muro3_ceniza", "Damage this tall basalt fortress wall: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro3_ceniza_d2": ("muro3_ceniza", "Almost destroyed version of this tall basalt fortress wall: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
+	"muro4_ceniza_d1": ("muro4_ceniza", "Damage this black iron fortress wall with a molten metal channel: deep cracks, several pieces broken off the top, claw marks, same position, same size, same magenta background"),
+	"muro4_ceniza_d2": ("muro4_ceniza", "Almost destroyed version of this black iron fortress wall with a molten metal channel: the top has collapsed, a huge ragged hole through it shows the magenta background, rubble at the base, same position, same magenta background"),
 	"muro1_nieve_d1": ("muro1_nieve", "Damage this bone and snow wall: several ribs cracked and broken, ropes loose, claw marks, same position, same size, same magenta background"),
 	"muro1_nieve_d2": ("muro1_nieve", "Almost destroyed version of this bone and snow wall: half of the ribs snapped, big holes showing the magenta background, same position, same magenta background"),
 	"muro2_nieve_d1": ("muro2_nieve", "Damage this ice block wall: deep cracks, several blocks missing on the top, same position, same size, same magenta background"),
