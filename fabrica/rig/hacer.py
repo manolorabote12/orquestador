@@ -257,6 +257,7 @@ def contexto(quien, an, i, n, ex, P, G, J):
 			k = ex["ten"](t); lv = curva([(0, 0), (.45, .8), (.7, 1), (1.3, 1), (1.6, .5)])(t); c.update(tension=k, flecha=.18 < t < 1.13, arco_dir=uni(uni(P[ID["LeftHand"]] - P[ID["RightHand"]]) * np.array([1, 1, .6]) * k + np.array([0, -1, -.6 * (1 - lv)]) * (1 - k) + np.array([0, -.3, 0])), arco_up=(-.12, 0, 1))
 		elif an == "death": q = min(1, t / .85); c.update(arco_dir=(-.3, -1 + .9 * q, -.35 + .2 * q), arco_up=(-.2, -.35 - q, .9 - .85 * q))
 		else: f = fr("Left"); c.update(arco_dir=(-.25, -1, -.35 + .12 * c["osc"]), arco_up=(-.2, -.35, .9))
+	if an in ("guard", "block", "attack", "attack2", "cast", "hurt") and "combate" in sys.modules: sys.modules["combate"].contexto(quien, an, u, c, (P, mano, ant, mz))
 	return c
 
 def hacer(quien, solo=None):
@@ -265,14 +266,14 @@ def hacer(quien, solo=None):
 		v = cerrar(v, W, J, L, 1.0 if quien in HERRAMIENTA else .42)
 	if quien in BRILLO: BRILLO[quien](ob)
 	if quien.startswith("jefe"): PESADA.append(1)
-	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA else None; A = MON[quien](J) if quien in MON else animaciones(quien, J); ALTO = ALTOS.get(quien, 162); SS = 1.8; ESC = ESCS.get(quien, 2.4); SS = SS if ALTO < 200 else 1.5; PRE = int(os.environ.get("RIG_PREVIA", 0)); SS = .8 * 162 / ALTO if PRE else SS; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 5 if PRE else 14, .62)
+	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA else None; A = MON[quien](J) if quien in MON else animaciones(quien, J); A = sys.modules["combate"].prepara(quien, J, A) if "combate" in sys.modules else A; ALTO = ALTOS.get(quien, 162); SS = 1.8; ESC = ESCS.get(quien, 2.4); SS = SS if ALTO < 200 else 1.5; PRE = int(os.environ.get("RIG_PREVIA", 0)); SS = .8 * 162 / ALTO if PRE else SS; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 5 if PRE else 14, .62)
 	cw = capas(quien, ob, v, W, J)
 	if quien in ROTOS: romper(ob, v, W, J, A, cw)
 	pies = (W[:, [ID[x] for x in ("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase")]].sum(1) > .5); meta = {}; vista = []
 	for an, (G, r, ex) in A.items():
 		if solo and an not in solo: continue
 		## Lo lento va a 16 imagenes por segundo y lo rapido a 24: misma fluidez con menos memoria en el movil.
-		fps = 16 if an in ("idle", "cheer", "hurt") else FPS
+		fps = 16 if an in ("idle", "cheer", "hurt", "guard") else FPS
 		if fps != FPS: ix = np.round(np.arange(0, len(G), FPS / fps)).astype(int); ix = ix[ix < len(G)]; G, r = G[ix], r[ix]
 		F = []; n = len(G); sue = []; PV = []
 		for i in range(n): p, P = rig.posar(v, W, J, G[i], r[i] * [0, 1, 0] if ex.get("avance") else np.zeros(3)); p = colgar(p, P, v, J, cw, G, i, an) if cw is not None else p; p = DEFORMA[quien](p, v, J, P, i / n, an) if quien in DEFORMA else p; sue.append(p[:, 2].min() if ex.get("tumba") else p[pies, 2].min()); PV.append((p, P))
@@ -338,7 +339,7 @@ def tira(vista, ruta, cada=3, H=170):
 	W = max(r.shape[1] for r in R); cv2.imwrite(ruta, np.vstack([np.pad(r, ((0, 0), (0, W - r.shape[1]), (0, 0))) for r in R]))
 
 if __name__ == "__main__":
-	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas, oficios, costa  # noqa: E401, F401
+	sys.modules["hacer"] = sys.modules["__main__"]; import monstruos, tropas, oficios, costa, selva, combate  # noqa: E401, F401
 	q = sys.argv[1]; m, vi = hacer(q, sys.argv[2].split(",") if len(sys.argv) > 2 else None); 
 	if q == "pescador":
 		## Punta de la cana en cada cuadro, medida desde los pies y en altos del personaje.

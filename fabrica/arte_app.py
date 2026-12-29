@@ -1647,6 +1647,63 @@ LUNA_ACTO_ED.update({
 	"tr_hacha": ("one single huge ancient bronze pendulum axe blade hanging from a long straight vertical chain, exact front view, whole chain visible, nothing else", 640, 1280, "M"),
 })
 
+## v22: Los Mil Farolillos. Siempre anochece; el pueblo es gente de papel con una luz dentro. Cada farolillo es alguien que cayo.
+_PAP = "the foot of the building is hidden by dark blue grass, white spider lilies, small stone lanterns and rocks on a flat horizontal ground line, no stone platform under it, "
+_CAPF = _CAPA.replace("muted storm colors", "deep indigo violet and soft amber light colors")
+_PAPEL = "a magical being completely made of folded white and cream paper like living origami, layered paper skin with visible fold lines, warm amber light glowing from inside the body through the paper, "
+LUNA_ACTO.update({
+	"cielo_dia_farol": (_CIELO.format(x="eternal dusk, violet and dusty pink clouds with a thin golden line at the horizon, dozens of tiny floating paper lanterns very far away"), 1600, 912),
+	"cielo_noche_farol": (_CIELO.format(x="deep indigo night without moon, soft milky way, many tiny floating paper lanterns drifting far away"), 1600, 912),
+	"lejos_farol": (_CAPF.format(x="distant misty hills covered with hundreds of small tombstones and tiny warm lights, one tall slender pagoda tower silhouette"), 1600, 512),
+	"medio_farol": (_CAPF.format(x="row of dark weeping willows and old gravestones with small hanging paper lanterns glowing amber, low mist"), 1600, 576),
+	"bio_cementerio2": (_CAPF.format(x="ancient hillside cemetery with stone stairs, family mausoleums, statues with bowed heads and hundreds of lit paper lanterns"), 1600, 704),
+	"bio_puentes": (_CAPF.format(x="arched wooden bridges over a black river full of floating candle lanterns, giant dark cherry trees with pale blossoms"), 1600, 704),
+	"t_farolero": (_TROPA.format(x=_PAPEL + "slim soldier shape, folded paper armor plates with dark blue ink patterns, simple smooth paper face with two small glowing eyes, paper topknot, paper skirt ending at the knees, paper boots"), 1024, 1024),
+	"t_lumen": (_TROPA.format(x=_PAPEL + "elegant female sorceress shape, long layered paper robe open at the front ending at the shins, wide folded paper collar like a flower, long hair made of thin paper strips, golden ink symbols, calm smooth paper face with glowing amber eyes"), 1024, 1024),
+	"t_anima": (_TROPA.format(x="a sad restless ghost of a fallen medieval soldier, translucent pale blue body, hollow glowing eyes, broken old armor pieces and torn tunic, frayed misty lower body with two thin legs"), 1024, 1024),
+	"t_portador": (_TROPA.format(x="a hulking undead coffin bearer monster, huge grey muscular body wrapped in dirty bandages and chains, a big dark wooden coffin tied upright on its back, small skull head with a candle on top, heavy boots"), 1024, 1024),
+	"t_apagador": (_TROPA.format(x="a tall thin hooded monster monk, long black wax covered robe ending above the ankles, no face inside the hood only darkness and smoke, very long thin grey hands, melted candles on the shoulders without flame, bare thin feet"), 1024, 1024),
+	"t_enterrador": (_TROPA.format(x="a colossal gravedigger giant boss, hunched broad body in a muddy long dark coat and wide brim hat, face hidden by a burlap sack with stitched mouth and two amber glowing eyes, a cage full of trapped small paper lanterns hanging on the chest, huge muddy boots"), 1024, 1024),
+	"t_zorro": (_ANIMAL.format(x="one majestic giant white spirit fox steed with four strong legs, long fluffy tail with a warm glowing tip, amber eyes, blue ink swirl markings, small paper lantern on the collar, leather and gold saddle"), 1024, 1024),
+	"ret_lumen": (LUNA_RET + "elegant female being made of folded cream paper like living origami, warm amber light glowing from inside, wide paper collar like a flower, hair made of paper strips, calm smile, glowing eyes", 768, 768),
+	"ret_nueva": (LUNA_RET + "a mysterious young woman spirit almost invisible in the darkness, only the rim of her face and hair is drawn by a thin silver light, skin black as the night sky full of tiny stars, closed lips, kind shy eyes", 1024, 1024),
+	"lam_nueva": ("wide cinematic dark fantasy painting, a gigantic woman made of black starry night sky sits curled up at the end of a cemetery hugging thousands of small glowing paper lanterns, only a thin silver line draws her silhouette, painterly, tender and mysterious, no text", 1600, 896),
+	"lam_farol": ("wide cinematic dark fantasy painting, a young queen with long black hair on a white stag crosses an arched wooden bridge towards an island with thousands of floating paper lanterns at dusk, small people made of white paper with light inside wait for her, painterly, melancholic and beautiful, no text", 1600, 896),
+	"esc_jefe_farol": ("wide cinematic dark fantasy painting, a colossal gravedigger with a burlap sack face and wide brim hat raises a giant shovel over a cemetery, a cage of trapped glowing lanterns on his chest, red moon, painterly, dramatic light, no text", 1600, 896),
+	"mausoleo": ("side view seamless game background, inside of a gigantic dark mausoleum hall, rows of tall stone niches with thousands of small candles and paper lanterns, statues with bowed heads, arches, blue mist, flat stone floor along the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"cielo_dentro": ("side view seamless game background, a silent endless night hall whose walls are the starry sky itself, black mirror floor along the bottom, hundreds of floating amber paper lanterns, thin silver arches, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+})
+LUNA_ACTO_ED.update({
+	"ciudad1_farol": (_PAP + "one small shelter made of folded paper screens and bamboo with a big round paper lantern on top, warm light inside", 1152, 896, "M"),
+	"ciudad2_farol": (_PAP + "one large wooden hall with translucent glowing paper walls and a wide dark blue tiled roof, big sliding double door in the center, hanging lanterns", 1280, 1024, "M"),
+	"ciudad3_farol": (_PAP + "one tall pagoda fortress of three floors with glowing paper walls, dark blue tiled roofs, balconies with lanterns, big gate in the center, indigo banners", 1280, 1152, "M"),
+	"ciudad4_farol": (_PAP + "one elegant castle keep of white paper walls and dark wood on low stone, two side towers with curved indigo roofs, arched gate in the center, giant lantern above the gate, lit windows", 1408, 1152, "M"),
+	"ciudad5_farol": (_PAP + "one majestic palace of glowing white paper and gold, five pagoda towers with curved indigo and gold roofs, a colossal round lantern like a moon in the central tower, great gate in the center, floating lanterns around", 1536, 1280, "M"),
+	"casa_a_farol": (_PAP + "one small cottage with glowing paper walls and a curved dark tiled roof, one hanging lantern, lit", 1024, 896, "M"),
+	"casa_b_farol": (_PAP + "one narrow two floor house with glowing paper windows, small balcony and a string of lanterns", 832, 1088, "M"),
+	"casa_n2_farol": (_PAP + "one two floor lantern maker workshop with paper walls, dozens of colorful paper lanterns hanging in front", 1024, 1024, "M"),
+	"arbol_farol": ("one tall old weeping willow tree with a dark twisted trunk, long indigo hanging branches and a few tiny glowing paper lanterns", 896, 1280, "M"),
+	"portal_farol": (_PAP + "one evil portal shaped like a giant broken mausoleum gate with skeletal stone hands holding it, extinguished black candles, chains, blue ghost fire, the big empty oval opening in the center filled with flat pure black", 1152, 1152, "M"),
+	"fin_farol": (_PAP + "one colossal black mausoleum hill with a giant kneeling stone angel hiding its face above a dark entrance, thousands of extinguished candles", 1536, 1024, "M"),
+	"v_altar": (_PAP + "one tall ancient stone lantern shrine, unlit, dark, covered with moss, small offerings and paper strips", 768, 1216, "M"),
+	"v_altar_luz": (_PAP + "one tall ancient stone lantern shrine burning with a big warm golden flame, moss, small offerings and paper strips", 768, 1216, "M"),
+	"v_mausoleo": (_PAP + "one stone family mausoleum entrance with a tall dark doorway, two lit paper lanterns, a crescent carved above, stairs", 1280, 1024, "M"),
+	"v_barca_almas": ("one small wooden boat full of glowing paper lanterns, exact side view, no water, flat horizontal bottom", 1152, 768, "M"),
+	"farol_on": ("one tall thin dark wood post with one big round glowing warm paper lantern hanging from a curved arm, exact side view, flat horizontal bottom, nothing else", 640, 1216, "M"),
+	"farol_off": ("one tall thin dark wood post with one big round extinguished grey torn paper lantern hanging from a curved arm, thin smoke, exact side view, flat horizontal bottom, nothing else", 640, 1216, "M"),
+	"hito_campana2": (_PAP + "one gigantic old bronze funeral bell under a small curved roof on four dark wooden columns", 1152, 1088, "M"),
+	"monumento_farol": (_PAP + "one majestic ancient stone monument, statue of a woman with her face covered by a veil holding a dark round disc, on a carved pedestal with many small candles", 896, 1216, "M"),
+	"pieza_farol": (_PAP + "one huge plain smooth black polished disc with a thin silver rim lying half buried on the ground, white spider lilies", 960, 704, "M"),
+	"barco_farol": ("one long elegant river boat, exact side view facing right, dark wood, folded paper sail glowing amber, strings of paper lanterns", 1408, 1024, "M"),
+	"ag_farol": ("one giant pale ghost koi fish swimming, strict side view facing right, translucent white and gold scales glowing, long fins, whole body horizontal", 1408, 704, "M"),
+	"d_tumbas": ("one cluster of old leaning gravestones with moss, white spider lilies and two small lit candles, exact side view, flat horizontal bottom", 960, 640, "M"),
+	"d_lirios": ("one cluster of tall white and red spider lilies and dark blue grass, exact side view, flat horizontal bottom", 896, 640, "M"),
+	"d_farol_suelo": ("one cluster of three small square paper floor lanterns with warm light, exact side view, flat horizontal bottom", 832, 640, "M"),
+	"d_estatua_llora": ("one old stone statue of a woman kneeling with bowed head covered with moss, exact side view, flat horizontal bottom", 768, 960, "M"),
+	"d_ataud": ("one old open wooden coffin leaning on a rock with chains, exact side view, flat horizontal bottom", 896, 832, "M"),
+	"p_farolillo": ("one single small flying paper lantern with a strong warm flame inside and a short light trail to the left, exact side view, nothing else", 1024, 512, "M"),
+})
+
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
