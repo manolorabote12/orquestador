@@ -1887,6 +1887,66 @@ LUNA_ACTO_ED.update({
 	"p_media_luna": ("one single glowing white crescent moon blade slash, exact side view facing right, nothing else", 768, 768, "M"),
 })
 
+## v26: pueblos del Hielo, del Sol y del Fuego, y aldeas que se vencen, se arrasan o se gobiernan.
+_ARC = "the foot of the building is hidden by snow drifts, small ice crystals, bone tools and round frosty stones on a flat horizontal ground line, no stone platform under it, "
+_SOL = "the foot of the building is hidden by golden dune sand, dry reeds, clay jars and pale stones on a flat horizontal ground line, no stone platform under it, "
+_IGN = "the foot of the building is hidden by black volcanic rocks, glowing embers, ash and burnt grass on a flat horizontal ground line, no stone platform under it, "
+LUNA_ACTO.update({
+	"calle_ceniza": ("side view seamless game background, inside of a small village of the fire folk at dusk, round black basalt houses with glowing orange cracks, forges, chains and copper chimneys, ash falling, volcano far behind, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_nieve": ("side view seamless game background, inside of a small arctic village at night, white igloos and whale bone and hide tents with warm light inside, sled, drying racks, green aurora in the sky, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_desierto": ("side view seamless game background, inside of a small ancient sand stone village at sunset, flat roof houses with painted columns, turquoise and gold details, palm trees, cloth awnings, obelisk far behind, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_costa": ("side view seamless game background, inside of a small stormy fishing village on wooden piles, houses made of old ship hulls, ropes, nets, lanterns, grey sea behind, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_selva": ("side view seamless game background, inside of a small jungle village, round leaf roof houses on giant roots, hanging bridges, gold and jade masks, glowing pollen, giant trees behind, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_farol": ("side view seamless game background, inside of a small night village of white paper houses with warm light inside, strings of round paper lanterns, dark blue trees, red spider lilies, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_hundida": ("side view seamless game background, inside of a small underwater village inside a glass dome, houses of giant sea shells and coral, soft turquoise light, kelp garden, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_cielo": ("side view seamless game background, inside of a small village on a floating island over golden clouds, white round houses with blue cone roofs, wind mills and colorful flags, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_luna": ("side view seamless game background, inside of a small village inside the red moon, black stone houses with red crystal roofs, silver trees, white windows, dark red sky, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"calle_ruinas": ("side view seamless game background, inside of a small medieval village at night, half timbered houses, stone well, wooden stalls, torches, castle ruins far behind, empty street running along the bottom, flat ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"t_cazahielo": (_TROPA.format(x="an arctic people warrior human with warm brown skin and a kind strong face, thick white and grey fur parka with bone and blue bead ornaments, fur trousers and boots, fur hood down on the shoulders, small blue face paint"), 1024, 1024),
+	"t_solar": (_TROPA.format(x="an ancient desert river kingdom human with dark brown skin, white pleated linen, wide golden and turquoise collar, bronze scale chest armor, white and gold striped head cloth, knee length linen skirt, sandals"), 1024, 1024),
+	"t_forjador": (_TROPA.format(x="a fire folk human with dark charcoal skin covered by thin glowing orange cracks, short beard of embers, black iron and copper armor, huge heavy leather apron with metal plates, thick arms, bald head with small flames"), 1024, 1024),
+	"t_yrsa": (_TROPA.format(x="a tough northern woman beast tamer about forty years old, pale skin with freckles, long braided blond grey hair, white wolf fur cloak, dark blue leather armor, leather trousers, high fur boots, scar on the cheek"), 1024, 1024),
+	"t_nefru": (_TROPA.format(x="a young elegant desert priestess queen of the sun, dark brown skin, short black hair with golden beads, tall golden sun crown, white pleated long dress covering chest and shoulders with a slit at the front ending at the shins, golden collar and bracelets, sandals"), 1024, 1024),
+	"t_ignar": (_TROPA.format(x="a huge old fire folk king blacksmith, charcoal skin with glowing orange cracks, long beard of real fire, crown of black iron, copper shoulder plates, heavy leather and chain skirt, bare strong arms, iron boots"), 1024, 1024),
+	"ret_nefru": (LUNA_RET + "a young elegant desert priestess of the sun, dark brown skin, short black hair with golden beads, tall golden sun crown, golden and turquoise collar, white linen, calm proud smile", 1024, 1024),
+	"ret_ignar": (LUNA_RET + "a huge old fire folk king blacksmith, charcoal skin with glowing orange cracks, long beard of real fire, black iron crown, tired kind eyes", 1024, 1024),
+	"ret_rey_a": (LUNA_RET + "a thin old careful woman accountant with round glasses, ink stained fingers, simple brown dress and a small modest silver crown too big for her", 1024, 1024),
+	"ret_rey_b": (LUNA_RET + "a big scarred cheerful soldier man with a broken nose, dented armor and a small golden crown worn sideways", 1024, 1024),
+	"ret_rey_c": (LUNA_RET + "a very young curly haired carpenter woman with wood shavings in her hair, leather apron, pencil behind the ear and a crown made of twigs", 1024, 1024),
+	"lam_conquista": ("wide cinematic dark fantasy painting, a young queen with long black hair on a white stag enters the open gate of a small village, villagers throw flowers and hang blue banners, a new humble king kneels, sunrise, hopeful, painterly, no text", 1600, 896),
+	"lam_arrasa": ("wide cinematic dark fantasy painting, a young queen with long black hair on a white stag seen from behind looks at a small village burning at night, carts full of gold coins, black smoke, nobody left, sad and heavy mood, painterly, no text", 1600, 896),
+})
+LUNA_ACTO_ED.update({
+	"ciudad1_nieve": (_ARC + "one small round igloo with a glowing entrance tunnel and a small hide tent beside it", 1152, 896, "M"),
+	"ciudad2_nieve": (_ARC + "one large longhouse made of whale bones, white fur hides and driftwood with a round snow roof, warm light in the door", 1280, 1024, "M"),
+	"ciudad3_nieve": (_ARC + "one tall ice fortress of clear blue ice blocks with two round towers, whale rib gate in the center, white fur banners", 1280, 1152, "M"),
+	"ciudad4_nieve": (_ARC + "one wide frozen palace of blue ice and white stone with a giant round dome, carved narwhal tusks at the gate, warm windows", 1408, 1152, "M"),
+	"ciudad5_nieve": (_ARC + "one majestic ice palace with five tall crystal ice towers, golden warm windows, a colossal ice bear statue above the central gate", 1536, 1280, "M"),
+	"casa_a_nieve": (_ARC + "one small round igloo house with a wooden door, fur curtains and a chimney with smoke", 1024, 896, "M"),
+	"casa_b_nieve": (_ARC + "one tall narrow hide and bone tent house of two floors with blue painted patterns and a warm window", 832, 1088, "M"),
+	"casa_n2_nieve": (_ARC + "one two floor hunter workshop made of driftwood and whale bones with hanging fish, furs and harpoons", 1024, 1024, "M"),
+	"ciudad1_desierto": (_SOL + "one small sandstone hut with a white and turquoise cloth awning and a clay oven", 1152, 896, "M"),
+	"ciudad2_desierto": (_SOL + "one large sandstone hall with four painted lotus columns and a flat roof with palm leaves, tall door in the center", 1280, 1024, "M"),
+	"ciudad3_desierto": (_SOL + "one tall sandstone fortress with two sloped pylon towers, golden trims, big gate in the center, turquoise banners", 1280, 1152, "M"),
+	"ciudad4_desierto": (_SOL + "one wide temple palace with a row of painted columns, sloped walls with painted golden sun symbols, two sitting stone lion statues at the gate", 1408, 1152, "M"),
+	"ciudad5_desierto": (_SOL + "one majestic golden step pyramid palace with a glowing golden tip, sloped pylon gate in the center, two tall obelisks, white and turquoise flags", 1536, 1280, "M"),
+	"casa_a_desierto": (_SOL + "one small mud brick house with a flat roof, a wooden ladder and a white door curtain", 1024, 896, "M"),
+	"casa_b_desierto": (_SOL + "one tall narrow sandstone house of three floors with small windows, wooden beams and a rooftop garden", 832, 1088, "M"),
+	"casa_n2_desierto": (_SOL + "one two floor pottery and perfume workshop with an open front, clay jars, colorful cloths and a striped awning", 1024, 1024, "M"),
+	"ciudad1_ceniza": (_IGN + "one small shelter of black volcanic stone with a copper chimney and a burning forge fire", 1152, 896, "M"),
+	"ciudad2_ceniza": (_IGN + "one large round hall of black basalt with a copper dome roof, glowing orange windows and iron door in the center", 1280, 1024, "M"),
+	"ciudad3_ceniza": (_IGN + "one tall black basalt fortress with two square forge towers with fire bowls on top, iron gate in the center, dark orange banners", 1280, 1152, "M"),
+	"ciudad4_ceniza": (_IGN + "one wide volcanic citadel of basalt columns with glowing lava channels on the walls, giant round copper furnace door in the center", 1408, 1152, "M"),
+	"ciudad5_ceniza": (_IGN + "one majestic black iron and basalt palace with five chimney towers with fire on top, a colossal copper hammer emblem above the glowing gate", 1536, 1280, "M"),
+	"casa_a_ceniza": (_IGN + "one small round house of black lava stone with a copper cone roof and a glowing round window", 1024, 896, "M"),
+	"casa_b_ceniza": (_IGN + "one tall narrow basalt house of two floors with iron balconies and orange lit windows", 832, 1088, "M"),
+	"casa_n2_ceniza": (_IGN + "one two floor blacksmith workshop of black stone and copper with an open front, anvils, chains and glowing metal", 1024, 1024, "M"),
+	"bandera_roja": ("one tall wooden pole banner planted in the ground, long torn dark red cloth with a simple black crescent moon painted on it, a few stones at the foot", 640, 1280, "M"),
+	"bandera_azul": ("one tall wooden pole banner planted in the ground, long royal blue cloth with a simple golden stag head painted on it, a few white flowers at the foot", 640, 1280, "M"),
+	"ruina_pueblo": ("one wide cluster of burnt collapsed village houses, broken black beams, half a stone wall and a cold chimney, ash and rubble on a flat horizontal ground line, no stone platform under it", 1408, 768, "M"),
+	"empalizada_pueblo": ("one wide wooden village palisade gate with two log posts, open gate in the center, rope, small shields hanging, on a flat horizontal ground line, no stone platform under it", 1280, 896, "M"),
+})
+
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
