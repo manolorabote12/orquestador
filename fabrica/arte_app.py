@@ -1995,6 +1995,22 @@ LUNA_ACTO_ED.update({
 	"establo_nieve": (_ARC + "one low wide kennel stable of driftwood and hides for giant wolves, with straw, chains and a wooden sled leaning on it, no animals", 1152, 896, "M"),
 })
 
+## v28: la ciudad oscura de dentro de las guaridas y los cepos del trampero.
+_OSC = "black wet rock, giant bones, dark red glowing veins and membranes, dark fantasy monster architecture, flat horizontal ground line, no stone platform under it, no characters, "
+LUNA_ACTO_ED.update({
+	"g_puerta": (_OSC + "one colossal closed gate of a monster city, two black iron and bone doors between two horned towers, a red glowing eye above the doors, side facing the viewer", 1024, 1280, "V"),
+	"g_colmena": (_OSC + "one organic monster nest hive with four glowing red cocoons and a dark round opening in the middle", 1024, 896, "V"),
+	"g_aguja": (_OSC + "one tall thin twisted black spire tower with a floating violet crystal burning on the top", 768, 1408, "V"),
+	"g_casa1": (_OSC + "one crooked monster house made of black rock and ribs with small red windows and a spiky roof", 1024, 896, "V"),
+	"g_casa2": (_OSC + "one tall crooked monster tower house of three floors with chains, bone balconies and red lanterns", 832, 1152, "V"),
+	"g_casa3": (_OSC + "one low monster forge with a red fire mouth, skulls, hanging hooks and a crooked chimney", 1152, 896, "V"),
+	"cepo": ("one open iron and bone bear trap with jagged jaws lying flat on snow, side view", 768, 512, "V"),
+	"cepo_cerrado": ("one closed iron and bone bear trap with jagged jaws snapped shut, side view", 768, 512, "V"),
+})
+LUNA_ACTO.update({
+	"ciudad_oscura": ("side view seamless game background, a huge underground monster city seen from far away inside a gigantic black cave, crooked towers of rock and bone with hundreds of small red windows, bridges of ribs, red river of light, hanging chains, dark red mist, flat dark ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+})
+
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
