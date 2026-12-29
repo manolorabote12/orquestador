@@ -103,7 +103,7 @@ jobs:
             URLB=$(python3 -c "
           import json
           R=json.load(open('/tmp/bill.json'))
-          a=[x['browser_download_url'] for r in R if not r.get('prerelease') for x in r.get('assets',[]) if x['name'].endswith('.zip')]
+          a=[x['browser_download_url'] for r in sorted([r for r in R if not r.get('prerelease') and int(r['tag_name'].lstrip('v').split('.')[0])>=3], key=lambda r:[int(n) for n in r['tag_name'].lstrip('v').split('.')], reverse=True) for x in r.get('assets',[]) if x['name'].endswith('.zip')]
           print(a[0] if a else '')")
             [ -n "$URLB" ] && wget -q "$URLB" -O /tmp/bill.zip && unzip -qo /tmp/bill.zip -d /tmp/bill_x
             CFGB=$(find /tmp/bill_x -name plugin.cfg 2>/dev/null | head -1)
