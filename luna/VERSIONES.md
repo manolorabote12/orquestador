@@ -1,5 +1,11 @@
 # Bajo la Luna Roja
 
+## v32
+- Pantalla de juego despejada: medallones con emblemas de oro, órdenes de tropa recogidas en un abanico, mapa pequeño solo de noche o al galope, nombres solo en el primer mapa.
+- Reliquias (25) y maestría de cada pueblo.
+- Compra única «El juego completo» y premios voluntarios por anuncio (en esta prueba está todo abierto).
+- Corregido: láminas de capítulo que no llenaban las pantallas anchas.
+
 ## v31 (29 dic, tarde)
 - Los diez pueblos completos. Nuevos: Mar, Selva, Farolillos, Mar Hondo, Viento e Hijos de la Luna. Siete tropas y cinco o seis heroes cada uno, con su regla, murallas (con version rota), torres, puestos, vecinos y 36 escenas.
 - Campana de Iker (doce mapas): sigue el rastro del ciervo que hirio. Tira con arco a pie y montado; manteniendo, la flecha atraviesa. Se une al acabar el Acto 1.
