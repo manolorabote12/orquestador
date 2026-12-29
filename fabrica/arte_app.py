@@ -2011,6 +2011,7 @@ LUNA_ACTO.update({
 	"ciudad_oscura": ("side view seamless game background, a huge underground monster city seen from far away inside a gigantic black cave, crooked towers of rock and bone with hundreds of small red windows, bridges of ribs, red river of light, hanging chains, dark red mist, flat dark ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
 })
 
+LUNA_ACTO_ED["estatua_sol"] = ("one tall white and golden stone obelisk with carved hieroglyphs, a glowing golden pyramid tip and two small stone cobras at the base, standing on a small sandstone step, front view", 768, 1216, "M")
 LUNA_ACTO_ED["estatua_hielo"] = ("one tall carved blue ice statue of a bear warrior standing guard with a big ice shield, translucent, glowing cold light inside, facing right, full body, small snow base", 768, 1152, "M")
 
 ## v30: el pueblo del Sol y el pueblo del Fuego. Misma lista que el Hielo.
@@ -2044,7 +2045,7 @@ LUNA_ACTO.update({
 	"t_sahra": (_TROPA.format(x=_FUEP + "a graceful adult fire dancer woman, long dark red hair in a high ponytail, black and orange cropped top and flame shaped skirt over tight black trousers, golden anklets, bare arms with ember tattoos"), 1024, 1024),
 	"t_golo": (_TROPA.format(x=_FUEP + "a very broad old blind miner man, white cloth over the eyes, long braided grey beard, iron miner helmet, dark brown leather coat ending at the thighs, thick trousers, huge iron boots"), 1024, 1024),
 	"t_brida": (_TROPA.format(x=_FUEP + "a tall solemn adult bell ringer woman, shaved sides and long black hair, dark bronze breastplate shaped like a bell, long dark red skirt ending at the shins open in front, bronze bracers, boots"), 1024, 1024),
-	"t_cardo": (_ANIMAL.format(x="one young wingless dragon with dark red and black scales, broken iron chains around the neck and the legs, orange glow in the throat, curved horns, four strong legs, long tail"), 1024, 1024),
+	"t_cardo": (_ANIMAL.format(x="one heavy horned drake lizard beast like a giant komodo dragon, no wings at all, smooth bare back with a row of small spikes, dark red and black scales, broken iron chains around the neck and the front legs, orange glow in the throat, curved ram horns, four thick strong legs, long tail"), 1024, 1024),
 	"t_aldeano_fuego": (_TROPA.format(x=_FUEP + "a simple young villager man, dark grey rough shirt, brown vest, patched trousers, worn boots, soot on the face"), 1024, 1024),
 	"t_constructor_fuego": (_TROPA.format(x=_FUEP + "a sturdy adult builder woman, rolled sleeves rust red shirt, leather apron, iron tool belt, hair under a cloth, heavy boots"), 1024, 1024),
 	"t_granjero_fuego": (_TROPA.format(x=_FUEP + "an old farmer man, dark ochre tunic ending at the thighs, wide leather hat, white moustache, thick trousers, boots"), 1024, 1024),
