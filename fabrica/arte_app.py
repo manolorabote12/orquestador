@@ -2055,22 +2055,22 @@ LUNA_ACTO.update({
 	"ret_cardo": (LUNA_RET + "the head of a young dark red and black dragon with curved horns, broken iron chain around the neck, orange glow in the throat, intelligent golden eyes", 1024, 1024),
 })
 LUNA_ACTO_ED.update({
-	"muro1_desierto": ("one short section of a defensive wall made of palm logs, reeds and mud bricks tied with rope, front view", 768, 768, "M"),
-	"muro2_desierto": ("one short thick section of a defensive wall made of big sandstone blocks with bronze spikes on top, front view", 768, 960, "M"),
-	"muro3_desierto": ("one short thick section of a tall fortified sandstone wall with painted blue and red hieroglyph bands, stepped battlements and a white and gold banner, front view", 768, 1152, "M"),
+	"muro1_desierto": ('one short freestanding palisade segment made of thick palm logs and sun dried mud bricks tied with rope, pointed tops, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 768, 768, "M"),
+	"muro2_desierto": ('one tall narrow block of defensive wall made of big warm yellow sandstone blocks with bronze spikes on top, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 768, 960, "M"),
+	"muro3_desierto": ('one tall narrow fortified gate tower block of warm yellow sandstone with painted blue and red hieroglyph bands, stepped battlements and one white and gold banner hanging in the center, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 768, 1152, "M"),
 	"muro4_desierto": ("one short thick section of a colossal temple wall of polished white and golden stone with a huge golden sun disc in the middle, two carved falcon statues at the sides, battlements covered with gold, front view", 768, 1216, "M"),
 	"torre_desierto": ("one tall square sandstone watchtower with an open platform on top under a striped white and red cloth awning, front view", 768, 1280, "M"),
 	"torre3_desierto": ("one tall slim temple tower of white stone with golden bands, an open platform on top with columns and a golden pyramid roof, front view", 768, 1408, "M"),
-	"puesto_desierto": (_ARC + "one small open bazaar stall with colorful striped cloth, clay jars, spices, bronze tools and carpets, no people", 1024, 896, "M"),
-	"establo_desierto": (_ARC + "one low wide mud brick stable for camels with palm roof, straw, water jars and woven saddles hanging, no animals", 1152, 896, "M"),
-	"muro1_ceniza": ("one short section of a defensive wall made of scorched black logs reinforced with rusty iron plates and nails, front view", 768, 768, "M"),
-	"muro2_ceniza": ("one short thick section of a defensive wall made of big rough black basalt blocks with rusty iron spikes on top and faint ember glow between stones, front view", 768, 960, "M"),
-	"muro3_ceniza": ("one short thick section of a tall fortified wall of basalt and riveted dark iron plates, battlements with small burning braziers and a dark red banner, front view", 768, 1152, "M"),
+	"puesto_desierto": ('one small open bazaar stall with colorful striped cloth roof, clay jars, spices, bronze tools and carpets, desert, dry, no snow, no people, no ground, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 896, 896, "M"),
+	"establo_desierto": ('one wide open stable shed of mud bricks and palm wood with palm leaf roof, straw, water jars and woven saddles hanging, desert, dry, no snow, no animals, no ground, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 1152, 896, "M"),
+	"muro1_ceniza": ('one short freestanding palisade segment made of thick scorched black vertical logs reinforced with rusty iron plates, pointed tops with ember glow, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 768, 768, "M"),
+	"muro2_ceniza": ('one tall narrow block of defensive wall made of big rough black basalt blocks with orange lava glow between the stones and rusty iron spikes on top, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 768, 960, "M"),
+	"muro3_ceniza": ('one tall narrow fortified gate tower block of basalt and riveted dark iron plates, battlements with two small burning braziers and one dark red banner hanging in the center, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 768, 1152, "M"),
 	"muro4_ceniza": ("one short thick section of a colossal fortress wall of black iron and obsidian with rivers of molten metal running down inside carved channels, two huge anvil shaped buttresses, spiky battlements, front view", 768, 1216, "M"),
 	"torre_ceniza": ("one tall square watchtower of dark iron beams and basalt with a railed platform and a rusty sheet metal roof, a hanging lantern, front view", 768, 1280, "M"),
 	"torre3_ceniza": ("one tall round tower of black basalt with glowing lava cracks, an open platform on top with iron battlements and a chimney roof, front view", 768, 1408, "M"),
-	"puesto_ceniza": (_ARC + "one small open blacksmith market stall of dark wood and iron with hanging tools, bombs, coal baskets and a small forge, no people", 1024, 896, "M"),
-	"establo_ceniza": (_ARC + "one low wide basalt kennel with heavy iron bars, chains, warm lava glow inside and straw, no animals", 1152, 896, "M"),
+	"puesto_ceniza": ('one small open blacksmith market stall of dark wood and iron with rusty metal roof, hanging tools, round bombs, coal baskets and a small burning forge, no snow, no people, no ground, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 896, 896, "M"),
+	"establo_ceniza": ('one wide low basalt kennel with heavy iron bars, chains and warm lava glow inside, volcanic, no snow, no animals, no ground, the entire object is visible and centered with empty margin on the left and on the right, symmetrical, narrow freestanding block, front view', 1152, 896, "M"),
 })
 
 LUNA_EDITA = {
