@@ -60,7 +60,7 @@ class Matacandelas:
 class Pala:
 	def __init__(self): self.m, self.h, self.g = Pieza(3, MADERA), Pieza(5, ACERO, True, 8), Pieza(2, MADERA)
 	def poner(self, ctx):
-		p = ctx["mano"]("Right"); d = uni(ctx["arma"]); a = p - d * ctx["atras"]; b = a + d * .92; self.m.poner([a, p, b], [.02, .02, .02]); s = np.array([1.0, 0, 0]); self.g.poner([a - uni(np.cross(d, s)) * .06, a + uni(np.cross(d, s)) * .06], [.017, .017]); self.h.poner([b - d * .02, b + d * .04, b + d * .16, b + d * .3, b + d * .38], [.03, .1, .125, .1, .01], lado=(1, 0, 0), aplasta=.22)
+		p = ctx["mano"]("Right"); d = uni(ctx["arma"]); a = p - d * ctx["atras"]; b = a + d * .74; self.m.poner([a, p, b], [.018, .018, .018]); s = np.array([1.0, 0, 0]); self.g.poner([a - uni(np.cross(d, s)) * .06, a + uni(np.cross(d, s)) * .06], [.017, .017]); self.h.poner([b - d * .02, b + d * .04, b + d * .13, b + d * .23, b + d * .29], [.025, .075, .092, .075, .008], lado=(1, 0, 0), aplasta=.22)
 
 GARRAS = [(0, 3.35), (.3, 3.6), (.45, 3.95), (.58, 4.35), (.95, 4.75)]
 H.MON.update(farolero=farolero, lumen=lumen,
@@ -72,4 +72,4 @@ H.HERRAMIENTA.update(farolero=Pertiga, lumen=Orbita, apagador=Matacandelas, jefe
 H.CTX.update(farolero=ctx_farolero, lumen=ctx_lumen, apagador=M.ctx_arma((-.05, -.25, 1), .5), jefe_farol=M.ctx_arma((-.15, .55, .85), .2))
 H.ALTOS.update(farolero=205, lumen=208, anima=178, portador=205, apagador=200, jefe_farol=240)
 H.ESCS.update(farolero=3.0, lumen=2.7, anima=2.7, portador=2.7, apagador=3.1, jefe_farol=3.0)
-H.BRILLO.update(farolero=M.aclara(.5, 1.15, 1.5), lumen=M.aclara(.48, 1.15, 1.6), anima=M.aclara(1.25, .85), portador=M.aclara(1.35, .85), apagador=M.aclara(1.9, .8), jefe_farol=M.aclara(1.45, .84))
+H.BRILLO.update(farolero=M.aclara(.34, 1.25, 1.7), lumen=M.aclara(.33, 1.25, 1.8), anima=M.aclara(1.25, .85), portador=M.aclara(1.35, .85), apagador=M.aclara(1.9, .8), jefe_farol=M.aclara(1.45, .84))
