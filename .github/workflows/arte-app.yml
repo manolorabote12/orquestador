@@ -50,7 +50,7 @@ jobs:
       - name: Subir a la rama arte-app
         if: always()
         env:
-          RAMA: ${{ inputs.que == 'pod3d' && 'arte-rig' || 'arte-app' }}
+          RAMA: ${{ inputs.que == 'pod3d' && format('arte-rig-{0}', github.run_id) || 'arte-app' }}
         run: |
           [ -d app/public ] || exit 0
           cd app/public
