@@ -1765,6 +1765,68 @@ LUNA_ACTO_ED.update({
 	"p_tinta": ("one single ball of black purple ink with a trail to the left, exact side view, nothing else", 1024, 512, "M"),
 })
 
+## v24: Las Islas del Cielo. Rocas que flotan, molinos y puentes colgantes; el viento cambia de lado y manda en la pelea.
+_NUB = "the foot of the building is hidden by golden wild grass, small white clouds, feathers and pale rocks on a flat horizontal ground line, no stone platform under it, "
+_CAPN = _CAPA.replace("muted storm colors", "soft peach gold and light blue sky colors")
+_ALA = "a proud sky folk human with bronze skin and white feathered hair, light leather and white cloth armor with golden feather ornaments, "
+LUNA_ACTO.update({
+	"cielo_dia_cielo": (_CIELO.format(x="endless sea of golden and white clouds at sunrise seen from very high, pale blue sky above, soft sunrays, tiny floating rocks very far away"), 1600, 912),
+	"cielo_noche_cielo": (_CIELO.format(x="endless sea of dark blue clouds at night seen from very high, huge milky way, green and violet northern lights, distant silent lightning inside the clouds"), 1600, 912),
+	"lejos_cielo": (_CAPN.format(x="distant floating islands with waterfalls falling into clouds, thin stone arches and tiny windmills"), 1600, 512),
+	"medio_cielo": (_CAPN.format(x="row of floating rocks with golden grass, wind bent pine trees, long hanging rope bridges and colorful prayer flags"), 1600, 576),
+	"bio_molinos": (_CAPN.format(x="hills with many tall white windmills with big cloth sails, golden wheat grass bent by the wind"), 1600, 704),
+	"bio_ruinas_nube": (_CAPN.format(x="ruins of a colossal white marble sky temple broken in floating pieces between clouds, tall columns and arches"), 1600, 704),
+	"t_halconero": (_TROPA.format(x=_ALA + "slim male falconer soldier, thick leather glove on the left arm, short feather cape, leather cap with goggles, trousers and high boots"), 1024, 1024),
+	"t_zefira": (_TROPA.format(x=_ALA + "elegant athletic young heroine of the wind, long white and sky blue sash floating, golden winged diadem, light armor on chest and shoulders, bare arms with blue spiral tattoos, wide short trousers, sandals"), 1024, 1024),
+	"t_cuervo": (_TROPA.format(x="a thin evil crow man raider, black feathered body, long dark beak, small ragged wings folded on the back, torn purple tunic, clawed hands and bird feet"), 1024, 1024),
+	"t_arpia": (_TROPA.format(x="a frightening harpy monster woman, grey feathered body covered like armor, long grey hair, sharp talon hands, two dark feathered wings folded behind the back, bird legs with huge claws"), 1024, 1024),
+	"t_nimbo": (_TROPA.format(x="a hulking storm giant monster made of dark thunder clouds and cracked stone, glowing blue lightning veins, massive arms, small head with two white glowing eyes, thick legs"), 1024, 1024),
+	"t_trueno": (_TROPA.format(x="a colossal old thunder lord boss, huge muscular pale blue body, long white storm beard and hair, broken golden crown of lightning, heavy bronze shoulder armor, dark blue kilt ending at the knees, furious glowing eyes, bronze boots"), 1024, 1024),
+	"t_pegaso": (_ANIMAL.format(x="one majestic white pegasus horse with four strong legs, two big white feathered wings folded close against its sides, golden mane, sky blue and gold saddle"), 1024, 1024),
+	"ret_azul": (LUNA_RET + "a beautiful ethereal woman spirit of the blue moon, light blue luminous skin, long hair like blowing wind and thin clouds, golden freckles like stars, laughing eyes full of tears", 1024, 1024),
+	"ret_zefira": (LUNA_RET + "a brave athletic young woman with bronze skin and short white feathered hair, golden winged diadem, blue spiral tattoos on the cheek, confident smile", 768, 768),
+	"lam_azul": ("wide cinematic dark fantasy painting, a gigantic luminous blue woman made of wind and thin clouds wakes up stretching above a sea of golden clouds at sunrise, small floating islands around her, painterly, joyful and sad, no text", 1600, 896),
+	"lam_cielo": ("wide cinematic dark fantasy painting, a young queen with long black hair on a white stag crosses a very long rope bridge between floating islands with windmills above a sea of golden clouds, painterly, epic, no text", 1600, 896),
+	"esc_jefe_cielo": ("wide cinematic dark fantasy painting, a colossal thunder lord with white storm beard and broken golden crown rises from black clouds holding a lightning spear, red moon behind, face in the upper third, painterly, dramatic light, no text", 1600, 896),
+	"templo_nube": ("side view seamless game background, inside of a gigantic white marble sky temple hall open to the clouds, tall columns, floating broken stones, long blue silk curtains blown by the wind, golden light, flat marble floor along the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+	"nido_viento": ("side view seamless game background, the calm eye of a giant hurricane, round walls of spinning blue and golden clouds with feathers and leaves, floating stone path along the bottom, soft moonlight from above, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
+})
+LUNA_ACTO_ED.update({
+	"ciudad1_cielo": (_NUB + "one small round white tent shelter with golden poles and colorful prayer flags in the wind", 1152, 896, "M"),
+	"ciudad2_cielo": (_NUB + "one large hall of white stone and light wood with a wide golden straw roof shaped like a folded wing, big double door in the center", 1280, 1024, "M"),
+	"ciudad3_cielo": (_NUB + "one tall white stone fortress with two round towers, sky blue conical roofs with golden wind vanes, big gate in the center, long blue banners in the wind", 1280, 1152, "M"),
+	"ciudad4_cielo": (_NUB + "one elegant sky castle of white marble with tall thin towers, blue and gold roofs, two small windmills on the sides, arched gate in the center, lit windows", 1408, 1152, "M"),
+	"ciudad5_cielo": (_NUB + "one majestic royal palace of white marble and gold, five very tall towers with giant golden wings as ornaments, a colossal windmill rose in the center above the great gate, waterfalls, blue banners", 1536, 1280, "M"),
+	"casa_a_cielo": (_NUB + "one small round cottage of white stone with a golden straw roof and a little wind vane", 1024, 896, "M"),
+	"casa_b_cielo": (_NUB + "one narrow two floor white house with a sky blue roof, small balcony and wind chimes", 832, 1088, "M"),
+	"casa_n2_cielo": (_NUB + "one two floor kite maker workshop of light wood and white stone with many colorful kites and feathers hanging in front", 1024, 1024, "M"),
+	"arbol_cielo": ("one tall old pine tree strongly bent by the wind with golden and green needles and small colorful prayer flags", 896, 1280, "M"),
+	"portal_cielo": (_NUB + "one evil portal shaped like two giant black broken stone wings closing around a hole, blue lightning, chains, storm crystals, the big empty oval opening in the center filled with flat pure black", 1152, 1152, "M"),
+	"fin_cielo": (_NUB + "one colossal broken white marble bridge head with two giant winged statues, beyond it nothing but clouds", 1536, 1024, "M"),
+	"veleta": ("one tall thin golden wind vane post with a big rooster shaped golden arrow pointing right on top and long blue ribbons blown to the right, exact side view, flat horizontal bottom, nothing else", 768, 1216, "M"),
+	"v_molino": (_NUB + "one tall white stone windmill tower with four broken torn cloth sails, stopped, vines", 1024, 1280, "M"),
+	"v_molino_on": (_NUB + "one tall white stone windmill tower with four big new clean blue and white cloth sails, golden details, warm lit windows", 1024, 1280, "M"),
+	"v_cuerno_viento": (_NUB + "one colossal golden horn instrument on a white marble base pointing to the sky, blue ribbons", 1280, 1088, "M"),
+	"v_templo_nube": (_NUB + "one white marble sky temple entrance with tall columns, a dark doorway, winged statues at both sides", 1280, 1024, "M"),
+	"v_ojo": (_NUB + "one ancient round stone arch gate with a spinning whirlwind of blue clouds and feathers inside, soft light", 1152, 1024, "M"),
+	"v_cometa": ("one gigantic broken wooden and cloth glider shaped like a bird lying on golden grass, exact side view, flat horizontal bottom", 1280, 768, "M"),
+	"hito_alado": (_NUB + "one gigantic ancient white marble statue of a winged warrior with one broken wing", 1024, 1280, "M"),
+	"monumento_cielo": (_NUB + "one majestic ancient monument, bronze statue of a dancing woman holding a big golden ring to the wind, white marble pedestal", 896, 1216, "M"),
+	"pieza_cielo": (_NUB + "one big broken piece of a glowing blue moon half buried in golden grass, feathers", 960, 704, "M"),
+	"barco_cielo": ("one flying wooden airship with a big striped white and blue balloon and side sails, exact side view facing right", 1408, 1152, "M"),
+	"dragon_vuela": ("one long elegant storm dragon flying, strict side view facing right, dark blue scales, big spread wings, glowing blue lightning in the throat, whole body visible", 1536, 896, "M"),
+	"ag_cielo": ("one giant flying fish with long shiny wing fins jumping, strict side view facing right, silver and blue, whole body horizontal", 1280, 704, "M"),
+	"d_hierba_oro": ("one cluster of tall golden wild grass and small white flowers bent by the wind to the right, exact side view, flat horizontal bottom", 896, 640, "M"),
+	"d_banderas": ("two thin wooden poles with a long rope full of colorful prayer flags between them, exact side view, flat horizontal bottom", 1152, 832, "M"),
+	"d_molinillo": ("one cluster of five small colorful pinwheels toys planted in the ground, exact side view, flat horizontal bottom", 768, 768, "M"),
+	"d_roca_flota": ("one small floating rock with golden grass on top, hanging roots below and tiny stones around, exact side view", 832, 768, "M"),
+	"d_columna_nube": ("one broken white marble column with golden ivy and a small bird nest, exact side view, flat horizontal bottom", 640, 1088, "M"),
+	"d_campanillas": ("one wooden arch with many small hanging bronze wind chimes and feathers, exact side view, flat horizontal bottom", 832, 896, "M"),
+	"p_halcon": ("one single peregrine falcon in a fast diving flight, strict side view facing right, wings half folded, nothing else", 1024, 640, "M"),
+	"p_tornado": ("one single small tornado whirlwind of white and light blue wind with leaves, exact side view, nothing else", 768, 1088, "M"),
+	"p_rayo": ("one single straight horizontal spear of bright blue white lightning, exact side view facing right, nothing else", 1280, 384, "M"),
+})
+
 LUNA_EDITA = {
 	"muro4": ("muro3", "Redraw this stone tower as a stronger fortress version: black volcanic basalt blocks, thick iron plates and spikes, glowing orange rune cracks, heavier battlements, two small red banners, same position, same base width, slightly taller, same green background"),
 	"muro4_d1": ("muro4", "Damage this black stone tower: long cracks, missing stones, bent iron plates, broken battlements, same position, same size, same green background"),
