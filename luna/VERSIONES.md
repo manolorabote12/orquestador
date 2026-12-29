@@ -1,5 +1,12 @@
 # Bajo la Luna Roja
 
+## v22 (29 dic)
+- Tercera isla: Los Mil Farolillos, con dos partidas nuevas (18 en total), pueblo de papel propio, dos mausoleos y el otro lado del espejo.
+- La luz importa: farolas que se encienden al pasar; fuera de la luz las animas casi no reciben dano y el apagador viene a soplarlas.
+- Tres almas con las que hablas y decides. Jefe nuevo: El Enterrador. Monstruos: anima, portador y apagador.
+- Farolero (tropa), Lumen (heroina) y zorro de los faroles (montura). Arte nueva: los que han caido vuelven a pelear un rato.
+- Arreglado: el jefe podia quedarse sin atacar si perdia a su objetivo.
+
 ## v15 (28 dic)
 - Arreglado: monedas sin dibujo, seis monstruos andando hacia atras, arbustos que cambiaban al golpear el portal, escombros con forma de ladrillo.
 - Portales a distancias y en zonas distintas en cada mapa y etapa.
