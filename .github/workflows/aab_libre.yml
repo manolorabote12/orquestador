@@ -97,6 +97,22 @@ jobs:
             echo "::warning::No encontre los binarios Android de AdMob v$VP"
           fi
           ls addons/admob/android/bin | head
+          ## Cobros de Google (Play Billing): solo si el juego tiene tienda.
+          if python3 -c "import json,sys;sys.exit(0 if json.load(open('game.json')).get('store',{}).get('products') else 1)" 2>/dev/null; then
+            curl -s -H "Authorization: Bearer ${{ github.token }}" "https://api.github.com/repos/godot-sdk-integrations/godot-google-play-billing/releases?per_page=5" > /tmp/bill.json
+            URLB=$(python3 -c "
+          import json
+          R=json.load(open('/tmp/bill.json'))
+          a=[x['browser_download_url'] for r in R if not r.get('prerelease') for x in r.get('assets',[]) if x['name'].endswith('.zip')]
+          print(a[0] if a else '')")
+            [ -n "$URLB" ] && wget -q "$URLB" -O /tmp/bill.zip && unzip -qo /tmp/bill.zip -d /tmp/bill_x
+            CFGB=$(find /tmp/bill_x -name plugin.cfg 2>/dev/null | head -1)
+            test -n "$CFGB" || { echo "::error::El juego tiene tienda y no encontre el complemento de cobros"; head -c 400 /tmp/bill.json; exit 1; }
+            DIRB=$(basename "$(dirname "$CFGB")"); rm -rf "addons/$DIRB"; cp -r "$(dirname "$CFGB")" "addons/$DIRB"
+            sed -i "s#^enabled=PackedStringArray(#enabled=PackedStringArray(\"res://addons/$DIRB/plugin.cfg\", #" project.godot
+            grep -n "^enabled=" project.godot; find "addons/$DIRB" -type f | head -20
+            echo "::notice::Cobros de Google: $URLB en addons/$DIRB"
+          fi
           timeout 600 godot --headless --path . --import > /dev/null 2>&1 || true
           python3 - <<'PY'
           import json, os, re, sys
