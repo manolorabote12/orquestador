@@ -1,5 +1,10 @@
 # Bajo la Luna Roja
 
+## v34
+- Efectos de sonido rehechos: 130 archivos con varias versiones de cada uno, volumen igualado y sin saturar. Se oye de qué lado viene cada cosa y lo lejano suena apagado.
+- Música nueva en el Valle del Ciervo y en todas las noches, con instrumentos reales (VSCO 2 CE y VCSL, CC0). La noche tiene tres capas que suben con el peligro.
+- El juego deja de llevar dentro los otros géneros del motor.
+
 ## v33
 - Jugar con otra persona en el mismo wifi (en Supervivencia), sin cuentas ni servidor. Tres modos: Duelo, Juntos y La luna contra la aldea.
 - La compra del juego completo se confirma directamente con Google.
