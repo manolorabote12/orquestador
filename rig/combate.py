@@ -15,10 +15,10 @@ ESTILO = {"filo": ((-.35, -1.25, .12), (-.55, -1.1, .12)), "escudo": ((.1, -1.1,
 	"baston": ((-.45, -.95, .1), (-.75, -.95, .15)), "arco": ((-.45, -1.35, .1), (-1.05, -.45, .05)), "pistola": ((-1.05, -.35, .05), (-.3, -1.2, .15)), "mole": ((-.5, -1.2, .3), (-.45, -.95, .3)), "cana": ((-.5, -1.2, .1), (-.9, -.8, .05))}
 ## personaje: estilo, cuanto se agacha, y si sus golpes son a mano (las piernas las pone la guardia)
 LUCHA = {"caballero": ("filo", 1.0, 0), "monje": ("punos", 1.15, 1), "bruja": ("baston", .75, 0), "druida": ("baston", .75, 0), "ingeniera": (None, .8, 1), "cazadora": ("arco", .85, 1), "capitana": ("pistola", .85, 1), "centinela": ("asta", 1.05, 1),
-	"arquero": ("arco", .8, 1), "lancero": ("asta", 1.0, 0), "escudero": ("escudo", 1.1, 0), "ballestero": (None, .8, 1), "gigante": ("mole", .9, 0), "arponero": ("asta", 1.0, 1), "cerbatanero": ("cana", .9, 1), "curandera": ("baston", .55, 1)}
+	"arquero": ("arco", .8, 1), "lancero": ("asta", 1.0, 0), "escudero": ("escudo", 1.1, 0), "ballestero": (None, .8, 1), "gigante": ("mole", .9, 0), "arponero": ("asta", 1.0, 1), "cerbatanero": ("cana", .9, 1), "curandera": ("baston", .55, 1), "farolero": ("asta", .95, 1), "lumen": (None, .7, 1)}
 ## monstruos: cuanto se encorvan, cuanto abren los brazos, cuanto se agachan
 FIERA = {"sombra": (.45, .35, 1.0), "ahogado": (.25, .1, .6), "bruto": (.3, .3, .8), "golem": (.2, .35, .6), "escudado": (.2, 0, .9), "chaman": (.35, 0, .5), "escupidor": (.35, .3, .8), "ascua": (.4, .4, 1.0), "yeti": (.4, .45, .9), "momia": (.15, .15, .5), "capitan": (.12, .1, .9),
-	"pirata": (-.35, .2, .5), "cangrejo": (.25, .5, .8), "sirena": (.1, .45, .5), "sonambulo": (.2, .1, .4), "florcarne": (.35, .45, .8), "mono": (.55, .4, 1.1), "jefe_cienaga": (.25, .35, .6), "jefe_ruinas": (.15, .15, .8), "jefe_costa": (.2, .2, .7), "jefe_selva": (.2, .35, .6)}
+	"pirata": (-.35, .2, .5), "cangrejo": (.25, .5, .8), "sirena": (.1, .45, .5), "sonambulo": (.2, .1, .4), "florcarne": (.35, .45, .8), "mono": (.55, .4, 1.1), "jefe_cienaga": (.25, .35, .6), "jefe_ruinas": (.15, .15, .8), "jefe_costa": (.2, .2, .7), "jefe_selva": (.2, .35, .6), "anima": (.12, .3, .4), "portador": (.25, .3, .7), "apagador": (.12, .1, .4), "jefe_farol": (.2, .25, .7)}
 
 def pisa(g, k, avance=0.0, ref=None, peso=1.0):
 	"""Piernas de combate: la izquierda delante y doblada, la derecha detras y con el talon arriba. avance = zancada al pegar."""
@@ -126,9 +126,9 @@ def prepara(q, J, A):
 	return A
 
 ## Arma en guardia y al cubrirse (lo demas lo decide cada personaje).
-ARMA = {"caballero": dict(arma=(-.12, -.62, .8)), "lancero": dict(lanza=(-.02, -1, .2), lanza_atras=.56), "escudero": dict(arma=(-.1, -.85, .42)), "bruja": dict(arma=(-.05, -.42, 1), atras=.46), "druida": dict(arma=(-.05, -.42, 1), atras=.46), "curandera": dict(arma=(-.03, -.2, 1), atras=.5),
+ARMA = {"farolero": dict(arma=(-.05, -.75, .75), atras=.4), "caballero": dict(arma=(-.12, -.62, .8)), "lancero": dict(lanza=(-.02, -1, .2), lanza_atras=.56), "escudero": dict(arma=(-.1, -.85, .42)), "bruja": dict(arma=(-.05, -.42, 1), atras=.46), "druida": dict(arma=(-.05, -.42, 1), atras=.46), "curandera": dict(arma=(-.03, -.2, 1), atras=.5),
 	"centinela": dict(arma=(-.05, -.95, .55), atras=.42), "arponero": dict(arma=(-.04, -1, .3), atras=.5), "cerbatanero": dict(arma=(-.04, -.9, .55), atras=.3), "capitana": dict(arma=(-.05, -1, .02), sable=(-.12, -.45, .95)), "gigante": dict(arma=(-.1, .3, .95), atras=.12), "arquero": dict(arco_dir=(-.08, -1, -.06), arco_up=(-.12, -.05, 1), tension=.12, flecha=True), "cazadora": dict(arco_dir=(-.08, -1, -.06), arco_up=(-.12, -.05, 1), tension=.12, flecha=True)}
-CUBRE = {"caballero": dict(arma=(-.75, -.3, .75)), "lancero": dict(lanza=(-.35, -.5, .85), lanza_atras=.6), "bruja": dict(arma=(-.55, -.2, .85), atras=.5), "druida": dict(arma=(-.55, -.2, .85), atras=.5), "centinela": dict(arma=(-.5, -.15, .9), atras=.5), "arponero": dict(arma=(-.45, -.3, .85), atras=.55), "cerbatanero": dict(arma=(-.45, -.3, .85), atras=.45), "gigante": dict(arma=(-.8, -.25, .5), atras=.3), "capitana": dict(sable=(-.6, -.3, .8))}
+CUBRE = {"farolero": dict(arma=(-.5, -.2, .9), atras=.5), "caballero": dict(arma=(-.75, -.3, .75)), "lancero": dict(lanza=(-.35, -.5, .85), lanza_atras=.6), "bruja": dict(arma=(-.55, -.2, .85), atras=.5), "druida": dict(arma=(-.55, -.2, .85), atras=.5), "centinela": dict(arma=(-.5, -.15, .9), atras=.5), "arponero": dict(arma=(-.45, -.3, .85), atras=.55), "cerbatanero": dict(arma=(-.45, -.3, .85), atras=.45), "gigante": dict(arma=(-.8, -.25, .5), atras=.3), "capitana": dict(sable=(-.6, -.3, .8))}
 
 def contexto(q, an, u, c, resto=None):
 	k = c["osc"]
