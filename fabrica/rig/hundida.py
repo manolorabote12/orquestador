@@ -44,7 +44,15 @@ class LuzRape:
 	"""La bolita de luz que cuelga delante de la cara."""
 	def __init__(self): self.v, self.l = Pieza(6, (.05, .04, .05)), Pieza(7, (1, .8, .2), False, 12); self.l.o.data.materials[0] = H.brillo((1.0, .72, .12), 1.6)
 	def poner(self, ctx):
-		h = ctx["cab"]; s = .03 * math.sin(ctx["t"] * 5); e = h + np.array([0, -.34, .10 + s]); self.v.poner([h + np.array([0, -.02, .15]), h + np.array([0, -.08, .3]), h + np.array([0, -.18, .36]), h + np.array([0, -.27, .32]), h + np.array([0, -.33, .22 + s]), e], [.014, .012, .01, .009, .007, .006]); z = np.array([0, 0, 1.0]); r = .05; self.l.poner([e - z * r * 1.02, e - z * r * .85, e - z * r * .5, e, e + z * r * .5, e + z * r * .85, e + z * r * 1.02], [r * .1, r * .55, r * .87, r, r * .87, r * .55, r * .1])
+		h = ctx["cab"]; s = .03 * math.sin(ctx["t"] * 5); e = h + np.array([0, -.36, -.0 + s]); self.v.poner([h + np.array([0, .02, .02]), h + np.array([0, .0, .13]), h + np.array([0, -.07, .2]), h + np.array([0, -.17, .22]), h + np.array([0, -.28, .17]), e], [.022, .02, .017, .015, .012, .01]); z = np.array([0, 0, 1.0]); r = .05; self.l.poner([e - z * r * 1.02, e - z * r * .85, e - z * r * .5, e, e + z * r * .5, e + z * r * .85, e + z * r * 1.02], [r * .1, r * .55, r * .87, r, r * .87, r * .55, r * .1])
+def tinte(k, g, sat, tono):
+	"""Como aclara, pero girando el color: la piel del triton sale marron del modelo y aqui vuelve a ser de mar."""
+	def f(ob):
+		M.aclara(k, g, sat)(ob)
+		for m in ob.data.materials:
+			for n in m.node_tree.nodes:
+				if n.type == "HUE_SAT": n.inputs["Hue"].default_value = tono
+	return f
 def ctx_rape(c, an, t, u, P, mano, ant, mz): c["cab"] = P[H.ID["Head"]]
 
 GARRAS = [(0, 3.35), (.3, 3.6), (.45, 3.95), (.58, 4.35), (.95, 4.75)]
@@ -57,4 +65,4 @@ H.HERRAMIENTA.update(triton=Tridente, buzo=M.Ancla, rape=LuzRape)
 H.CTX.update(triton=ctx_triton, buzo=ctx_buzo, rape=ctx_rape)
 H.ALTOS.update(triton=208, buzo=205, pez=182, pulpo=205, rape=190, jefe_hundida=240)
 H.ESCS.update(triton=3.0, buzo=3.0, pez=2.7, pulpo=2.7, rape=2.9, jefe_hundida=2.9)
-H.BRILLO.update(triton=M.aclara(1.25, .86), buzo=M.aclara(1.35, .85), pez=M.aclara(1.35, .85), pulpo=M.aclara(1.6, .8, 1.25), rape=M.aclara(2.1, .76), jefe_hundida=M.aclara(1.45, .84))
+H.BRILLO.update(triton=tinte(1.3, .84, 1.05, .93), buzo=M.aclara(1.35, .85), pez=M.aclara(1.35, .85), pulpo=M.aclara(1.5, .82, .85), rape=M.aclara(2.1, .76), jefe_hundida=M.aclara(1.45, .84))
