@@ -107,7 +107,7 @@ jobs:
           print(a[0] if a else '')")
             [ -n "$URLB" ] && wget -q "$URLB" -O /tmp/bill.zip && unzip -qo /tmp/bill.zip -d /tmp/bill_x
             CFGB=$(find /tmp/bill_x -name plugin.cfg 2>/dev/null | head -1)
-            test -n "$CFGB" || { echo "::error::El juego tiene tienda y no encontre el complemento de cobros"; head -c 400 /tmp/bill.json; exit 1; }
+            test -n "$CFGB" || { echo "::error::El juego tiene tienda y no encontre el complemento de cobros"; echo "URL: $URLB"; python3 -c "import json;[print(r['tag_name'], r['prerelease'], [a['name'] for a in r['assets']]) for r in json.load(open('/tmp/bill.json'))]"; find /tmp/bill_x -type f | head -40; exit 1; }
             DIRB=$(basename "$(dirname "$CFGB")"); rm -rf "addons/$DIRB"; cp -r "$(dirname "$CFGB")" "addons/$DIRB"
             sed -i "s#^enabled=PackedStringArray(#enabled=PackedStringArray(\"res://addons/$DIRB/plugin.cfg\", #" project.godot
             grep -n "^enabled=" project.godot; find "addons/$DIRB" -type f | head -20
