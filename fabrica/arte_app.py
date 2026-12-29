@@ -2011,6 +2011,8 @@ LUNA_ACTO.update({
 	"ciudad_oscura": ("side view seamless game background, a huge underground monster city seen from far away inside a gigantic black cave, crooked towers of rock and bone with hundreds of small red windows, bridges of ribs, red river of light, hanging chains, dark red mist, flat dark ground at the bottom, painterly dark fantasy, empty foreground, no characters, no text", 2048, 720),
 })
 
+LUNA_ACTO_ED["estatua_hielo"] = ("one tall carved blue ice statue of a bear warrior standing guard with a big ice shield, translucent, glowing cold light inside, facing right, full body, small snow base", 768, 1152, "M")
+
 LUNA_EDITA = {
 	"muro1_nieve_d1": ("muro1_nieve", "Damage this bone and snow wall: several ribs cracked and broken, ropes loose, claw marks, same position, same size, same magenta background"),
 	"muro1_nieve_d2": ("muro1_nieve", "Almost destroyed version of this bone and snow wall: half of the ribs snapped, big holes showing the magenta background, same position, same magenta background"),
