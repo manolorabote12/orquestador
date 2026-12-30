@@ -24,10 +24,11 @@ def validar(cfg: dict | None) -> list[str]:
 	errores = []
 	if not APP_ID.match(str(cfg.get("app_id", ""))):
 		errores.append("El ID de app de AdMob tiene la forma ca-app-pub-0000000000000000~0000000000")
+	## El intersticial es opcional: hay juegos que solo llevan videos con premio.
 	for k in ("interstitial", "rewarded"):
-		if not UNIDAD.match(str(cfg.get(k, ""))):
+		if (k == "rewarded" or cfg.get(k)) and not UNIDAD.match(str(cfg.get(k, ""))):
 			errores.append(f"El bloque {k} tiene la forma ca-app-pub-0000000000000000/0000000000")
-	if not errores and cfg["app_id"].split("~")[0] != cfg["interstitial"].split("/")[0]:
+	if not errores and cfg["app_id"].split("~")[0] != cfg["rewarded"].split("/")[0]:
 		errores.append("La app y los bloques son de cuentas de AdMob distintas")
 	return errores
 
@@ -54,7 +55,7 @@ def aplicar(proyecto: Path, cfg: dict | None, para_ninos: bool = False) -> bool:
 	ruta = proyecto / "game.json"
 	game = json.loads(ruta.read_text(encoding="utf-8"))
 	if activos(cfg):
-		unidades = {"interstitial": cfg["interstitial"], "rewarded": cfg["rewarded"]}
+		unidades = {"interstitial": cfg.get("interstitial", ""), "rewarded": cfg["rewarded"]}
 		## Banner y apertura de app solo con bloques propios (sin ellos el juego no los pide: nunca
 		## anuncios de prueba en la tienda).
 		for k in ("banner", "app_open"):
