@@ -70,7 +70,18 @@ jobs:
           PY
           timeout 600 godot --headless --path . --import > /dev/null 2>&1 || true
           mkdir -p ../apk
-          timeout 900 godot --headless --path . --export-debug Android "../apk/$NOMBRE.apk" 2>&1 | tail -20
+          ## apk_fuera.txt: lo que no cabe en el apk de prueba (en el .aab va todo). Y motor sin simbolos de depuracion: pesa menos;
+          ## los botones de prueba siguen saliendo porque aqui se sustituye la pregunta.
+          MODO=--export-debug
+          if [ -f apk_fuera.txt ]; then
+            python3 -c "
+          p='export_presets.cfg'; s=open(p,encoding='utf-8').read(); f=open('apk_fuera.txt').read().strip()
+          open(p,'w',encoding='utf-8').write(s.replace('exclude_filter=\"','exclude_filter=\"'+f+', ',1))"
+            sed -i 's/OS\.is_debug_build()/true/g' libre/*.gd
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/.local/share/godot/keystores/debug.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+            MODO=--export-release
+          fi
+          timeout 900 godot --headless --path . $MODO Android "../apk/$NOMBRE.apk" 2>&1 | tail -20
           ls -la ../apk
           test -s "../apk/$NOMBRE.apk"
       - name: Guardar el apk
