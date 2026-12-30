@@ -52,6 +52,8 @@ jobs:
             "$ANDROID_HOME" "$JAVA_HOME_17_X64" "$HOME/.local/share/godot/keystores/debug.keystore" > ~/.config/godot/editor_settings-4.6.tres
       - name: Exportar
         env:
+          KS: ${{ secrets.ORQ_APP_KEYSTORE_B64 }}
+          KP: ${{ secrets.ORQ_APP_KEYSTORE_PASS }}
           TITULO: ${{ inputs.titulo }}
           PAQUETE: ${{ inputs.paquete }}
           NOMBRE: ${{ inputs.nombre }}
@@ -78,7 +80,9 @@ jobs:
           p='export_presets.cfg'; s=open(p,encoding='utf-8').read(); f=open('apk_fuera.txt').read().strip()
           open(p,'w',encoding='utf-8').write(s.replace('exclude_filter=\"','exclude_filter=\"'+f+', ',1))"
             sed -i 's/OS\.is_debug_build()/true/g' libre/*.gd
-            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$HOME/.local/share/godot/keystores/debug.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=androiddebugkey GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=android
+            ## Siempre la misma firma: cada version se instala encima de la anterior sin perder la partida.
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/s.keystore"
+            export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$RUNNER_TEMP/s.keystore" GODOT_ANDROID_KEYSTORE_RELEASE_USER=subida GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="$KP"
             MODO=--export-release
           fi
           timeout 900 godot --headless --path . $MODO Android "../apk/$NOMBRE.apk" 2>&1 | tail -20
