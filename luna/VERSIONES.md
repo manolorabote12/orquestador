@@ -1,5 +1,9 @@
 # Bajo la Luna Roja
 
+## v42
+- La primera partida se explica sola: una luz va delante de la reina y se para donde hay algo que hacer (gente, martillo, arco, muros, fuego y hoguera). El sol espera a que termines y, si te falta alguna moneda, la luz la deja caer.
+- Más fluido: menos trabajo por imagen, tope de 60 imágenes por segundo (el móvil se calienta menos) y 30 firmes en los móviles justos.
+
 ## v41
 - El Castillo: un sitio entre partidas con seis edificios que crecen (el salón cambia según tu pueblo).
 - Árbol de la Luna: 56 mejoras en cuatro ramas, 128 niveles. Muchas cambian cómo se juega.
