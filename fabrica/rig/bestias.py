@@ -222,6 +222,7 @@ def jinete(q, solo=None):
 			m = len(an_[a][0]); [bestia.alas(B, e["rot"], -.62 + .06 * math.sin(2 * math.pi * i / m), 1.12, -.12) for i, e in enumerate(an_[a][0])]
 		if d.get("bipedo"): m = len(an_["run"][0]); [bestia.alas(B, e["rot"], .55 * math.sin(2 * math.pi * i / m) - .05, .55, .35 * math.sin(2 * math.pi * i / m - .9)) for i, e in enumerate(an_["run"][0])]
 	if d.get("vuela"): [bestia.alas(B, e["rot"], .55 * math.sin(2 * math.pi * i / 14) - .05, .5, .35 * math.sin(2 * math.pi * i / 14 - .9)) for i, e in enumerate(an_["run"][0])]
+	PT = {}
 	for an, (E, z) in an_.items():
 		if solo and an not in solo: continue
 		if d.get("mira"): mirar(E, d["mira"])
@@ -235,10 +236,14 @@ def jinete(q, solo=None):
 			o = J["Neck"] + [0, .03, -.02]; on = RP[rig.ID["Neck"]] + g[rig.ID["Spine1"]] @ np.array([0, .03, -.02]); q_ = rv - o; dp = np.clip(-q_[:, 2], 0, 1); a0, am = {"idle": (.3, .03), "walk": (.42, .07), "run": (1.02, .16), "hurt": (.5, .1), "attack": (.5, .1)}[an]; A = a0 * np.clip(dp / .12, 0, 1) ** .7 + am * np.sin(w - dp * 5) * np.clip(dp * 2.5, 0, 1); c_ = np.stack([q_[:, 0] * (1 + .15 * dp), q_[:, 1] * np.cos(A) + dp * np.sin(A), np.where(q_[:, 2] < 0, -dp * np.cos(A) + q_[:, 1] * np.sin(A) * .3, q_[:, 2])], 1) + on
 			rp = rp * (1 - cw)[:, None] + c_ * cw[:, None]; base = RP[0].copy(); f = lambda x: (x - base) * k + as_ + [0, 0, .04]  # noqa: E731
 			mano = lambda L: f(RP[rig.ID[L + "Hand"]] + g[rig.ID[L + "Hand"]] @ (J[L + "Dedos"] - J[L + "Hand"]) * .6)  # noqa: E731
-			ic = B.ix["Cabeza"]; boca = P[ic] + G[ic] @ (np.array([0, ab[0], ab[1]]) - B.O[ic]) * .8; V.append(p); rp = f(rp); lo = (rp - P[il]) @ G[il] + B.O[il]; wd = fuera(lo[:, 1], lo[:, 2]); hx = np.where(np.abs(lo[:, 0]) < wd, np.where(lo[:, 0] >= 0, 1, -1) * wd, lo[:, 0]); rp = rp + (hx - lo[:, 0])[:, None] * G[il][:, 0]; X.append((rp, mano("Right"), mano("Left"), boca, [.0, .25 * (an == "run") + .12 * math.sin(w + .5) * (an != "idle") + .04 * math.sin(w), -1] if persona == "reina" else [-.02, .1 * (1 - cg) - 1.0 * cg + .03 * math.sin(w), 1 - 1.02 * cg]))
+			ic = B.ix["Cabeza"]; boca = P[ic] + G[ic] @ (np.array([0, ab[0], ab[1]]) - B.O[ic]) * .8; V.append(p); PT.setdefault(an, []).append((f(RP), g, k)); rp = f(rp); lo = (rp - P[il]) @ G[il] + B.O[il]; wd = fuera(lo[:, 1], lo[:, 2]); hx = np.where(np.abs(lo[:, 0]) < wd, np.where(lo[:, 0] >= 0, 1, -1) * wd, lo[:, 0]); rp = rp + (hx - lo[:, 0])[:, None] * G[il][:, 0]; X.append((rp, mano("Right"), mano("Left"), boca, [.0, .25 * (an == "run") + .12 * math.sin(w + .5) * (an != "idle") + .04 * math.sin(w), -1] if persona == "reina" else [-.02, .1 * (1 - cg) - 1.0 * cg + .03 * math.sin(w), 1 - 1.02 * cg]))
 		H[an] = (V, 16 if an in ("idle", "hurt") else 24, {"zancada": z, **({"golpe": (12 if tira else 13) if persona != "reina" else 16} if an == "attack" else {})}, X)
 	top = max(float(H[a][3][0][0][:, 2].max()) for a in H); print("alto total", round(top, 3)); px = ALT / top; esc = M.get("esc_j", d.get("esc_j", 2.3))
 	for a in H: H[a][2]["zancada"] = H[a][2]["zancada"] / top
+	if os.environ.get("RIG_PUNTOS"):
+		import ropa
+		ropa.camara(d.get("ang", 290)); m = {a: {"p": [ropa.de_pose(P_ / top, g_ * (k_ / top), J, 0) for P_, g_, k_ in PT[a]], "fps": H[a][1], "alto": ALT, "k": k / top, "golpe": H[a][2].get("golpe", 0)} for a in H}
+		json.dump(m, open(f"{hacer.SAL}/puntos_{q}.json", "w"), separators=(",", ":")); print("PUNTOS", q, {a: len(x["p"]) for a, x in m.items()}, flush=True); return m, []
 	def pon(an, i, n, x):
 		rm, mr, ml, bo, dr = x; rig.poner(ro, rm); fp = fa.poner(mr, k, np.array(dr, float)) if persona == "reina" else (arma_j(fa, tira, an, i, n, mr, ml, k) if tira else fa.poner(mr, k, np.array(dr, float), i * .9)); m = (ml + bo) / 2 - [0, 0, .035]; rie.poner([ml, ml * .6 + m * .4 - [0, 0, .008], m, bo * .6 + m * .4, bo], [.005] * 5); tira and rie.ver(an != "attack"); return np.vstack([rm[::40], fp])
 	m, vi = dibuja(q, ob, H, px, esc, d.get("ang", 290), None, pon)
@@ -257,4 +262,4 @@ def hacer_uno(q, solo=None):
 	return dibuja(q, ob, H, d["alto"], d["esc"], d.get("ang", 290), solo)
 
 if __name__ == "__main__":
-	q = sys.argv[1]; so = sys.argv[2].split(",") if len(sys.argv) > 2 else None; m, vi = (globals()["jinete"](q, so) if q in MONTURA else hacer_uno(q, so)); PRE or json.dump(m, open(f"{hacer.SAL}/lr_{q}.json", "w"), default=float); hacer.tira(vi, f"{hacer.SAL}/tira_{q}.png", 1 if PRE else 3)
+	q = sys.argv[1]; so = sys.argv[2].split(",") if len(sys.argv) > 2 else None; m, vi = (globals()["jinete"](q, so) if q in MONTURA else hacer_uno(q, so)); PRE or not vi or json.dump(m, open(f"{hacer.SAL}/lr_{q}.json", "w"), default=float); vi and hacer.tira(vi, f"{hacer.SAL}/tira_{q}.png", 1 if PRE else 3)

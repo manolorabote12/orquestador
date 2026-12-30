@@ -1014,6 +1014,35 @@ def reflejo(cli, ids: str) -> None:
 LUNA_OBJ = ("dark fantasy hand-painted 2D game sprite, painterly, rich detail, muted natural colors, soft overcast light, crisp clean edges, "
 	"single isolated object, full object visible with margin, straight side view at eye level, flat bottom, no ground, no grass, no shadow, no text, "
 	"on a perfectly flat solid {fondo} background")
+# Piezas de interfaz que antes iban dibujadas con codigo: ids «ui_...» (fondo verde/magenta) y «ux_...» (efectos sobre negro).
+LUNA_UI_EST = ("dark fantasy video game user interface asset, hand-painted, painterly, rich aged brass and dark iron, warm rim light, crisp clean edges, seen exactly from the front, "
+	"perfectly horizontal and symmetrical, no text, no letters, no numbers, no shadow, on a perfectly flat solid {fondo} background")
+LUNA_UI = {
+	"ui_barra": ("one single long thin empty health bar frame, slim aged brass border with small pointed tips at both ends, very dark hollow interior, extremely wide and very low shape", 1536, 512, "V"),
+	"ui_relleno": ("one single long horizontal glass tube completely full of glowing pale white liquid with a glossy highlight along the top, extremely wide and very low shape, only white and light grey", 1536, 512, "V"),
+	"ui_mapa": ("one single extremely long narrow horizontal ornate panel, dark leather interior completely plain, slim aged brass border, small red gem at each end, extremely wide and very low shape", 1536, 512, "V"),
+	"ui_visor": ("one single long horizontal hollow rectangular golden selection frame, thin bright gold corners, empty center, extremely wide and low shape", 1536, 512, "V"),
+	"ui_marcas": ("nine small simple bold game map icons arranged in a clean three by three grid with wide gaps: a campfire, a stone wall tower, a wooden watchtower, a red demonic portal, a golden treasure chest, "
+		"a blue sparkling star, a small village house, a golden crown, a red horned skull, thick dark outline, bright colors", 1024, 1024, "V"),
+	"ui_gemas": ("exactly two round gem sockets side by side with a very wide gap, aged brass ring each, the left one holds a bright glowing amber gem, the right one is empty and dark", 1024, 512, "V"),
+	"ui_cadena": ("one single straight horizontal thick golden chain with repeated identical links running from the left edge to the right edge of the image", 1536, 512, "V"),
+	"ui_palanca": ("one single large round joystick base ring, flat, aged brass ring with small arrows engraved left and right, dark translucent plain center", 1024, 1024, "V"),
+	"ui_pomo": ("one single round polished brass knob with a red ruby in the center, seen exactly from above", 768, 768, "V"),
+	"ui_fila": ("one single wide horizontal rectangular panel, plain dark burgundy leather interior completely empty, slim aged brass border with small ornate corners", 1536, 768, "V"),
+	"ui_flecha": ("one single ornate golden arrow marker pointing straight down, short and wide, with a small ruby", 768, 768, "V"),
+	"ui_hoja": ("one single wooden medieval arrow flying exactly to the right, iron head on the right, white feathers on the left, perfectly horizontal, long and thin", 1536, 512, "V"),
+	"ui_piedra": ("one single round rough grey catapult boulder", 768, 768, "V"),
+}
+LUNA_UX_EST = "hand-painted 2D game visual effect, painterly, glowing, single effect centered with margin, on a perfectly flat solid pure black background, no character, no weapon, no text"
+LUNA_UX = {
+	"ux_anillo": ("one perfectly round thin glowing white magic circle ring with small runes on it, seen exactly from the front, empty black center", 1024, 1024),
+	"ux_escudo": ("one perfectly round translucent soap-bubble-like magic shield sphere, pale white rim light, almost black transparent center", 1024, 1024),
+	"ux_rayo": ("one single long horizontal jagged lightning bolt from the left edge to the right edge, white hot core, pale blue glow", 1536, 512),
+	"ux_haz": ("one single long perfectly straight horizontal beam of white light from the left edge to the right edge, soft glow, small sparks", 1536, 512),
+	"ux_remolino": ("one flat swirling wind spiral of pale white air streaks seen exactly from the front, round, dark center", 1024, 1024),
+	"ux_aura": ("one round soft smoky magical aura of pale white mist, brighter at the rim with wispy flames, dark center, seen exactly from the front", 1024, 1024),
+	"ux_bola": ("one single round magic fireball orb, pale white hot core with swirling white energy", 768, 768),
+}
 LUNA_FONDO = ("dark fantasy hand-painted 2D side-scroller background, painterly, straight side view at eye level, the whole image is filled with forest from "
 	"the very top edge to the bottom, huge trunks continue beyond the top edge, no sky visible anywhere, no horizon, dense canopy on top, "
 	"layered depth with mist, forest floor along the bottom edge, no characters, no animals, no text, ")
@@ -2429,6 +2458,10 @@ def luna(cli, ids: str) -> None:
 	todo["trozos_madera"] = ("eight different broken brown wooden log pieces and splinters arranged in a grid, " + esc, 1024, 1024)
 	todo["moneda"] = ("one single thick round shiny gold medieval coin with an engraved crescent moon and a beaded rim, seen exactly from the front, painterly fantasy game item, "
 		"rich warm gold, crisp edges, no text, no shadow, centered on a perfectly flat solid pure blue background", 1024, 1024)
+	for k, (t, w, h, c) in LUNA_UI.items():
+		todo[k] = (t + ", " + LUNA_UI_EST.format(fondo=_VERDE if c == "V" else _MAGENTA), w, h)
+	for k, (t, w, h) in LUNA_UX.items():
+		todo[k] = (t + ", " + LUNA_UX_EST, w, h)
 	for k, t in LUNA_VISTAS.items():
 		todo["v_" + k] = (LUNA_VISTA + t, 1600, 704)
 	for k, (t, w, h, c) in LUNA_SPR.items():
@@ -2436,8 +2469,10 @@ def luna(cli, ids: str) -> None:
 	destino = RAIZ / "app" / "public" / "luna"
 	destino.mkdir(parents=True, exist_ok=True)
 	lista = ids.split(",") if ids else list(todo) + ["m_" + m for m in LUNA_MUSICA] + ["s_" + m for m in LUNA_SFX]
+	if ids == "ui":
+		lista = list(LUNA_UI) + list(LUNA_UX)
 	for k in lista:
-		for v in range(2):
+		for v in range(3 if ids == "ui" else 2):
 			if cli.usd >= tope():
 				print("tope de gasto")
 				return

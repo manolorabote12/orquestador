@@ -266,7 +266,7 @@ def hacer(quien, solo=None):
 		v = cerrar(v, W, J, L, 1.0 if quien in HERRAMIENTA else .42)
 	if quien in BRILLO: BRILLO[quien](ob)
 	if quien.startswith("jefe"): PESADA.append(1)
-	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA else None; A = MON[quien](J) if quien in MON else animaciones(quien, J); A = sys.modules["combate"].prepara(quien, J, A) if "combate" in sys.modules else A; ALTO = ALTOS.get(quien, 162); SS = 1.8; ESC = ESCS.get(quien, 2.4); SS = SS if ALTO < 200 else 1.5; PRE = int(os.environ.get("RIG_PREVIA", 0)); SS = .8 * 162 / ALTO if PRE else SS; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 5 if PRE else 14, .62)
+	her = HERRAMIENTA[quien]() if quien in HERRAMIENTA and not os.environ.get("RIG_SIN_ARMA") else None; A = MON[quien](J) if quien in MON else animaciones(quien, J); A = sys.modules["combate"].prepara(quien, J, A) if "combate" in sys.modules else A; ALTO = ALTOS.get(quien, 162); SS = 1.8; ESC = ESCS.get(quien, 2.4); SS = SS if ALTO < 200 else 1.5; PRE = int(os.environ.get("RIG_PREVIA", 0)); SS = .8 * 162 / ALTO if PRE else SS; SS = 1.25 if os.environ.get("RIG_CUERPO") else SS; lado = int(ESC * ALTO * SS) // 2 * 2; escena.preparar(ob, lado, ESC, 296, 5 if PRE else (9 if os.environ.get("RIG_CUERPO") else 14), .62)
 	cw = capas(quien, ob, v, W, J)
 	if quien in ROTOS: romper(ob, v, W, J, A, cw)
 	pies = (W[:, [ID[x] for x in ("LeftFoot", "RightFoot", "LeftToeBase", "RightToeBase")]].sum(1) > .5); meta = {}; vista = []
@@ -274,6 +274,7 @@ def hacer(quien, solo=None):
 		if solo and an not in solo: continue
 		## Lo lento va a 16 imagenes por segundo y lo rapido a 24: misma fluidez con menos memoria en el movil.
 		fps = 16 if an in ("idle", "cheer", "hurt", "guard") else FPS
+		if os.environ.get("RIG_CUERPO"): fps = 8 if an == "idle" else 16
 		if fps != FPS: ix = np.round(np.arange(0, len(G), FPS / fps)).astype(int); ix = ix[ix < len(G)]; G, r = G[ix], r[ix]
 		F = []; n = len(G); sue = []; PV = []
 		for i in range(n): p, P = rig.posar(v, W, J, G[i], r[i] * [0, 1, 0] if ex.get("avance") else np.zeros(3)); p = colgar(p, P, v, J, cw, G, i, an) if cw is not None else p; p = DEFORMA[quien](p, v, J, P, i / n, an) if quien in DEFORMA else p; sue.append(p[:, 2].min() if ex.get("tumba") else p[pies, 2].min()); PV.append((p, P))
@@ -282,6 +283,13 @@ def hacer(quien, solo=None):
 		else: dz = -sue
 		if ex.get("bucle"): dz = (np.roll(dz, 1) + 2 * dz + np.roll(dz, -1)) / 4
 		if ex.get("flota"): dz = dz + ex["flota"]
+		L = None
+		if os.environ.get("RIG_PUNTOS") or os.environ.get("RIG_CUERPO"):
+			import ropa
+			L = []
+			for i, (p, P) in enumerate(PV): q_ = P + [0, 0, dz[i]]; c_ = contexto(quien, an, i * FPS / fps, n * FPS / fps, ex, q_, G[i], J); L.append(ropa.de_pose(q_, G[i], J, 0, c_.get("arma", c_.get("lanza", c_.get("arco_dir")))))
+			meta[an] = {"p": L, "fps": fps, "alto": float(ALTO), "golpe": ex.get("golpe", 0)}
+			if os.environ.get("RIG_PUNTOS"): continue
 		for i, (p, P) in enumerate(PV):
 			if PRE and i % max(1, round(n / PRE)): continue
 			cad = P[0] * [1, 1, 0]; q = np.array([0, 0, dz[i]]) - cad * 0; p = p + q; P = P + q; rig.poner(ob, p)
@@ -295,7 +303,9 @@ def hacer(quien, solo=None):
 		os.makedirs(SAL, exist_ok=True); PRE or Image.fromarray(cv2.cvtColor(hoja, cv2.COLOR_BGRA2RGBA)).save(f"{SAL}/lr_{quien}_{an}.webp", quality=90, method=6)
 		pie_y = (H / 2 + (.62 - 0) * ALTO * math.cos(.06)); meta[an] = {"n": n, "c": col, "w": int(w), "h": int(h), "alto": float(ALTO), "px": round(L_ / 2 - x0, 1), "py": round(pie_y - y0, 1), "golpe": ex.get("golpe", 0), "dur": round(n / fps, 2), "fps": fps}
 		if ex.get("zancada"): meta[an]["zancada"] = round(ex["zancada"], 3)
+		if L is not None: meta[an]["p"] = L; meta[an]["golpe"] = int(round(ex.get("golpe", 0) * fps / FPS))
 		vista.append((an, F)); print(quien, an, meta[an], flush=True)
+	if os.environ.get("RIG_PUNTOS"): json.dump(meta, open(f"{SAL}/puntos_{quien}.json", "w"), default=float, separators=(",", ":")); print("PUNTOS", quien, {a: len(m["p"]) for a, m in meta.items()}, flush=True)
 	return meta, vista
 
 def capas(quien, ob, v, W, J): return rig.capa_blanca(ob, v, W, J) if quien == "caballero" and quien not in CAPA else (CAPA[quien](ob, v, W, J) if callable(CAPA.get(quien)) else (rig.capa(v, W, J, *CAPA[quien]) if quien in CAPA else None))
