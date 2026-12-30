@@ -1,5 +1,10 @@
 # Bajo la Luna Roja
 
+## v43
+- Los soldados y héroes de cuerpo a cuerpo ya no repiten siempre el mismo golpe: normal, estocada con todo el cuerpo o de arriba abajo.
+- Las batallas llenas cuestan menos: el cálculo de los soldados baja alrededor de un tercio.
+- Para probar: en el mapa, «Pruebas», «Prueba: primera partida» enseña el principio guiado sin tocar tu partida.
+
 ## v42
 - La primera partida se explica sola: una luz va delante de la reina y se para donde hay algo que hacer (gente, martillo, arco, muros, fuego y hoguera). El sol espera a que termines y, si te falta alguna moneda, la luz la deja caer.
 - Más fluido: menos trabajo por imagen, tope de 60 imágenes por segundo (el móvil se calienta menos) y 30 firmes en los móviles justos.
