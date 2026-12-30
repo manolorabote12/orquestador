@@ -1,5 +1,18 @@
 # Bajo la Luna Roja
 
+## v44
+- Armería: 15 armaduras por piezas, 19 armas, 6 oficios y pieles de montura para la reina y todos los héroes. Se ven puestas en la batalla y cambian cómo se lucha. Salen en los cofres.
+- Cofres con espera: se abren ya viendo un vídeo. Vídeos con premio también al ganar, al perder, en la pausa y en los cofres.
+- Progresión mucho más larga: menos fragmentos y trozos, y cuatro estrellas por mapa, una por dificultad.
+- Los mapas ganados se pueden repetir sin tocar la campaña.
+- Dificultad rehecha: los monstruos crecen con lo lejos que llegas y con lo que tienes. En Pesadilla se nota cada mejora.
+- Supervivencia: noches sin fin más largas y un mapa un 40 % más grande, con más estatuas y ermitaños.
+- Pueblos arrasados: se levantan de nuevo, pones rey o señor, eliges obras y mandan tropas.
+- Ocho climas nuevos (lluvia de lava, tormenta de nieve, granizo, diluvio, calima...) que cambian el suelo. El viento ya no va de un lado a otro.
+- Tutorial con nueve lecciones y un manual en la pausa.
+- Barras, minimapa, paneles, niveles, cofres y efectos con dibujos pintados. La luna ya no sale aplastada.
+- Batallas grandes el doble de ligeras.
+
 ## v43
 - Los soldados y héroes de cuerpo a cuerpo ya no repiten siempre el mismo golpe: normal, estocada con todo el cuerpo o de arriba abajo.
 - Las batallas llenas cuestan menos: el cálculo de los soldados baja alrededor de un tercio.
