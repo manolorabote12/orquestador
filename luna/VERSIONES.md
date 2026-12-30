@@ -1,5 +1,11 @@
 # Bajo la Luna Roja
 
+## v45 (versión 2 de Google Play)
+- La partida entra en la copia de seguridad de Android.
+- La voz narra los doce capítulos, en español y en inglés (antes, solo los seis primeros y en español).
+- El nombre bajo el icono sale en el idioma del móvil.
+- Acceso para el revisor de Google.
+
 ## v44
 - Armería: 15 armaduras por piezas, 19 armas, 6 oficios y pieles de montura para la reina y todos los héroes. Se ven puestas en la batalla y cambian cómo se lucha. Salen en los cofres.
 - Cofres con espera: se abren ya viendo un vídeo. Vídeos con premio también al ganar, al perder, en la pausa y en los cofres.
