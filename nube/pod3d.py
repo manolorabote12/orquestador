@@ -211,6 +211,15 @@ def modelar(refs: list[str]) -> int:
 if __name__ == "__main__":
 	if sys.argv[1] == "sonda":
 		sonda()
+	elif sys.argv[1].startswith("cierra"):
+		# cierra,id1,id2: borra solo esos pods y dice cuales siguen vivos.
+		from desplegar import REST, lista, pedir
+		for i in sys.argv[1].split(",")[1:]:
+			try:
+				print("cierro", i, pedir("DELETE", REST + "/pods/" + i))
+			except Exception as e:  # noqa: BLE001
+				print("ya no estaba", i, str(e)[:80])
+		print("VIVOS", [(p["id"], p.get("name")) for p in lista("/pods")])
 	elif sys.argv[1] == "limpiar":
 		from desplegar import REST, lista, pedir
 		for p in lista("/pods"):
