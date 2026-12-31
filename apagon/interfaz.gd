@@ -1,0 +1,581 @@
+extends Control
+# Toda la interfaz se dibuja en cada imagen y las zonas tocables se apuntan a la vez.
+# Asi se puede mover con un dedo y pegar con otro.
+
+var j: Node
+var panel := ""
+var pestana := 0
+var motivo := ""
+var zonas: Array = []
+var dedos := {}
+var palo := -1
+var palo_c := Vector2.ZERO
+var palo_p := Vector2.ZERO
+var baja := 0.0
+var tope_baja := 0.0
+var esc := 1.0
+var W := 1280.0
+var H := 720.0
+var tex := {}
+var fuente: Font
+var gorda: Font
+var logo: Font
+const T := {"base": "Tu base", "llena": "Mochila llena", "plomos": "¡Han saltado los plomos!", "noche": "Cae la noche", "amanece": "Has visto amanecer",
+	"sin_chatarra": "Te falta chatarra", "sin_gasolina": "No te queda gasolina", "sin_balas": "Sin cartuchos", "rescatado": "Alguien se une a tu base",
+	"botin": "Registrar", "salida": "Volver a la base", "mochila": "Recuperar mochila", "rescate": "Rescatar", "reparar": "Reparar", "rearmar": "Subir los plomos",
+	"repostar": "Echar gasolina", "comerciar": "Comerciar", "apagar": "Apagar", "encender": "Encender"}
+const AMBAR := Color("#ffb52e")
+const HUESO := Color("#ece3d0")
+const GRIS := Color("#9a958a")
+const ROJO := Color("#e2503f")
+const VERDE := Color("#8fce6a")
+const AZUL := Color("#69c9ee")
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	for f in ResourceLoader.list_directory("res://ui"):
+		tex[f.get_basename()] = load("res://ui/" + f)
+	gorda = load("res://letra/titulo.ttf")
+	logo = load("res://letra/logo.ttf")
+	fuente = load("res://letra/texto.ttf")
+
+
+func _process(_d: float) -> void:
+	queue_redraw()
+
+
+func _input(e: InputEvent) -> void:
+	if e is InputEventScreenTouch:
+		var p: Vector2 = get_canvas_transform().affine_inverse() * e.position
+		if e.pressed:
+			dedos[e.index] = {"p": p, "ini": p, "id": "", "baja": baja}
+			for i in range(zonas.size() - 1, -1, -1):
+				if zonas[i].r.has_point(p):
+					dedos[e.index].id = zonas[i].id
+					break
+			var id: String = dedos[e.index].id
+			if id == "pegar":
+				j.pide_pegar = true
+			elif id == "usar":
+				j.pide_usar = true
+			elif id == "" and panel == "" and p.x < W * 0.5 and palo < 0 and j.modo in ["base", "zona"]:
+				palo = e.index
+				palo_c = p
+				palo_p = p
+		elif dedos.has(e.index):
+			var d: Dictionary = dedos[e.index]
+			dedos.erase(e.index)
+			if palo == e.index:
+				palo = -1
+				j.mov = Vector2.ZERO
+			if d.id == "pegar":
+				j.pide_pegar = false
+			elif d.id == "usar":
+				j.pide_usar = false
+			elif d.id != "" and d.p.distance_to(d.ini) < 26.0:
+				j.suena("zap", -22, 1.8)
+				toca(d.id)
+	elif e is InputEventScreenDrag and dedos.has(e.index):
+		var p2: Vector2 = get_canvas_transform().affine_inverse() * e.position
+		dedos[e.index].p = p2
+		if e.index == palo:
+			palo_p = p2
+			var v := palo_p - palo_c
+			if v.length() > 85.0:
+				palo_c += v - v.limit_length(85.0)
+			j.mov = (v / 70.0).limit_length(1.0)
+		elif panel != "":
+			baja = clampf(dedos[e.index].baja - (p2.y - dedos[e.index].ini.y), 0.0, tope_baja)
+	elif e is InputEventKey and OS.has_feature("editor"):
+		var q := Vector2(Input.get_axis("ui_left", "ui_right"), Input.get_axis("ui_up", "ui_down"))
+		if palo < 0:
+			j.mov = q
+		j.pide_pegar = Input.is_key_pressed(KEY_SPACE)
+		j.pide_usar = Input.is_key_pressed(KEY_E)
+
+
+func toca(id: String) -> void:
+	var a := id.split(":")
+	match a[0]:
+		"abre":
+			panel = "" if panel == a[1] else a[1]
+			baja = 0.0
+			pestana = 0
+			j.soltar_obra()
+		"cierra":
+			panel = ""
+		"pest":
+			pestana = int(a[1])
+			baja = 0.0
+		"sigue":
+			j.empezar(true)
+		"nueva":
+			if j.hay_partida() and panel != "borrar":
+				panel = "borrar"
+			else:
+				panel = ""
+				j.empezar(false)
+		"obra":
+			j.elegir_obra(a[1])
+			if not j.ghost.is_empty():
+				panel = ""
+		"hacer":
+			j.hacer(a[1])
+		"equipa":
+			j.equipa(a[1])
+		"come":
+			j.consume(a[1])
+		"zona":
+			for z in j.D.zonas:
+				if z.id == a[1]:
+					panel = ""
+					j.viajar(z)
+		"gira":
+			j.ghost.giro += PI / 4.0
+		"pon":
+			j.confirma_obra()
+		"quita":
+			j.soltar_obra()
+		"radio":
+			j.charla.pop_front()
+			j.charla_t = 0.0
+		"levanta":
+			j.levantarse()
+		"trato":
+			var t: Dictionary = j.mercader.tratos[int(a[1])]
+			if j.puede({t.pide: t.np}):
+				j.paga({t.pide: t.np})
+				j.gana(t.da, t.nd)
+				j.mercader.tratos.remove_at(int(a[1]))
+		"oficio":
+			var g: Dictionary = j.st.gente[int(a[1])]
+			var ks: Array = j.D.oficios.keys()
+			g.o = ks[(ks.find(g.o) + 1) % ks.size()]
+		"titulo":
+			panel = ""
+			if j.modo == "base" and not j.noche:
+				j.guardar()
+			j.modo = "titulo"
+			j.nueva()
+			j.montar_base()
+
+
+# ---------------------------------------------------------------- piezas de dibujo
+
+func txt(p: Vector2, s: String, t: int, c := HUESO, al := 0, f: Font = null, borde := true) -> void:
+	var fu := gorda if f == null else f
+	var an := fu.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x
+	var q := p - Vector2(an * [0.0, 0.5, 1.0][al], 0)
+	if borde:
+		draw_string_outline(fu, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, t, maxi(4, int(t * 0.28)), Color(0.03, 0.03, 0.05, c.a))
+	draw_string(fu, q, s, HORIZONTAL_ALIGNMENT_LEFT, -1, t, c)
+
+
+func parrafo(p: Vector2, s: String, an: float, t: int, c := HUESO) -> float:
+	draw_multiline_string(fuente, p + Vector2(0, t), s, HORIZONTAL_ALIGNMENT_LEFT, an, t, -1, c)
+	return fuente.get_multiline_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, an, t).y
+
+
+func icono(id: String, c: Vector2, l: float, a := 1.0) -> void:
+	var k := id if id.begins_with("a_") or id.begins_with("c_") or id.begins_with("b_") or id.begins_with("m_") or id.begins_with("h_") or id.begins_with("u_") else "i_" + id
+	if tex.has(k):
+		var t: Texture2D = tex[k]
+		var s := t.get_size() * (l / maxf(t.get_width(), t.get_height()))
+		draw_texture_rect(t, Rect2(c - s / 2.0, s), false, Color(1, 1, 1, a))
+
+
+func marco(r: Rect2, id := "u_panel", m := 0.13, tinte := Color.WHITE) -> void:
+	# Nueve trozos: las esquinas pintadas no se estiran.
+	if not tex.has(id):
+		draw_rect(r, Color("#17181d") * tinte)
+		draw_rect(r, AMBAR.darkened(0.4) * tinte, false, 2.0)
+		return
+	var t: Texture2D = tex[id]
+	var s := t.get_size()
+	var b := s.y * m
+	var d := minf(minf(r.size.y, r.size.x) * 0.3, b * 0.42)
+	var xs := [0.0, b, s.x - b, s.x]
+	var ys := [0.0, b, s.y - b, s.y]
+	var xd := [r.position.x, r.position.x + d, r.end.x - d, r.end.x]
+	var yd := [r.position.y, r.position.y + d, r.end.y - d, r.end.y]
+	for a in 3:
+		for c in 3:
+			draw_texture_rect_region(t, Rect2(xd[a], yd[c], xd[a + 1] - xd[a], yd[c + 1] - yd[c]), Rect2(xs[a], ys[c], xs[a + 1] - xs[a], ys[c + 1] - ys[c]), tinte)
+
+
+func boton(r: Rect2, id: String, s: String, t := 26, si := true) -> void:
+	var baja_: bool = false
+	for d in dedos.values():
+		baja_ = baja_ or d.id == id
+	var q := r.grow(-3.0) if baja_ else r
+	marco(q, "u_boton", 0.25, Color.WHITE if si else Color(0.45, 0.45, 0.5))
+	txt(q.get_center() + Vector2(0, t * 0.36), s, t, AMBAR if si else GRIS, 1)
+	zonas.append({"r": r, "id": id})
+
+
+func redondo(c: Vector2, rad: float, id: String, ic: String, a := 1.0) -> void:
+	for d in dedos.values():
+		if d.id == id:
+			rad *= 0.92
+	if tex.has("u_redondo"):
+		icono("u_redondo", c, rad * 2.0, a)
+	else:
+		draw_circle(c, rad, Color(0.08, 0.08, 0.1, 0.8 * a))
+		draw_arc(c, rad, 0, TAU, 40, AMBAR * Color(1, 1, 1, a), 3.0)
+	icono(ic, c, rad * 1.15, a)
+	zonas.append({"r": Rect2(c - Vector2(rad, rad) * 1.12, Vector2(rad, rad) * 2.24), "id": id})
+
+
+func barra(r: Rect2, u: float, c: Color, ic: String) -> void:
+	draw_rect(r.grow(3), Color(0.03, 0.03, 0.05, 0.85))
+	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(u, 0, 1), r.size.y)), c)
+	draw_rect(Rect2(r.position, Vector2(r.size.x * clampf(u, 0, 1), r.size.y * 0.35)), Color(1, 1, 1, 0.18))
+	icono(ic, Vector2(r.position.x - 17, r.get_center().y), 34)
+
+
+# ---------------------------------------------------------------- pantallas
+
+func _draw() -> void:
+	zonas.clear()
+	size = get_viewport_rect().size
+	W = size.x
+	H = size.y
+	if j == null or j.jug.is_empty():
+		return
+	match j.modo:
+		"titulo":
+			_titulo()
+		"muerto":
+			_muerto()
+		_:
+			_flotante()
+			_hud()
+			if panel != "":
+				_panel()
+			elif j.charla.size() > 0:
+				_radio()
+			_aviso()
+
+
+func _titulo() -> void:
+	if tex.has("e_portada"):
+		var t: Texture2D = tex.e_portada
+		var s := t.get_size() * maxf(W / t.get_width(), H / t.get_height()) * (1.04 + 0.02 * sin(Time.get_ticks_msec() * 0.0003))
+		var tiembla := 0.82 + 0.18 * float(randf() > 0.04)
+		draw_texture_rect(t, Rect2((size - s) / 2.0, s), false, Color(tiembla, tiembla, tiembla))
+	for i in 24:
+		draw_rect(Rect2(0, H * (0.55 + 0.45 * i / 24.0), W, H * 0.45 / 24.0 + 1.0), Color(0.02, 0.02, 0.04, 0.72 * i / 24.0))
+	txt(Vector2(64, 150), "APAGÓN", 140, HUESO, 0, logo)
+	txt(Vector2(70, 196), "Lo que hay en la oscuridad solo teme a la corriente", 25, AMBAR, 0, fuente)
+	if panel == "borrar":
+		txt(Vector2(W / 2, H - 170), "Empezar de cero borra tu base. ¿Seguro?", 32, HUESO, 1)
+		boton(Rect2(W / 2 - 320, H - 135, 300, 78), "nueva", "Borrar y empezar")
+		boton(Rect2(W / 2 + 20, H - 135, 300, 78), "cierra", "Conservar mi base")
+	elif j.hay_partida():
+		boton(Rect2(64, H - 135, 330, 86), "sigue", "Seguir", 34)
+		boton(Rect2(420, H - 127, 270, 70), "nueva", "Partida nueva")
+	else:
+		boton(Rect2(64, H - 135, 330, 86), "nueva", "Encender", 34)
+
+
+func _muerto() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.06, 0, 0, 0.72))
+	txt(Vector2(W / 2, H * 0.36), "SE HA IDO LA LUZ", 96, ROJO, 1, logo)
+	var s: String = {"generador": "El generador ha caído. Las obras quedan dañadas.", "zona": "Tu mochila se ha quedado en el sitio donde caíste. Puedes volver a por ella.",
+		"noche": "Has caído de noche. Tu base sigue ahí, pero está dañada."}.get(motivo, "")
+	txt(Vector2(W / 2, H * 0.46), s, 27, HUESO, 1, fuente)
+	txt(Vector2(W / 2, H * 0.53), "Día %d · %d monstruos vencidos" % [int(j.st.dia), int(j.st.total)], 25, GRIS, 1, fuente)
+	boton(Rect2(W / 2 - 170, H * 0.62, 340, 86), "levanta", "Levantarse", 34)
+
+
+func _flotante() -> void:
+	var c: Camera3D = j.cam
+	for b in j.bichos:
+		if b.muere <= 0.0 and b.hp < b.hpmax and not b.d.has("jefe"):
+			var p := c.unproject_position(b.n.position + Vector3(0, b.d.alto + 0.35, 0))
+			draw_rect(Rect2(p - Vector2(24, 3), Vector2(48, 6)), Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(p - Vector2(23, 2), Vector2(46 * b.hp / b.hpmax, 4)), ROJO)
+	for o in j.obras:
+		var p2 := c.unproject_position(Vector3(o.p.x, o.d.alto + 0.4, o.p.y))
+		if o.hp < o.hpmax * 0.95:
+			draw_rect(Rect2(p2 - Vector2(28, 3), Vector2(56, 7)), Color(0, 0, 0, 0.7))
+			draw_rect(Rect2(p2 - Vector2(27, 2), Vector2(54 * maxf(0, o.hp) / o.hpmax, 5)), VERDE)
+		if o.d.kw > 0 and not o.con:
+			txt(p2 - Vector2(0, 8), "Sin cable: pon un poste", 18, ROJO, 1, fuente)
+	for n in j.numeros:
+		var p3 := c.unproject_position(n.p)
+		txt(p3, n.t, 26, Color(n.c.r, n.c.g, n.c.b, clampf(n.v * 2.0, 0, 1)), 1)
+	var s = j.cerca()
+	var r: String = j.rotulo(s)
+	if r != "" and panel == "":
+		var al := 1.4 if not s.has("hpmax") else float(s.d.alto) + 0.7
+		var p4 := c.unproject_position(Vector3(s.p.x, al, s.p.y))
+		p4 = p4.clamp(Vector2(160, 150), Vector2(W - 160, H - 90))
+		txt(p4, T.get(r, r), 25, AMBAR, 1)
+		if j.usando != null:
+			draw_arc(p4 + Vector2(0, 34), 18, -PI / 2, -PI / 2 + TAU * clampf(j.uso_t / {"rearmar": 2.2}.get(r, s.get("s", 1.0)), 0, 1), 30, AMBAR, 7.0)
+
+
+func _hud() -> void:
+	var st: Dictionary = j.st
+	if st.vida < 35.0 or j.jug.dolor > 0.0:
+		var a := maxf((35.0 - st.vida) / 90.0, j.jug.dolor * 0.6)
+		for i in 5:
+			draw_rect(Rect2(Vector2.ONE * i * 14, size - Vector2.ONE * i * 28), Color(0.7, 0, 0, a * (1.0 - i * 0.2)), false, 15.0)
+	barra(Rect2(58, 24, 220, 20), st.vida / 100.0, ROJO, "vida")
+	barra(Rect2(58, 58, 150, 13), st.hambre / 100.0, Color("#d99a4a"), "hambre")
+	barra(Rect2(58, 86, 150, 13), st.sed / 100.0, AZUL, "sed")
+	# Reloj
+	var u: float = (j.reloj - j.DIA) / j.NOCHE if j.noche else j.reloj / j.DIA
+	var falta := maxf(0.0, (j.DIA + j.NOCHE if j.noche else j.DIA) - j.reloj)
+	txt(Vector2(W / 2, 40), ("NOCHE %d" if j.noche else "DÍA %d") % int(st.dia), 34, ROJO if j.noche else HUESO, 1)
+	draw_rect(Rect2(W / 2 - 122, 50, 244, 12), Color(0.03, 0.03, 0.05, 0.85))
+	draw_rect(Rect2(W / 2 - 120, 52, 240 * clampf(1.0 - u, 0, 1), 8), ROJO if j.noche else AMBAR)
+	if j.noche and j.modo == "base":
+		txt(Vector2(W / 2, 88), "Quedan %d" % (j.por_salir.size() + j._vivos()), 22, HUESO, 1, fuente)
+	elif not j.noche and falta < 40.0:
+		txt(Vector2(W / 2, 90), "Anochece en %d s" % int(falta), 24, ROJO, 1)
+	for b in j.bichos:
+		if b.d.has("jefe") and b.muere <= 0.0:
+			txt(Vector2(W / 2, 122), b.d.n, 30, HUESO, 1)
+			draw_rect(Rect2(W / 2 - 230, 130, 460, 14), Color(0, 0, 0, 0.8))
+			draw_rect(Rect2(W / 2 - 228, 132, 456 * b.hp / b.hpmax, 10), Color("#c23bd0"))
+	# Red electrica
+	if j.modo == "base":
+		var x := W - 262.0
+		var col := ROJO if j.carga > j.tope or j.saltado else (AMBAR if j.carga > j.tope * 0.8 else VERDE)
+		barra(Rect2(x + 34, 24, 200, 18), j.carga / maxf(1.0, j.tope), col, "rayo")
+		txt(Vector2(x + 134, 41), "PLOMOS FUERA" if j.saltado else "%d / %d kW" % [int(j.carga), int(j.tope)], 20, HUESO, 1)
+		barra(Rect2(x + 34, 56, 140, 13), st.gas / 100.0, Color("#d8c04a") if st.gas > 20.0 else ROJO, "gasolina")
+		if j.calor > 0.05 and not j.saltado:
+			txt(Vector2(x + 134, 98), "¡Red sobrecargada!", 22, ROJO, 1)
+	else:
+		icono("mochila", Vector2(W - 210, 36), 44)
+		txt(Vector2(W - 182, 46), "%d libres" % j.hueco(), 25)
+	if int(st.mision) < j.D.misiones.size():
+		txt(Vector2(26, 134), "› " + j.D.misiones[int(st.mision)].t, 22, AMBAR, 0, fuente)
+	# Mandos
+	if panel == "":
+		var pc := palo_c if palo >= 0 else Vector2(150, H - 150)
+		draw_circle(pc, 82, Color(0.05, 0.05, 0.08, 0.38))
+		draw_arc(pc, 82, 0, TAU, 48, Color(AMBAR, 0.4), 3.0)
+		draw_circle(pc + ((palo_p - palo_c).limit_length(70) if palo >= 0 else Vector2.ZERO), 34, Color(AMBAR, 0.55))
+		if not j.ghost.is_empty():
+			txt(Vector2(W / 2, H - 30), "Camina para elegir el sitio", 24, HUESO, 1, fuente)
+			boton(Rect2(W - 250, H - 110, 220, 80), "pon", "Construir", 30, j.cabe(j.ghost.t, j.sitio_ghost()))
+			boton(Rect2(W - 250, H - 200, 105, 72), "gira", "Girar", 24)
+			boton(Rect2(W - 135, H - 200, 105, 72), "quita", "Dejar", 24)
+		else:
+			redondo(Vector2(W - 112, H - 112), 72, "pegar", st.arma)
+			redondo(Vector2(W - 262, H - 78), 48, "usar", "usar", 1.0 if j.rotulo(j.cerca()) != "" else 0.45)
+			if st.vida < 75.0 and j.cuanto("venda") > 0:
+				redondo(Vector2(W - 248, H - 190), 42, "come:venda", "venda")
+			elif st.hambre < 45.0 and j.cuanto("lata") > 0:
+				redondo(Vector2(W - 248, H - 190), 42, "come:lata", "lata")
+			elif st.sed < 45.0 and j.cuanto("agua") > 0:
+				redondo(Vector2(W - 248, H - 190), 42, "come:agua", "agua")
+			if j.D.armas[st.arma].has("bala"):
+				txt(Vector2(W - 112, H - 24), "%d" % j.cuanto("municion"), 24, HUESO, 1)
+			var bs := [["mochila", "mochila"], ["bestias", "bestias"], ["pausa", "pausa"]]
+			if j.modo == "base":
+				bs = [["construir", "construir"], ["mochila", "mochila"], ["mapa", "mapa"], ["gente", "gente"], ["bestias", "bestias"], ["pausa", "pausa"]]
+			for i in bs.size():
+				redondo(Vector2(W - 44 - i * 74, 142), 33, "abre:" + bs[i][0], bs[i][1])
+
+
+func _aviso() -> void:
+	if j.mensaje_t <= 0.0 or panel != "":
+		return
+	var s: String = j.mensaje
+	var a := clampf(j.mensaje_t * 2.0, 0, 1)
+	if s.begins_with("mision:"):
+		txt(Vector2(W / 2, H * 0.27), "Hecho", 26, Color(VERDE, a), 1)
+		txt(Vector2(W / 2, H * 0.33), s.substr(7), 36, Color(HUESO, a), 1)
+	elif s.begins_with("jefe:"):
+		txt(Vector2(W / 2, H * 0.34), j.D.bichos[s.substr(5)].n, 74, Color(ROJO, a), 1)
+	else:
+		txt(Vector2(W / 2, H * 0.32), T.get(s, s), 58 if s in ["noche", "amanece", "plomos"] else 40, Color(ROJO if s in ["noche", "plomos"] else HUESO, a), 1)
+
+
+func _radio() -> void:
+	var r := Rect2(W / 2 - 330, H - 168, 660, 130)
+	marco(r)
+	var s: String = j.charla[0]
+	var n := int(j.charla_t * 42.0)
+	parrafo(r.position + Vector2(40, 22), s.substr(0, n), r.size.x - 80, 23)
+	if n > s.length():
+		txt(r.end - Vector2(34, 18), "Toca para seguir", 18, AMBAR, 2, fuente)
+	zonas.append({"r": r, "id": "radio"})
+
+
+func _coste(p: Vector2, c: Dictionary) -> void:
+	var x := p.x
+	for k in c:
+		icono(k, Vector2(x + 14, p.y), 30)
+		var hay: int = j.cuanto(k)
+		txt(Vector2(x + 31, p.y + 8), "%d/%d" % [hay, int(c[k])], 20, VERDE if hay >= int(c[k]) else ROJO, 0, fuente)
+		x += 88
+
+
+func _panel() -> void:
+	draw_rect(Rect2(Vector2.ZERO, size), Color(0.01, 0.01, 0.02, 0.6))
+	zonas.clear()
+	zonas.append({"r": Rect2(Vector2.ZERO, size), "id": ""})
+	var r := Rect2(W / 2 - 540, 26, 1080, H - 52)
+	marco(r)
+	var titulo: String = {"construir": "Construir", "mochila": "Equipo y almacén", "mapa": "¿Adónde vas?", "gente": "Tu gente", "bestias": "Bestiario", "pausa": "Pausa", "trueque": "Trueque de hoy"}.get(panel, "")
+	txt(r.position + Vector2(56, 74), titulo, 46)
+	boton(Rect2(r.end.x - 200, r.position.y + 32, 150, 58), "cierra", "Cerrar", 24)
+	var z := Rect2(r.position + Vector2(50, 104), r.size - Vector2(100, 146))
+	call("_p_" + panel, z)
+
+
+func _lista(z: Rect2, n: int, cols: int, al: float, f: Callable) -> void:
+	# Rejilla que se desliza con el dedo; lo que no cabe entero se atenua.
+	var filas := ceili(n / float(cols))
+	tope_baja = maxf(0.0, filas * (al + 10) - z.size.y)
+	baja = minf(baja, tope_baja)
+	var an := (z.size.x - (cols - 1) * 10.0) / cols
+	for i in n:
+		var c := Rect2(z.position.x + (i % cols) * (an + 10), z.position.y + (i / cols) * (al + 10) - baja, an, al)
+		if c.position.y > z.position.y - 4.0 and c.end.y < z.end.y + 4.0:
+			f.call(i, c)
+	if tope_baja > 0.0:
+		var h := z.size.y * z.size.y / (z.size.y + tope_baja)
+		draw_rect(Rect2(z.end.x + 8, z.position.y + (z.size.y - h) * baja / tope_baja, 6, h), Color(AMBAR, 0.6))
+
+
+func _ficha(c: Rect2, si := true) -> void:
+	draw_rect(c, Color(0.16, 0.165, 0.19, 0.92) if si else Color(0.1, 0.1, 0.12, 0.92))
+	draw_rect(c, Color(AMBAR, 0.35 if si else 0.1), false, 2.0)
+
+
+func _p_construir(z: Rect2) -> void:
+	var ks: Array = j.D.obras.keys()
+	_lista(z, ks.size(), 2, 118, func(i: int, c: Rect2) -> void:
+		var o: Dictionary = j.D.obras[ks[i]]
+		var si: bool = j.puede(o.c)
+		_ficha(c, si)
+		icono(ks[i], c.position + Vector2(56, 58), 100, 1.0 if si else 0.55)
+		txt(c.position + Vector2(114, 32), o.n, 26, HUESO if si else GRIS)
+		parrafo(c.position + Vector2(114, 36), o.d, c.size.x - 126, 18, GRIS)
+		_coste(c.position + Vector2(112, 98), o.c)
+		zonas.append({"r": c, "id": "obra:" + ks[i]}))
+
+
+func _p_mochila(z: Rect2) -> void:
+	var ps := ["Fabricar", "Almacén"]
+	for i in 2:
+		boton(Rect2(z.position.x + 440 + i * 180, z.position.y - 72, 170, 58), "pest:%d" % i, ps[i], 24, pestana == i)
+	if pestana == 0:
+		var ks: Array = j.D.hechos.keys()
+		_lista(z, ks.size(), 2, 112, func(i: int, c: Rect2) -> void:
+			var h: Dictionary = j.D.hechos[ks[i]]
+			var ya: bool = ks[i] in j.st.armas or ks[i] in j.st.traje
+			var falta: bool = h.has("pide") and j.tiene(h.pide) == 0
+			var si: bool = ya or (j.puede(h.c) and not falta)
+			_ficha(c, si)
+			icono({"c_moto": "c_moto"}.get(ks[i], ks[i]), c.position + Vector2(56, 56), 88, 1.0 if si else 0.5)
+			txt(c.position + Vector2(112, 32), h.n, 26, HUESO if si else GRIS)
+			parrafo(c.position + Vector2(112, 36), h.d, c.size.x - 124, 18, GRIS)
+			if ya:
+				txt(c.position + Vector2(112, 98), "En la mano" if j.st.arma == ks[i] else ("Tocar para usar" if h.has("arma") else "Puesto"), 21, VERDE, 0, fuente)
+				if h.has("arma"):
+					zonas.append({"r": c, "id": "equipa:" + ks[i]})
+			elif falta:
+				txt(c.position + Vector2(112, 98), "Necesitas: " + j.D.obras[h.pide].n, 20, ROJO, 0, fuente)
+			else:
+				_coste(c.position + Vector2(112, 92), h.c)
+				zonas.append({"r": c, "id": "hacer:" + ks[i]}))
+	else:
+		var os: Array = j.D.objetos.keys()
+		_lista(z, os.size(), 5, 128, func(i: int, c: Rect2) -> void:
+			var n: int = j.cuanto(os[i])
+			_ficha(c, n > 0)
+			icono(os[i], c.get_center() - Vector2(0, 14), 78, 1.0 if n > 0 else 0.3)
+			txt(c.position + Vector2(c.size.x - 12, 30), str(n), 26, HUESO if n > 0 else GRIS, 2)
+			var come: bool = os[i] in ["venda", "lata", "agua", "guiso"] and n > 0
+			txt(Vector2(c.get_center().x, c.end.y - 12), j.D.objetos[os[i]] + (" · usar" if come else ""), 19, AMBAR if come else GRIS, 1, fuente)
+			if come:
+				zonas.append({"r": c, "id": "come:" + os[i]}))
+
+
+func _p_mapa(z: Rect2) -> void:
+	_lista(z, j.D.zonas.size(), 2, 150, func(i: int, c: Rect2) -> void:
+		var o: Dictionary = j.D.zonas[i]
+		var lejos: bool = o.has("moto") and not ("c_moto" in j.st.traje)
+		var si: bool = not lejos and not j.noche
+		_ficha(c, si)
+		icono(o.casas[0], c.position + Vector2(74, 74), 130, 1.0 if si else 0.4)
+		txt(c.position + Vector2(150, 36), o.n, 28, HUESO if si else GRIS)
+		parrafo(c.position + Vector2(150, 42), o.d, c.size.x - 164, 19, GRIS)
+		if j.st.perdida.get("zona", "") == o.id:
+			txt(c.position + Vector2(150, 136), "Tu mochila está aquí", 21, ROJO, 0, fuente)
+		else:
+			var x := 0
+			for k in o.botin:
+				if int(o.botin[k]) >= 3 and x < 5:
+					icono(k, c.position + Vector2(166 + x * 40, 124), 36)
+					x += 1
+		if si:
+			zonas.append({"r": c, "id": "zona:" + o.id}))
+	if j.noche:
+		txt(z.get_center(), "De noche no se sale de la base", 40, ROJO, 1)
+
+
+func _p_gente(z: Rect2) -> void:
+	if j.st.gente.is_empty():
+		parrafo(z.position + Vector2(0, 40), "Todavía estás solo. Construye una cabaña y busca supervivientes en las zonas: a veces hay alguien escondido.", z.size.x, 27)
+		return
+	_lista(z, j.st.gente.size(), 2, 104, func(i: int, c: Rect2) -> void:
+		var g: Dictionary = j.st.gente[i]
+		_ficha(c)
+		icono(g.get("cara", "h_ingeniera"), c.position + Vector2(52, 52), 90)
+		txt(c.position + Vector2(104, 38), "%s · %s" % [g.n, g.o], 26)
+		parrafo(c.position + Vector2(104, 42), j.D.oficios[g.o] + ". Toca para cambiar de oficio.", c.size.x - 116, 18, GRIS)
+		zonas.append({"r": c, "id": "oficio:%d" % i}))
+
+
+func _p_bestias(z: Rect2) -> void:
+	var ks: Array = j.D.bichos.keys()
+	var vistos := 0
+	for k in ks:
+		vistos += int(j.st.vistos.has(k))
+	txt(z.position + Vector2(300, -32), "%d de %d descubiertos" % [vistos, ks.size()], 24, AMBAR, 0, fuente)
+	_lista(z, ks.size(), 3, 172, func(i: int, c: Rect2) -> void:
+		var b: Dictionary = j.D.bichos[ks[i]]
+		var si: bool = j.st.vistos.has(ks[i])
+		_ficha(c, si)
+		if si:
+			icono(ks[i], c.position + Vector2(62, 82), 128)
+			txt(c.position + Vector2(126, 34), b.n, 23)
+			parrafo(c.position + Vector2(126, 38), b.d, c.size.x - 136, 18, GRIS)
+			txt(c.position + Vector2(126, 158), "Vencidos: %d" % int(j.st.bajas.get(ks[i], 0)), 19, AMBAR, 0, fuente)
+		else:
+			txt(c.get_center() + Vector2(0, 20), "?", 70, Color(GRIS, 0.4), 1))
+
+
+func _p_pausa(z: Rect2) -> void:
+	parrafo(z.position, "Mueve con el pulgar izquierdo. Con el derecho, el botón grande pega y la mano registra, repara y enciende. Cada aparato gasta kW: si te pasas del límite saltan los plomos, y el ruido del motor atrae a más monstruos.", z.size.x, 25)
+	boton(Rect2(z.position.x, z.position.y + 190, 340, 80), "cierra", "Seguir jugando", 28)
+	boton(Rect2(z.position.x + 370, z.position.y + 190, 340, 80), "titulo", "Salir al menú", 28)
+	txt(z.position + Vector2(0, 320), "La base se guarda sola al construir, al volver y al amanecer. Si sales de noche, vuelves a la mañana.", 21, GRIS, 0, fuente, false)
+
+
+func _p_trueque(z: Rect2) -> void:
+	var ts: Array = j.mercader.get("tratos", [])
+	if ts.is_empty():
+		parrafo(z.position + Vector2(0, 40), "El mercader ya ha recogido. Mañana vendrá otro.", z.size.x, 27)
+		return
+	_lista(z, ts.size(), 1, 104, func(i: int, c: Rect2) -> void:
+		var t: Dictionary = ts[i]
+		var si: bool = j.cuanto(t.pide) >= t.np
+		_ficha(c, si)
+		icono(t.pide, c.position + Vector2(60, 52), 76)
+		txt(c.position + Vector2(110, 62), "%d %s" % [t.np, j.D.objetos[t.pide]], 28, HUESO if si else ROJO)
+		icono("trato", c.get_center(), 64)
+		icono(t.da, c.get_center() + Vector2(130, 0), 76)
+		txt(c.get_center() + Vector2(180, 10), "%d %s" % [t.nd, j.D.objetos[t.da]], 28, VERDE)
+		zonas.append({"r": c, "id": "trato:%d" % i}))

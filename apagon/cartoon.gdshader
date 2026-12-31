@@ -1,0 +1,43 @@
+shader_type spatial;
+render_mode specular_disabled, cull_back;
+// Cartoon oscuro: luz en dos tonos, borde claro y zonas pintadas que brillan solas en la noche.
+uniform sampler2D tex : source_color, filter_linear_mipmap;
+uniform vec4 tinte : source_color = vec4(1.0);
+uniform float brillo = 0.0;
+uniform float golpe = 0.0;
+uniform float disuelve = 0.0;
+uniform float paso = 0.0;
+uniform float fase = 0.0;
+uniform float aleteo = 0.0;
+uniform float alto = 1.0;
+
+void vertex() {
+	float bajo = clamp(1.0 - VERTEX.y / (alto * 0.45), 0.0, 1.0);
+	float lado = sign(VERTEX.x) * sign(VERTEX.z);
+	VERTEX.z += sin(fase + lado * 1.57) * bajo * paso * alto;
+	VERTEX.y += max(0.0, cos(fase + lado * 1.57)) * bajo * paso * alto * 0.5;
+	VERTEX.x += sin(fase * 0.5 + VERTEX.y * 2.0) * paso * 0.12 * alto;
+	VERTEX.y += sin(fase * 2.0) * abs(VERTEX.x) * aleteo;
+}
+
+void fragment() {
+	vec3 c = texture(tex, UV).rgb * tinte.rgb;
+	float ruido = fract(sin(dot(floor(UV * 90.0), vec2(12.98, 78.23))) * 43758.5);
+	if (ruido < disuelve) {
+		discard;
+	}
+	float mx = max(c.r, max(c.g, c.b));
+	float mn = min(c.r, min(c.g, c.b));
+	float vivo = smoothstep(0.55, 0.95, mx) * smoothstep(0.35, 0.8, (mx - mn) / max(mx, 0.01));
+	ALBEDO = mix(c, vec3(1.0), golpe);
+	EMISSION = c * vivo * brillo + vec3(golpe) * 0.6 + vec3(0.4, 0.8, 1.0) * step(ruido, disuelve + 0.08) * step(0.01, disuelve) * 1.5;
+	ROUGHNESS = 1.0;
+}
+
+void light() {
+	float d = dot(NORMAL, LIGHT);
+	float t = smoothstep(-0.05, 0.12, d) * 0.65 + smoothstep(0.45, 0.6, d) * 0.35;
+	DIFFUSE_LIGHT += t * ATTENUATION * LIGHT_COLOR / PI;
+	float borde = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * smoothstep(0.0, 0.3, d);
+	SPECULAR_LIGHT += borde * ATTENUATION * LIGHT_COLOR * 0.06;
+}

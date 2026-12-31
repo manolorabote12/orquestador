@@ -1,0 +1,1113 @@
+{
+"objetos": {
+"chatarra": "Chatarra",
+"madera": "Madera",
+"cable": "Cable",
+"cobre": "Cobre",
+"bombilla": "Bombilla",
+"bateria": "Batería",
+"tela": "Tela",
+"lata": "Conserva",
+"agua": "Agua",
+"gasolina": "Gasolina",
+"municion": "Cartuchos",
+"nucleo": "Núcleo",
+"venda": "Venda",
+"guiso": "Guiso"
+},
+"obras": {
+"c_foco": {
+"n": "Foco",
+"d": "Quema a las sombras y las frena. Gasta 2 kW.",
+"kw": 2,
+"hp": 94,
+"r": 0.7,
+"alto": 2.6,
+"c": {
+"chatarra": 4,
+"bombilla": 1,
+"cable": 1
+}
+},
+"c_valla": {
+"n": "Valla eléctrica",
+"d": "Corta el paso y da calambre. Gasta 1 kW.",
+"kw": 1,
+"hp": 148,
+"r": 0.9,
+"alto": 1.3,
+"c": {
+"madera": 3,
+"cable": 2
+}
+},
+"c_muro": {
+"n": "Barricada",
+"d": "Aguanta golpes. No necesita luz.",
+"kw": 0,
+"hp": 297,
+"r": 1.0,
+"alto": 1.5,
+"c": {
+"madera": 4,
+"chatarra": 3
+}
+},
+"c_torreta": {
+"n": "Bobina de rayos",
+"d": "Dispara descargas a lo que se acerque. Gasta 3 kW.",
+"kw": 3,
+"hp": 121,
+"r": 0.8,
+"alto": 2.3,
+"c": {
+"chatarra": 8,
+"cobre": 4,
+"bateria": 1
+}
+},
+"c_poste": {
+"n": "Poste",
+"d": "Lleva la luz más lejos. No gasta.",
+"kw": 0,
+"hp": 81,
+"r": 0.35,
+"alto": 3.0,
+"c": {
+"madera": 3,
+"cable": 1
+}
+},
+"c_bateria": {
+"n": "Banco de baterías",
+"d": "La red aguanta 5 kW más.",
+"kw": 0,
+"hp": 121,
+"r": 0.8,
+"alto": 1.3,
+"c": {
+"bateria": 3,
+"chatarra": 4,
+"cable": 2
+}
+},
+"c_molino": {
+"n": "Molino",
+"d": "Da 3 kW sin gasolina ni ruido.",
+"kw": 0,
+"hp": 108,
+"r": 0.8,
+"alto": 4.2,
+"c": {
+"chatarra": 10,
+"cobre": 4,
+"cable": 3
+}
+},
+"c_solar": {
+"n": "Placa solar",
+"d": "Cada amanecer recarga el depósito del generador.",
+"kw": 0,
+"hp": 81,
+"r": 0.9,
+"alto": 1.2,
+"c": {
+"chatarra": 5,
+"cobre": 3,
+"bombilla": 2
+}
+},
+"c_deposito": {
+"n": "Depósito de lluvia",
+"d": "3 de agua cada amanecer.",
+"kw": 0,
+"hp": 121,
+"r": 0.9,
+"alto": 2.3,
+"c": {
+"madera": 5,
+"chatarra": 4,
+"tela": 2
+}
+},
+"c_huerto": {
+"n": "Huerto con luz",
+"d": "3 conservas cada amanecer si tiene corriente. Gasta 1 kW.",
+"kw": 1,
+"hp": 81,
+"r": 1.0,
+"alto": 1.2,
+"c": {
+"madera": 6,
+"bombilla": 1,
+"agua": 2
+}
+},
+"c_cocina": {
+"n": "Cocina",
+"d": "Permite hacer guisos.",
+"kw": 0,
+"hp": 108,
+"r": 0.9,
+"alto": 2.0,
+"c": {
+"chatarra": 6,
+"madera": 4
+}
+},
+"c_enfermeria": {
+"n": "Enfermería",
+"d": "Te cura si estás cerca. Gasta 1 kW.",
+"kw": 1,
+"hp": 108,
+"r": 1.2,
+"alto": 2.0,
+"c": {
+"tela": 6,
+"madera": 4,
+"venda": 1
+}
+},
+"c_cabana": {
+"n": "Cabaña",
+"d": "Sitio para dos supervivientes.",
+"kw": 0,
+"hp": 189,
+"r": 1.4,
+"alto": 2.7,
+"c": {
+"madera": 10,
+"chatarra": 6,
+"tela": 3
+}
+},
+"c_taller": {
+"n": "Taller",
+"d": "Abre el hacha, la escopeta y el casco.",
+"kw": 0,
+"hp": 162,
+"r": 1.4,
+"alto": 2.5,
+"c": {
+"madera": 8,
+"chatarra": 8,
+"cable": 2
+}
+},
+"c_forja": {
+"n": "Forja eléctrica",
+"d": "Abre la lanza, el lanzarrayos y el chaleco. Gasta 2 kW.",
+"kw": 2,
+"hp": 162,
+"r": 1.1,
+"alto": 2.0,
+"c": {
+"chatarra": 14,
+"cobre": 6,
+"bateria": 2
+}
+},
+"c_comercio": {
+"n": "Puesto de trueque",
+"d": "Cada día llega un mercader distinto.",
+"kw": 0,
+"hp": 135,
+"r": 1.5,
+"alto": 2.4,
+"c": {
+"madera": 8,
+"tela": 4,
+"bombilla": 2
+}
+}
+},
+"hechos": {
+"venda": {
+"n": "Venda",
+"d": "Cura 40 de vida.",
+"c": {
+"tela": 2
+},
+"da": {
+"venda": 1
+}
+},
+"guiso": {
+"n": "Guiso caliente",
+"d": "Llena el hambre y cura 25.",
+"c": {
+"lata": 2,
+"agua": 1
+},
+"da": {
+"guiso": 1
+},
+"pide": "c_cocina"
+},
+"municion": {
+"n": "Cartuchos",
+"d": "Seis disparos.",
+"c": {
+"chatarra": 2,
+"cobre": 1
+},
+"da": {
+"municion": 6
+},
+"pide": "c_taller"
+},
+"a_hacha": {
+"n": "Hacha de bobina",
+"d": "30 de daño. Tala el doble.",
+"c": {
+"chatarra": 6,
+"madera": 4,
+"cobre": 2
+},
+"arma": 1,
+"pide": "c_taller"
+},
+"a_escopeta": {
+"n": "Recortada",
+"d": "Tumba a varios a la vez. Gasta cartuchos y hace ruido.",
+"c": {
+"chatarra": 10,
+"madera": 4,
+"cobre": 2
+},
+"arma": 1,
+"pide": "c_taller"
+},
+"a_lanza": {
+"n": "Lanza de alta tensión",
+"d": "42 de daño y mucho alcance.",
+"c": {
+"chatarra": 8,
+"cobre": 6,
+"bateria": 1,
+"nucleo": 3
+},
+"arma": 1,
+"pide": "c_forja"
+},
+"a_rayo": {
+"n": "Lanzarrayos",
+"d": "El rayo salta entre enemigos. Gasta gasolina del generador.",
+"c": {
+"chatarra": 12,
+"cobre": 8,
+"bateria": 3,
+"nucleo": 8
+},
+"arma": 1,
+"pide": "c_forja"
+},
+"casco": {
+"n": "Casco reforzado",
+"d": "Recibes un 20 % menos de daño.",
+"c": {
+"chatarra": 6,
+"tela": 3
+},
+"traje": 1,
+"pide": "c_taller"
+},
+"chaleco": {
+"n": "Chaleco aislante",
+"d": "Recibes un 30 % menos de daño.",
+"c": {
+"cobre": 6,
+"tela": 6,
+"nucleo": 4
+},
+"traje": 1,
+"pide": "c_forja"
+},
+"c_moto": {
+"n": "Moto con sidecar",
+"d": "Llegas a las zonas lejanas y cargas 20 cosas más.",
+"c": {
+"chatarra": 20,
+"bateria": 2,
+"cable": 4,
+"gasolina": 2
+},
+"traje": 1,
+"pide": "c_taller"
+}
+},
+"armas": {
+"a_llave": {
+"n": "Llave inglesa",
+"dano": 18,
+"alc": 1.9,
+"cd": 0.55,
+"arco": 1.2
+},
+"a_hacha": {
+"n": "Hacha de bobina",
+"dano": 30,
+"alc": 2.0,
+"cd": 0.65,
+"arco": 1.3
+},
+"a_lanza": {
+"n": "Lanza de alta tensión",
+"dano": 42,
+"alc": 3.0,
+"cd": 0.7,
+"arco": 0.7
+},
+"a_escopeta": {
+"n": "Recortada",
+"dano": 46,
+"alc": 7.0,
+"cd": 1.0,
+"arco": 0.5,
+"bala": 1
+},
+"a_rayo": {
+"n": "Lanzarrayos",
+"dano": 38,
+"alc": 8.0,
+"cd": 0.8,
+"arco": 0.6,
+"rayo": 1
+}
+},
+"bichos": {
+"m_apagado": {
+"n": "Apagado",
+"d": "Fue vecino de alguien. Todavía llama a los timbres.",
+"hp": 42,
+"v": 1.7,
+"dano": 8,
+"alto": 1.8,
+"luz": 1.0
+},
+"m_susurro": {
+"n": "Susurro",
+"d": "Solo se mueve deprisa cuando no lo alumbras.",
+"hp": 30,
+"v": 3.3,
+"dano": 11,
+"alto": 2.5,
+"luz": 2.0
+},
+"b_rata": {
+"n": "Rata de cobre",
+"d": "Va directa a tus cables. El hambre se le quedó dentro.",
+"hp": 18,
+"v": 3.6,
+"dano": 5,
+"alto": 0.8,
+"luz": 0.4,
+"obra": 1
+},
+"b_perro": {
+"n": "Perro de brea",
+"d": "Donde hay uno, vienen tres.",
+"hp": 34,
+"v": 4.0,
+"dano": 9,
+"alto": 1.2,
+"luz": 0.6
+},
+"m_farolero": {
+"n": "Farolero",
+"d": "Apaga las luces una por una. Era su trabajo encenderlas.",
+"hp": 90,
+"v": 1.5,
+"dano": 14,
+"alto": 2.6,
+"luz": 0.0,
+"obra": 1
+},
+"b_polilla": {
+"n": "Polilla calavera",
+"d": "Adora los focos. Vuela por encima de las vallas.",
+"hp": 28,
+"v": 2.9,
+"dano": 7,
+"alto": 1.6,
+"luz": 0.0,
+"vuela": 1,
+"obra": 1
+},
+"b_ojo": {
+"n": "Mirón",
+"d": "Te mira desde lejos y te quita la vida despacio.",
+"hp": 46,
+"v": 1.9,
+"dano": 10,
+"alto": 1.6,
+"luz": 0.8,
+"vuela": 1,
+"lejos": 1
+},
+"m_operario": {
+"n": "Operario Hélice",
+"d": "La empresa nunca dijo cuántos bajaron al pozo.",
+"hp": 80,
+"v": 2.1,
+"dano": 13,
+"alto": 1.9,
+"luz": 0.3
+},
+"m_bruto": {
+"n": "Derribador",
+"d": "No busca puertas. Las hace.",
+"hp": 260,
+"v": 1.2,
+"dano": 32,
+"alto": 3.2,
+"luz": 0.5,
+"obra": 1
+},
+"b_arana": {
+"n": "Araña bombilla",
+"d": "Si revienta, no estés cerca.",
+"hp": 36,
+"v": 3.0,
+"dano": 22,
+"alto": 1.1,
+"luz": 0.3,
+"peta": 1
+},
+"b_babosa": {
+"n": "Babosa tragaluz",
+"d": "Se ha comido ya media calle.",
+"hp": 130,
+"v": 0.9,
+"dano": 14,
+"alto": 1.3,
+"luz": 0.0,
+"obra": 1
+},
+"m_espantapajaros": {
+"n": "Espantapájaros",
+"d": "En el campo nadie recuerda haberlo puesto.",
+"hp": 70,
+"v": 2.2,
+"dano": 14,
+"alto": 2.2,
+"luz": 1.2
+},
+"b_cuervo": {
+"n": "Cuervo tijera",
+"d": "Corta los cables por gusto.",
+"hp": 26,
+"v": 3.8,
+"dano": 8,
+"alto": 1.3,
+"luz": 0.6,
+"vuela": 1
+},
+"b_gusano": {
+"n": "Lombriz madre",
+"d": "El suelo respira antes de que salga.",
+"hp": 170,
+"v": 0.8,
+"dano": 24,
+"alto": 2.4,
+"luz": 0.5
+},
+"m_payaso": {
+"n": "Risitas",
+"d": "La feria cerró hace diez años. Él no.",
+"hp": 75,
+"v": 2.8,
+"dano": 15,
+"alto": 2.0,
+"luz": 0.4
+},
+"m_buzo": {
+"n": "Ahogado de latón",
+"d": "Bajó a mirar qué brillaba en el fondo.",
+"hp": 190,
+"v": 1.1,
+"dano": 22,
+"alto": 2.2,
+"luz": 0.2
+},
+"m_minero": {
+"n": "Minero azul",
+"d": "Encontró lo que la empresa buscaba.",
+"hp": 120,
+"v": 1.7,
+"dano": 18,
+"alto": 1.8,
+"luz": 0.4
+},
+"m_enfermera": {
+"n": "Turno de noche",
+"d": "Sigue pasando consulta a oscuras.",
+"hp": 64,
+"v": 2.6,
+"dano": 14,
+"alto": 2.1,
+"luz": 1.0
+},
+"b_cangrejo": {
+"n": "Desguace",
+"d": "El coche aún tiene las llaves puestas.",
+"hp": 320,
+"v": 1.3,
+"dano": 30,
+"alto": 2.2,
+"luz": 0.0,
+"obra": 1
+},
+"b_erizo": {
+"n": "Erizo de clavos",
+"d": "Quien le pega, se pincha.",
+"hp": 60,
+"v": 2.0,
+"dano": 12,
+"alto": 1.0,
+"luz": 0.4
+},
+"b_sapo": {
+"n": "Sapo de ácido",
+"d": "Se bebió el líquido de cien baterías. Le sentó bien.",
+"hp": 150,
+"v": 1.1,
+"dano": 18,
+"alto": 1.6,
+"luz": 0.4,
+"lejos": 1
+},
+"b_buho": {
+"n": "Búho de carretera",
+"d": "Dos faros en la rama. No es un coche.",
+"hp": 48,
+"v": 3.1,
+"dano": 13,
+"alto": 1.6,
+"luz": 0.0,
+"vuela": 1
+},
+"b_medusa": {
+"n": "Medusa pantalla",
+"d": "Flota donde antes había un salón.",
+"hp": 58,
+"v": 1.4,
+"dano": 12,
+"alto": 1.9,
+"luz": 0.6,
+"vuela": 1,
+"lejos": 1
+},
+"b_ciempies": {
+"n": "Ciempiés regleta",
+"d": "Un enchufe detrás de otro. Todos muerden.",
+"hp": 44,
+"v": 3.7,
+"dano": 11,
+"alto": 1.5,
+"luz": 0.4,
+"obra": 1
+},
+"b_mano": {
+"n": "Contador",
+"d": "Sigue apuntando lo que debes.",
+"hp": 140,
+"v": 1.5,
+"dano": 20,
+"alto": 2.0,
+"luz": 0.6
+},
+"b_mimico": {
+"n": "Caja hambrienta",
+"d": "No todas las cajas están cerradas.",
+"hp": 80,
+"v": 2.6,
+"dano": 20,
+"alto": 1.3,
+"luz": 0.5
+},
+"m_maniqui": {
+"n": "Escaparate",
+"d": "Ayer estaba en otra postura.",
+"hp": 68,
+"v": 2.7,
+"dano": 14,
+"alto": 2.0,
+"luz": 1.4
+},
+"m_cocinero": {
+"n": "Menú del día",
+"d": "Nunca preguntes qué lleva.",
+"hp": 210,
+"v": 1.3,
+"dano": 26,
+"alto": 2.2,
+"luz": 0.4
+},
+"m_televisor": {
+"n": "Presentador",
+"d": "Si dice tu nombre, no contestes.",
+"hp": 72,
+"v": 1.8,
+"dano": 12,
+"alto": 2.0,
+"luz": 0.2,
+"lejos": 1
+},
+"b_ciervo": {
+"n": "Rey Pararrayos",
+"d": "Cuando agacha la cabeza, truena.",
+"hp": 520,
+"v": 2.4,
+"dano": 34,
+"alto": 3.8,
+"luz": 0.0,
+"jefe": 1
+},
+"b_transformador": {
+"n": "La Subestación",
+"d": "No la construyeron. Creció.",
+"hp": 900,
+"v": 1.0,
+"dano": 55,
+"alto": 5.0,
+"luz": 0.0,
+"jefe": 1,
+"obra": 1
+},
+"m_madre_cobre": {
+"n": "Madre Cobre",
+"d": "Cada cable de la ciudad termina en ella.",
+"hp": 1300,
+"v": 1.6,
+"dano": 48,
+"alto": 4.0,
+"luz": 0.0,
+"jefe": 1
+}
+},
+"zonas": [
+{
+"id": "barrio",
+"n": "Barrio Norte",
+"d": "Calles, pisos vacíos y coches. Buen sitio para empezar.",
+"suelo": "t_asfalto",
+"casas": [
+"c_casa",
+"c_bloque"
+],
+"cosas": [
+"c_coche",
+"c_contenedor",
+"c_caja",
+"c_farola"
+],
+"bichos": [
+"m_apagado",
+"m_apagado",
+"b_rata",
+"b_perro",
+"b_mimico"
+],
+"botin": {
+"chatarra": 8,
+"cable": 3,
+"bombilla": 2,
+"tela": 2,
+"lata": 3,
+"agua": 1,
+"gasolina": 1,
+"cobre": 1
+},
+"cielo": "#7d8790"
+},
+{
+"id": "bosque",
+"n": "Bosque Mudo",
+"d": "Madera de sobra. Ningún pájaro canta.",
+"suelo": "t_tierra",
+"casas": [
+"c_cabana"
+],
+"cosas": [
+"c_arbol",
+"c_arbol",
+"c_caja",
+"c_arbol"
+],
+"bichos": [
+"m_espantapajaros",
+"b_cuervo",
+"b_perro",
+"b_erizo",
+"b_buho"
+],
+"botin": {
+"madera": 7,
+"tela": 2,
+"agua": 2,
+"lata": 2,
+"municion": 1,
+"chatarra": 2
+},
+"cielo": "#77836f"
+},
+{
+"id": "hospital",
+"n": "Hospital San Telmo",
+"d": "Vendas y supervivientes. Y el turno de noche.",
+"suelo": "t_acera",
+"casas": [
+"c_bloque",
+"c_enfermeria"
+],
+"cosas": [
+"c_furgon",
+"c_caja",
+"c_contenedor"
+],
+"bichos": [
+"m_enfermera",
+"m_susurro",
+"m_apagado",
+"m_maniqui"
+],
+"botin": {
+"venda": 2,
+"tela": 2,
+"bateria": 2,
+"agua": 2,
+"lata": 2,
+"bombilla": 2,
+"chatarra": 4
+},
+"cielo": "#7f8f8a",
+"noche": 2
+},
+{
+"id": "subestacion",
+"n": "Subestación 9",
+"d": "Cobre y baterías. Aquí empezó todo, dicen.",
+"suelo": "t_acera",
+"casas": [
+"c_taller",
+"c_torre_alta"
+],
+"cosas": [
+"c_furgon",
+"c_torre_alta",
+"c_caja",
+"c_bateria"
+],
+"bichos": [
+"m_operario",
+"b_arana",
+"b_ojo",
+"b_ciempies"
+],
+"botin": {
+"cobre": 4,
+"bateria": 3,
+"cable": 4,
+"chatarra": 8,
+"gasolina": 2
+},
+"cielo": "#8a8379",
+"noche": 2
+},
+{
+"id": "feria",
+"n": "Feria del Olvido",
+"d": "La música suena sin corriente. Hace falta moto.",
+"suelo": "t_tierra",
+"casas": [
+"c_noria",
+"c_comercio"
+],
+"cosas": [
+"c_farola",
+"c_caja",
+"c_contenedor"
+],
+"bichos": [
+"m_payaso",
+"b_polilla",
+"m_farolero",
+"m_cocinero",
+"b_medusa"
+],
+"botin": {
+"bombilla": 6,
+"tela": 4,
+"cobre": 3,
+"gasolina": 2,
+"municion": 2,
+"lata": 3
+},
+"cielo": "#8a7488",
+"moto": 1
+},
+{
+"id": "mina",
+"n": "Pozo Hélice",
+"d": "Diez plantas hacia abajo. Hace falta moto.",
+"suelo": "t_tierra",
+"casas": [
+"c_taller",
+"c_forja"
+],
+"cosas": [
+"c_caja",
+"c_furgon",
+"c_deposito"
+],
+"bichos": [
+"m_minero",
+"b_gusano",
+"m_buzo",
+"b_sapo",
+"b_mano"
+],
+"botin": {
+"cobre": 7,
+"chatarra": 6,
+"gasolina": 3,
+"bateria": 3,
+"municion": 2
+},
+"cielo": "#6b7488",
+"moto": 1
+}
+],
+"noches": [
+{
+"g": [
+"m_apagado",
+"b_rata"
+],
+"n": 8
+},
+{
+"g": [
+"m_apagado",
+"b_rata",
+"b_perro",
+"m_susurro",
+"b_erizo"
+],
+"n": 11
+},
+{
+"g": [
+"m_susurro",
+"b_polilla",
+"b_ciempies",
+"m_farolero",
+"b_perro"
+],
+"n": 14,
+"jefe": "m_bruto"
+},
+{
+"g": [
+"m_operario",
+"b_arana",
+"b_ojo",
+"m_maniqui",
+"m_apagado"
+],
+"n": 15
+},
+{
+"g": [
+"m_payaso",
+"b_cuervo",
+"b_babosa",
+"m_televisor",
+"b_buho"
+],
+"n": 18,
+"jefe": "b_ciervo"
+},
+{
+"g": [
+"m_minero",
+"b_arana",
+"m_cocinero",
+"m_enfermera",
+"b_medusa"
+],
+"n": 21
+},
+{
+"g": [
+"m_buzo",
+"b_ciempies",
+"b_sapo",
+"b_cangrejo",
+"b_gusano"
+],
+"n": 24,
+"jefe": "b_transformador"
+},
+{
+"g": [
+"m_operario",
+"b_mano",
+"b_cangrejo",
+"m_bruto",
+"b_polilla"
+],
+"n": 27
+},
+{
+"g": [
+"m_televisor",
+"m_minero",
+"b_mimico",
+"m_buzo",
+"b_cangrejo",
+"b_arana"
+],
+"n": 30
+},
+{
+"g": [
+"m_operario",
+"m_susurro",
+"m_bruto",
+"b_mano",
+"b_medusa"
+],
+"n": 34,
+"jefe": "m_madre_cobre"
+}
+],
+"radio": {
+"inicio": [
+"…tres, dos… ¿me recibes? Si el generador arranca, me recibes.",
+"Llevas dos días dormido junto a esa máquina. En tu mano hay una foto: Clara y Leo, delante de esta casa.",
+"Se está haciendo tarde. Junta chatarra y cable en el Barrio Norte. Y vuelve antes de que caiga el sol."
+],
+"noche1": [
+"Apaga lo que no necesites: la red aguanta lo que aguanta.",
+"Y no te fíes del silencio. Ellos vienen al ruido del motor."
+],
+"dia2": [
+"Has pasado una noche. Casi nadie dice eso.",
+"En la puerta hay una marca de tiza. Es la letra de Clara: «Fuimos hacia el hospital»."
+],
+"dia3": [
+"He encontrado un parte de Hélice, la eléctrica. Fechado antes del apagón.",
+"«Prueba 9. Personal reducido. No avisar al vecindario.» Lo sabían."
+],
+"dia4": [
+"Leo dejó un dibujo en la subestación: un hombre con casco amarillo bajando una palanca.",
+"Tú llevas un casco amarillo."
+],
+"dia6": [
+"Los cables no se rompieron aquella noche. Alguien los llamó por su nombre y ellos vinieron.",
+"¿Seguro que no recuerdas nada?"
+],
+"dia8": [
+"Clara está viva. Su voz sale por todos los enchufes a la vez.",
+"Dice que no enciendas la central. O que la enciendas. Se oye muy mal."
+],
+"dia11": [
+"La parte de la firma del parte 9 estaba quemada. Ya no.",
+"Es tu nombre. Tú bajaste la palanca. Y harías cualquier cosa por volver a bajarla."
+]
+},
+"misiones": [
+{
+"t": "Saquea el Barrio Norte y vuelve",
+"k": "viajes",
+"n": 1
+},
+{
+"t": "Construye dos focos",
+"k": "c_foco",
+"n": 2
+},
+{
+"t": "Pon dos vallas eléctricas",
+"k": "c_valla",
+"n": 2
+},
+{
+"t": "Sobrevive a la primera noche",
+"k": "noche",
+"n": 1
+},
+{
+"t": "Levanta un taller",
+"k": "c_taller",
+"n": 1
+},
+{
+"t": "Construye una cabaña para tu gente",
+"k": "c_cabana",
+"n": 1
+},
+{
+"t": "Rescata a un superviviente",
+"k": "gente",
+"n": 1
+},
+{
+"t": "Monta una bobina de rayos",
+"k": "c_torreta",
+"n": 1
+},
+{
+"t": "Aguanta la tercera noche",
+"k": "noche",
+"n": 3
+},
+{
+"t": "Construye la moto",
+"k": "moto",
+"n": 1
+},
+{
+"t": "Levanta la forja eléctrica",
+"k": "c_forja",
+"n": 1
+},
+{
+"t": "Vence al Rey Pararrayos",
+"k": "b_ciervo",
+"n": 1
+},
+{
+"t": "Vence a La Subestación",
+"k": "b_transformador",
+"n": 1
+},
+{
+"t": "Enfréntate a Madre Cobre",
+"k": "m_madre_cobre",
+"n": 1
+}
+],
+"nombres": [
+"Marta",
+"Ismael",
+"Rocío",
+"Tomás",
+"Nerea",
+"Paco",
+"Lucía",
+"Andrés",
+"Carmen",
+"Dani",
+"Sole",
+"Víctor"
+],
+"oficios": {
+"chatarrero": "Trae chatarra y cable cada día",
+"hortelano": "Trae comida y agua cada día",
+"guardia": "Dispara por la noche",
+"mecanico": "Repara las defensas"
+}
+}
