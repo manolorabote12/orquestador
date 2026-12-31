@@ -110,16 +110,16 @@ COSAS = {
 	"a_escopeta": "a chunky sawn-off double barrel shotgun with wooden stock and tape",
 	"a_rayo": "a bulky lightning rifle built from a car battery, copper coils and glass tubes glowing cyan",
 }
-ICO = ("stylized dark cartoon survival game inventory icon, chunky shape, thick dark outline, hand-painted, one single object filling most of the image, "
-	"no text, no letters, no shadow, perfectly flat solid pure bright magenta (#ff00ff) background. ")
+ICO = ("stylized dark cartoon game asset, chunky exaggerated shapes, thick dark outline, hand-painted with rich natural colors, slightly worn, original design, one single isolated object, "
+	"completely visible with margin, three-quarter view, no frame, no border, no square, no ground, no shadow, no people, no text, no letters, plain flat light grey background, even studio light. ")
 ICONOS = {
 	"i_chatarra": "a pile of rusty scrap metal with a gear and a pipe", "i_madera": "three stacked rough wooden planks", "i_cable": "a coil of thick black electric cable with copper ends",
 	"i_cobre": "three shiny orange copper ingots", "i_bombilla": "one glowing warm yellow light bulb", "i_bateria": "one old blue car battery", "i_tela": "a folded piece of dirty olive green cloth",
 	"i_lata": "an open tin can of beans", "i_agua": "a plastic bottle of clean blue water", "i_gasolina": "a red metal jerrycan", "i_municion": "four red shotgun shells", "i_nucleo": "a glowing cyan crystal heart wrapped in black tar",
-	"i_venda": "a white bandage roll with a red cross", "i_guiso": "a steaming bowl of stew", "i_pegar": "a heavy red pipe wrench", "i_usar": "an open orange rubber work glove hand", "i_construir": "a hammer crossed with a screwdriver",
-	"i_mapa": "a folded worn city map with a red cross", "i_mochila": "a bulging old canvas backpack", "i_bestias": "an old black book with one glowing yellow eye on the cover", "i_gente": "three survivors heads side by side, man woman and old man",
-	"i_rayo": "a bold yellow electric lightning bolt", "i_vida": "a red anatomical cartoon heart", "i_hambre": "a roasted chicken leg", "i_sed": "one big blue water drop", "i_ruido": "an old grey siren loudspeaker", "i_noche": "a pale crescent moon with a skull face",
-	"i_casco": "a yellow hard hat with headlamp", "i_chaleco": "a heavy insulated armored vest with copper plates", "i_trato": "two hands shaking", "i_pausa": "a rusty metal gear",
+	"i_venda": "a small white first aid kit box with a red cross", "i_guiso": "a steaming bowl of stew", "i_pegar": "a heavy red pipe wrench", "i_usar": "one single thick orange rubber work glove", "i_construir": "a heavy steel hammer with a wooden handle",
+	"i_mapa": "a folded worn city map with a red cross", "i_mochila": "a bulging old canvas backpack", "i_bestias": "an old black book with one glowing yellow eye on the cover", "i_gente": "an old brown leather armchair next to a warm oil lamp",
+	"i_rayo": "a bold yellow electric lightning bolt", "i_vida": "a red anatomical cartoon heart", "i_hambre": "a roasted chicken drumstick", "i_sed": "one big blue water drop", "i_ruido": "an old grey siren loudspeaker", "i_noche": "a pale crescent moon with a skull face",
+	"i_casco": "a yellow hard hat with headlamp", "i_chaleco": "a heavy insulated armored vest with copper plates", "i_trato": "an old brass weighing scale", "i_pausa": "a rusty metal gear",
 }
 UI = {
 	"u_panel": ("one single empty rectangular game user interface panel, dark charcoal riveted metal plate, thin worn yellow and black hazard edge, large completely plain dark center, stylized dark cartoon, seen exactly from the front, symmetrical, "
