@@ -121,6 +121,22 @@ ICONOS = {
 	"i_rayo": "a bold yellow electric lightning bolt", "i_vida": "a red anatomical cartoon heart", "i_hambre": "a roasted chicken drumstick", "i_sed": "one big blue water drop", "i_ruido": "an old grey siren loudspeaker", "i_noche": "a pale crescent moon with a skull face",
 	"i_casco": "a yellow hard hat with headlamp", "i_chaleco": "a heavy insulated armored vest with copper plates", "i_trato": "an old brass weighing scale", "i_pausa": "a rusty metal gear",
 }
+# Version 0.2 (31 dic): oscuro y mas serio. Proporciones humanas, texturas sucias, menos colorines.
+SERIO = ("dark gritty stylized 3D horror survival game character, realistic human proportions about seven heads tall, detailed worn dirty materials, hand-painted grim textures, "
+	"desaturated colors with one strong accent, cinematic, unsettling, original design, full body from head to feet, standing straight in a symmetrical A-pose, arms straight and held 40 degrees "
+	"away from the body, open empty hands, legs slightly apart, seen exactly from the front, one single character, nothing in the hands, no weapon, no ground, no shadow, no text, "
+	"plain flat light grey background, bright even studio light, clearly visible details in the dark areas. ")
+SERIO_COSA = ("dark gritty stylized 3D horror survival game asset, realistic proportions, detailed worn dirty materials, rust, moss and grime, hand-painted grim textures, desaturated colors, original design, "
+	"one single isolated object completely visible with margin, three-quarter view from slightly above, no ground, no shadow, no people, no text, no letters, plain flat light grey background, bright even studio light. ")
+PRUEBA = {
+	"p_heroe": (SERIO + "a tired tough electrician man in his thirties, natural skin, short dark beard, scratched dirty yellow hard hat with a headlamp, dark grey work jacket with torn reflective stripes, tool belt, thick rubber gloves, heavy muddy boots", 832, 1216),
+	"p_monstruo": (SERIO + "a horrifying tall emaciated creature that was once a man, charcoal grey cracked skin stretched over bones, too long arms with long bony fingers, head tilted with an open jaw torn too wide, hollow eye sockets with a faint cold cyan glow, electric cables growing under the skin", 832, 1216),
+	"p_edificio": (SERIO_COSA + "an abandoned decaying two-floor hospital entrance building with broken windows, collapsed corner, stained concrete walls with ivy, a rusty metal awning and a boarded double door", 1024, 1024),
+	"p_escena": ("dark gritty stylized 3D horror survival game screenshot, high angle isometric camera, a lone electrician with a yellow hard hat and flashlight walking through a ruined foggy street at night, abandoned hospital, "
+		"wrecked cars, wet asphalt, sparking electricity poles, thin tall creatures with glowing eyes lurking at the edge of the light, warm floodlight against cold blue night, volumetric fog, highly detailed, no text, no interface", 1600, 896),
+	"p_mundo": ("dark gritty hand-painted fantasy world map of a devastated modern region seen from high above at a slight angle, ruined city in the center, dark forest, snowy jagged mountains, a flooded dam, a nuclear power plant with two cooling towers, "
+		"an open pit mine, a small lit survivor village, an abandoned fairground, winding cracked roads connecting everything, patches of black fog, muted colors, highly detailed, no text, no letters, no labels, no icons, no border", 1920, 1088),
+}
 UI = {
 	"u_panel": ("one single empty rectangular game user interface panel, dark charcoal riveted metal plate, thin worn yellow and black hazard edge, large completely plain dark center, stylized dark cartoon, seen exactly from the front, symmetrical, "
 		"no text, no letters, perfectly flat solid pure bright magenta (#ff00ff) background", 1280, 960),
@@ -163,10 +179,12 @@ def main(ids: str) -> int:
 	todo |= {k: (BICHO + t, 1024, 1024) for k, t in BICHOS.items()}
 	todo |= {k: (COSA + t, 1024, 1024) for k, t in COSAS.items()}
 	todo |= {k: (ICO + t, 768, 768) for k, t in ICONOS.items()} | UI
-	todo |= ESCENAS
+	todo |= ESCENAS | PRUEBA
 	dest = base.RAIZ / "app" / "public" / "apagon"
 	dest.mkdir(parents=True, exist_ok=True)
 	pl = Path(__file__).parent / "plantillas" / "runpod"
+	if ids == "prueba":
+		ids = ",".join(PRUEBA)
 	if ids == "iconos":
 		ids = ",".join(list(ICONOS) + list(UI))
 	for k in (ids.split(",") if ids else list(todo) + ["m-" + x for x in MUSICA] + ["s-" + x for x in SFX]):
