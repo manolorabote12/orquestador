@@ -90,6 +90,27 @@ COSAS = {
 	"a_escopeta": "a chunky sawn-off double barrel shotgun with wooden stock and tape",
 	"a_rayo": "a bulky lightning rifle built from a car battery, copper coils and glass tubes glowing cyan",
 }
+ICO = ("stylized dark cartoon survival game inventory icon, chunky shape, thick dark outline, hand-painted, one single object filling most of the image, "
+	"no text, no letters, no shadow, perfectly flat solid pure bright magenta (#ff00ff) background. ")
+ICONOS = {
+	"i_chatarra": "a pile of rusty scrap metal with a gear and a pipe", "i_madera": "three stacked rough wooden planks", "i_cable": "a coil of thick black electric cable with copper ends",
+	"i_cobre": "three shiny orange copper ingots", "i_bombilla": "one glowing warm yellow light bulb", "i_bateria": "one old blue car battery", "i_tela": "a folded piece of dirty olive green cloth",
+	"i_lata": "an open tin can of beans", "i_agua": "a plastic bottle of clean blue water", "i_gasolina": "a red metal jerrycan", "i_municion": "four red shotgun shells", "i_nucleo": "a glowing cyan crystal heart wrapped in black tar",
+	"i_venda": "a white bandage roll with a red cross", "i_guiso": "a steaming bowl of stew", "i_pegar": "a heavy red pipe wrench", "i_usar": "an open orange rubber work glove hand", "i_construir": "a hammer crossed with a screwdriver",
+	"i_mapa": "a folded worn city map with a red cross", "i_mochila": "a bulging old canvas backpack", "i_bestias": "an old black book with one glowing yellow eye on the cover", "i_gente": "three survivors heads side by side, man woman and old man",
+	"i_rayo": "a bold yellow electric lightning bolt", "i_vida": "a red anatomical cartoon heart", "i_hambre": "a roasted chicken leg", "i_sed": "one big blue water drop", "i_ruido": "an old grey siren loudspeaker", "i_noche": "a pale crescent moon with a skull face",
+	"i_casco": "a yellow hard hat with headlamp", "i_chaleco": "a heavy insulated armored vest with copper plates", "i_trato": "two hands shaking", "i_pausa": "a rusty metal gear",
+}
+UI = {
+	"u_panel": ("one single empty rectangular game user interface panel, dark charcoal riveted metal plate, thin worn yellow and black hazard edge, large completely plain dark center, stylized dark cartoon, seen exactly from the front, symmetrical, "
+		"no text, no letters, perfectly flat solid pure bright magenta (#ff00ff) background", 1280, 960),
+	"u_boton": ("one single empty wide rectangular game button, dark worn metal plate with four rivets and thin amber glowing edge, plain center, stylized dark cartoon, seen exactly from the front, symmetrical, no text, no letters, "
+		"perfectly flat solid pure bright magenta (#ff00ff) background", 1280, 512),
+	"u_redondo": ("one single empty round game button, dark worn metal disc with rivets and thin amber glowing ring, plain dark center, stylized dark cartoon, seen exactly from the front, no text, no symbol, "
+		"perfectly flat solid pure bright magenta (#ff00ff) background", 768, 768),
+	"u_logo": ("the emblem of a horror survival game, a cracked light bulb with a dying orange filament shaped like a skull, wrapped by broken black cables with small sparks, thick shapes, stylized dark cartoon, centered, no text, no letters, "
+		"perfectly flat solid pure bright magenta (#ff00ff) background", 1024, 1024),
+}
 ESCENAS = {
 	"e_portada": ("stylized dark cartoon horror game key art, a lone electrician with a yellow hard hat and headlamp stands with his back to us in front of a small fortified base lit by warm floodlights "
 		"and sparking electric fences, a pitch black ruined city behind with hundreds of glowing eyes in the darkness, a gigantic silhouette of a monster among the towers, dramatic contrast "
@@ -120,10 +141,13 @@ def main(ids: str) -> int:
 	todo = {k: (POSE + t, 832, 1216) for k, t in PERSONAS.items()}
 	todo |= {k: (BICHO + t, 1024, 1024) for k, t in BICHOS.items()}
 	todo |= {k: (COSA + t, 1024, 1024) for k, t in COSAS.items()}
+	todo |= {k: (ICO + t, 768, 768) for k, t in ICONOS.items()} | UI
 	todo |= ESCENAS
 	dest = base.RAIZ / "app" / "public" / "apagon"
 	dest.mkdir(parents=True, exist_ok=True)
 	pl = Path(__file__).parent / "plantillas" / "runpod"
+	if ids == "iconos":
+		ids = ",".join(list(ICONOS) + list(UI))
 	for k in (ids.split(",") if ids else list(todo) + ["m-" + x for x in MUSICA] + ["s-" + x for x in SFX]):
 		semilla, _, resto = k.partition("@")
 		k, extra = semilla, int(resto or 0)
