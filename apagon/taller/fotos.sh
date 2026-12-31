@@ -1,4 +1,5 @@
 #!/bin/bash
+export GALLIUM_OVERRIDE_CPU_CAPS=avx
 # Fotos de una partida del robot: taller/fotos.sh <dias> <carpeta>
 cd "$(dirname "$0")/.."; G=${GODOT:-/tmp/godot/Godot_v4.6.3-stable_linux.x86_64}; mkdir -p $2
 $G --headless --import . 2>&1 | grep -A2 -E "SCRIPT ERROR|SHADER ERROR" | head

@@ -45,6 +45,8 @@ var charla: Array = []
 var charla_t := 0.0
 var numeros: Array = []
 var mercader := {}
+var viaje := {}
+var asedio := false
 var modelos := {}
 var mundo: Node3D
 var cam: Camera3D
@@ -86,7 +88,7 @@ func _ready() -> void:
 func nueva() -> void:
 	st = {"dia": 1, "hora": 0.0, "caja": {"chatarra": 10, "madera": 8, "cable": 3, "bombilla": 1, "lata": 2, "agua": 2, "venda": 1}, "bolsa": {},
 		"vida": 100.0, "hambre": 90.0, "sed": 90.0, "gas": 70.0, "gen": 300.0, "arma": "a_llave", "armas": ["a_llave"], "traje": [], "obras": [],
-		"gente": [], "mision": 0, "viajes": 0, "noches": 0, "vistos": {}, "bajas": {}, "radio": {}, "perdida": {}, "dificil": 1.0, "semilla": rng.randi() % 99999, "total": 0}
+		"gente": [], "mision": 0, "viajes": 0, "noches": 0, "vistos": {}, "bajas": {}, "radio": {}, "perdida": {}, "dificil": 1.0, "xp": 0, "nivel": 1, "puntos": 0, "ramas": [], "energia": 100.0, "energia_t": 0.0, "asedios": 0, "asediado": 0, "gasolina": 0, "semilla": rng.randi() % 99999, "total": 0}
 
 
 func guardar() -> void:
@@ -304,8 +306,8 @@ func haz_jugador(p: Vector2) -> void:
 	jug.luz = f
 	var a := OmniLight3D.new()
 	a.position = Vector3(0, 2.2, 0)
-	a.omni_range = 4.5
-	a.light_color = Color("#8fa6d8")
+	a.omni_range = 7.0
+	a.light_color = Color("#b9b39c")
 	a.light_energy = 0.0
 	jug.n.add_child(a)
 	jug.halo = a
@@ -349,6 +351,7 @@ func montar_base() -> void:
 	decora("c_torre_alta", Vector2(-15, -17), 13.0, 1.5, 0.4)
 	for x in [["c_furgon", -8.5, 2.5, 2.3, 1.5, 2.1], ["c_caja", -3.2, -6.4, 0.9, 0.5, 0.3], ["c_caja", -2.4, -6.9, 0.8, 0.5, 1.0], ["c_contenedor", -8.6, -3.4, 1.5, 0.9, 1.6], ["c_farola", 9.5, -9.0, 3.6, 0.3, 2.2], ["c_coche", 11.0, 8.5, 1.6, 1.3, 0.7], ["c_arbol", 10.5, -3.0, 4.6, 0.5, 0.2], ["c_arbol", -11.0, 9.5, 5.0, 0.5, 1.9]]:
 		decora(x[0], Vector2(x[1], x[2]), x[3], x[4], x[5])
+	sitios.append({"t": "dormir", "p": Vector2(-5.5, -5.5), "r": 3.2, "s": 1.2, "hecho": false})
 	nueva_obra("c_generador", Vector2.ZERO, 0.3, st.gen, true)
 	for o in st.obras:
 		nueva_obra(o.t, Vector2(o.x, o.y), o.g, o.hp, o.on)
@@ -377,8 +380,8 @@ func nueva_obra(t: String, p: Vector2, giro: float, hp := -1.0, on := true) -> D
 	o.t = t
 	o.p = p
 	o.giro = giro
-	o.hpmax = float(d.hp)
-	o.hp = float(d.hp) if hp < 0.0 else hp
+	o.hpmax = float(d.hp) * (1.25 if pk("villa1") and t != "c_generador" else 1.0)
+	o.hp = o.hpmax if hp < 0.0 else hp
 	o.on = on
 	o.luzok = false
 	o.con = false
@@ -415,7 +418,7 @@ func red() -> void:
 	for h in hilos:
 		h.queue_free()
 	hilos.clear()
-	tope = CAP_GEN + 5.0 * tiene("c_bateria") + 3.0 * tiene("c_molino")
+	tope = CAP_GEN + (2.0 if pk("luz1") else 0.0) + (5.0 if pk("luz5") else 0.0) + 5.0 * tiene("c_bateria") + 3.0 * tiene("c_molino")
 	var cola := []
 	for o in obras:
 		o.con = o.t == "c_generador"
@@ -534,14 +537,44 @@ func tiene_plazas() -> int:
 	var n := 0
 	for o in st.obras:
 		if o.t == "c_cabana":
-			n += 2
+			n += 3 if pk("villa4") else 2
 	return n
 
 
-func viajar(z: Dictionary) -> void:
-	guardar()
-	montar_zona(z)
-	guarda_vista()
+func coste_viaje(z: Dictionary) -> Dictionary:
+	var d := Vector2(z.pos[0], z.pos[1] * 0.56).distance_to(Vector2(D.casa[0], D.casa[1] * 0.56))
+	if "c_moto" in st.traje:
+		d *= 0.6
+	return {"andar": int(12.0 + d * 90.0), "energia": int(6.0 + d * 50.0)}
+
+
+func viajar(z: Dictionary, corre := false) -> void:
+	var c := coste_viaje(z)
+	if corre and st.energia < c.energia:
+		return
+	if not noche:
+		guardar()
+	else:
+		guardar_obras_vivas()
+	if corre:
+		st.energia -= c.energia
+	soltar_obra()
+	viaje = {"z": z, "t": 0.0, "dura": 1.4 if corre else 3.0, "reloj": 4.0 if corre else float(c.andar)}
+	modo = "viaje"
+	mov = Vector2.ZERO
+
+
+func sigue_viaje(dt: float) -> void:
+	var paso: float = viaje.reloj * dt / viaje.dura
+	viaje.t += dt / viaje.dura
+	reloj += paso
+	st.hambre = maxf(1.0, st.hambre - paso * 0.12)
+	st.sed = maxf(1.0, st.sed - paso * 0.15)
+	if viaje.t >= 1.0:
+		var z: Dictionary = viaje.z
+		viaje = {}
+		montar_zona(z)
+		guarda_vista()
 
 
 func guarda_vista() -> void:
@@ -552,10 +585,15 @@ func volver() -> void:
 	st.viajes = int(st.viajes) + 1
 	modo = "base"
 	montar_base()
-	reloj = minf(reloj + 12.0, DIA - 25.0) if reloj < DIA - 25.0 else reloj
-	aviso("base")
-	pista("dia")
-	guardar()
+	if reloj < DIA - 25.0:
+		reloj = minf(reloj + 12.0, DIA - 25.0)
+	if noche and toca_asedio():
+		empieza_asedio()
+	else:
+		aviso("base")
+		pista("noche" if noche else "dia")
+	if not noche:
+		guardar()
 	mision()
 
 
@@ -618,7 +656,7 @@ func nuevo_bicho(t: String, p: Vector2, dormido := false) -> Dictionary:
 
 func iluminado(p: Vector2) -> bool:
 	for o in obras:
-		if o.t == "c_foco" and o.luzok and o.p.distance_to(p) < 6.2:
+		if o.t == "c_foco" and o.luzok and o.p.distance_to(p) < (7.8 if pk("luz2") else 6.2):
 			return true
 	return false
 
@@ -692,7 +730,7 @@ func mover_bichos(dt: float) -> void:
 						b.quema = 0.0
 						chispa(o.p, b.p, 1.0)
 						suena("zap", -12)
-						_dana(b, 9.0, (b.p - o.p).normalized() * 2.0, true)
+						_dana(b, 9.0 * (1.35 if pk("luz4") else 1.0), (b.p - o.p).normalized() * 2.0, true)
 		if b.muere > 0.0:
 			continue
 		if dist > alcance:
@@ -755,6 +793,7 @@ func _dana(b: Dictionary, n: float, empuje: Vector2, ver: bool) -> void:
 		suena("muere", -9, 1.2 if b.d.alto < 1.5 else 0.8)
 		st.bajas[b.t] = int(st.bajas.get(b.t, 0)) + 1
 		st.total = int(st.total) + 1
+		xp(b.hpmax / 7.0)
 		if b.d.has("jefe") or rng.randf() < 0.14:
 			gana("nucleo", 5 if b.d.has("jefe") else 1)
 		if b.d.has("jefe"):
@@ -892,26 +931,88 @@ func radio(k: String) -> void:
 
 # ---------------------------------------------------------------- objetos
 
-func hueco() -> int:
+func pk(id: String) -> bool:
+	return id in st.ramas
+
+
+func vida_max() -> float:
+	return 120.0 if pk("lucha2") else 100.0
+
+
+func energia_max() -> float:
+	return 125.0 if pk("vida4") else 100.0
+
+
+func pila(k: String) -> int:
+	return int(D.pila.get(k, 20))
+
+
+func huecos_total() -> int:
+	return 16 + (10 if "c_moto" in st.traje else 0) + (4 if pk("vida1") else 0) + (8 if pk("vida5") else 0)
+
+
+func huecos_usados() -> int:
 	var n := 0
 	for k in st.bolsa:
-		n += int(st.bolsa[k])
-	return (90 if "c_moto" in st.traje else 60) - n
+		n += ceili(int(st.bolsa[k]) / float(pila(k)))
+	return n
+
+
+func cabe_en_bolsa(k: String) -> int:
+	# Lo que queda en el monton empezado mas los huecos vacios.
+	var hay := int(st.bolsa.get(k, 0))
+	var resto := ceili(hay / float(pila(k))) * pila(k) - hay
+	return resto + maxi(0, huecos_total() - huecos_usados()) * pila(k)
+
+
+func hueco() -> int:
+	return huecos_total() - huecos_usados()
+
+
+func falta_xp() -> int:
+	return int(50.0 * pow(float(st.nivel), 1.4))
+
+
+func xp(n: float) -> void:
+	st.xp = int(st.xp) + maxi(1, int(round(n * (1.5 if noche else 1.0))))
+	while int(st.xp) >= falta_xp():
+		st.xp = int(st.xp) - falta_xp()
+		st.nivel = int(st.nivel) + 1
+		st.puntos = int(st.puntos) + 1
+		aviso("nivel")
+		suena("amanece", -4, 1.3)
+
+
+func aprende(id: String) -> void:
+	if int(st.puntos) <= 0 or pk(id):
+		return
+	for q in D.ramas:
+		for i in q.nodos.size():
+			if q.nodos[i].id == id and (i == 0 or pk(q.nodos[i - 1].id)):
+				st.puntos = int(st.puntos) - 1
+				st.ramas.append(id)
+				suena("arranca", -4, 1.4)
+				if modo == "base":
+					red()
+					if not noche:
+						guardar()
 
 
 func gana(k: String, n: int) -> void:
 	if modo == "zona":
-		n = mini(n, hueco())
+		n = mini(n, cabe_en_bolsa(k))
 		if n <= 0:
 			aviso("llena")
 			return
 		st.bolsa[k] = int(st.bolsa.get(k, 0)) + n
 	else:
 		st.caja[k] = int(st.caja.get(k, 0)) + n
-	var pila := 0.0
+	if k == "gasolina":
+		st.gasolina = int(st.gasolina) + n
+	var alza := 0.0
 	for q in numeros:
-		pila += 0.55 if q.has("i") and q.v > 0.9 else 0.0
-	numeros.append({"p": Vector3(jug.p.x, 2.4 + pila, jug.p.y), "t": "+%d %s" % [n, D.objetos[k]], "v": 1.6, "c": Color("#bfe6b0"), "i": k})
+		alza += 0.55 if q.has("i") and q.v > 0.9 else 0.0
+	numeros.append({"p": Vector3(jug.p.x, 2.4 + alza, jug.p.y), "t": "+%d %s" % [n, D.objetos[k]], "v": 1.6, "c": Color("#bfe6b0"), "i": k})
 
 
 func cuanto(k: String) -> int:
@@ -964,20 +1065,27 @@ func consume(k: String) -> void:
 	paga({k: 1})
 	match k:
 		"venda":
-			st.vida = minf(100.0, st.vida + 40.0)
+			st.vida = minf(vida_max(), st.vida + 40.0)
 		"lata":
 			st.hambre = minf(100.0, st.hambre + 35.0)
 		"agua":
 			st.sed = minf(100.0, st.sed + 40.0)
 		"guiso":
 			st.hambre = 100.0
-			st.vida = minf(100.0, st.vida + 25.0)
+			st.vida = minf(vida_max(), st.vida + 25.0)
 
 
 # ---------------------------------------------------------------- construir
 
+func coste(t: String) -> Dictionary:
+	var c := {}
+	for k in D.obras[t].c:
+		c[k] = maxi(1, int(ceil(float(D.obras[t].c[k]) * (0.8 if pk("villa5") else 1.0))))
+	return c
+
+
 func elegir_obra(t: String) -> void:
-	if not puede(D.obras[t].c):
+	if not puede(coste(t)):
 		return
 	soltar_obra()
 	ghost = pieza(t, D.obras[t].alto, 1.0)
@@ -1016,16 +1124,17 @@ func confirma_obra() -> void:
 		return
 	var t: String = ghost.t
 	var p := sitio_ghost()
-	if not cabe(t, p) or not puede(D.obras[t].c):
+	if not cabe(t, p) or not puede(coste(t)):
 		suena("fallo", -6)
 		return
-	paga(D.obras[t].c)
+	paga(coste(t))
+	xp(10.0)
 	nueva_obra(t, p, ghost.giro)
 	suena("construir", -3)
 	red()
 	if t == "c_comercio":
 		_trae_mercader()
-	if not (t in ["c_valla", "c_muro"] and puede(D.obras[t].c)):
+	if not (t in ["c_valla", "c_muro"] and puede(coste(t))):
 		soltar_obra()
 	guardar()
 	mision()
@@ -1047,7 +1156,7 @@ func cerca():
 	var mejor = null
 	var dm := 1e9
 	for s in sitios:
-		if s.hecho:
+		if s.hecho or (s.t == "dormir" and (not noche or asedio)):
 			continue
 		var d: float = s.p.distance_to(jug.p)
 		if d < s.r + 0.5 and d < dm:
@@ -1111,7 +1220,7 @@ func usar(dt: float) -> void:
 		"reparar":
 			if cuanto("chatarra") > 0:
 				paga({"chatarra": 1})
-				s.hp = minf(s.hpmax, s.hp + 90.0)
+				s.hp = minf(s.hpmax, s.hp + (180.0 if pk("villa2") else 90.0))
 				suena("construir", -5)
 			else:
 				aviso("sin_chatarra")
@@ -1128,8 +1237,16 @@ func usar(dt: float) -> void:
 			else:
 				aviso("sin_gasolina")
 			pide_usar = false
+		"dormir":
+			pide_usar = false
+			st.energia = minf(energia_max(), st.energia + 40.0)
+			st.vida = vida_max()
+			st.hambre = maxf(15.0, st.hambre - 12.0)
+			st.sed = maxf(15.0, st.sed - 15.0)
+			amanecer(true)
 		"botin":
 			s.hecho = true
+			xp(5.0)
 			_reparte(s)
 		"mochila":
 			s.hecho = true
@@ -1154,7 +1271,7 @@ func _reparte(s: Dictionary) -> void:
 	if not st.get("garrafa", false):
 		st.garrafa = true
 		gana("gasolina", 1)
-	var veces := 3 if s.r > 2.6 else 2
+	var veces := (3 if s.r > 2.6 else 2) + (2 if noche else 0)
 	var bolsa: Dictionary = zona.botin
 	var suma := 0.0
 	for k in bolsa:
@@ -1166,6 +1283,10 @@ func _reparte(s: Dictionary) -> void:
 			if x <= 0.0:
 				gana(k, rng.randi_range(2, 4) if k in ["chatarra", "madera"] else (rng.randi_range(1, 3) if k in ["cable", "cobre", "tela"] else rng.randi_range(1, 2)))
 				break
+
+
+func fuerza_jug() -> float:
+	return (1.15 if pk("lucha1") else 1.0) * (1.2 if pk("lucha5") else 1.0)
 
 
 func pegar() -> void:
@@ -1182,7 +1303,7 @@ func pegar() -> void:
 		if st.gas < 2.0:
 			return
 		st.gas -= 1.0
-	jug.cd = a.cd
+	jug.cd = a.cd * (0.88 if pk("lucha3") else 1.0)
 	jug.golpe = 0.3
 	usando = null
 	# Se apunta solo al mas cercano que quede al alcance.
@@ -1216,15 +1337,15 @@ func pegar() -> void:
 			chispa(de, sig.p, 1.2)
 			ya.append(sig.n)
 			de = sig.p
-			_dana(sig, a.dano, Vector2.ZERO, true)
+			_dana(sig, a.dano * fuerza_jug(), Vector2.ZERO, true)
 		return
 	await get_tree().create_timer(0.02 if a.has("bala") else 0.16).timeout
 	var dio := false
 	for b in bichos.duplicate():
 		var v: Vector2 = b.p - jug.p
 		if b.muere <= 0.0 and v.length() - b.r < a.alc and absf(mirar.angle_to(v)) < a.arco:
-			var cr := rng.randf() < 0.12
-			_dana(b, a.dano * (2.0 if cr else 1.0) * rng.randf_range(0.9, 1.1), v.normalized() * 6.0, true)
+			var cr := rng.randf() < (0.24 if pk("lucha4") else 0.12)
+			_dana(b, a.dano * fuerza_jug() * (2.0 if cr else 1.0) * rng.randf_range(0.9, 1.1), v.normalized() * 6.0, true)
 			dio = true
 			if b.t == "b_erizo" and D.armas[st.arma].alc < 2.5:
 				herir(4.0, b)
@@ -1238,7 +1359,7 @@ func mover_jugador(dt: float) -> void:
 	jug.cd -= dt
 	jug.dolor = maxf(0.0, jug.dolor - dt)
 	jug.golpe -= dt
-	var vel := 4.4
+	var vel := 4.75 if pk("vida3") else 4.4
 	if st.hambre <= 0.0 or st.sed <= 0.0:
 		vel = 3.2
 	var quiero := mov.limit_length(1.0) * vel
@@ -1279,7 +1400,7 @@ func corriente(dt: float) -> void:
 		if o.d.kw > 0 and o.on and o.con:
 			carga += float(o.d.kw)
 	if noche or carga > 0.0:
-		st.gas = maxf(0.0, st.gas - dt * (0.05 + maxf(0.0, carga - 3.0 * tiene("c_molino")) * 0.028) * (1.0 if noche else 0.25))
+		st.gas = maxf(0.0, st.gas - dt * (0.05 + maxf(0.0, carga - 3.0 * tiene("c_molino")) * 0.028) * (1.0 if noche else 0.25) * (0.75 if pk("luz3") else 1.0))
 	if hay and carga > tope:
 		calor += dt * (0.1 + (carga - tope) * 0.07)
 		if calor >= 1.0:
@@ -1315,9 +1436,9 @@ func corriente(dt: float) -> void:
 					o.cd = 0.85
 					chispa(o.p, mejor.p, 1.9)
 					suena("zap", -8)
-					_dana(mejor, 15.0, (mejor.p - o.p).normalized() * 2.0, true)
+					_dana(mejor, 15.0 * (1.35 if pk("luz4") else 1.0), (mejor.p - o.p).normalized() * 2.0, true)
 		if o.t == "c_enfermeria" and o.luzok and o.p.distance_to(jug.p) < 3.0:
-			st.vida = minf(100.0, st.vida + dt * 3.0)
+			st.vida = minf(vida_max(), st.vida + dt * 3.0)
 	motor.volume_db = lerpf(motor.volume_db, (-20.0 + minf(carga, 16.0) * 0.6) if hay and modo == "base" else -70.0, dt * 4.0)
 	if not motor.playing and motor.stream != null:
 		motor.play()
@@ -1325,14 +1446,14 @@ func corriente(dt: float) -> void:
 
 func tiempo(dt: float) -> void:
 	reloj += dt
-	st.hambre = maxf(0.0, st.hambre - dt * 0.2)
-	st.sed = maxf(0.0, st.sed - dt * 0.26)
+	st.hambre = maxf(0.0, st.hambre - dt * 0.2 * (0.75 if pk("vida2") else 1.0))
+	st.sed = maxf(0.0, st.sed - dt * 0.26 * (0.75 if pk("vida2") else 1.0))
 	if st.hambre <= 0.0 or st.sed <= 0.0:
 		st.vida -= dt * 0.8
 		if st.vida <= 0.0:
 			caer(false)
 	elif st.hambre > 50.0 and st.sed > 50.0:
-		st.vida = minf(100.0, st.vida + dt * 0.35)
+		st.vida = minf(vida_max(), st.vida + dt * 0.35)
 	if not noche and reloj >= DIA:
 		anochecer()
 	elif noche:
@@ -1355,6 +1476,9 @@ func tiempo(dt: float) -> void:
 					aviso("jefe:" + t)
 					suena("alarma", 0)
 					temblor = 0.6
+		if modo == "base" and not asedio:
+			# Noche tranquila: pasa sola, y durmiendo se salta.
+			pass
 		if reloj >= DIA + NOCHE and (modo == "zona" or (por_salir.is_empty() and _vivos() == 0) or reloj > DIA + NOCHE + 60.0):
 			amanecer(true)
 
@@ -1370,7 +1494,7 @@ func _vivos() -> int:
 func plan_noche(k: int) -> Array:
 	var ns: Array = D.noches
 	var x: Dictionary = ns[mini(k, ns.size()) - 1] if k <= ns.size() else ns[4 + (k % 6)]
-	var n: int = int(x.n) + maxi(0, k - ns.size()) * 4
+	var n: int = int(int(x.n) * 1.6) + maxi(0, k - ns.size()) * 6
 	var r: Array = []
 	for i in n:
 		# Los primeros del grupo salen mas; los raros, poco a poco.
@@ -1381,22 +1505,57 @@ func plan_noche(k: int) -> Array:
 	return r
 
 
-func anochecer() -> void:
-	noche = true
+func faltan_dias() -> int:
+	# Dias que quedan para el asedio; 0 es esta noche.
+	return (5 - int(st.dia) % 5) % 5
+
+
+func toca_asedio() -> bool:
+	return faltan_dias() == 0 and int(st.asediado) != int(st.dia)
+
+
+func empieza_asedio() -> void:
+	asedio = true
+	st.asediado = int(st.dia)
+	por_salir = plan_noche(int(st.dia) / 5)
+	st.oleada = por_salir.size()
+	st.lado = rng.randf() * TAU
 	reloj = DIA
 	sig_bicho = 5.0
-	if modo == "base":
-		por_salir = plan_noche(int(st.dia))
-		st.oleada = por_salir.size()
-		st.lado = rng.randf() * TAU
+	suena("alarma", 0)
+	aviso("asedio")
+	pista("asalto")
+
+
+func anochecer() -> void:
+	noche = true
+	reloj = maxf(reloj, DIA)
+	sig_bicho = 5.0
+	if toca_asedio():
+		if modo == "base":
+			empieza_asedio()
+		else:
+			aviso("asedio_fuera")
+			suena("alarma", 0)
+		return
 	suena("alarma", -2)
 	aviso("noche")
-	pista("asalto" if modo == "base" else "noche")
+	pista("noche")
 	if int(st.dia) == 1:
 		radio("noche1")
 
 
 func amanecer(viva: bool) -> void:
+	if asedio and viva:
+		st.asedios = int(st.asedios) + 1
+		xp(60.0)
+	elif viva and modo == "zona" and toca_asedio():
+		# Nadie defendio la base: lo paga la base.
+		st.asediado = int(st.dia)
+		for o in st.obras:
+			o.hp = float(o.hp) * 0.55
+		aviso("sin_defensa")
+	asedio = false
 	noche = false
 	reloj = 0.0
 	por_salir = []
@@ -1417,18 +1576,20 @@ func amanecer(viva: bool) -> void:
 				suma.call("agua", 3)
 			"c_huerto":
 				suma.call("lata", 3)
+	var tur := 2 if pk("villa3") else 1
 	for g in st.gente:
 		match g.o:
 			"chatarrero":
-				suma.call("chatarra", 4)
-				suma.call("cable", 2)
+				suma.call("chatarra", 4 * tur)
+				suma.call("cable", 2 * tur)
 			"hortelano":
-				suma.call("lata", 2)
-				suma.call("agua", 2)
+				suma.call("lata", 2 * tur)
+				suma.call("agua", 2 * tur)
 	mercader = {}
 	if viva:
 		suena("amanece", 0)
-		aviso("amanece")
+		if mensaje != "sin_defensa" or mensaje_t <= 0.0:
+			aviso("amanece")
 		if tiene("c_comercio"):
 			_trae_mercader()
 		pista("dia" if modo == "base" else "noche")
@@ -1447,8 +1608,10 @@ func mision() -> void:
 		match m.k:
 			"viajes":
 				n = int(st.viajes)
-			"noche":
-				n = int(st.noches)
+			"asedio":
+				n = int(st.asedios)
+			"gasolina":
+				n = int(st.gasolina) if modo == "base" else 0
 			"gente":
 				n = st.gente.size()
 			"moto":
@@ -1509,7 +1672,19 @@ func mover_gente(dt: float) -> void:
 
 # ---------------------------------------------------------------- bucle
 
+func _recarga_energia() -> void:
+	# Se recarga sola, tambien con el juego cerrado: un punto cada dos minutos.
+	var t := Time.get_unix_time_from_system()
+	if st.energia_t <= 0.0 or t < st.energia_t:
+		st.energia_t = t
+	var n := floorf((t - st.energia_t) / 120.0)
+	if n > 0.0:
+		st.energia = maxf(st.energia, minf(energia_max(), st.energia + n))
+		st.energia_t += n * 120.0
+
+
 func _process(dt0: float) -> void:
+	_recarga_energia()
 	var dt := minf(dt0, 0.05)
 	if lento > 0.0:
 		lento -= dt
@@ -1534,6 +1709,8 @@ func _process(dt0: float) -> void:
 				if modo != "muerto":
 					corriente(dt)
 					tiempo(dt)
+		elif modo == "viaje":
+			sigue_viaje(dt0)
 		elif modo == "titulo":
 			corriente(dt)
 			anima(jug, "quieto")
@@ -1559,7 +1736,7 @@ func _cielo(dt: float) -> void:
 	sol.light_energy = lerpf(0.5, 0.1, u)
 	if jug.has("luz"):
 		jug.luz.light_energy = lerpf(0.0, 9.0, u)
-		jug.halo.light_energy = lerpf(0.0, 0.7, u)
+		jug.halo.light_energy = lerpf(0.0, 2.2, u)
 
 
 func _destapa(dt: float) -> void:

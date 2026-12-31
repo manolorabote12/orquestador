@@ -28,6 +28,9 @@ func _ready() -> void:
 		lados.append(Vector2.from_angle(i * 2.4) * (3.2 + 0.23 * i))
 	await get_tree().create_timer(1.0).timeout
 	await foto("titulo")
+	if "--muestra" in OS.get_cmdline_user_args():
+		muestra()
+		return
 	j.empezar(false)
 
 
@@ -59,6 +62,9 @@ func ve(p: Vector2) -> bool:
 func _process(dt: float) -> void:
 	if j.modo == "titulo":
 		return
+	if j.modo == "viaje":
+		foto("viaje")
+		return
 	t += dt
 	pico = maxf(pico, dt)
 	atasco = atasco + dt if j.mov.length() > 0.1 and j.jug.p.distance_to(pos) < 0.4 * dt else maxf(0.0, atasco - dt * 2.0)
@@ -77,7 +83,7 @@ func _process(dt: float) -> void:
 		j.levantarse()
 		return
 	if int(j.st.dia) > dias or t > 6000.0:
-		print("BOT FIN noches %d muertes %d mision %d bajas %d vistos %d armas %s fotograma_peor %.3f" % [int(j.st.noches), muertes, int(j.st.mision), int(j.st.total), j.st.vistos.size(), str(j.st.armas), pico])
+		print("BOT FIN asedios %d muertes %d mision %d bajas %d vistos %d armas %s fotograma_peor %.3f" % [int(j.st.asedios), muertes, int(j.st.mision), int(j.st.total), j.st.vistos.size(), str(j.st.armas), pico])
 		get_tree().quit()
 		return
 	for k in [["venda", "vida", 55.0], ["lata", "hambre", 50.0], ["agua", "sed", 50.0]]:
@@ -99,6 +105,9 @@ func _process(dt: float) -> void:
 		if dm < 3.0:
 			foto("pelea_" + (str(j.zona.id) if j.modo == "zona" else "noche%d" % int(j.st.dia)))
 		return
+	for q in j.D.ramas:
+		for n in q.nodos:
+			j.aprende(n.id)
 	if j.modo == "zona":
 		_zona()
 	else:
@@ -120,7 +129,7 @@ func _zona() -> void:
 			dm = s.p.distance_to(j.jug.p)
 			mejor = s
 	var salida = j.sitios.filter(func(s): return s.t == "salida")[0]
-	if j.reloj > j.DIA - 45.0 or j.noche or mejor == null or j.hueco() <= 0 or j.st.vida < 30.0:
+	if j.reloj > j.DIA - 45.0 or j.noche or mejor == null or j.hueco() <= 1 or j.st.vida < 30.0:
 		mejor = salida
 	if mejor.p.distance_to(j.jug.p) < mejor.r + 0.35:
 		j.mov = Vector2.ZERO
@@ -148,6 +157,15 @@ func _obra(n: String) -> bool:
 
 
 func _base() -> void:
+	if j.noche and not j.asedio:
+		foto("noche_tranquila")
+		var cama = j.sitios.filter(func(s): return s.t == "dormir")[0]
+		if cama.p.distance_to(j.jug.p) < cama.r + 0.3:
+			j.mov = Vector2.ZERO
+			j.pide_usar = true
+		else:
+			ve(cama.p)
+		return
 	if j.noche:
 		if j._vivos() > 3:
 			foto("noche_%d" % int(j.st.dia))
@@ -203,15 +221,52 @@ func _base() -> void:
 			if int(j.st.dia) == 2 and not hechas.has("panel"):
 				hechas["panel"] = true
 				set_process(false)
-				for x in ["construir", "mochila", "mapa", "bestias", "gente", "pausa"]:
+				for x in ["construir", "mochila", "mapa", "ramas", "pausa"]:
 					j.ui.panel = x
 					await get_tree().create_timer(0.3).timeout
 					await foto("panel_" + x)
+					if x == "mapa":
+						j.ui.destino = "gasolinera"
+						await get_tree().create_timer(0.3).timeout
+						await foto("panel_mapa2")
+					if x == "mochila":
+						j.st.bolsa = {"chatarra": 27, "madera": 12, "agua": 4}
+						j.ui.pestana = 2
+						await get_tree().create_timer(0.3).timeout
+						await foto("panel_mochila2")
+						j.st.bolsa = {}
+						j.ui.pestana = 0
 				j.ui.panel = ""
 				set_process(true)
 		var zs: Array = j.D.zonas.filter(func(z): return not z.has("moto") or "c_moto" in j.st.traje)
-		j.viajar(zs[destino % zs.size()])
+		j.viajar(zs[destino % zs.size()], j.st.energia > 40.0)
 		destino += 1
-		dice("viaja a " + j.zona.n)
+		dice("viaja a " + str(j.viaje.z.n) + " energia %d nivel %d" % [int(j.st.energia), int(j.st.nivel)])
 	else:
 		ve(Vector2(2.5, 2.5))
+
+
+func muestra() -> void:
+	# Foto preparada para ensenar el estilo: --muestra
+	set_process(false)
+	j.empezar(false)
+	j.charla = []
+	j.st.dia = 2
+	j.noche = true
+	j.reloj = j.DIA + 5.0
+	j.montar_zona(j.D.zonas[0])
+	for b in j.bichos:
+		b.n.queue_free()
+	j.bichos.clear()
+	var casa = j.sitios.filter(func(q): return q.has("id") and q.id == "c_bloque")
+	if not casa.is_empty():
+		j.jug.p = casa[0].p + Vector2(1.5, 5.0)
+	j.mirar = Vector2(-0.6, -0.8)
+	for q in [Vector2(-4.5, -1.5), Vector2(3.8, -2.4), Vector2(-3.0, 2.6)]:
+		var b = j.nuevo_bicho("m_apagado", j.jug.p + q)
+		b.v = 0.4
+	RenderingServer.render_loop_enabled = true
+	j.cam.position = Vector3.ZERO
+	await get_tree().create_timer(1.6).timeout
+	await foto("muestra")
+	get_tree().quit()

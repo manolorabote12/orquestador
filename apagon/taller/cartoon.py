@@ -56,8 +56,39 @@ def pesos(ob, v, J):
 		pts = [J[L + k] for k in ("Arm", "ForeArm", "Hand", "Dedos")]; d = np.full(len(v), 9.0); dm = d
 		for a, b in zip(pts[:-1], pts[1:]):
 			t = np.clip(((v - a) @ (b - a)) / ((b - a) @ (b - a) + 1e-9), 0, 1)[:, None]; dm = np.linalg.norm(v - a - t * (b - a), axis=1); d = np.minimum(d, dm)
-		cla = (v[:, 0] * sg > abs(J[L + "ForeArm"][0]) * .5 + abs(J[L + "Dedos"][0]) * .5) & (d < .16); R = float(np.clip(np.percentile(d[cla], 92) * 1.2 if cla.sum() > 20 else .06, .045, .11)); k = np.maximum(np.clip((R + .02 - d) / .025, 0, 1), np.clip((max(R * 1.7, .095) + .02 - dm) / .03, 0, 1) * (v[:, 0] * sg > abs(J[L + "Hand"][0]) - .075)); k = np.where((v[:, 0] * sg > abs(J[L + "Hand"][0]) - .015) & (v[:, 2] < J[L + "ForeArm"][2]) & (d < R * 3.2), 1, k)  # la mano entera
+		cla = (v[:, 0] * sg > abs(J[L + "ForeArm"][0]) * .5 + abs(J[L + "Dedos"][0]) * .5) & (d < .16); R = float(np.clip(np.percentile(d[cla], 92) * 1.2 if cla.sum() > 20 else .06, .045, .11)); k = np.maximum(np.clip((R + .02 - d) / .025, 0, 1), np.clip((max(R * 1.7, .095 if J["Neck"][2] < .79 else .05) + .02 - dm) / .03, 0, 1) * (v[:, 0] * sg > abs(J[L + "Hand"][0]) - .075)); k = np.where((v[:, 0] * sg > abs(J[L + "Hand"][0]) - .015) & (v[:, 2] < J[L + "ForeArm"][2]) & (d < (R * 3.2 if J["Neck"][2] < .79 else .062)), 1, k)  # la mano entera
 		for n in ("Arm", "ForeArm", "Hand"):
 			w = W[:, I[L + n]]; q = w * (1 - k); W[:, I[L + n]] -= q; z = v[:, 2]; bajo = z < J["Hips"][2] + .02
 			W[:, I["Hips"]] += np.where(bajo, q, 0); W[:, I["Spine"]] += np.where(~bajo & (z < J["Spine1"][2]), q, 0); W[:, I["Spine1"]] += np.where(~bajo & (z >= J["Spine1"][2]), q, 0)
 	return (W / np.maximum(W.sum(1, keepdims=True), 1e-6)).astype(np.float32)
+
+
+def separa(ob, v, W, J):
+	"""En la malla ligera: por debajo del codo, brazo y cuerpo se separan por el hueco real entre los dos; se sueltan los puntos sueltos y se cortan los triangulos que los unen."""
+	import bmesh
+	I = rig.ID; W = W.copy(); n = len(v); e = np.array([x.vertices[:] for x in ob.data.edges]); lado = np.zeros(n)
+	# Los puntos repetidos por las costuras de textura cuentan como uno solo.
+	_, u = np.unique(np.round(v, 4), axis=0, return_inverse=True); u = u.ravel(); nu = u.max() + 1; ue = u[e]; ue = ue[ue[:, 0] != ue[:, 1]]
+	def media(x):
+		s = np.zeros((nu,) + x.shape[1:]); c = np.zeros(nu); np.add.at(s, ue[:, 0], x[ue[:, 1]]); np.add.at(s, ue[:, 1], x[ue[:, 0]]); np.add.at(c, ue.ravel(), 1); return s / np.maximum(c, 1).reshape((-1,) + (1,) * (x.ndim - 1)), c
+	U = np.zeros((nu, W.shape[1])); U[u] = W; vu = np.zeros((nu, 3)); vu[u] = v; lu = np.zeros(nu)
+	for L, sg in (("Left", 1), ("Right", -1)):
+		b = [I[L + k] for k in ("Arm", "ForeArm", "Hand")]; x = vu[:, 0] * sg; cod, man, ded = (J[L + k] for k in ("ForeArm", "Hand", "Dedos")); q = U[:, b].sum(1).copy()
+		for z in np.arange(max(ded[2] - .06, .05), cod[2] + .03, .012):
+			t = (vu[:, 2] >= z) & (vu[:, 2] < z + .012); a = (vu[:, 2] >= z - .012) & (vu[:, 2] < z + .024) & (x > .03); xs = np.sort(x[a])
+			if len(xs) < 8: continue
+			eje = abs(np.interp(z, [ded[2], man[2], cod[2]], [ded[0], man[0], cod[0]])); g = np.diff(xs); ok = (xs[1:] < eje + .01) & (xs[1:] > eje - .065) & (xs[:-1] > .045); g = np.where(ok, g, 0); i = int(g.argmax())
+			if g[i] < .012: continue
+			c = (xs[i] + xs[i + 1]) / 2; fuera = t & (x > c); dentro = t & (x > 0) & (x <= c)
+			q[fuera] = 1; q[dentro] = 0; lu[fuera] = sg; lu[dentro] = 2 * sg
+		ej = np.abs(np.interp(vu[:, 2], [ded[2], man[2], cod[2]], [ded[0], man[0], cod[0]])); q[(x > 0) & (vu[:, 2] < cod[2] - .02) & ((x < ej - .065) | (vu[:, 2] < ded[2] - .06))] = 0
+		# Un punto rodeado del otro bando se pasa a ese bando.
+		for _ in range(4):
+			m, c = media(q); libre = (lu == 0) & (c > 0) & (x > 0); q = np.where(libre & (np.abs(m - q) > .55), m, q)
+		viejo = U[:, b].sum(1); sin = (q > .02) & (viejo < .02); r = np.where(viejo > .02, q / np.maximum(viejo, 1e-6), 0)[:, None]; U[:, b] *= r
+		t = np.clip((cod[2] - vu[:, 2]) / max(cod[2] - man[2], .01), 0, 1); U[sin, b[1]] = (q * (t < .85))[sin]; U[sin, b[2]] = (q * (t >= .85))[sin]
+		cu = np.clip(1 - q, 0, 1); otros = [k for k in range(U.shape[1]) if k not in b]; so = U[:, otros].sum(1); f = np.where(so > .02, cu / np.maximum(so, 1e-6), 0)[:, None]; mal = (so <= .02) & (cu > .02) & (x > 0); U[:, otros] *= np.where(x[:, None] > 0, f, 1); U[mal, I["Hips"]] += np.where(vu[:, 2] < J["Hips"][2] + .04, cu, 0)[mal]; U[mal, I["Spine"]] += np.where(vu[:, 2] >= J["Hips"][2] + .04, cu, 0)[mal]
+	U /= np.maximum(U.sum(1, keepdims=True), 1e-6); lado = lu[u]; bm = bmesh.new(); bm.from_mesh(ob.data); bm.verts.ensure_lookup_table()
+	qa = U[u][:, [I[a + b] for a in ("Left", "Right") for b in ("Arm", "ForeArm", "Hand")]].sum(1); largo = lambda f: np.ptp([qa[p.index] for p in f.verts]) > .6 and min(v[p.index][2] for p in f.verts) < J["LeftForeArm"][2] + .05  # noqa: E731
+	fuera = [f for f in bm.faces if largo(f) or any(abs(lado[p.index]) == 1 for p in f.verts) and any(abs(lado[p.index]) == 2 for p in f.verts)]; print("puentes cortados", len(fuera), "de", len(bm.faces)); bmesh.ops.delete(bm, geom=fuera, context="FACES_ONLY"); bm.to_mesh(ob.data); bm.free()
+	return U[u]

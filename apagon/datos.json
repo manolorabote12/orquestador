@@ -325,7 +325,7 @@
 },
 "c_moto": {
 "n": "Moto con sidecar",
-"d": "Llegas a las zonas lejanas y cargas 30 cosas más.",
+"d": "Llegas a las zonas lejanas y llevas 10 huecos más.",
 "c": {
 "chatarra": 20,
 "bateria": 2,
@@ -382,7 +382,7 @@
 "hp": 42,
 "v": 1.7,
 "dano": 8,
-"alto": 1.8,
+"alto": 2.1,
 "luz": 1.0
 },
 "m_susurro": {
@@ -711,15 +711,54 @@
 ],
 "botin": {
 "chatarra": 8,
-"cable": 3,
-"bombilla": 2,
+"cable": 4,
+"bombilla": 3,
 "tela": 2,
 "lata": 3,
-"agua": 1,
-"gasolina": 1,
-"cobre": 1
+"agua": 2
 },
-"cielo": "#7d8790"
+"cielo": "#7d8790",
+"pos": [
+0.385,
+0.43
+],
+"dif": 1
+},
+{
+"id": "gasolinera",
+"n": "Gasolinera El Cruce",
+"d": "El único sitio con gasolina de sobra. Se huele desde lejos.",
+"suelo": "t_asfalto",
+"casas": [
+"c_taller",
+"c_comercio"
+],
+"cosas": [
+"c_coche",
+"c_coche",
+"c_furgon",
+"c_deposito",
+"c_caja"
+],
+"bichos": [
+"m_apagado",
+"b_rata",
+"b_erizo",
+"b_mimico"
+],
+"botin": {
+"gasolina": 7,
+"chatarra": 4,
+"lata": 2,
+"agua": 2,
+"bateria": 1
+},
+"cielo": "#8a8476",
+"pos": [
+0.47,
+0.64
+],
+"dif": 2
 },
 {
 "id": "bosque",
@@ -743,14 +782,17 @@
 "b_buho"
 ],
 "botin": {
-"madera": 7,
-"tela": 2,
-"agua": 2,
+"madera": 8,
 "lata": 2,
-"municion": 1,
-"chatarra": 2
+"agua": 2,
+"tela": 1
 },
-"cielo": "#77836f"
+"cielo": "#77836f",
+"pos": [
+0.86,
+0.7
+],
+"dif": 1
 },
 {
 "id": "hospital",
@@ -773,16 +815,19 @@
 "m_maniqui"
 ],
 "botin": {
-"venda": 2,
-"tela": 2,
-"bateria": 2,
-"agua": 2,
+"venda": 5,
+"tela": 4,
+"agua": 3,
 "lata": 2,
-"bombilla": 2,
-"chatarra": 4
+"bombilla": 1
 },
 "cielo": "#7f8f8a",
-"noche": 2
+"noche": 2,
+"pos": [
+0.265,
+0.5
+],
+"dif": 2
 },
 {
 "id": "subestacion",
@@ -806,14 +851,18 @@
 "b_ciempies"
 ],
 "botin": {
-"cobre": 4,
+"cobre": 7,
+"cable": 6,
 "bateria": 3,
-"cable": 4,
-"chatarra": 8,
-"gasolina": 2
+"chatarra": 3
 },
 "cielo": "#8a8379",
-"noche": 2
+"noche": 2,
+"pos": [
+0.735,
+0.47
+],
+"dif": 3
 },
 {
 "id": "feria",
@@ -845,7 +894,12 @@
 "lata": 3
 },
 "cielo": "#8a7488",
-"moto": 1
+"moto": 1,
+"pos": [
+0.645,
+0.72
+],
+"dif": 3
 },
 {
 "id": "mina",
@@ -876,7 +930,12 @@
 "municion": 2
 },
 "cielo": "#6b7488",
-"moto": 1
+"moto": 1,
+"pos": [
+0.53,
+0.23
+],
+"dif": 4
 }
 ],
 "noches": [
@@ -990,8 +1049,8 @@
 "Se está haciendo tarde. Junta chatarra y cable en el Barrio Norte. Y vuelve antes de que caiga el sol."
 ],
 "noche1": [
-"Apaga lo que no necesites: la red aguanta lo que aguanta.",
-"Y no te fíes del silencio. Ellos vienen al ruido del motor."
+"Dentro de la base, con el motor en marcha, no se acercan. De momento.",
+"Cada cinco noches se juntan todos y vienen a la vez. Tienes hasta entonces."
 ],
 "dia2": [
 "Has pasado una noche. Casi nadie dice eso.",
@@ -1025,6 +1084,11 @@
 "n": 1
 },
 {
+"t": "Trae gasolina de la gasolinera",
+"k": "gasolina",
+"n": 1
+},
+{
 "t": "Construye dos focos",
 "k": "c_foco",
 "n": 2
@@ -1035,8 +1099,8 @@
 "n": 2
 },
 {
-"t": "Sobrevive a la primera noche",
-"k": "noche",
+"t": "Resiste el primer asedio (noche 5)",
+"k": "asedio",
 "n": 1
 },
 {
@@ -1060,9 +1124,9 @@
 "n": 1
 },
 {
-"t": "Aguanta la tercera noche",
-"k": "noche",
-"n": 3
+"t": "Resiste el segundo asedio (noche 10)",
+"k": "asedio",
+"n": 2
 },
 {
 "t": "Construye la moto",
@@ -1109,5 +1173,149 @@
 "hortelano": "Trae comida y agua cada día",
 "guardia": "Dispara por la noche",
 "mecanico": "Repara las defensas"
+},
+"pila": {
+"venda": 10,
+"bateria": 5,
+"nucleo": 10,
+"guiso": 5,
+"gasolina": 5,
+"lata": 10,
+"agua": 10,
+"municion": 40
+},
+"ramas": [
+{
+"id": "luz",
+"n": "Electricidad",
+"i": "rayo",
+"nodos": [
+{
+"id": "luz1",
+"n": "Mejor bobinado",
+"d": "La red aguanta 2 kW más"
+},
+{
+"id": "luz2",
+"n": "Lentes limpias",
+"d": "Los focos alcanzan un 25 % más"
+},
+{
+"id": "luz3",
+"n": "Motor afinado",
+"d": "Gastas un 25 % menos de gasolina"
+},
+{
+"id": "luz4",
+"n": "Alta tensión",
+"d": "Vallas y bobinas hacen un 35 % más de daño"
+},
+{
+"id": "luz5",
+"n": "Doble circuito",
+"d": "La red aguanta 5 kW más"
 }
+]
+},
+{
+"id": "lucha",
+"n": "Combate",
+"i": "pegar",
+"nodos": [
+{
+"id": "lucha1",
+"n": "Brazo firme",
+"d": "Un 15 % más de daño"
+},
+{
+"id": "lucha2",
+"n": "Piel dura",
+"d": "20 más de vida máxima"
+},
+{
+"id": "lucha3",
+"n": "Mano rápida",
+"d": "Pegas un 12 % más deprisa"
+},
+{
+"id": "lucha4",
+"n": "Punto débil",
+"d": "El doble de golpes críticos"
+},
+{
+"id": "lucha5",
+"n": "Cazador",
+"d": "Otro 20 % más de daño"
+}
+]
+},
+{
+"id": "vida",
+"n": "Supervivencia",
+"i": "vida",
+"nodos": [
+{
+"id": "vida1",
+"n": "Bolsillos",
+"d": "4 huecos más en la mochila"
+},
+{
+"id": "vida2",
+"n": "Estómago duro",
+"d": "Hambre y sed bajan un 25 % más lento"
+},
+{
+"id": "vida3",
+"n": "Buenas piernas",
+"d": "Corres un 8 % más"
+},
+{
+"id": "vida4",
+"n": "Aguante",
+"d": "25 más de energía máxima"
+},
+{
+"id": "vida5",
+"n": "Porteador",
+"d": "8 huecos más en la mochila"
+}
+]
+},
+{
+"id": "villa",
+"n": "Ciudad",
+"i": "construir",
+"nodos": [
+{
+"id": "villa1",
+"n": "Buenos cimientos",
+"d": "Las construcciones nuevas aguantan un 25 % más"
+},
+{
+"id": "villa2",
+"n": "Manitas",
+"d": "Reparas el doble con cada chatarra"
+},
+{
+"id": "villa3",
+"n": "Turnos",
+"d": "Tu gente trae el doble"
+},
+{
+"id": "villa4",
+"n": "Literas",
+"d": "Una plaza más por cabaña"
+},
+{
+"id": "villa5",
+"n": "Aprovechar todo",
+"d": "Construir cuesta un 20 % menos"
+}
+]
+}
+],
+"casa": [
+0.23,
+0.72
+]
 }

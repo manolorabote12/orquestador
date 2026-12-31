@@ -95,7 +95,7 @@ def persona():
 	for o in list(bpy.data.objects): bpy.data.objects.remove(o)
 	ob, v = rig.cargar(ligera(), False); kd = mathutils.kdtree.KDTree(len(v0))
 	for i, x in enumerate(v0): kd.insert(x, i)
-	kd.balance(); Wt = np.array([W0[kd.find(x)[1]] for x in v]); A = movimientos(J)
+	kd.balance(); Wt = np.array([W0[kd.find(x)[1]] for x in v]); Wt = cartoon.separa(ob, v, Wt, J) if estilo != "monstruo" else Wt; A = movimientos(J)
 	ad = bpy.data.armatures.new("Esqueleto"); ar = bpy.data.objects.new("Esqueleto", ad); bpy.context.scene.collection.objects.link(ar)
 	bpy.ops.object.select_all(action="DESELECT"); bpy.context.view_layer.objects.active = ar; ar.select_set(True); bpy.ops.object.mode_set(mode="EDIT")
 	for i, n in enumerate(rig.N):
