@@ -258,6 +258,29 @@ TODO_T = {k: (TINTA + T_POSE + OJOS + ("about five heads tall, long tubular rubb
 TODO_T |= {k: (TINTA + T_POSE + "tubular rubber hose arms and legs, " + t, 832, 1216) for k, t in T_PERSONAS.items()}
 TODO_T |= {k: (TINTA + TB + t, 1024, 1024) for k, t in T_BICHOS.items()} | {k: (TINTA + T_COSA + t, 1024, 1024) for k, t in T_COSAS.items()}
 TODO_T |= {k: (TINTA + TI + t, 768, 768) for k, t in T_ICONOS.items()} | T_UI
+# «rubber hose» dibujaba mangueras y munecos en los objetos: estos van sin esas palabras.
+TINTA2 = ("vintage 1930s hand-inked cartoon prop drawing, bold uneven black ink outlines, flat watercolor and gouache cel painting, limited aged palette of cream, sepia, teal and dull red, dark spooky vintage cartoon mood, inanimate object without face, original design, ")
+TINTA3 = ("1930s vintage spooky cartoon creature, hand-inked, bold uneven black ink outlines, flat watercolor and gouache cel painting, limited aged palette, creepy, original design, ")
+T_SUELO = "seamless tileable ground texture seen from directly above, completely flat, uniform, nothing on it, no objects, no text, even light, vintage hand-inked cartoon background painting, watercolor and gouache with a few black ink strokes, "
+T_BIS = {k: (TINTA2 + T_COSA + v, 1024, 1024) for k, v in {
+	"c_caja": "a closed wooden supply crate with metal corners and nails", "c_bandera": "a tall thin wooden pole planted in a small pile of stones with a torn yellow cloth flag with a black lightning bolt", "c_farolillo": "a short wooden post with a hook and a hanging round paper lantern",
+	"c_pinchos": "a low round trap of many sharpened wooden stakes pointing up from a ring of dirt", "c_poste": "a crooked wooden utility pole with one horizontal crossbar and three small white ceramic insulators", "c_valla": "one straight short section of fence made of two thick wooden posts joined by four horizontal metal wires, white ceramic insulators",
+	"c_muro": "one straight short section of barricade made of nailed wooden planks, an old car door and a corrugated metal sheet", "c_solar": "one tilted solar panel with dark blue cells on a simple wooden frame", "c_cuadro": "a tall grey metal electrical cabinet with four big switches and a yellow warning triangle",
+	"a_lanza": "one long spear alone, wooden shaft, forked copper tip, small battery strapped below the tip, vertical", "a_rayo": "one bulky science fiction rifle alone, copper coils around the barrel, two glass tubes, wooden stock, side view", "a_bate": "one wooden baseball bat alone with many big nails through the top, vertical"}.items()}
+T_BIS |= {k: (TINTA2 + TI + v, 768, 768) for k, v in {
+	"i_chatarra": "a small pile of rusty gears, bolts and a bent pipe", "i_madera": "three stacked rough wooden planks", "i_cable": "a coil of black electric wire with copper ends", "i_cobre": "three stacked shiny orange copper bars", "i_casco": "an empty yellow hard hat with a small round lamp",
+	"i_nivel": "a golden five-pointed star medal with a red ribbon", "i_plano": "a half unrolled blue paper blueprint with white lines", "i_rayo": "one bold yellow lightning bolt", "i_sed": "one big teal water drop", "i_tela": "a folded piece of olive green cloth", "i_trato": "an old brass balance scale with two hanging plates",
+	"i_traje": "a yellow protective hazmat suit with hood, laid flat, empty", "i_pausa": "one rusty metal gear wheel", "i_municion": "three red shotgun shells with brass bottoms", "i_molotov": "a green glass bottle with a burning rag in the neck", "i_uranio": "a glowing acid green rock", "i_bombilla": "one glowing warm yellow light bulb"}.items()}
+T_BIS |= {k: (TINTA3 + TB + v, 1024, 1024) for k, v in {
+	"b_mano": "a giant severed hand in a dirty white glove crawling on its five fingers like a spider, cut copper cables sticking out of the wrist, one angry eye on the back of the hand", "b_medusa": "a floating jellyfish, the bell is a torn violet lampshade with an angry face, many long thin black tentacles hanging straight down, no legs, no arms",
+	"b_ojo": "a huge bloodshot eyeball floating in the air with torn black cables hanging below it like tentacles, no legs, no arms, no body"}.items()}
+T_BIS |= {k: (T_SUELO + v, 1024, 1024) for k, v in {"t_asfalto": "old dark grey street asphalt with fine cracks", "t_acera": "worn square cream and grey floor tiles", "t_tierra": "dark brown dirt with tiny pebbles", "t_hierba": "dark dull green grass", "t_nieve": "pale blue grey snow with faint footprints of wind",
+	"t_madera": "old brown wooden floor planks, all horizontal", "t_roca": "dark blue grey cave rock"}.items()}
+T_BIS["t_pared"] = ("seamless tileable flat wallpaper pattern, faded teal and cream vertical stripes, old stains, vintage hand-inked cartoon background painting, watercolor and gouache, nothing on it, no objects, no text", 1024, 1024)
+_VIN = "1930s vintage hand-inked cartoon film frame, bold black ink outlines, watercolor and gouache painting, limited aged palette of cream, sepia, teal and dull red, aged film grain, dark spooky mood, no text, "
+T_BIS["e_cena"] = (_VIN + "a family of three having soup at a round table under a hanging lamp at night: a lanky young father with messy dark brown hair, long nose, navy blue jacket and red scarf, a mother with long wavy brown hair and a cream dress, and a small boy wearing a too big toy yellow hard hat; two white glowing eyes watch from the dark window", 1600, 896)
+T_BIS["e_oscuro"] = (_VIN + "an empty dinner table with three soup plates in a very dark living room, one chair knocked over, the front door wide open with cold fog and many tiny white eyes in the darkness outside, a small toy yellow hard hat lying on the floor in a weak beam of light", 1600, 896)
+T_BIS["e_palanca"] = (_VIN + "close view of a hand in a cream glove and navy blue sleeve pulling down a huge old electrical lever in an underground control room, big yellow sparks, behind in the darkness a giant smiling face made of orange copper cables", 1600, 896)
 UI = {
 	"u_panel": ("one single empty rectangular game user interface panel, dark charcoal riveted metal plate, thin worn yellow and black hazard edge, large completely plain dark center, stylized dark cartoon, seen exactly from the front, symmetrical, "
 		"no text, no letters, perfectly flat solid pure bright magenta (#ff00ff) background", 1280, 960),
@@ -309,6 +332,8 @@ def main(ids: str) -> int:
 	if ids.startswith("t2:") or ids == "todotinta":
 		# Todo el juego en el estilo definitivo.
 		todo = TODO_T
+		todo = TODO_T | (T_BIS if ids == "t2:bis" or ids.startswith("t2:b:") else {})
+		ids = "t2:" + (",".join(T_BIS) if ids == "t2:bis" else ids[5:]) if ids.startswith("t2:b") and (ids == "t2:bis" or ids.startswith("t2:b:")) else ids
 		ids = ids[3:] if ids.startswith("t2:") else ",".join(TODO_T)
 	if ids == "tinta":
 		ids = ",".join(TPRUEBA)
