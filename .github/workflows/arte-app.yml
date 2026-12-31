@@ -8,7 +8,7 @@ on:
       que:
         description: "generos o carteles"
         type: choice
-        options: [generos, carteles, mascota, poses, fondos, musica, objetos, icono, gana_mascotas, gana_poses, gana_poses_retro, gana_arte, gana_sonido, reflejo, luna, pod3d]
+        options: [generos, carteles, mascota, poses, fondos, musica, objetos, icono, gana_mascotas, gana_poses, gana_poses_retro, gana_arte, gana_sonido, reflejo, luna, pod3d, apagon]
         default: generos
       ids:
         description: "generos/poses: solo estos (separados por comas); mascota: cuantos candidatos"
@@ -42,15 +42,21 @@ jobs:
         if: inputs.que == 'pod3d'
         run: python3 nube/pod3d.py "${{ inputs.ids }}"
       - name: Generar
-        if: inputs.que != 'pod3d'
+        if: inputs.que != 'pod3d' && inputs.que != 'apagon'
         run: |
           id=$(python3 .github/scripts/runpod_eps.py orq-imagenes)
           if [ -z "$id" ]; then echo "::error::No encuentro el endpoint orq-imagenes"; exit 1; fi
           ORQ_COMFY="runpod://$id" python3 fabrica/arte_app.py "${{ inputs.que }}" "${{ inputs.ids }}"
+      - name: Apagon
+        if: inputs.que == 'apagon'
+        run: |
+          id=$(python3 .github/scripts/runpod_eps.py orq-imagenes)
+          [ -n "$id" ] || id=$(python3 .github/scripts/runpod_eps.py orq-fabrica)
+          ORQ_COMFY="runpod://$id" python3 fabrica/apagon_arte.py "${{ inputs.ids }}"
       - name: Subir a la rama arte-app
         if: always()
         env:
-          RAMA: ${{ inputs.que == 'pod3d' && format('arte-rig-{0}', github.run_id) || 'arte-app' }}
+          RAMA: ${{ inputs.que == 'pod3d' && format('arte-rig-{0}', github.run_id) || (inputs.que == 'apagon' && format('apagon-arte-{0}', github.run_id) || 'arte-app') }}
         run: |
           [ -d app/public ] || exit 0
           cd app/public
