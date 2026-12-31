@@ -106,6 +106,9 @@ func _process(dt: float) -> void:
 
 
 func _zona() -> void:
+	for q in j.tapan:
+		if q.v > 0.7 and q.alto > 6.0:
+			foto("tapado")
 	if j.sitios.filter(func(s): return s.hecho).size() > 3:
 		foto("zona_" + str(j.zona.id))
 	var mejor = null

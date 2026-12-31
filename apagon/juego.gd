@@ -20,6 +20,7 @@ var bichos: Array = []
 var obras: Array = []
 var sitios: Array = []
 var estorbos: Array = []
+var tapan: Array = []
 var gente: Array = []
 var hilos: Array = []
 var jug := {}
@@ -243,6 +244,7 @@ func limpia() -> void:
 	obras.clear()
 	sitios.clear()
 	estorbos.clear()
+	tapan.clear()
 	gente.clear()
 	hilos.clear()
 	numeros.clear()
@@ -276,6 +278,8 @@ func suelo(tex: String, lado: float, tinte: Color) -> void:
 func decora(id: String, p: Vector2, alto: float, r: float, giro := 0.0) -> Dictionary:
 	var q := pieza(id, alto, 0.25)
 	pon(q, p, giro)
+	if alto > 2.0:
+		tapan.append({"p": p, "alto": alto, "mats": q.mats, "v": 0.0, "r": maxf(r, alto * 0.34)})
 	if r > 0.0:
 		estorbos.append({"p": p, "r": r})
 	return q
@@ -393,6 +397,8 @@ func nueva_obra(t: String, p: Vector2, giro: float, hp := -1.0, on := true) -> D
 		l.position.y = float(d.alto) + (0.8 if t == "c_foco" else 0.3)
 		o.n.add_child(l)
 		o.foco = l
+	if o.alto > 2.0 and t != "c_poste":
+		tapan.append({"p": p, "alto": o.alto, "mats": o.mats, "v": 0.0, "r": maxf(d.r, 1.0)})
 	obras.append(o)
 	return o
 
@@ -1543,7 +1549,20 @@ func _cielo(dt: float) -> void:
 		jug.halo.light_energy = lerpf(0.0, 0.7, u)
 
 
+func _destapa(dt: float) -> void:
+	# Lo alto que queda entre la camara y el personaje se vuelve de trama.
+	for t in tapan:
+		var dz: float = t.p.y - jug.p.y
+		var si: bool = modo != "titulo" and dz > -t.r * 0.5 and dz < t.r + t.alto * 0.85 and absf(t.p.x - jug.p.x) < t.r + 0.9
+		var v := move_toward(float(t.v), 0.72 if si else 0.0, dt * 3.5)
+		if v != t.v:
+			t.v = v
+			for m in t.mats:
+				m.set_shader_parameter("hueco", v)
+
+
 func _camara(dt: float) -> void:
+	_destapa(dt)
 	var c := Vector3(jug.p.x, 0.8, jug.p.y) + Vector3(mirar.x, 0, mirar.y) * 0.8
 	var lejos := Vector3(0, 12.2, 9.6)
 	if modo == "titulo":

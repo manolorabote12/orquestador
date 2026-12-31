@@ -10,6 +10,7 @@ uniform float paso = 0.0;
 uniform float fase = 0.0;
 uniform float aleteo = 0.0;
 uniform float alto = 1.0;
+uniform float hueco = 0.0;
 
 void vertex() {
 	float bajo = clamp(1.0 - VERTEX.y / (alto * 0.45), 0.0, 1.0);
@@ -21,6 +22,12 @@ void vertex() {
 }
 
 void fragment() {
+	// Trama de puntos para ver al personaje cuando algo lo tapa.
+	vec2 tr = floor(mod(FRAGCOORD.xy, 4.0));
+	float um = fract((tr.x * 0.25 + mod(tr.y * 2.0 + floor(tr.x * 0.5), 4.0) * 0.0625) + tr.y * 0.3125);
+	if (um < hueco) {
+		discard;
+	}
 	vec3 c = texture(tex, UV).rgb * tinte.rgb;
 	float ruido = fract(sin(dot(floor(UV * 90.0), vec2(12.98, 78.23))) * 43758.5);
 	if (ruido < disuelve) {
