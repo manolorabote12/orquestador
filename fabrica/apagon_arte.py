@@ -323,6 +323,14 @@ SFX = {
 }
 
 
+MUSICA |= {
+	"noche30": (90, 66, "D minor", "spooky 1930s vintage jazz, slow sinister muted trumpet and bass clarinet, creeping upright bass, brushed drums, eerie theremin, old gramophone recording, haunted cartoon, instrumental, no vocals"),
+	"asalto30": (80, 184, "C minor", "frantic 1930s big band swing, wild hot jazz, fast drums solo, screaming brass, honky tonk piano, chaotic cartoon chase, dark minor key, instrumental, no vocals"),
+	"dia30": (90, 88, "A minor", "melancholic 1930s jazz, lonely clarinet, soft stride piano, light brushed drums, warm old gramophone recording, bittersweet vintage cartoon, instrumental, no vocals"),
+}
+SFX |= {"lluvia": ("steady rain falling on street, continuous loop", 9.0), "trueno": ("huge close thunder clap with long rumble", 3.5), "motosierra": ("chainsaw revving short burst", .6), "aullido": ("wolf howl in the distance", 2.5), "puerta": ("old wooden door creaks open", 1.2), "risa": ("creepy old cartoon villain giggle, vintage", 1.4)}
+
+
 def main(ids: str) -> int:
 	from arte import musica_ia, sfx_ia
 	cli = base.cliente()
