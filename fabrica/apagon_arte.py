@@ -137,6 +137,24 @@ PRUEBA = {
 	"p_mundo": ("dark gritty hand-painted fantasy world map of a devastated modern region seen from high above at a slight angle, ruined city in the center, dark forest, snowy jagged mountains, a flooded dam, a nuclear power plant with two cooling towers, "
 		"an open pit mine, a small lit survivor village, an abandoned fairground, winding cracked roads connecting everything, patches of black fog, muted colors, highly detailed, no text, no letters, no labels, no icons, no border", 1920, 1088),
 }
+# Estilo definitivo (31 dic, 12:22): 3D con aspecto de dibujo animado de los anos 30 y toque oscuro. Todo original.
+TINTA = ("1930s rubber hose animation style, vintage hand-inked cartoon, bold uneven black ink outlines, flat watercolor and gouache cel painting, limited aged palette of cream, sepia, teal and dull red, "
+	"dark spooky vintage cartoon mood, original design, ")
+T_POSE = ("full body from head to feet, standing straight in a symmetrical A-pose, arms straight and held 45 degrees away from the body with a clear gap between arms and body, open empty hands, legs apart with a clear gap, "
+	"seen exactly from the front, one single character, nothing in the hands, no weapon, no ground, no shadow, no text, plain flat light grey background, bright even flat light. ")
+T_COSA = ("one single isolated object completely visible with margin, three-quarter view from slightly above, simple chunky wobbly shapes, no ground, no shadow, no people, no text, no letters, plain flat light grey background, bright even flat light. ")
+TPRUEBA = {}
+for _v, _h in (("a", "round oversized head, about four heads tall, sturdy tubular rubber hose arms and legs"), ("b", "slightly oversized head, about five heads tall, lanky tubular rubber hose arms and legs")):
+	TPRUEBA["t_heroe_" + _v] = (TINTA + T_POSE + _h + ", a tired brave electrician man, warm skin, big white oval eyes with solid black pupils, thick black moustache, worn yellow hard hat with a small round lamp, "
+		"teal work overalls over a cream shirt, big puffy cream work gloves, brown tool belt, big round brown boots", 832, 1216)
+	TPRUEBA["t_apagado_" + _v] = (TINTA + T_POSE + _h + ", a creepy ghoul that was once a neighbour, ash grey skin, torn striped pajamas, head like a cracked burnt-out light bulb with a broken filament inside, huge hollow black eyes with one tiny pale dot, "
+		"far too wide crooked grin with long teeth, long thin fingers", 832, 1216)
+TPRUEBA["t_bloque"] = (TINTA + T_COSA + "a crooked haunted old apartment building with a closed shop at street level, the facade subtly looks like a sad scary face, windows like tired eyes, boarded crooked door, leaning chimney, peeling cream plaster and dull red bricks", 1024, 1024)
+TPRUEBA["t_arbol"] = (TINTA + T_COSA + "a dead twisted leafless tree with claw-like branches and a hollow in the trunk that looks like a screaming face", 1024, 1024)
+TPRUEBA["t_escena"] = (TINTA + "screenshot of a horror survival video game with a high angle camera, a small electrician with a yellow hard hat and a lamp in the middle of a dark crooked haunted street at night, crooked buildings with sad faces, bent street lamps, "
+	"wrecked old cars, grinning bulb-headed ghouls creeping at the edge of the warm light, deep ink black shadows, aged film grain and vignette, no text, no interface", 1600, 896)
+TPRUEBA["t_mundo"] = (TINTA + "illustrated world map of a haunted region seen from high above at a slight angle, crooked ruined city in the center, dark forest, jagged snowy mountains, a dam, a nuclear power plant with two cooling towers with angry faces, an open pit mine, "
+	"a small lit village, an abandoned fairground, winding roads, black ink fog at the edges, highly detailed, no text, no letters, no labels, no icons, no border", 1920, 1088)
 UI = {
 	"u_panel": ("one single empty rectangular game user interface panel, dark charcoal riveted metal plate, thin worn yellow and black hazard edge, large completely plain dark center, stylized dark cartoon, seen exactly from the front, symmetrical, "
 		"no text, no letters, perfectly flat solid pure bright magenta (#ff00ff) background", 1280, 960),
@@ -179,12 +197,14 @@ def main(ids: str) -> int:
 	todo |= {k: (BICHO + t, 1024, 1024) for k, t in BICHOS.items()}
 	todo |= {k: (COSA + t, 1024, 1024) for k, t in COSAS.items()}
 	todo |= {k: (ICO + t, 768, 768) for k, t in ICONOS.items()} | UI
-	todo |= ESCENAS | PRUEBA
+	todo |= ESCENAS | PRUEBA | TPRUEBA
 	dest = base.RAIZ / "app" / "public" / "apagon"
 	dest.mkdir(parents=True, exist_ok=True)
 	pl = Path(__file__).parent / "plantillas" / "runpod"
 	if ids == "prueba":
 		ids = ",".join(PRUEBA)
+	if ids == "tinta":
+		ids = ",".join(TPRUEBA)
 	if ids == "iconos":
 		ids = ",".join(list(ICONOS) + list(UI))
 	for k in (ids.split(",") if ids else list(todo) + ["m-" + x for x in MUSICA] + ["s-" + x for x in SFX]):
