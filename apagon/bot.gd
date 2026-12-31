@@ -111,6 +111,8 @@ func _zona() -> void:
 			foto("tapado")
 	if j.sitios.filter(func(s): return s.hecho).size() > 3:
 		foto("zona_" + str(j.zona.id))
+	if j.sitios.any(func(s): return s.t == "salida" and s.p.distance_to(j.jug.p) < 9.0) and j.sitios.any(func(s): return s.hecho):
+		foto("salida")
 	var mejor = null
 	var dm := 1e9
 	for s in j.sitios:

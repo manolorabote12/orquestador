@@ -313,9 +313,51 @@ func _flotante() -> void:
 		var al := 1.4 if not s.has("hpmax") else float(s.d.alto) + 0.7
 		var p4 := c.unproject_position(Vector3(s.p.x, al, s.p.y))
 		p4 = p4.clamp(Vector2(160, 150), Vector2(W - 160, H - 90))
-		txt(p4, T.get(r, r), 25, AMBAR, 1)
+		var pul := r in ["botin", "mochila", "rescate", "reparar", "rearmar", "repostar"] and st_viajes() < 3
+		txt(p4, T.get(r, r) + (" · mantén pulsada la mano" if pul else ""), 25, AMBAR, 1)
 		if j.usando != null:
 			draw_arc(p4 + Vector2(0, 34), 18, -PI / 2, -PI / 2 + TAU * clampf(j.uso_t / {"rearmar": 2.2}.get(r, s.get("s", 1.0)), 0, 1), 30, AMBAR, 7.0)
+
+
+func st_viajes() -> int:
+	return int(j.st.viajes)
+
+
+func _guia() -> String:
+	# Que hacer ahora mismo, mientras el jugador esta aprendiendo.
+	if j.noche:
+		return "Sube los plomos si saltan y repara lo que se rompa" if int(j.st.noches) == 0 and j.modo == "base" else ""
+	if j.modo == "zona":
+		if int(j.st.viajes) > 1:
+			return ""
+		if j.sitios.filter(func(s): return s.hecho).size() < 3:
+			return "Acércate a cajas, coches y casas y mantén pulsada la mano"
+		return "Sigue la flecha para volver a tu base"
+	if int(j.st.viajes) == 0:
+		return "Toca el botón del mapa y elige Barrio Norte"
+	if j.st.gas < 30.0 and j.cuanto("gasolina") > 0:
+		return "Acércate al generador y mantén la mano para echar gasolina"
+	return ""
+
+
+func _flecha_base() -> void:
+	var p := Vector2(0, j.LADO_ZONA - 3.0)
+	var v: Vector2 = p - j.jug.p
+	var q: Vector2 = j.cam.unproject_position(Vector3(p.x, 0.6, p.y))
+	var m := Rect2(0, 0, W, H).grow_individual(-120, -190, -120, -120)
+	var dentro := m.has_point(q) and v.length() < 12.0
+	var c := q - Vector2(0, 125) if dentro else m.get_center()
+	var d := Vector2.DOWN if dentro else v.normalized()
+	if not dentro:
+		var e := m.size / 2.0
+		c += d * minf(e.x / maxf(absf(d.x), 0.001), e.y / maxf(absf(d.y), 0.001))
+	c += d * sin(Time.get_ticks_msec() * 0.006) * 6.0
+	var l := d.orthogonal()
+	draw_colored_polygon(PackedVector2Array([c + d * 68, c + d * 26 + l * 27, c + d * 26 - l * 27]), Color(0.03, 0.03, 0.05, 0.9))
+	draw_colored_polygon(PackedVector2Array([c + d * 60, c + d * 30 + l * 20, c + d * 30 - l * 20]), AMBAR)
+	icono("c_refugio", c, 54)
+	if not dentro:
+		txt(c - Vector2(0, 36), "Base · %d m" % int(v.length()), 22, AMBAR, 1, fuente)
 
 
 func _hud() -> void:
@@ -356,6 +398,13 @@ func _hud() -> void:
 		txt(Vector2(W - 182, 46), "%d libres" % j.hueco(), 25)
 	if int(st.mision) < j.D.misiones.size():
 		txt(Vector2(26, 134), "› " + j.D.misiones[int(st.mision)].t, 22, AMBAR, 0, fuente)
+	var gu := _guia()
+	if gu != "" and panel == "" and j.charla.is_empty() and j.ghost.is_empty():
+		var an := fuente.get_string_size(gu, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
+		draw_rect(Rect2(W / 2 - an / 2 - 22, H - 62, an + 44, 44), Color(0.03, 0.03, 0.05, 0.78))
+		txt(Vector2(W / 2, H - 31), gu, 27, HUESO, 1, fuente)
+	if j.modo == "zona" and panel == "":
+		_flecha_base()
 	# Mandos
 	if panel == "":
 		var pc := palo_c if palo >= 0 else Vector2(150, H - 150)

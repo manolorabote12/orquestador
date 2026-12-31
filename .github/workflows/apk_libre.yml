@@ -32,6 +32,12 @@ jobs:
           ## Los proyectos de mas de 100 MB llegan en trozos (limite de GitHub por archivo).
           if ls "$NOMBRE"/proyecto.zip.parte_* >/dev/null 2>&1; then cat "$NOMBRE"/proyecto.zip.parte_* > "$NOMBRE/proyecto.zip"; fi
           mkdir -p ../juego && cd ../juego && unzip -q "../libre/$NOMBRE/proyecto.zip"
+      - name: Misma clave de pruebas en cada version (para actualizar sin desinstalar)
+        if: github.ref_name == 'apagon'
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/keystores
+          key: clave-pruebas-apagon-v1
       - name: Godot, plantillas y clave de depuracion
         env:
           NOMBRE: ${{ inputs.nombre }}
@@ -44,7 +50,7 @@ jobs:
           mv /tmp/t/templates/android_* ~/.local/share/godot/export_templates/${V}.stable/
           mv /tmp/t/templates/version.txt ~/.local/share/godot/export_templates/${V}.stable/
           mkdir -p ~/.local/share/godot/keystores ~/.config/godot
-          keytool -genkeypair -v -keystore ~/.local/share/godot/keystores/debug.keystore -storepass android -alias androiddebugkey \
+          test -f ~/.local/share/godot/keystores/debug.keystore || keytool -genkeypair -v -keystore ~/.local/share/godot/keystores/debug.keystore -storepass android -alias androiddebugkey \
             -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1
           # Clave de pruebas fija (si la hay): asi cada version se instala encima de la anterior sin perder la partida.
           test -f "libre/$NOMBRE/debug.keystore" && cp "libre/$NOMBRE/debug.keystore" ~/.local/share/godot/keystores/debug.keystore || true

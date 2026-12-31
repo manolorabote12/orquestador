@@ -502,7 +502,16 @@ func montar_zona(z: Dictionary) -> void:
 	for i in 34:
 		var a := TAU * i / 34.0
 		decora(["c_arbol", "c_casa", "c_arbol", "c_bloque"][i % 4] if z.id != "bosque" else "c_arbol", Vector2(cos(a), sin(a)) * (LADO_ZONA + 5.0 + r.randf() * 3.0), 6.0, 0.0, r.randf() * TAU)
-	sitios.append({"t": "salida", "p": Vector2(0, LADO_ZONA - 3), "r": 2.2, "s": 0.0, "hecho": false})
+	# La salida se ve: dos focos encendidos y un charco de luz.
+	sitios.append({"t": "salida", "p": Vector2(0, LADO_ZONA - 3), "r": 3.2, "s": 0.0, "hecho": false})
+	for x in [-2.6, 2.6]:
+		decora("c_foco", Vector2(x, LADO_ZONA - 2.0), 2.6, 0.4, PI)
+	var fl := OmniLight3D.new()
+	fl.light_color = Color("#ffd27a")
+	fl.light_energy = 5.0
+	fl.omni_range = 7.0
+	fl.position = Vector3(0, 2.6, LADO_ZONA - 3)
+	mundo.add_child(fl)
 	if st.perdida.get("zona", "") == z.id:
 		var q := decora("c_caja", Vector2(2.5, LADO_ZONA - 7), 0.9, 0.0)
 		sitios.append({"t": "mochila", "p": Vector2(2.5, LADO_ZONA - 7), "r": 1.6, "s": 0.8, "hecho": false, "q": q})
@@ -513,7 +522,7 @@ func montar_zona(z: Dictionary) -> void:
 		pon(h, p2)
 		anima(h, "quieto")
 		sitios.append({"t": "rescate", "p": p2, "r": 1.9, "s": 2.0, "hecho": false, "q": h})
-	for i in 7 + mini(st.dia, 9):
+	for i in 4 + mini(st.dia, 9):
 		var p3 := Vector2(r.randf_range(-20, 20), r.randf_range(-20, 10))
 		nuevo_bicho(z.bichos[r.randi() % z.bichos.size()], p3, true)
 	haz_jugador(Vector2(0, LADO_ZONA - 6.5))
@@ -579,7 +588,7 @@ func _trae_mercader() -> void:
 func nuevo_bicho(t: String, p: Vector2, dormido := false) -> Dictionary:
 	var d: Dictionary = D.bichos[t]
 	var b := pieza(t, d.alto, 2.2)
-	var fuerza := 1.0 + 0.06 * (int(st.dia) - 1)
+	var fuerza := 0.8 + 0.05 * (int(st.dia) - 1)
 	b.t = t
 	b.d = d
 	b.p = p
@@ -771,7 +780,7 @@ func _explota(b: Dictionary) -> void:
 
 
 func _rompe(o: Dictionary, n: float) -> void:
-	o.hp -= n * float(st.dificil)
+	o.hp -= n * float(st.dificil) * 0.75
 	o.golpe = 1.0
 	suena("golpe", -10, 0.8)
 	if o.hp <= 0.0 and o.t != "c_generador":
@@ -785,7 +794,7 @@ func _rompe(o: Dictionary, n: float) -> void:
 func herir(n: float, b: Dictionary) -> void:
 	if st.vida <= 0.0 or jug.dolor > 0.0:
 		return
-	var f := float(st.dificil)
+	var f := float(st.dificil) * 0.65
 	if "casco" in st.traje:
 		f *= 0.8
 	if "chaleco" in st.traje:
@@ -887,7 +896,7 @@ func hueco() -> int:
 	var n := 0
 	for k in st.bolsa:
 		n += int(st.bolsa[k])
-	return (50 if "c_moto" in st.traje else 30) - n
+	return (90 if "c_moto" in st.traje else 60) - n
 
 
 func gana(k: String, n: int) -> void:
@@ -1141,6 +1150,10 @@ func _reparte(s: Dictionary) -> void:
 	if s.id == "c_arbol":
 		gana("madera", 6 if st.arma == "a_hacha" else 3)
 		return
+	# En el primer viaje sale seguro una garrafa.
+	if not st.get("garrafa", false):
+		st.garrafa = true
+		gana("gasolina", 1)
 	var veces := 3 if s.r > 2.6 else 2
 	var bolsa: Dictionary = zona.botin
 	var suma := 0.0
