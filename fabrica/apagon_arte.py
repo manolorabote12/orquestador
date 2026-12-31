@@ -25,6 +25,16 @@ COSA = ("stylized dark cartoon game asset, chunky exaggerated shapes, slightly c
 	"one single isolated object, completely visible with margin, three-quarter view from slightly above, no ground, no shadow, no people, no text, no letters, "
 	"plain flat light grey background, even studio light. ")
 
+HEROE = ("stylized dark cartoon video game hero character design, chunky exaggerated shapes, bold readable silhouette, hand-painted, warm natural human skin clearly visible on the face and neck, "
+	"friendly readable face with normal small dark eyes with white sclera, visible nose and mouth, no glowing eyes, no mask, original design, "
+	"full body from head to feet, standing perfectly straight in a symmetrical A-pose, arms straight and held 40 degrees away from the body, open empty hands, legs slightly apart, "
+	"seen exactly from the front, one single character, nothing in the hands, no weapon, no cape, no ground, no shadow, no text, plain flat light grey background, even bright studio light. ")
+HEROES = {
+	"h_electricista": "a tired tough working-class electrician man, light tan skin, short brown beard, worn yellow hard hat with a small headlamp, dark teal work overalls with reflective orange stripes, thick orange rubber gloves, brown tool belt, heavy boots",
+	"h_ingeniera": "a tough woman survivor, light freckled skin, short red hair, welding goggles resting on her forehead, patched mustard jacket, grey cargo trousers, brown gloves, heavy boots",
+	"h_viejo": "a sturdy old man survivor, pale wrinkled skin, big white moustache, green wool beanie, brown knitted sweater with patches, blue work trousers, rubber boots",
+	"h_guardia": "a strong woman survivor guard, dark brown skin, black braided hair in a bun, improvised body armor made of tyres and metal plates over a red shirt, black trousers, heavy boots",
+}
 PERSONAS = {
 	"h_electricista": "a tired tough working-class electrician man, about six heads tall, short beard, worn yellow hard hat with a small headlamp, dark teal work overalls with reflective orange stripes, thick orange rubber gloves, brown tool belt, heavy boots",
 	"h_ingeniera": "a tough woman engineer survivor, about six heads tall, short red hair, welding goggles on her forehead, patched mustard jacket, grey cargo trousers, heavy boots",
@@ -38,6 +48,9 @@ PERSONAS = {
 	"m_buzo": "a drowned old brass helmet diver monster, round helmet full of dark water with a glowing green anglerfish eye inside, rotten canvas suit covered with barnacles",
 	"m_espantapajaros": "a sinister scarecrow monster, burlap sack head with stitched mouth and glowing amber eyes, straw coming out of ragged clothes, twisted branch arms",
 	"m_enfermera": "a sinister hospital nurse monster, bandaged face without eyes, stained pale green uniform, long thin grey arms, glowing red veins",
+	"m_maniqui": "a shop window mannequin monster, cracked pale plastic skin, no face at all, one arm longer than the other, black joints, dressed in half a torn dark suit",
+	"m_cocinero": "a fat monstrous butcher cook, dirty bloodless grey skin, tall crooked chef hat, stained apron, a grinning mouth too big for his face, tiny glowing green eyes",
+	"m_televisor": "a thin man in a wrinkled old brown suit whose head is an old cathode ray television showing a single glowing white eye on blue static",
 	"m_minero": "a hunched dead miner monster, stone grey skin with glowing blue crystals growing from back and arms, dented miner helmet",
 }
 BICHOS = {
@@ -52,6 +65,13 @@ BICHOS = {
 	"b_babosa": "a fat black oil slug with a transparent back full of swallowed glowing light bulbs, two eye stalks",
 	"b_cuervo": "a giant ragged crow with metal scissors beak, torn wings spread, three glowing white eyes",
 	"b_lobo_montura": "a big noble grey wolf mount with a worn leather saddle, blue glowing scars, thick fur, friendly but scary",
+	"b_mano": "a giant severed grey hand walking on its fingers like a spider, copper cables hanging from the wrist, one glowing yellow eye on the back of the hand",
+	"b_medusa": "a floating jellyfish whose bell is an old torn fabric lampshade glowing violet inside, long thin black cable tentacles hanging down",
+	"b_ciempies": "a long black centipede made of a chain of old power strips and plugs, many metal prong legs, glowing red socket eyes",
+	"b_sapo": "a huge bloated toad with old car batteries growing on its back, acid green glowing belly, wide mouth",
+	"b_erizo": "an angry hedgehog the size of a dog whose spikes are hundreds of rusty nails and screwdrivers, glowing orange eyes",
+	"b_buho": "a big ragged black owl with two round car headlights as eyes, wings spread",
+	"b_mimico": "an old wooden supply crate that is a monster, the lid open as a mouth full of long teeth and a purple tongue, four small claw legs",
 	"b_transformador": "a colossal walking monster made from an electrical substation transformer with four thick pylon legs, ceramic insulators like horns, one huge glowing cyan eye",
 }
 COSAS = {
@@ -139,6 +159,7 @@ def main(ids: str) -> int:
 	from arte import musica_ia, sfx_ia
 	cli = base.cliente()
 	todo = {k: (POSE + t, 832, 1216) for k, t in PERSONAS.items()}
+	todo |= {k: (HEROE + t, 832, 1216) for k, t in HEROES.items()}
 	todo |= {k: (BICHO + t, 1024, 1024) for k, t in BICHOS.items()}
 	todo |= {k: (COSA + t, 1024, 1024) for k, t in COSAS.items()}
 	todo |= {k: (ICO + t, 768, 768) for k, t in ICONOS.items()} | UI
