@@ -24,7 +24,11 @@ var logo: Font
 const T := {"base": "Tu base", "llena": "Mochila llena", "plomos": "¡Han saltado los plomos!", "noche": "Cae la noche", "asedio": "¡ASEDIO!", "asedio_fuera": "¡Atacan tu base! Vuelve", "sin_defensa": "Nadie defendió la base", "nivel": "¡Subes de nivel!", "dormir": "Dormir hasta mañana", "amanece": "Has visto amanecer",
 	"sin_chatarra": "Te falta chatarra", "sin_gasolina": "No te queda gasolina", "sin_balas": "Sin cartuchos", "rescatado": "Alguien se une a tu base",
 	"botin": "Registrar", "salida": "Volver a la base", "mochila": "Recuperar mochila", "rescate": "Rescatar", "reparar": "Reparar", "rearmar": "Subir los plomos",
-	"repostar": "Echar gasolina", "comerciar": "Comerciar", "apagar": "Apagar", "encender": "Encender"}
+	"repostar": "Echar gasolina", "comerciar": "Comerciar", "apagar": "Apagar", "encender": "Encender",
+	"entrar": "Entrar", "fuera": "Salir a la calle", "cofre": "Abrir el arcón", "sentarse": "Sentarte a cenar", "plomos_casa": "Subir los plomos", "tienda": "Comerciar", "encargo": "Hablar", "recluta": "Pedirle que venga (4 conservas y 4 de agua)",
+	"lobo": "Darle de comer (3 conservas)", "investigar": "Ver los planos", "mejora": "Mejorado", "lobo_si": "El lobo te sigue", "lobo_hambre": "Tiene hambre: trae 3 conservas", "falta_comida": "Te falta comida para el viaje", "sin_plaza": "No hay sitio: construye una cabaña",
+	"amigo_nivel": "Tu compañero mejora", "rayo_bueno": "¡Un rayo recarga tu base!", "alianza": "Villa Candil luchará contigo"}
+const GRUPOS := [["defensa", "Defensa"], ["luz", "Luz"], ["vida", "Vida"], ["oficio", "Mesas"], ["gente", "Gente"], ["adorno", "Adornos"]]
 const AMBAR := Color("#ffb52e")
 const HUESO := Color("#ece3d0")
 const GRIS := Color("#9a958a")
@@ -61,7 +65,7 @@ func _input(e: InputEvent) -> void:
 				j.pide_pegar = true
 			elif id == "usar":
 				j.pide_usar = true
-			elif id == "" and panel == "" and p.x < W * 0.5 and palo < 0 and j.modo in ["base", "zona"]:
+			elif id == "" and panel == "" and j.escena.is_empty() and p.x < W * 0.5 and palo < 0 and j.modo in ["base", "zona"]:
 				palo = e.index
 				palo_c = p
 				palo_p = p
@@ -138,6 +142,28 @@ func toca(id: String) -> void:
 					j.viajar(z, a[1] == "corre")
 		"aprende":
 			j.aprende(a[1])
+		"investiga":
+			j.investiga(a[1])
+		"arregla":
+			j.arregla(a[1])
+		"compra":
+			j.compra(int(a[1]))
+		"entrega":
+			j.entrega()
+		"lleva":
+			j.lleva(j.st.gente[int(a[1])].n)
+		"mejora":
+			j.mejora()
+		"lanza":
+			j.lanza()
+		"escena":
+			if j.escena_t > 0.4:
+				j.pasa_escena()
+		"salta":
+			j.escena = []
+			j.charla = []
+			j.st.bolsa = {}
+			j.empieza_base()
 		"gira":
 			j.ghost.giro += PI / 4.0
 		"pon":
@@ -251,6 +277,8 @@ func _draw() -> void:
 	if j == null or j.jug.is_empty():
 		return
 	match j.modo:
+		_ when not j.escena.is_empty():
+			_escena()
 		"titulo":
 			_titulo()
 		"muerto":
@@ -267,14 +295,37 @@ func _draw() -> void:
 			_aviso()
 
 
+func _sombra(y: float, a: float) -> void:
+	var c := Color(0.02, 0.018, 0.025, 0.0)
+	var d := Color(0.02, 0.018, 0.025, a)
+	draw_polygon(PackedVector2Array([Vector2(0, y), Vector2(W, y), Vector2(W, H), Vector2(0, H)]), PackedColorArray([c, c, d, d]))
+
+
+func _escena() -> void:
+	var e: Dictionary = j.escena[0]
+	draw_rect(Rect2(Vector2.ZERO, size), Color.BLACK)
+	var u := clampf(j.escena_t * 1.4, 0, 1)
+	if tex.has(e.i):
+		var t: Texture2D = tex[e.i]
+		var z: Vector2 = t.get_size() * maxf(W / t.get_width(), H / t.get_height()) * (1.03 + 0.006 * j.escena_t)
+		draw_texture_rect(t, Rect2((size - z) / 2.0, z), false, Color(u, u, u))
+	_sombra(H * 0.62, 0.95)
+	var s: String = e.t.substr(0, int(j.escena_t * 38.0))
+	var al := fuente.get_multiline_string_size(e.t, HORIZONTAL_ALIGNMENT_LEFT, W - 300, 32).y
+	parrafo(Vector2(150, H - 52 - al), s, W - 300, 32)
+	txt(Vector2(W - 60, H - 22), "Toca para seguir", 20, AMBAR, 2, fuente)
+	zonas.append({"r": Rect2(Vector2.ZERO, size), "id": "escena"})
+	if j.paso_p >= 0:
+		boton(Rect2(W - 210, 24, 180, 60), "salta", "Saltar", 24)
+
+
 func _titulo() -> void:
 	if tex.has("e_portada"):
 		var t: Texture2D = tex.e_portada
 		var s := t.get_size() * maxf(W / t.get_width(), H / t.get_height()) * (1.04 + 0.02 * sin(Time.get_ticks_msec() * 0.0003))
 		var tiembla := 0.82 + 0.18 * float(randf() > 0.04)
 		draw_texture_rect(t, Rect2((size - s) / 2.0, s), false, Color(tiembla, tiembla, tiembla))
-	for i in 24:
-		draw_rect(Rect2(0, H * (0.55 + 0.45 * i / 24.0), W, H * 0.45 / 24.0 + 1.0), Color(0.02, 0.02, 0.04, 0.72 * i / 24.0))
+	_sombra(H * 0.5, 0.8)
 	txt(Vector2(64, 150), "APAGÓN", 140, HUESO, 0, logo)
 	txt(Vector2(70, 196), "Lo que hay en la oscuridad solo teme a la corriente", 25, AMBAR, 0, fuente)
 	if panel == "borrar":
@@ -312,16 +363,21 @@ func _flotante() -> void:
 			draw_rect(Rect2(p2 - Vector2(27, 2), Vector2(54 * maxf(0, o.hp) / o.hpmax, 5)), VERDE)
 		if o.d.kw > 0 and not o.con:
 			txt(p2 - Vector2(0, 8), "Sin cable: pon un poste", 18, ROJO, 1, fuente)
+	for m in j.amigos:
+		var pa := c.unproject_position(m.n.position + Vector3(0, 2.3 if not m.lobo else 1.8, 0))
+		txt(pa - Vector2(0, 6), "%s · %d" % [m.g.n, int(m.g.get("nv", 1))], 17, VERDE, 1, fuente)
+		draw_rect(Rect2(pa - Vector2(25, 1), Vector2(50, 6)), Color(0, 0, 0, 0.7))
+		draw_rect(Rect2(pa - Vector2(24, 0), Vector2(48 * maxf(0, m.hp) / m.hpmax, 4)), VERDE)
 	for n in j.numeros:
 		var p3 := c.unproject_position(n.p)
 		txt(p3, n.t, 26, Color(n.c.r, n.c.g, n.c.b, clampf(n.v * 2.0, 0, 1)), 1)
 	var s = j.cerca()
 	var r: String = j.rotulo(s)
-	if r != "" and panel == "":
+	if r != "" and panel == "" and not r in ["salida", "fuera"]:
 		var al := 1.4 if not s.has("hpmax") else float(s.d.alto) + 0.7
 		var p4 := c.unproject_position(Vector3(s.p.x, al, s.p.y))
 		p4 = p4.clamp(Vector2(160, 150), Vector2(W - 160, H - 90))
-		var pul := r in ["botin", "mochila", "rescate", "reparar", "rearmar", "repostar"] and st_viajes() < 3
+		var pul := r in ["botin", "mochila", "rescate", "reparar", "rearmar", "repostar", "sentarse", "plomos_casa", "cofre"] and st_viajes() < 3
 		txt(p4, T.get(r, r) + (" · mantén pulsada la mano" if pul else ""), 25, AMBAR, 1)
 		if j.usando != null:
 			draw_arc(p4 + Vector2(0, 34), 18, -PI / 2, -PI / 2 + TAU * clampf(j.uso_t / {"rearmar": 2.2}.get(r, s.get("s", 1.0)), 0, 1), 30, AMBAR, 7.0)
@@ -333,6 +389,23 @@ func st_viajes() -> int:
 
 func _guia() -> String:
 	# Que hacer ahora mismo, mientras el jugador esta aprendiendo.
+	match j.paso_p:
+		0:
+			return "Mueve el dedo por la izquierda. Acércate a la mesa y mantén pulsada la mano"
+		2:
+			return "Busca el cuadro de la luz y mantén pulsada la mano"
+		3:
+			return ""
+		4:
+			return "Vuelve al salón"
+		5:
+			return "¡Pégale! Toca la llave inglesa"
+		6:
+			return "Registra el sofá y sal por la puerta"
+	if not j.casa.is_empty():
+		return "Los que duermen no te oyen si vas despacio. Lo mejor está en el último cuarto" if int(j.st.dentro) < 2 else ""
+	if j.zona.has("pueblo"):
+		return "Aquí nadie muerde. Habla con la tendera y con el viejo" if int(j.st.encargo) == 0 else ""
 	if j.noche and not j.asedio:
 		return "Aquí estás a salvo: duerme en tu casa o sal de noche a por mejor botín" if j.modo == "base" else ("De noche hay más botín... y más bichos" if int(j.st.noches) < 3 else "")
 	if j.noche:
@@ -354,6 +427,8 @@ func _guia() -> String:
 
 func _flecha_base() -> void:
 	var p := Vector2(0, j.LADO_ZONA - 3.0)
+	if not j.casa.is_empty():
+		p = j.casa.cuadro if j.paso_p in [2, 3] else (j.centro(j.casa.entrada) if j.paso_p == 4 else j.casa.salida)
 	var v: Vector2 = p - j.jug.p
 	var q: Vector2 = j.cam.unproject_position(Vector3(p.x, 0.6, p.y))
 	var m := Rect2(0, 0, W, H).grow_individual(-120, -190, -120, -120)
@@ -367,8 +442,10 @@ func _flecha_base() -> void:
 	var l := d.orthogonal()
 	draw_colored_polygon(PackedVector2Array([c + d * 68, c + d * 26 + l * 27, c + d * 26 - l * 27]), Color(0.03, 0.03, 0.05, 0.9))
 	draw_colored_polygon(PackedVector2Array([c + d * 60, c + d * 30 + l * 20, c + d * 30 - l * 20]), AMBAR)
-	icono("c_refugio", c, 54)
-	if not dentro:
+	if dentro and j.rotulo(j.cerca()) in ["salida", "fuera"]:
+		txt(c - Vector2(0, 40), T[j.rotulo(j.cerca())], 27, AMBAR, 1)
+	icono("c_refugio" if j.casa.is_empty() else ("rayo" if j.paso_p in [2, 3] else "puerta"), c, 54)
+	if not dentro and j.casa.is_empty():
 		txt(c - Vector2(0, 36), "Base · %d m" % int(v.length()), 22, AMBAR, 1, fuente)
 
 
@@ -379,6 +456,9 @@ func _hud() -> void:
 		for i in 5:
 			draw_rect(Rect2(Vector2.ONE * i * 14, size - Vector2.ONE * i * 28), Color(0.7, 0, 0, a * (1.0 - i * 0.2)), false, 15.0)
 	barra(Rect2(58, 24, 220, 20), st.vida / j.vida_max(), ROJO, "vida")
+	if j.paso_p >= 0:
+		_guia_y_mandos()
+		return
 	barra(Rect2(58, 58, 150, 13), st.hambre / 100.0, Color("#d99a4a"), "hambre")
 	barra(Rect2(58, 86, 150, 13), st.sed / 100.0, AZUL, "sed")
 	# Nivel
@@ -417,12 +497,17 @@ func _hud() -> void:
 		txt(Vector2(W - 182, 46), "%d/%d huecos" % [j.huecos_usados(), j.huecos_total()], 25)
 	if int(st.mision) < j.D.misiones.size():
 		txt(Vector2(26, 158), "› " + j.D.misiones[int(st.mision)].t, 22, AMBAR, 0, fuente)
+	_guia_y_mandos()
+
+
+func _guia_y_mandos() -> void:
+	var st: Dictionary = j.st
 	var gu := _guia()
 	if gu != "" and panel == "" and j.charla.is_empty() and j.ghost.is_empty():
 		var an := fuente.get_string_size(gu, HORIZONTAL_ALIGNMENT_LEFT, -1, 27).x
 		draw_rect(Rect2(W / 2 - an / 2 - 22, H - 62, an + 44, 44), Color(0.03, 0.03, 0.05, 0.78))
 		txt(Vector2(W / 2, H - 31), gu, 27, HUESO, 1, fuente)
-	if j.modo == "zona" and panel == "":
+	if j.modo == "zona" and panel == "" and not j.paso_p in [0, 1, 5]:
 		_flecha_base()
 	# Mandos
 	if panel == "":
@@ -437,6 +522,19 @@ func _hud() -> void:
 			boton(Rect2(W - 135, H - 200, 105, 72), "quita", "Dejar", 24)
 		else:
 			redondo(Vector2(W - 112, H - 112), 72, "pegar", st.arma)
+			var ga: float = j.usos(st.arma)
+			if ga < 1.0:
+				draw_arc(Vector2(W - 112, H - 112), 77, -PI / 2, -PI / 2 + TAU * ga, 40, VERDE if ga > 0.3 else ROJO, 5.0)
+			if j.cuanto("molotov") > 0 and j.modo != "titulo":
+				redondo(Vector2(W - 118, H - 236), 42, "lanza", "molotov")
+				txt(Vector2(W - 92, H - 206), str(j.cuanto("molotov")), 22, HUESO, 1)
+			var me = j.mejorable()
+			if me != null:
+				var cn: Dictionary = j.coste_nivel(me)
+				var rb := Rect2(W / 2 - 215, H - 130, 430, 62)
+				boton(rb, "mejora", "", 24, j.puede(cn))
+				txt(rb.position + Vector2(24, 40), "Nivel %d" % (me.nv + 1), 24, AMBAR if j.puede(cn) else GRIS)
+				_coste(rb.position + Vector2(118, 31), cn)
 			redondo(Vector2(W - 262, H - 78), 48, "usar", "usar", 1.0 if j.rotulo(j.cerca()) != "" else 0.45)
 			if st.vida < 75.0 and j.cuanto("venda") > 0:
 				redondo(Vector2(W - 248, H - 190), 42, "come:venda", "venda")
@@ -445,7 +543,10 @@ func _hud() -> void:
 			elif st.sed < 45.0 and j.cuanto("agua") > 0:
 				redondo(Vector2(W - 248, H - 190), 42, "come:agua", "agua")
 			if j.D.armas[st.arma].has("bala"):
-				txt(Vector2(W - 112, H - 24), "%d" % j.cuanto("municion"), 24, HUESO, 1)
+				txt(Vector2(W - 112, H - 24), "%d" % j.cuanto(j.D.armas[st.arma].bala), 24, HUESO, 1)
+			if j.paso_p >= 0:
+				boton(Rect2(W - 190, 24, 160, 56), "salta", "Saltar", 22)
+				return
 			var bs := [["mochila", "mochila"], ["bestias", "bestias"], ["pausa", "pausa"]]
 			if j.modo == "base":
 				bs = [["construir", "construir"], ["mochila", "mochila"], ["mapa", "mapa"], ["gente", "gente"], ["ramas", "rayo"], ["bestias", "bestias"], ["pausa", "pausa"]]
@@ -465,6 +566,17 @@ func _aviso() -> void:
 	if s.begins_with("mision:"):
 		txt(Vector2(W / 2, H * 0.27), "Hecho", 26, Color(VERDE, a), 1)
 		txt(Vector2(W / 2, H * 0.33), s.substr(7), 36, Color(HUESO, a), 1)
+	elif s.begins_with("clima:"):
+		var no: String = {"claro": "Se abre el cielo", "niebla": "Baja la niebla", "lluvia": "Empieza a llover", "tormenta": "Tormenta eléctrica", "nieve": "Está nevando", "ventisca": "¡Ventisca!", "acida": "Lluvia ácida"}[s.substr(6)]
+		txt(Vector2(W / 2, 128), no, 27, Color(AZUL, a), 1)
+	elif s.begins_with("arma:"):
+		var ra: Dictionary = j.D.rareza[int(j.st.rareza.get(s.substr(5), 0))]
+		txt(Vector2(W / 2, H * 0.28), ra.n if ra.n != "" else "Nueva", 34, Color(Color(ra.c), a), 1)
+		txt(Vector2(W / 2, H * 0.34), j.D.armas[s.substr(5)].n, 44, Color(HUESO, a), 1)
+	elif s.begins_with("rota:"):
+		txt(Vector2(W / 2, H * 0.32), "Se ha roto: " + j.D.armas[s.substr(5)].n, 40, Color(ROJO, a), 1)
+	elif s.begins_with("caido:"):
+		txt(Vector2(W / 2, H * 0.32), s.substr(6) + " vuelve herido a la base", 38, Color(ROJO, a), 1)
 	elif s.begins_with("jefe:"):
 		txt(Vector2(W / 2, H * 0.34), j.D.bichos[s.substr(5)].n, 74, Color(ROJO, a), 1)
 	else:
@@ -472,23 +584,25 @@ func _aviso() -> void:
 
 
 func _radio() -> void:
-	var r := Rect2(W / 2 - 330, H - 168, 660, 130)
+	var r := Rect2(W / 2 - 360, H - 178, 720, 150)
 	marco(r)
 	var s: String = j.charla[0]
 	var n := int(j.charla_t * 42.0)
-	parrafo(r.position + Vector2(40, 22), s.substr(0, n), r.size.x - 80, 23)
+	parrafo(r.position + Vector2(56, 30), s.substr(0, n), r.size.x - 112, 25)
 	if n > s.length():
-		txt(r.end - Vector2(34, 18), "Toca para seguir", 18, AMBAR, 2, fuente)
+		txt(r.end - Vector2(52, 30), "Toca para seguir", 18, AMBAR, 2, fuente)
 	zonas.append({"r": r, "id": "radio"})
 
 
-func _coste(p: Vector2, c: Dictionary) -> void:
+func _coste(p: Vector2, c: Dictionary, sep := 88.0) -> void:
 	var x := p.x
+	if c.size() > 3:
+		sep = 74.0
 	for k in c:
 		icono(k, Vector2(x + 14, p.y), 30)
 		var hay: int = j.cuanto(k)
 		txt(Vector2(x + 31, p.y + 8), "%d/%d" % [hay, int(c[k])], 20, VERDE if hay >= int(c[k]) else ROJO, 0, fuente)
-		x += 88
+		x += sep
 
 
 func _panel() -> void:
@@ -500,7 +614,7 @@ func _panel() -> void:
 	zonas.append({"r": Rect2(Vector2.ZERO, size), "id": ""})
 	var r := Rect2(W / 2 - 540, 26, 1080, H - 52)
 	marco(r)
-	var titulo: String = {"construir": "Construir", "mochila": "Equipo y almacén", "mapa": "¿Adónde vas?", "gente": "Tu gente", "bestias": "Bestiario", "pausa": "Pausa", "ramas": "Lo que has aprendido", "trueque": "Trueque de hoy"}.get(panel, "")
+	var titulo: String = {"construir": "Construir", "mochila": "Equipo y almacén", "mapa": "¿Adónde vas?", "gente": "Tu gente", "bestias": "Bestiario", "pausa": "Pausa", "ramas": "Lo que has aprendido", "trueque": "Trueque de hoy", "planos": "Mesa de planos", "tienda": "La tendera", "encargo": "El viejo del candil"}.get(panel, "")
 	txt(r.position + Vector2(56, 74), titulo, 46)
 	boton(Rect2(r.end.x - 200, r.position.y + 32, 150, 58), "cierra", "Cerrar", 24)
 	var z := Rect2(r.position + Vector2(50, 104), r.size - Vector2(100, 146))
@@ -528,16 +642,77 @@ func _ficha(c: Rect2, si := true) -> void:
 
 
 func _p_construir(z: Rect2) -> void:
-	var ks: Array = j.D.obras.keys()
+	for i in GRUPOS.size():
+		boton(Rect2(z.position.x + 224 + i * 99, z.position.y - 70, 95, 54), "pest:%d" % i, GRUPOS[i][1], 20, pestana == i)
+	var ks: Array = j.D.obras.keys().filter(func(q): return j.D.obras[q].get("g", "") == GRUPOS[pestana][0])
+	if pestana == 5:
+		txt(Vector2(z.position.x, z.end.y + 6), "Ánimo de tu ciudad: %d · tu gente trae un %d %% más" % [j.animo(), int(minf(100.0, j.animo() / 40.0 * 100.0))], 21, AMBAR, 0, fuente)
 	_lista(z, ks.size(), 2, 118, func(i: int, c: Rect2) -> void:
 		var o: Dictionary = j.D.obras[ks[i]]
-		var si: bool = j.puede(j.coste(ks[i]))
+		var ya: bool = j.sabe(ks[i])
+		var si: bool = ya and j.puede(j.coste(ks[i]))
 		_ficha(c, si)
 		icono(ks[i], c.position + Vector2(56, 58), 100, 1.0 if si else 0.55)
 		txt(c.position + Vector2(114, 32), o.n, 26, HUESO if si else GRIS)
 		parrafo(c.position + Vector2(114, 36), o.d, c.size.x - 126, 18, GRIS)
-		_coste(c.position + Vector2(112, 98), j.coste(ks[i]))
-		zonas.append({"r": c, "id": "obra:" + ks[i]}))
+		if ya:
+			_coste(c.position + Vector2(112, 98), j.coste(ks[i]))
+			zonas.append({"r": c, "id": "obra:" + ks[i]})
+		else:
+			txt(c.position + Vector2(112, 104), "Investígalo en la mesa de planos", 19, ROJO, 0, fuente))
+
+
+func _p_planos(z: Rect2) -> void:
+	icono("plano", z.position + Vector2(620, -40), 50)
+	txt(z.position + Vector2(650, -30), "Tienes %d" % j.cuanto("plano"), 26, AMBAR)
+	var ks: Array = []
+	for q in [j.D.hechos, j.D.obras]:
+		for x in q:
+			if q[x].has("pl"):
+				ks.append([x, q[x]])
+	_lista(z, ks.size(), 2, 112, func(i: int, c: Rect2) -> void:
+		var id: String = ks[i][0]
+		var d: Dictionary = ks[i][1]
+		var ya: bool = j.sabe(id)
+		var si: bool = j.cuanto("plano") >= int(d.pl)
+		_ficha(c, ya or si)
+		icono(id, c.position + Vector2(56, 56), 88, 1.0 if ya or si else 0.5)
+		txt(c.position + Vector2(112, 32), d.n, 26, HUESO if ya or si else GRIS)
+		parrafo(c.position + Vector2(112, 36), d.d, c.size.x - 124, 18, GRIS)
+		txt(c.position + Vector2(112, 99), "Aprendido" if ya else "Investigar · %d %s" % [int(d.pl), "plano" if int(d.pl) == 1 else "planos"], 20, VERDE if ya else (AMBAR if si else ROJO), 0, fuente)
+		if not ya:
+			zonas.append({"r": c, "id": "investiga:" + id}))
+	txt(Vector2(z.position.x, z.end.y + 6), "Los planos salen en los arcones de las casas, en la villa y al vencer jefes.", 20, GRIS, 0, fuente)
+
+
+func _p_tienda(z: Rect2) -> void:
+	_lista(z, j.D.tienda_villa.size(), 2, 104, func(i: int, c: Rect2) -> void:
+		var t: Array = j.D.tienda_villa[i]
+		var si: bool = j.cuanto(t[0]) >= int(t[1])
+		_ficha(c, si)
+		icono(t[0], c.position + Vector2(50, 52), 70)
+		txt(c.position + Vector2(90, 62), "%d/%d" % [j.cuanto(t[0]), int(t[1])], 26, VERDE if si else ROJO)
+		icono("trato", c.get_center() - Vector2(10, 0), 54)
+		icono(t[2], c.get_center() + Vector2(70, 0), 70)
+		txt(c.get_center() + Vector2(112, 10), "+%d" % int(t[3]), 28, HUESO)
+		zonas.append({"r": c, "id": "compra:%d" % i}))
+
+
+func _p_encargo(z: Rect2) -> void:
+	var e: Dictionary = j.D.encargos[int(j.st.encargo) % j.D.encargos.size()]
+	icono("h_viejo", z.position + Vector2(130, 210), 360)
+	var x := z.position.x + 290
+	parrafo(Vector2(x, z.position.y + 20), "«" + e.t + "»", z.size.x - 300, 32)
+	txt(Vector2(x, z.position.y + 180), "Pide", 22, GRIS, 0, fuente)
+	_coste(Vector2(x + 90, z.position.y + 173), e.c)
+	txt(Vector2(x, z.position.y + 240), "Da", 22, GRIS, 0, fuente)
+	var q := x + 104.0
+	for k in e.da:
+		icono(k, Vector2(q, z.position.y + 232), 46)
+		txt(Vector2(q + 26, z.position.y + 242), "+%d" % int(e.da[k]), 25, VERDE)
+		q += 110
+	boton(Rect2(x, z.position.y + 290, 330, 80), "entrega", "Entregar", 30, j.puede(e.c))
+	txt(Vector2(x, z.position.y + 415), "Confianza de la villa: %d%s" % [int(j.st.fama), " · con 3, vendrán a defender tu base" if int(j.st.fama) < 3 else " · luchan a tu lado en los asedios"], 21, AMBAR, 0, fuente)
 
 
 func _p_mochila(z: Rect2) -> void:
@@ -556,9 +731,20 @@ func _p_mochila(z: Rect2) -> void:
 			txt(c.position + Vector2(112, 32), h.n, 26, HUESO if si else GRIS)
 			parrafo(c.position + Vector2(112, 36), h.d, c.size.x - 124, 18, GRIS)
 			if ya:
-				txt(c.position + Vector2(112, 98), "En la mano" if j.st.arma == ks[i] else ("Tocar para usar" if h.has("arma") else "Puesto"), 21, VERDE, 0, fuente)
+				var es := "En la mano" if j.st.arma == ks[i] else ("Tocar para usar" if h.has("arma") else "Puesto")
+				var ra: Dictionary = j.D.rareza[int(j.st.rareza.get(ks[i], 0))]
+				if ra.n != "":
+					es += " · " + ra.n
+				txt(c.position + Vector2(112, 98), es, 21, VERDE if ra.n == "" else Color(ra.c), 0, fuente)
 				if h.has("arma"):
 					zonas.append({"r": c, "id": "equipa:" + ks[i]})
+					var u: float = j.usos(ks[i])
+					draw_rect(Rect2(c.position + Vector2(14, 99), Vector2(84, 7)), Color(0, 0, 0, 0.8))
+					draw_rect(Rect2(c.position + Vector2(15, 100), Vector2(82 * u, 5)), VERDE if u > 0.3 else ROJO)
+					if u < 0.9:
+						boton(Rect2(c.end - Vector2(150, 44), Vector2(142, 38)), "arregla:" + ks[i], "Reparar · 4", 18, j.cuanto("chatarra") >= 4)
+			elif not j.sabe(ks[i]):
+				txt(c.position + Vector2(112, 98), "Investígalo en la mesa de planos", 19, ROJO, 0, fuente)
 			elif falta:
 				txt(c.position + Vector2(112, 98), "Necesitas: " + j.D.obras[h.pide].n, 20, ROJO, 0, fuente)
 			else:
@@ -592,6 +778,16 @@ func _p_mochila(z: Rect2) -> void:
 				zonas.append({"r": c, "id": "come:" + os[i]}))
 
 
+func _cierre(o: Dictionary) -> String:
+	if int(j.st.nivel) < int(o.get("nivel", 0)):
+		return "Hace falta nivel %d" % int(o.nivel)
+	if o.has("moto") and not ("c_moto" in j.st.traje):
+		return "Hace falta la moto"
+	if o.has("pide") and not (o.pide in j.st.traje):
+		return "Hace falta el " + j.D.hechos[o.pide].n.to_lower()
+	return ""
+
+
 func _mundo(toca: bool) -> void:
 	# El mapa entero en pantalla: se toca un sitio y se elige como ir.
 	zonas.clear()
@@ -608,7 +804,7 @@ func _mundo(toca: bool) -> void:
 	var casa: Vector2 = en.call(j.D.casa)
 	for o in j.D.zonas:
 		var p: Vector2 = en.call(o.pos)
-		var lejos: bool = o.has("moto") and not ("c_moto" in j.st.traje)
+		var lejos: bool = _cierre(o) != ""
 		if destino == o.id or (not j.viaje.is_empty() and j.viaje.z.id == o.id):
 			for i in 15:
 				draw_circle(casa.lerp(p, (i + 1) / 16.0), 4.0, AMBAR)
@@ -655,8 +851,8 @@ func _mundo(toca: bool) -> void:
 	for i in mini(5, ks.size()):
 		icono(ks[i], f.position + Vector2(68 + i * 58, 178), 46)
 	var co: Dictionary = j.coste_viaje(o2)
-	if o2.has("moto") and not ("c_moto" in j.st.traje):
-		txt(Vector2(f.end.x - 200, f.get_center().y + 8), "Hace falta la moto", 27, ROJO, 1)
+	if _cierre(o2) != "":
+		txt(Vector2(f.end.x - 200, f.get_center().y + 8), _cierre(o2), 27, ROJO, 1)
 	elif j.asedio:
 		txt(Vector2(f.end.x - 200, f.get_center().y + 8), "No puedes irte: hay asedio", 27, ROJO, 1)
 	else:
@@ -697,8 +893,11 @@ func _p_gente(z: Rect2) -> void:
 		_ficha(c)
 		icono(g.get("cara", "h_ingeniera"), c.position + Vector2(52, 52), 90)
 		txt(c.position + Vector2(104, 38), "%s · %s" % [g.n, g.o], 26)
-		parrafo(c.position + Vector2(104, 42), j.D.oficios[g.o] + ". Toca para cambiar de oficio.", c.size.x - 116, 18, GRIS)
-		zonas.append({"r": c, "id": "oficio:%d" % i}))
+		parrafo(c.position + Vector2(104, 42), j.D.oficios[g.o] + ". Toca para cambiar.", c.size.x - 260, 18, GRIS)
+		zonas.append({"r": c, "id": "oficio:%d" % i})
+		var he: bool = int(g.get("herido", 0)) >= int(j.st.dia)
+		txt(Vector2(c.end.x - 74, c.position.y + 30), "Herido" if he else "Nivel %d" % int(g.get("nv", 1)), 19, ROJO if he else AMBAR, 1, fuente)
+		boton(Rect2(c.end - Vector2(142, 60), Vector2(134, 50)), "lleva:%d" % i, "Contigo" if g.n in j.st.van else "Llevar", 21, g.n in j.st.van))
 
 
 func _p_bestias(z: Rect2) -> void:
@@ -721,7 +920,7 @@ func _p_bestias(z: Rect2) -> void:
 
 
 func _p_pausa(z: Rect2) -> void:
-	parrafo(z.position, "Mueve con el pulgar izquierdo. Con el derecho, el botón grande pega y la mano registra, repara y enciende. Cada aparato gasta kW: si te pasas del límite saltan los plomos. Cada cinco noches hay asedio; las demás, en tu base estás a salvo.", z.size.x, 25)
+	parrafo(z.position, "Mueve con el pulgar izquierdo. Con el derecho, el botón grande pega y la mano registra, repara y enciende. Cada aparato gasta kW: si te pasas del límite saltan los plomos. Cada cinco noches hay asedio; las demás, en tu base estás a salvo. Las casas con puerta se pueden registrar por dentro, y desde Tu gente eliges quién va contigo.", z.size.x, 25)
 	boton(Rect2(z.position.x, z.position.y + 190, 340, 80), "cierra", "Seguir jugando", 28)
 	boton(Rect2(z.position.x + 370, z.position.y + 190, 340, 80), "titulo", "Salir al menú", 28)
 	txt(z.position + Vector2(0, 320), "La base se guarda sola al construir, al volver y al amanecer. Si sales de noche, vuelves a la mañana.", 21, GRIS, 0, fuente, false)

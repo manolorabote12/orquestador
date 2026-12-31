@@ -11,6 +11,8 @@ uniform float fase = 0.0;
 uniform float aleteo = 0.0;
 uniform float alto = 1.0;
 uniform float hueco = 0.0;
+uniform float mece = 0.0;
+global uniform float viento;
 
 void vertex() {
 	float bajo = clamp(1.0 - VERTEX.y / (alto * 0.45), 0.0, 1.0);
@@ -19,6 +21,9 @@ void vertex() {
 	VERTEX.y += max(0.0, cos(fase + lado * 1.57)) * bajo * paso * alto * 0.5;
 	VERTEX.x += sin(fase * 0.5 + VERTEX.y * 2.0) * paso * 0.12 * alto;
 	VERTEX.y += sin(fase * 2.0) * abs(VERTEX.x) * aleteo;
+	float hm = mece * viento * VERTEX.y * VERTEX.y;
+	VERTEX.x += (sin(TIME * 1.7 + NODE_POSITION_WORLD.x) * 0.05 + 0.03) * hm;
+	VERTEX.z += sin(TIME * 2.3 + NODE_POSITION_WORLD.z) * 0.03 * hm;
 }
 
 void fragment() {
@@ -42,9 +47,8 @@ void fragment() {
 }
 
 void light() {
+	// Luz casi plana, como un fondo pintado: la textura ya trae sus sombras. Solo un corte suave de tinta.
 	float d = dot(NORMAL, LIGHT);
-	float t = smoothstep(-0.05, 0.12, d) * 0.65 + smoothstep(0.45, 0.6, d) * 0.35;
+	float t = 0.62 + 0.38 * smoothstep(-0.12, 0.1, d);
 	DIFFUSE_LIGHT += t * ATTENUATION * LIGHT_COLOR / PI;
-	float borde = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0) * smoothstep(0.0, 0.3, d);
-	SPECULAR_LIGHT += borde * ATTENUATION * LIGHT_COLOR * 0.06;
 }

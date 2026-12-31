@@ -31,7 +31,7 @@ def articulaciones(v, aj=None):
 		x = v[:, 0] * sg; zs = zc - .055 * S; h = corte(zs - .02, zs + .02, x > 0); medio = np.percentile(np.abs(h[:, 0]), 95) if len(h) else .12
 		br = v[(x > .02) & (v[:, 2] < zc - .02) & (v[:, 2] > .12)]; xb = br[:, 0] * sg; lejos = br[xb > np.percentile(xb, 99.3) - .035]
 		# La punta de los dedos: lo mas bajo de lo que queda mas afuera.
-		pto = lejos[lejos[:, 2] < np.percentile(lejos[:, 2], 40)].mean(0) if len(lejos) > 4 else np.array([sg * .3, 0, .4])
+		pto = lejos[lejos[:, 2] <= np.percentile(lejos[:, 2], 40)].mean(0) if len(lejos) > 4 else np.array([sg * .3, 0, .4])
 		hom = np.array([sg * min(medio * .74, .2), 0, zs]); hom[1] = med(corte(zs - .03, zs + .03, (x > abs(hom[0]) - .03)), 1); d = pto - hom
 		def en(u):
 			p = hom + d * u; q = v[(np.linalg.norm(v - p, axis=1) < .07 * max(S, .75)) & (x > .06)]
@@ -74,14 +74,14 @@ def separa(ob, v, W, J):
 	U = np.zeros((nu, W.shape[1])); U[u] = W; vu = np.zeros((nu, 3)); vu[u] = v; lu = np.zeros(nu)
 	for L, sg in (("Left", 1), ("Right", -1)):
 		b = [I[L + k] for k in ("Arm", "ForeArm", "Hand")]; x = vu[:, 0] * sg; cod, man, ded = (J[L + k] for k in ("ForeArm", "Hand", "Dedos")); q = U[:, b].sum(1).copy()
-		for z in np.arange(max(ded[2] - .06, .05), cod[2] + .03, .012):
+		for z in np.arange(max(ded[2] - .12, .05), cod[2] + .03, .012):
 			t = (vu[:, 2] >= z) & (vu[:, 2] < z + .012); a = (vu[:, 2] >= z - .012) & (vu[:, 2] < z + .024) & (x > .03); xs = np.sort(x[a])
 			if len(xs) < 8: continue
-			eje = abs(np.interp(z, [ded[2], man[2], cod[2]], [ded[0], man[0], cod[0]])); g = np.diff(xs); ok = (xs[1:] < eje + .01) & (xs[1:] > eje - .065) & (xs[:-1] > .045); g = np.where(ok, g, 0); i = int(g.argmax())
+			eje = abs(np.interp(z, [ded[2], man[2], cod[2]], [ded[0], man[0], cod[0]])); g = np.diff(xs); ok = (xs[1:] < eje + .01) & (xs[1:] > eje - .095) & (xs[:-1] > .045) & (g >= .012); g = np.where(ok, g, 0); i = int(np.argmax(g > 0))
 			if g[i] < .012: continue
 			c = (xs[i] + xs[i + 1]) / 2; fuera = t & (x > c); dentro = t & (x > 0) & (x <= c)
 			q[fuera] = 1; q[dentro] = 0; lu[fuera] = sg; lu[dentro] = 2 * sg
-		ej = np.abs(np.interp(vu[:, 2], [ded[2], man[2], cod[2]], [ded[0], man[0], cod[0]])); q[(x > 0) & (vu[:, 2] < cod[2] - .02) & ((x < ej - .065) | (vu[:, 2] < ded[2] - .06))] = 0
+		ej = np.abs(np.interp(vu[:, 2], [ded[2], man[2], cod[2]], [ded[0], man[0], cod[0]])); zo = (x > 0) & (vu[:, 2] < cod[2] - .02); es = (x > ej - .09) & (vu[:, 2] > ded[2] - .15); q[zo & ((lu == 0) | ~es)] = es[zo & ((lu == 0) | ~es)]
 		# Un punto rodeado del otro bando se pasa a ese bando.
 		for _ in range(4):
 			m, c = media(q); libre = (lu == 0) & (c > 0) & (x > 0); q = np.where(libre & (np.abs(m - q) > .55), m, q)

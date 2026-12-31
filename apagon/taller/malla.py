@@ -33,9 +33,21 @@ def por_fuera(v, f, n=48, R=256):
 
 def pinta(p, nor, ref, cuello=.72):
 	"""Color del dibujo de frente proyectado sobre el modelo. Por detras se usa el mismo color, y en la nuca, el del borde del pelo."""
-	im = np.asarray(Image.open(ref).convert("RGBA")).astype(np.float32); al = im[..., 3] > 200; al = nd.binary_erosion(al, iterations=2); _, (iy, ix) = nd.distance_transform_edt(~al, return_indices=True); C = im[iy, ix, :3]; h, l = al.shape
+	im = np.asarray(Image.open(ref).convert("RGBA")).astype(np.float32); al = im[..., 3] > 200; al = nd.binary_erosion(al, iterations=int(__import__("os").environ.get("BORDE", "11"))); _, (iy, ix) = nd.distance_transform_edt(~al, return_indices=True); C = im[iy, ix, :3]; h, l = al.shape
 	mn, mx = p.min(0), p.max(0); u = (p[:, 0] - mn[0]) / (mx[0] - mn[0]); v = 1 - (p[:, 1] - mn[1]) / (mx[1] - mn[1]); y = np.clip((v * (h - 1)).astype(int), 0, h - 1); x = np.clip((u * (l - 1)).astype(int), 0, l - 1); c = C[y, x].copy()
 	nuca = (v < 1 - cuello) & (nor[:, 2] < .15); iz = np.argmax(al, 1); de = l - 1 - np.argmax(al[:, ::-1], 1); k = np.where(u < .5, iz[y] + 6, de[y] - 6).clip(0, l - 1); c[nuca] = C[y, k][nuca]; return c
+
+
+def piel(p, res):
+	"""Una sola piel cerrada alrededor de la nube de puntos: adios cascaras interiores y migas."""
+	from skimage import measure
+	mn = p.min(0); h = np.ptp(p, 0).max() / res; q = ((p - mn) / h).astype(int) + 4; G = np.zeros(q.max(0) + 5, bool); G[tuple(q.T)] = True
+	G = nd.binary_closing(G, iterations=2); L = np.stack([nd.binary_fill_holes(G)] + [np.stack([nd.binary_fill_holes(x) for x in np.moveaxis(G, e, 0)]).swapaxes(0, 0) if e == 0 else np.moveaxis(np.stack([nd.binary_fill_holes(x) for x in np.moveaxis(G, e, 0)]), 0, e) for e in range(3)]).sum(0) >= 2
+	L |= G; e, n = nd.label(L); t = nd.sum(L, e, range(1, n + 1)); L = np.isin(e, [i + 1 for i, x in enumerate(t) if x > max(t) * .01])
+	v, f, _, _ = measure.marching_cubes(nd.gaussian_filter(L.astype(np.float32), .9), .5); v = (v - 4 + .5) * h + mn
+	m = trimesh.Trimesh(v, f[:, ::-1]); trimesh.smoothing.filter_taubin(m, iterations=8)
+	if m.volume < 0: m.invert()
+	return np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.int32)
 
 
 def aligera(ruta, caras, lado, gamma=1.0):
@@ -43,6 +55,7 @@ def aligera(ruta, caras, lado, gamma=1.0):
 	if ref: col = pinta(p, nor, ref)
 	m = trimesh.Trimesh(v, f, process=False); m.merge_vertices(merge_tex=True, merge_norm=True); m.update_faces(m.nondegenerate_faces()); m.update_faces(m.unique_faces())
 	V, F = np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.int32)
+	if __import__('os').environ.get('PIEL'): V, F = piel(p, int(__import__('os').environ['PIEL']))
 	if len(F) > caras: V, F = fast_simplification.simplify(V, F, target_count=caras, agg=4)
 	m = trimesh.Trimesh(V, F, process=True); m.update_faces(m.nondegenerate_faces()); m.remove_unreferenced_vertices(); N = np.asarray(m.vertex_normals); V, F = np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)
 	at = xatlas.Atlas(); at.add_mesh(V, F); o = xatlas.PackOptions(); o.resolution = lado; o.padding = 3; o.bilinear = True; at.generate(xatlas.ChartOptions(), o); mp, I, U = at[0]

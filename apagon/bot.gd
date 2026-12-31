@@ -28,7 +28,7 @@ func _ready() -> void:
 		lados.append(Vector2.from_angle(i * 2.4) * (3.2 + 0.23 * i))
 	await get_tree().create_timer(1.0).timeout
 	await foto("titulo")
-	if "--muestra" in OS.get_cmdline_user_args():
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--muestra")):
 		muestra()
 		return
 	j.empezar(false)
@@ -69,6 +69,14 @@ func _process(dt: float) -> void:
 	pico = maxf(pico, dt)
 	atasco = atasco + dt if j.mov.length() > 0.1 and j.jug.p.distance_to(pos) < 0.4 * dt else maxf(0.0, atasco - dt * 2.0)
 	pos = j.jug.p
+	if not j.escena.is_empty():
+		foto("escena_" + str(j.escena[0].i))
+		if j.escena_t > 0.6:
+			j.pasa_escena()
+		return
+	if j.paso_p >= 0:
+		_prologo()
+		return
 	j.charla = []
 	j.pide_usar = false
 	j.pide_pegar = false
@@ -114,7 +122,93 @@ func _process(dt: float) -> void:
 		_base()
 
 
+func _haz(s) -> void:
+	# Ir hasta algo y mantener la mano.
+	if s.p.distance_to(j.jug.p) < s.r + 0.25:
+		j.mov = Vector2.ZERO
+		j.pide_usar = true
+	else:
+		ve(j.rumbo(j.jug.p, s.p))
+
+
+func _prologo() -> void:
+	j.pide_usar = false
+	j.pide_pegar = false
+	if j.charla.size() > 0 and j.charla_t > 1.2:
+		foto("prologo_%d" % j.paso_p)
+		j.charla.pop_front()
+		j.charla_t = 0.0
+	if ult != "p%d" % j.paso_p:
+		ult = "p%d" % j.paso_p
+		dice("prologo paso " + str(j.paso_p))
+	var vivos: Array = j.bichos.filter(func(b): return b.muere <= 0.0)
+	if not vivos.is_empty():
+		var b: Dictionary = vivos[0]
+		foto("prologo_bicho")
+		if b.p.distance_to(j.jug.p) - b.r > 1.5:
+			ve(j.rumbo(j.jug.p, b.p))
+		else:
+			j.mov = Vector2.ZERO
+			j.pide_pegar = true
+		return
+	if j.paso_p == 4:
+		ve(j.rumbo(j.jug.p, j.centro(j.casa.entrada) + Vector2(0, 1.2)))
+		return
+	for s in j.sitios:
+		if not s.hecho:
+			_haz(s)
+			return
+	j.mov = Vector2.ZERO
+
+
+func _dentro() -> void:
+	foto("dentro_" + str(j.casa.tipo))
+	for s in j.sitios:
+		if not s.hecho and s.t in ["cofre", "botin"] and j.hueco() > 1 and j.st.vida > 35.0 and j.reloj < j.DIA - 35.0:
+			if atasco < 3.0:
+				_haz(s)
+				return
+			s.hecho = true
+			atasco = 0.0
+	for s in j.sitios:
+		if s.t == "fuera":
+			_haz(s)
+
+
+func _villa() -> void:
+	foto("villa")
+	for t in ["encargo", "recluta"]:
+		for s in j.sitios:
+			if s.t == t and not s.hecho and not hechas.has(t + str(j.st.dia)):
+				if s.p.distance_to(j.jug.p) < s.r:
+					hechas[t + str(j.st.dia)] = true
+					if t == "encargo":
+						j.entrega()
+						j.ui.panel = "encargo"
+						set_process(false)
+						await foto("panel_encargo")
+						j.ui.panel = "tienda"
+						await foto("panel_tienda")
+						j.ui.panel = ""
+						set_process(true)
+					elif j.st.gente.size() < j.tiene_plazas() and j.cuanto("lata") >= 4 and j.cuanto("agua") >= 4:
+						hechas.erase(t + str(j.st.dia))
+						_haz(s)
+				else:
+					ve(s.p)
+				return
+	for s in j.sitios:
+		if s.t == "salida":
+			_haz(s)
+
+
 func _zona() -> void:
+	if not j.casa.is_empty():
+		_dentro()
+		return
+	if j.zona.has("pueblo"):
+		_villa()
+		return
 	for q in j.tapan:
 		if q.v > 0.7 and q.alto > 6.0:
 			foto("tapado")
@@ -190,7 +284,12 @@ func _base() -> void:
 			return
 		ve(Vector2(2.2, 2.2))
 		return
-	for w in ["a_hacha", "a_escopeta", "a_lanza", "casco", "chaleco", "c_moto", "a_rayo"]:
+	for id in ["c_bomba", "a_lanza", "a_ballesta", "traje", "a_rayo", "c_estatua", "a_motosierra"]:
+		j.investiga(id)
+	for g in j.st.gente:
+		if j.st.van.size() < 2 and not g.n in j.st.van and g.o != "mecanico":
+			j.lleva(g.n)
+	for w in ["botas", "traje", "a_bate", "a_hacha", "a_escopeta", "a_lanza", "casco", "chaleco", "c_moto", "a_rayo"]:
 		j.hacer(w)
 	if j.cuanto("municion") < 12 and "a_escopeta" in j.st.armas:
 		j.hacer("municion")
@@ -198,7 +297,7 @@ func _base() -> void:
 		j.equipa("a_hacha" if "a_hacha" in j.st.armas else "a_llave")
 	if j.cuanto("venda") < 3:
 		j.hacer("venda")
-	var plan := ["c_foco", "c_foco", "c_valla", "c_valla", "c_taller", "c_torreta", "c_cabana", "c_deposito", "c_bateria", "c_torreta", "c_huerto", "c_molino", "c_forja", "c_foco", "c_torreta", "c_comercio", "c_solar", "c_cocina", "c_enfermeria", "c_bateria", "c_torreta"]
+	var plan := ["c_foco", "c_foco", "c_valla", "c_valla", "c_taller", "c_mesa_plano", "c_cabana", "c_torreta", "c_pinchos", "c_farolillo", "c_deposito", "c_bateria", "c_torreta", "c_huerto", "c_molino", "c_forja", "c_foco", "c_torreta", "c_comercio", "c_solar", "c_cocina", "c_enfermeria", "c_bateria", "c_torreta"]
 	var van := {}
 	for o in plan:
 		van[o] = int(van.get(o, 0)) + 1
@@ -221,7 +320,7 @@ func _base() -> void:
 			if int(j.st.dia) == 2 and not hechas.has("panel"):
 				hechas["panel"] = true
 				set_process(false)
-				for x in ["construir", "mochila", "mapa", "ramas", "pausa"]:
+				for x in ["construir", "mochila", "mapa", "ramas", "gente", "planos", "pausa"]:
 					j.ui.panel = x
 					await get_tree().create_timer(0.3).timeout
 					await foto("panel_" + x)
@@ -238,7 +337,7 @@ func _base() -> void:
 						j.ui.pestana = 0
 				j.ui.panel = ""
 				set_process(true)
-		var zs: Array = j.D.zonas.filter(func(z): return not z.has("moto") or "c_moto" in j.st.traje)
+		var zs: Array = j.D.zonas.filter(func(z): return j.ui._cierre(z) == "")
 		j.viajar(zs[destino % zs.size()], j.st.energia > 40.0)
 		destino += 1
 		dice("viaja a " + str(j.viaje.z.n) + " energia %d nivel %d" % [int(j.st.energia), int(j.st.nivel)])
@@ -247,26 +346,78 @@ func _base() -> void:
 
 
 func muestra() -> void:
-	# Foto preparada para ensenar el estilo: --muestra
+	# Fotos preparadas de cada sitio, con su clima y sus bichos: --muestra (o --muestra=barrio,sierra)
 	set_process(false)
+	j.saltar_prologo = true
 	j.empezar(false)
-	j.charla = []
-	j.st.dia = 2
-	j.noche = true
-	j.reloj = j.DIA + 5.0
-	j.montar_zona(j.D.zonas[0])
-	for b in j.bichos:
-		b.n.queue_free()
-	j.bichos.clear()
-	var casa = j.sitios.filter(func(q): return q.has("id") and q.id == "c_bloque")
-	if not casa.is_empty():
-		j.jug.p = casa[0].p + Vector2(1.5, 5.0)
-	j.mirar = Vector2(-0.6, -0.8)
-	for q in [Vector2(-4.5, -1.5), Vector2(3.8, -2.4), Vector2(-3.0, 2.6)]:
-		var b = j.nuevo_bicho("m_apagado", j.jug.p + q)
-		b.v = 0.4
-	RenderingServer.render_loop_enabled = true
-	j.cam.position = Vector3.ZERO
-	await get_tree().create_timer(1.6).timeout
-	await foto("muestra")
+	if "--menus" in OS.get_cmdline_user_args():
+		j.charla = []
+		for k in j.D.objetos:
+			j.st.caja[k] = 60
+		j.st.gente = [{"n": "Marta", "o": "guardia", "cara": "h_guardia", "nv": 3, "xp": 0}, {"n": "Paco", "o": "hortelano", "cara": "h_viejo", "nv": 1, "xp": 0}]
+		j.st.van = ["Marta"]
+		for q in [["c_foco", -4.5, 4], ["c_foco", 5, 4.5], ["c_torreta", 4.5, -3], ["c_valla", -2, 7.5], ["c_valla", 0, 7.5], ["c_valla", 2, 7.5], ["c_huerto", -8.5, 6.5], ["c_taller", 8.5, -1], ["c_cabana", 1.5, -6], ["c_flores", 3, 1.5], ["c_farolillo", -2.5, 1.5], ["c_bandera", 6.5, 2], ["c_mesa_plano", -3.5, -1.5], ["c_enfermeria", 8.5, 5.5], ["c_molino", -9, 0]]:
+			j.nueva_obra(q[0], Vector2(q[1], q[2]), 0.0, -1.0, true, 1 + int(q[0] == "c_torreta"))
+		j._pon_gente(j.st.gente[0])
+		j._pon_gente(j.st.gente[1])
+		j.red()
+		j.cambia_clima("claro")
+		await get_tree().create_timer(1.0).timeout
+		await foto("base_dia")
+		for x in ["construir", "mochila", "gente", "planos", "encargo", "tienda", "ramas", "bestias"]:
+			j.ui.panel = x
+			await get_tree().create_timer(0.3).timeout
+			await foto("panel_" + x)
+		j.ui.panel = ""
+		j.st.dia = 5
+		j.noche = true
+		j.reloj = j.DIA + 5.0
+		j.empieza_asedio()
+		j.cambia_clima("tormenta")
+		for w in ["m_payaso", "m_apagado", "b_sapo", "m_televisor", "m_enfermera", "b_arana", "m_bruto"]:
+			j.nuevo_bicho(w, Vector2.from_angle(0.5 + 0.33 * j.bichos.size()) * 9.5)
+		await get_tree().create_timer(2.6).timeout
+		j.mensaje_t = 0.0
+		await foto("asedio")
+		get_tree().quit()
+		return
+	var cuales: Array = []
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--muestra="):
+			cuales = Array(a.substr(10).split(","))
+	for z in j.D.zonas:
+		for dentro in [false, true]:
+			var id: String = z.id + ("_dentro" if dentro else "")
+			if (not cuales.is_empty() and not id in cuales) or (dentro and z.has("pueblo")):
+				continue
+			j.st.dia = 3
+			j.noche = false
+			j.reloj = 60.0
+			if j.modo == "zona" and not j.casa.is_empty():
+				j.salir_casa()
+			j.montar_zona(z)
+			j.charla = []
+			j.cambia_clima(z.climas[-1] if z.id != "barrio" else "lluvia")
+			j.jug.p = Vector2(0.6, 3.5) if z.has("pueblo") else Vector2(0.0, 9.0)
+			for w in 3:
+				if not z.has("pueblo"):
+					j.nuevo_bicho(z.bichos[w % z.bichos.size()], j.jug.p + [Vector2(-4, -3.5), Vector2(3.6, -4.2), Vector2(0.4, -5.5)][w]).v = 0.2
+			if dentro:
+				for s in j.sitios:
+					if s.t == "entrar":
+						j.entrar(s)
+						break
+				if j.casa.is_empty():
+					continue
+				j.jug.p = j.centro(int(j.casa.nx) * (int(j.casa.ny) - 1) + int(j.casa.nx) / 2) - Vector2(0, 0.2)
+				if not j.bichos.is_empty():
+					j.bichos[0].p = j.jug.p + Vector2(1.9, -1.2)
+			j.mirar = Vector2(-0.3, -0.95)
+			j.jug.dolor = 9.0
+			j.cam.position = Vector3.ZERO
+			await get_tree().create_timer(0.9).timeout
+			j.jug.dolor = 0.0
+			j.st.vida = 100.0
+			j.mensaje_t = 0.0
+			await foto(id)
 	get_tree().quit()
