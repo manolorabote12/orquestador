@@ -90,7 +90,7 @@ def crear(salta: int = 0) -> dict:
 	from desplegar import REST, ErrorRunPod, pedir
 	fallo = ""
 	## La 3090 es la que mejor arranca; tras cada maquina muerta se empieza por la siguiente de la lista, no por la misma.
-	todas = [("COMMUNITY", "NVIDIA GeForce RTX 3090"), ("SECURE", "NVIDIA RTX A5000"), ("SECURE", "NVIDIA GeForce RTX 3090"), ("SECURE", "NVIDIA GeForce RTX 4090"), ("SECURE", "NVIDIA RTX A6000"), ("SECURE", "NVIDIA L4"), ("COMMUNITY", "NVIDIA GeForce RTX 4090")]
+	todas = [("COMMUNITY", "NVIDIA GeForce RTX 3090"), ("SECURE", "NVIDIA RTX A5000"), ("SECURE", "NVIDIA GeForce RTX 3090"), ("COMMUNITY", "NVIDIA GeForce RTX 4090"), ("SECURE", "NVIDIA RTX A6000"), ("SECURE", "NVIDIA GeForce RTX 4090"), ("SECURE", "NVIDIA L4")]
 	for nube, g in todas[salta:] + todas[:salta]:
 		if True:
 			cuerpo = {"name": "orq-esqueletos", "image": "runpod/pytorch:1.0.2-cu1281-torch280-ubuntu2404", "cloud": nube, "disk": 60, "ports": ["8188/http", "8000/http"],
@@ -160,7 +160,7 @@ def modelar(refs: list[str]) -> int:
 					pass
 				time.sleep(12)
 		print("ComfyUI listo a los", int(time.time() - t0), "s", flush=True)
-		plantilla = (RAIZ / "fabrica" / "plantillas" / "runpod" / "trellis2_glb.json").read_text()
+		plantilla = (RAIZ / "fabrica" / "plantillas" / "runpod" / ("trellis2_ligero.json" if refs[0].startswith("t3_") else "trellis2_glb.json")).read_text()
 		for r in refs:
 			if usd() > limite:
 				print("tope de gasto")
