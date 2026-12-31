@@ -274,6 +274,10 @@ T_BIS |= {k: (TINTA2 + TI + v, 768, 768) for k, v in {
 T_BIS |= {k: (TINTA3 + TB + v, 1024, 1024) for k, v in {
 	"b_mano": "a giant severed hand in a dirty white glove crawling on its five fingers like a spider, cut copper cables sticking out of the wrist, one angry eye on the back of the hand", "b_medusa": "a floating jellyfish, the bell is a torn violet lampshade with an angry face, many long thin black tentacles hanging straight down, no legs, no arms",
 	"b_ojo": "a huge bloodshot eyeball floating in the air with torn black cables hanging below it like tentacles, no legs, no arms, no body"}.items()}
+_LIMPIO = "vintage hand-inked cartoon prop illustration, thick black ink outlines, flat gouache colors, one object only, nothing else, no text, no ground, plain flat light grey background, "
+T_BIS |= {"c_valla": (_LIMPIO + "a short barbed wire fence section, two thick brown wooden posts connected by four black wires, empty space between the wires, three-quarter view", 1024, 1024),
+	"c_pinchos": (_LIMPIO + "a wooden cheval de frise barricade, a horizontal log pierced by many crossed sharpened brown wooden stakes, three-quarter view", 1024, 1024),
+	"i_rayo": (_LIMPIO + "a bold yellow lightning bolt symbol, flat, front view", 768, 768), "i_sed": (_LIMPIO + "a shiny blue water droplet, teardrop shape, front view", 768, 768)}
 T_BIS |= {k: (T_SUELO + v, 1024, 1024) for k, v in {"t_asfalto": "old dark grey street asphalt with fine cracks", "t_acera": "worn square cream and grey floor tiles", "t_tierra": "dark brown dirt with tiny pebbles", "t_hierba": "dark dull green grass", "t_nieve": "pale blue grey snow with faint footprints of wind",
 	"t_madera": "old brown wooden floor planks, all horizontal", "t_roca": "dark blue grey cave rock"}.items()}
 T_BIS["t_pared"] = ("seamless tileable flat wallpaper pattern, faded teal and cream vertical stripes, old stains, vintage hand-inked cartoon background painting, watercolor and gouache, nothing on it, no objects, no text", 1024, 1024)
