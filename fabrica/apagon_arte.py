@@ -155,6 +155,109 @@ TPRUEBA["t_escena"] = (TINTA + "screenshot of a horror survival video game with 
 	"wrecked old cars, grinning bulb-headed ghouls creeping at the edge of the warm light, deep ink black shadows, aged film grain and vignette, no text, no interface", 1600, 896)
 TPRUEBA["t_mundo"] = (TINTA + "illustrated world map of a haunted region seen from high above at a slight angle, crooked ruined city in the center, dark forest, jagged snowy mountains, a dam, a nuclear power plant with two cooling towers with angry faces, an open pit mine, "
 	"a small lit village, an abandoned fairground, winding roads, black ink fog at the edges, highly detailed, no text, no letters, no labels, no icons, no border", 1920, 1088)
+TB = ("one single creature, full body completely visible with margin, three-quarter view, neutral standing pose, legs clearly separated, simple chunky shapes, no ground, no shadow, no text, plain flat light grey background, bright even flat light. ")
+TI = ("one single isolated object icon, completely visible with margin, three-quarter view, simple chunky shape, no frame, no border, no ground, no shadow, no people, no text, no letters, plain flat light grey background, bright even flat light. ")
+OJOS = "vintage 1930s cartoon face, "
+T_HEROES = {
+	"h_electricista": "lanky tall clean-shaven young electrician man, no moustache, messy dark brown hair sticking out, big tired white oval eyes with black pupils and heavy bags under them, long pointed nose, yellow hard hat with a small round lamp, "
+		"closed navy blue work jacket with two cream reflective bands, dull red scarf, grey trousers, big puffy cream gloves, brown tool belt, big brown boots",
+	"h_ingeniera": "tough engineer woman, big white oval eyes with black pupils, short wild red hair, round brass goggles on her forehead, mustard jacket, dark teal trousers, puffy cream gloves, big boots",
+	"h_viejo": "sturdy old man, big white oval eyes with black pupils, huge white beard, green wool beanie, brown knitted sweater with patches, blue trousers, puffy cream gloves, rubber boots",
+	"h_guardia": "strong guard woman, dark brown skin, big white oval eyes with black pupils, black hair in a bun, armor vest made of tyre rubber over a dull red shirt, dark trousers, puffy cream gloves, big boots",
+	"h_clara": "kind mother woman, big white oval eyes with black pupils, long wavy brown hair, cream dress with teal apron, simple shoes, gentle worried smile",
+	"h_leo": "small eight year old boy, very big round head, big white oval eyes with black pupils, messy brown hair, striped teal and cream sweater, short trousers, a too big toy yellow helmet",
+	"h_tendera": "plump cheerful shopkeeper woman, big white oval eyes with black pupils, grey curly hair, dull red headscarf, big brown coat full of pockets with tools, fingerless gloves",
+}
+T_PERSONAS = {
+	"m_apagado": "creepy ghoul that was once a neighbour, head is a cracked burnt-out light bulb with a skull-like face, huge hollow black eyes with a tiny pale dot, wide crooked toothy grin, torn striped pajamas, thin dark grey arms with long fingers",
+	"m_susurro": "very tall extremely thin ink-black shadow man, long arms with long claw fingers, small head, two huge empty round white eyes, wide thin stitched smile",
+	"m_farolero": "sinister lamplighter whose head is a broken old iron street lamp with a violet flame that has angry eyes, long ragged dark coat, thin arms",
+	"m_bruto": "huge hulking ogre with enormous shoulders and fists, tiny head with angry white eyes and a big underbite with teeth, dark purple skin, torn trousers, short thick legs",
+	"m_operario": "corrupted power company worker in a dirty cream hazmat suit, round black visor with one big angry red cartoon eye inside, black cables hanging from the back",
+	"m_madre_cobre": "terrifying elegant queen woven from thick orange copper cables, long cable hair, cracked white porcelain mask face with black hollow eyes weeping ink, long cable dress split into two legs",
+	"m_payaso": "evil abandoned fairground clown automaton, cracked white wooden face, huge toothy grin, pie-cut eyes, faded red and cream costume with ruffled collar, spring arms",
+	"m_buzo": "drowned old diver monster, big round brass helmet full of dark water with one big green eye staring from inside, rotten canvas suit with barnacles",
+	"m_espantapajaros": "sinister scarecrow, burlap sack head with a stitched wide smile and black button eyes, ragged hat, straw coming out of patched clothes, branch hands",
+	"m_enfermera": "sinister hospital nurse monster, bandaged face with only a wide toothy smile, small white cap, stained pale green uniform, long thin grey arms",
+	"m_maniqui": "cracked shop window mannequin monster, pale smooth head with a face badly painted on it, black ball joints, half a torn dark suit",
+	"m_cocinero": "fat monstrous butcher cook, grey skin, tall crooked chef hat, stained apron, grinning mouth far too big for his face, tiny evil eyes",
+	"m_televisor": "thin man in a wrinkled brown suit whose head is an old television set, the screen shows two angry white cartoon eyes and a jagged smile",
+	"m_minero": "hunched dead miner, stone grey skin, hollow eyes, teal crystals growing from the back and shoulders, dented miner helmet, ragged shirt",
+	"m_radiactivo": "melting swollen nuclear plant worker monster, acid green slimy skin dripping, gas mask with big round lenses, torn yellow suit",
+	"m_cientifico": "mad laboratory scientist monster, two heads sewn together, broken round glasses, long dirty cream lab coat, black rubber gloves",
+	"m_yeti": "huge shaggy pale blue mountain beast with long arms, horns, black hollow face with two white eyes and icicle teeth",
+}
+T_BICHOS = {
+	"b_rata": "a mean fat rat with big teeth, evil white eyes with black pupils and a long tail like an electric cable with a plug at the end",
+	"b_perro": "a skinny ink-black tar hound dripping black drops, long jaws full of teeth, white angry eyes",
+	"b_polilla": "a big fat horror moth with wide open cream wings with a skull pattern, hairy body, sad evil eyes",
+	"b_ojo": "a floating giant bloodshot cartoon eyeball with torn black cables hanging down like tentacles",
+	"b_arana": "a fat spider whose body is a big red cracked glass light bulb with a toothy grin, eight thick black jointed legs",
+	"b_gusano": "a giant fat pale pink worm rising upright with a round mouth full of teeth and two small mean eyes",
+	"b_ciervo": "a giant undead stag with a cream skull head, huge antlers made of lightning rods, dark teal rotten fur, hollow eyes",
+	"b_cangrejo": "a big angry crab whose shell is a rusty red car wreck with headlight eyes, huge claws",
+	"b_babosa": "a fat black oil slug with two eye stalks, wide drooling mouth, light bulbs growing on its back",
+	"b_cuervo": "a giant ragged black crow with wings spread, long beak like scissors, crazy white eyes",
+	"b_lobo_montura": "a big noble grey wolf standing, worn brown leather saddle, dull red scarf, brave friendly eyes, thick fur",
+	"b_mano": "a giant severed white cartoon glove hand walking on its fingers, copper cables at the wrist, one big eye on the back of the hand",
+	"b_medusa": "a floating jellyfish whose bell is an old torn violet lampshade with a sad face, long thin black tentacles",
+	"b_ciempies": "a long dark red centipede with many short legs, round segments like power sockets, grinning head with big teeth",
+	"b_sapo": "a huge bloated acid green toad with old car batteries on its back, giant wide mouth, bulging eyes",
+	"b_erizo": "an angry round hedgehog whose spikes are big rusty nails, furious eyebrows, gritted teeth",
+	"b_buho": "a big ragged black owl with two round car headlights as eyes, wings half spread",
+	"b_mimico": "an old wooden crate that is a monster, the lid open as a mouth full of long teeth with a purple tongue, two eyes on the lid, four small claw legs",
+	"b_transformador": "a colossal walking monster made from a grey electrical transformer box with four thick legs, ceramic insulators like horns, one huge angry teal eye, toothy vent mouth",
+	"b_murcielago": "a fat ragged purple bat with wings spread, giant mouth with fangs, tiny crazy eyes",
+	"b_reactor": "a colossal boss monster, a cracked nuclear cooling tower with stubby thick legs and arms, furious face, acid green slime overflowing from the top",
+}
+T_COSAS = {
+	"c_generador": "an old chunky red diesel electric generator with a flywheel, exhaust pipe and a dial", "c_foco": "a tall improvised floodlight, tripod of pipes with one big round yellow spotlight on top",
+	"c_torreta": "a tesla coil turret, stacked copper rings on a wooden base, big metal ball on top", "c_valla": "one straight short section of electric fence, two thick wooden posts with white insulators and four horizontal wires",
+	"c_muro": "one straight short section of barricade wall made of planks, a car door and corrugated metal", "c_poste": "a short crooked wooden electricity pole with one crossbar and white insulators",
+	"c_bateria": "a wooden rack of big old teal car batteries with red and black cables", "c_solar": "a solar panel on a wooden frame, dark blue cells", "c_molino": "a small improvised wind turbine with metal blades on a lattice mast",
+	"c_taller": "an open small workshop shed with a workbench, vise, hanging tools and crooked tin roof", "c_forja": "a small brick furnace forge with an anvil in front and orange glowing mouth", "c_huerto": "a raised wooden garden bed with cabbages and tomato plants",
+	"c_cocina": "an outdoor kitchen stand with a barrel stove, big pot, hanging pans and striped awning", "c_enfermeria": "a small teal medical tent with a big cream cross on the roof", "c_cabana": "a small cozy crooked wooden shack with a round window and chimney",
+	"c_comercio": "a trader market stall full of junk with a striped red and cream awning", "c_deposito": "a round wooden water tank on tall wooden legs with a tap", "c_refugio": "a small fortified brick house with boarded windows, metal door, antennas and a lamp over the door",
+	"c_casa": "a creepy crooked abandoned two-floor wooden house, broken windows like sad eyes, porch, missing roof tiles, dull red walls", "c_bloque": "a crooked abandoned three-floor apartment building with a closed shop, broken windows, peeling cream plaster and dull red bricks",
+	"c_coche": "a rusty abandoned old round 1930s car, flat tires, dull red", "c_furgon": "a wrecked old round cream delivery van with a ladder on the roof", "c_farola": "a bent old iron street lamp post", "c_arbol": "a dead twisted leafless tree with claw-like branches and a hollow like a screaming face",
+	"c_pino": "a tall crooked dark teal pine tree with drooping spooky branches", "c_contenedor": "a dented green trash dumpster with bags", "c_caja": "a wooden supply crate with metal corners", "c_noria": "a small abandoned broken ferris wheel leaning to one side",
+	"c_torre_alta": "a tall leaning high voltage lattice pylon", "c_moto": "a rugged old motorcycle with a sidecar and a big round headlight", "c_surtidor": "an old round-top red gasoline pump with a hose",
+	"c_torre_nuclear": "a cracked concrete nuclear cooling tower", "c_reactor": "a round nuclear reactor vessel with pipes and acid green light in small windows", "c_bidon": "a dented yellow toxic waste barrel leaking acid green slime", "c_roca": "a big jagged dark grey rock with a bit of snow on top",
+	"c_mina": "a mine entrance made of rock with a wooden beam frame, black tunnel and a lantern", "c_vagoneta": "an old rusty mine cart full of teal crystals", "c_tanque": "a tall glass laboratory specimen tank with green liquid and a creepy silhouette inside", "c_maquina": "a mad scientist control machine with dials, levers and coils",
+	"c_mesa": "a dinner table with a cream tablecloth, plates and one candle", "c_silla": "a simple wooden chair", "c_cama": "an old iron bed with a patched teal blanket", "c_armario": "a crooked tall wooden wardrobe", "c_nevera": "an old rounded cream refrigerator", "c_sofa": "an old dull red sofa with torn cushions",
+	"c_cuadro": "an old grey electrical fuse box cabinet with big switches and cables", "c_estante": "a wooden shelf full of jars and boxes", "c_camilla": "a hospital bed on wheels with stained cream sheets",
+	"c_pinchos": "a round spike trap of sharpened wooden stakes on the ground", "c_bomba": "a homemade landmine, a round pressure cooker with wires and a red bulb", "c_mesa_plano": "a drawing desk with blue blueprints and a lamp", "c_almacen": "a sturdy wooden storage shed with a big door", "c_cama_perro": "a wooden animal stable with straw",
+	"c_estatua": "a crooked stone fountain statue of a crying angel", "c_farolillo": "a wooden post with a warm paper lantern", "c_flores": "a wooden planter box with dull red flowers", "c_bandera": "a wooden pole with a torn yellow flag with a black lightning bolt",
+	"a_llave": "a big heavy red pipe wrench, vertical", "a_hacha": "a fire axe with a copper coil around the handle, vertical", "a_lanza": "a long spear with a forked copper tip and a battery, vertical", "a_escopeta": "a chunky sawn-off double barrel shotgun", "a_rayo": "a bulky lightning rifle with copper coils and glass tubes",
+	"a_bate": "a wooden baseball bat with nails, vertical", "a_motosierra": "a chunky red chainsaw", "a_ballesta": "a wooden crossbow with a car spring as bow",
+}
+T_ICONOS = dict(ICONOS) | {"i_bestias": "an old black book with one evil eye on the cover", "i_nucleo": "a glowing teal crystal heart wrapped in black tar", "i_vida": "a red cartoon heart", "i_plano": "a rolled blue blueprint", "i_cristal": "a cluster of teal crystals", "i_uranio": "an acid green glowing rock in a small jar",
+	"i_molotov": "a glass bottle with a burning rag", "i_libro": "an open old notebook with a pencil", "i_nivel": "a golden star medal", "i_dormir": "a pillow with a crescent moon", "i_puerta": "a crooked wooden door half open", "i_botas": "a pair of big brown boots", "i_traje": "a thick yellow rubber protective suit"}
+T_MAPA = (TINTA + "top-down illustrated treasure-map style game board of one small haunted valley seen from high above at a slight angle, like a painted overworld of a video game, the land fills the whole picture, no ocean, no continents: a crooked ruined town in the center, a dark pine forest on the right, "
+	"jagged snowy mountains at the top left with a mine entrance, a nuclear power plant with two cooling towers at the top right, a small warm lit village at the bottom right, an abandoned fairground with ferris wheel at the bottom, a hospital on the left, winding dirt roads connecting all, black ink fog at the borders, no text, no letters, no labels, no icons")
+T_UI = {
+	"u_panel": (TINTA + "one single empty rectangular game user interface panel, dark charcoal wooden board with thick cream hand-inked border, large completely plain dark center, seen exactly from the front, symmetrical, no text, no letters, perfectly flat solid pure bright magenta (#ff00ff) background", 1280, 960),
+	"u_boton": (TINTA + "one single empty wide rectangular game button, dark board with thick cream hand-inked border, plain dark center, seen exactly from the front, symmetrical, no text, no letters, perfectly flat solid pure bright magenta (#ff00ff) background", 1280, 512),
+	"u_redondo": (TINTA + "one single empty round game button, plain dark charcoal disc with thick cream hand-inked ring, seen exactly from the front, no text, no symbol, perfectly flat solid pure bright magenta (#ff00ff) background", 768, 768),
+	"u_logo": (TINTA + "a cracked light bulb with a skull face and a dying orange filament, broken black cables around, centered, no text, no letters, perfectly flat solid pure bright magenta (#ff00ff) background", 1024, 1024),
+	"t_asfalto": (TINTA + "seamless tileable ground texture seen from directly above, old cracked dark grey street paving with a few ink cracks and stains, even light, no objects, no text", 1024, 1024),
+	"t_acera": (TINTA + "seamless tileable ground texture seen from directly above, worn cream and grey floor tiles with ink cracks, even light, no objects, no text", 1024, 1024),
+	"t_tierra": (TINTA + "seamless tileable ground texture seen from directly above, dark brown dirt with small ink dots, pebbles and short lines, even light, no objects, no text", 1024, 1024),
+	"t_hierba": (TINTA + "seamless tileable ground texture seen from directly above, dark dull teal green grass with small ink strokes, even light, no objects, no text", 1024, 1024),
+	"t_nieve": (TINTA + "seamless tileable ground texture seen from directly above, pale blue grey snow with a few ink strokes and small stones, even light, no objects, no text", 1024, 1024),
+	"t_madera": (TINTA + "seamless tileable floor texture seen from directly above, old brown wooden floor planks with ink lines and knots, even light, no objects, no text", 1024, 1024),
+	"t_roca": (TINTA + "seamless tileable ground texture seen from directly above, dark blue grey cave rock floor with ink cracks, even light, no objects, no text", 1024, 1024),
+	"t_pared": (TINTA + "seamless tileable wall texture seen from the front, old peeling faded teal striped wallpaper with ink stains, even light, no objects, no text", 1024, 1024),
+	"mundo": (T_MAPA, 1920, 1088),
+	"e_portada": (TINTA + "wide movie poster illustration, a lanky young electrician with a yellow hard hat, navy jacket and red scarf holding up a lantern on the right side, surrounded by darkness full of grinning light-bulb-headed ghouls and white eyes, crooked town with broken street lamps behind, warm light against ink black night, empty dark area on the left, aged film grain, no text, no letters", 1600, 896),
+	"e_cena": (TINTA + "warm cozy scene, a lanky young electrician without his hat, a kind woman with long brown hair and a small boy with a toy yellow helmet having dinner at a table under a hanging lamp, rainy night in the window, one white pair of eyes watching from outside, aged film grain, no text", 1600, 896),
+	"e_oscuro": (TINTA + "an empty dinner table in a pitch dark room, three plates, one chair knocked over, open front door with fog and distant white eyes outside, a yellow toy helmet on the floor, only a flashlight beam, aged film grain, no text", 1600, 896),
+	"e_palanca": (TINTA + "a gloved hand of an electrician in a navy jacket pulling down a huge old electrical lever in an underground control room, big sparks, a giant smiling face made of copper cables in the dark behind, aged film grain, no text", 1600, 896),
+}
+TODO_T = {k: (TINTA + T_POSE + OJOS + ("about five heads tall, long tubular rubber hose arms and legs, " if k != "h_leo" else "three heads tall, ") + t, 832, 1216) for k, t in T_HEROES.items()}
+TODO_T |= {k: (TINTA + T_POSE + "tubular rubber hose arms and legs, " + t, 832, 1216) for k, t in T_PERSONAS.items()}
+TODO_T |= {k: (TINTA + TB + t, 1024, 1024) for k, t in T_BICHOS.items()} | {k: (TINTA + T_COSA + t, 1024, 1024) for k, t in T_COSAS.items()}
+TODO_T |= {k: (TINTA + TI + t, 768, 768) for k, t in T_ICONOS.items()} | T_UI
 UI = {
 	"u_panel": ("one single empty rectangular game user interface panel, dark charcoal riveted metal plate, thin worn yellow and black hazard edge, large completely plain dark center, stylized dark cartoon, seen exactly from the front, symmetrical, "
 		"no text, no letters, perfectly flat solid pure bright magenta (#ff00ff) background", 1280, 960),
@@ -203,6 +306,10 @@ def main(ids: str) -> int:
 	pl = Path(__file__).parent / "plantillas" / "runpod"
 	if ids == "prueba":
 		ids = ",".join(PRUEBA)
+	if ids.startswith("t2:") or ids == "todotinta":
+		# Todo el juego en el estilo definitivo.
+		todo = TODO_T
+		ids = ids[3:] if ids.startswith("t2:") else ",".join(TODO_T)
 	if ids == "tinta":
 		ids = ",".join(TPRUEBA)
 	if ids == "iconos":
