@@ -27,7 +27,7 @@ jobs:
           NOMBRE: ${{ inputs.nombre }}
         run: |
           git init -q libre && cd libre
-          git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" libre
+          git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "${{ github.ref_name == 'apagon' && 'apagon' || 'libre' }}"
           git checkout -q FETCH_HEAD -- "$NOMBRE"
           ## Los proyectos de mas de 100 MB llegan en trozos (limite de GitHub por archivo).
           if ls "$NOMBRE"/proyecto.zip.parte_* >/dev/null 2>&1; then cat "$NOMBRE"/proyecto.zip.parte_* > "$NOMBRE/proyecto.zip"; fi
@@ -89,11 +89,13 @@ jobs:
           ls -la ../apk
           test -s "../apk/$NOMBRE.apk"
       - name: Guardar el apk
+        env:
+          RAMA: ${{ github.ref_name == 'apagon' && 'apk-apagon' || 'apk' }}
         run: |
           cd apk
           # GitHub no admite archivos de mas de 100 MB: los grandes van en trozos.
           for f in *.apk; do if [ $(stat -c %s "$f") -gt 95000000 ]; then split -b 90M "$f" "$f.parte_"; rm "$f"; fi; done
-          git init -q -b apk && git add -A
+          git init -q -b "$RAMA" && git add -A
           git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "APK"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
-          echo "::notice::APK en la rama apk: $(ls)"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "$RAMA"
+          echo "::notice::APK en la rama $RAMA: $(ls)"
