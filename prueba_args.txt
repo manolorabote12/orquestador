@@ -1,1 +1,1 @@
--- --bot=1 --casas
+-- --bot=12 --pueblo
