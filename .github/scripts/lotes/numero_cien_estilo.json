@@ -1,0 +1,52 @@
+{
+ "estilo": "dark tragic anime illustration, original character design, crisp thin ink linework, flat cel shading with hard-edged shadows, near-black and cold grey palette with a single strong crimson red accent, gothic dark fantasy mood, dramatic rim light, high quality anime key visual, no text, no letters, no watermark",
+ "piezas": [
+  {
+   "id": "1_segadora",
+   "prompt": "Full body character, standing three-quarter view, a young adult woman with long straight snow-white hair and pale crimson eyes, melancholic cold expression, long torn black high-collar coat with crimson inner lining, black gloves, tall boots, silver buckles, a faded rag ribbon at her waist, holding an enormous black scythe with a mechanical folding blade with a glowing crimson edge, plain dark grey studio background, entire figure visible from head to boots",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 100
+  },
+  {
+   "id": "2_ronin",
+   "prompt": "Full body character, standing three-quarter view, a tall gaunt adult swordsman with long messy black hair tied back and grey streaks, one eye covered by a cracked white half mask, scarred face, dark charcoal layered robes with a torn long sash, worn lacquered shoulder armor on one side, hand resting on the hilt of a long katana with a black sheath wrapped in paper talismans, faint crimson cracks glowing on his sword arm, plain dark grey studio background, entire figure visible from head to sandals",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 90
+  },
+  {
+   "id": "3_partida",
+   "prompt": "Screenshot of a 2D side-scrolling action platformer video game, strict flat side view, wide shot. On a broken stone floor at the left a small full body white-haired woman in a long black coat swings a huge black scythe leaving a large crimson crescent slash towards a tall masked swordsman in dark robes with a katana at the right. Stone platforms and ledges at different heights. Background: vast ruined gothic cathedral interior, collapsed vaults, giant broken stained glass window casting crimson light beams through dust, a shattered pipe organ, headless angel statues, hanging chains, candles, ash falling. Characters are small and clearly readable against the background, layered parallax depth, no interface",
+   "ancho": 1664,
+   "alto": 928,
+   "semilla": 7
+  },
+  {
+   "id": "4_catedral",
+   "prompt": "Side view environment background art for a 2D video game, no people, vast ruined gothic cathedral interior, collapsed vaults, giant broken stained glass window casting crimson light beams through dust, a shattered pipe organ, headless angel statues, hanging chains, candles, ash falling, stone floor along the bottom, layered depth",
+   "ancho": 1664,
+   "alto": 928,
+   "semilla": 11
+  },
+  {
+   "id": "5_cadaver",
+   "prompt": "Dramatic confrontation scene: a white-haired woman in a long black coat holding a huge black scythe, seen from behind in the foreground, faces a corrupted undead copy of herself with the same white hair, same torn coat and same scythe, hollow glowing crimson eyes and crimson cracks on the skin, in a dark vast ruined gothic cathedral interior, collapsed vaults, giant broken stained glass window casting crimson light beams through dust, a shattered pipe organ, headless angel statues, hanging chains, candles, ash falling",
+   "ancho": 1664,
+   "alto": 928,
+   "semilla": 21
+  },
+  {
+   "id": "6_segadora_ataque",
+   "referencia": "1_segadora",
+   "prompt": "The same woman, same face, same white hair, same black coat and same scythe, now leaping forward in a dynamic attack pose, swinging the scythe in a wide arc with a crimson energy slash, coat and hair flowing, dark background",
+   "semilla": 33
+  },
+  {
+   "id": "7_retrato",
+   "referencia": "1_segadora",
+   "prompt": "The same woman, close-up portrait of her face and shoulders, same white hair, same crimson eyes and same black high collar, a single tear, soft crimson rim light, dark background",
+   "semilla": 44
+  }
+ ]
+}

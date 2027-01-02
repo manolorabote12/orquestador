@@ -208,9 +208,9 @@ jobs:
         run: |
           [ -d dibujos ] || exit 0
           cd dibujos
-          git init -q -b dibujos && git add -A
+          git init -q -b cien-arte-${{ github.run_id }} && git add -A
           git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "Dibujos (${{ inputs.personaje }})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dibujos
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" cien-arte-${{ github.run_id }}
       - name: Subir a la rama animaciones
         if: always() && inputs.accion == 'animar'
         run: |
