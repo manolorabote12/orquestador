@@ -1,0 +1,68 @@
+{
+ "estilo": "dark tragic anime character design sheet illustration, 2D cel animation look, crisp uniform thin black linework, flat cel shading with two tones and hard-edged shadows, clean simple readable costume shapes with few details, strict limited palette of charcoal black, ash grey, bone white and aged bronze with a single crimson accent, pale white rim light around the whole silhouette, young adult anime face proportions, correct anatomy, natural hands with five fingers, no text, no letters, no numbers, no watermark",
+ "piezas": [
+  {
+   "id": "muralla_c",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A very tall broad-shouldered woman knight with dark brown skin and very short cropped black hair, stern kind anime face, simple heavy dark steel plate armor with aged bronze edges, short torn crimson cape. Next to her stands one single solid slab tower shield seen from the front, a flat thick rectangular dark steel plate with a bronze border and one bronze ring in the middle, as tall as her shoulders, her hand resting on its top edge, the other hand hanging free. Only one shield, one single piece. A few thin porcelain-like cracks glowing faint crimson on the shield.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 1100
+  },
+  {
+   "id": "encadenado_c",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A gigantic hulking muscular man, ash grey skin, long black mane of hair, a plain iron muzzle mask over his mouth, sorrowful crimson eyes, bare chest, a medieval ragged charcoal cloth loincloth skirt reaching the knees tied with a thick rope belt, bandaged shins, barefoot, heavy aged-bronze shackles on both wrists each with one short hanging iron chain of six links, big clenched fists, no weapon, no trousers. A few thin porcelain-like cracks glowing faint crimson on his chest.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 1113
+  },
+  {
+   "id": "druida_c",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A lean wild man with long messy ash-brown hair completely covering his ears, two small dark deer antlers growing from his head, no animal ears, calm melancholic anime face, a grey fur cloak over his shoulders, a simple charcoal sleeveless tunic, charcoal trousers, bandaged forearms, a necklace with one black feather, barefoot with ankle wraps, empty open hands, no weapon. A few thin porcelain-like cracks glowing faint crimson on his antlers.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 1126
+  },
+  {
+   "id": "muralla_d",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A very tall broad-shouldered woman knight with dark brown skin and very short cropped black hair, stern kind anime face, simple heavy dark steel plate armor with aged bronze edges, short torn crimson cape. Next to her stands one single solid slab tower shield seen from the front, a flat thick rectangular dark steel plate with a bronze border and one bronze ring in the middle, as tall as her shoulders, her hand resting on its top edge, the other hand hanging free. Only one shield, one single piece. A few thin porcelain-like cracks glowing faint crimson on the shield.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 2505
+  },
+  {
+   "id": "encadenado_d",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A gigantic hulking muscular man, ash grey skin, long black mane of hair, a plain iron muzzle mask over his mouth, sorrowful crimson eyes, bare chest, a medieval ragged charcoal cloth loincloth skirt reaching the knees tied with a thick rope belt, bandaged shins, barefoot, heavy aged-bronze shackles on both wrists each with one short hanging iron chain of six links, big clenched fists, no weapon, no trousers. A few thin porcelain-like cracks glowing faint crimson on his chest.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 2518
+  },
+  {
+   "id": "druida_d",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A lean wild man with long messy ash-brown hair completely covering his ears, two small dark deer antlers growing from his head, no animal ears, calm melancholic anime face, a grey fur cloak over his shoulders, a simple charcoal sleeveless tunic, charcoal trousers, bandaged forearms, a necklace with one black feather, barefoot with ankle wraps, empty open hands, no weapon. A few thin porcelain-like cracks glowing faint crimson on his antlers.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 2531
+  },
+  {
+   "id": "muralla_e",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A very tall broad-shouldered woman knight with dark brown skin and very short cropped black hair, stern kind anime face, simple heavy dark steel plate armor with aged bronze edges, short torn crimson cape. Next to her stands one single solid slab tower shield seen from the front, a flat thick rectangular dark steel plate with a bronze border and one bronze ring in the middle, as tall as her shoulders, her hand resting on its top edge, the other hand hanging free. Only one shield, one single piece. A few thin porcelain-like cracks glowing faint crimson on the shield.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 3707
+  },
+  {
+   "id": "encadenado_e",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A gigantic hulking muscular man, ash grey skin, long black mane of hair, a plain iron muzzle mask over his mouth, sorrowful crimson eyes, bare chest, a medieval ragged charcoal cloth loincloth skirt reaching the knees tied with a thick rope belt, bandaged shins, barefoot, heavy aged-bronze shackles on both wrists each with one short hanging iron chain of six links, big clenched fists, no weapon, no trousers. A few thin porcelain-like cracks glowing faint crimson on his chest.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 3720
+  },
+  {
+   "id": "druida_e",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A lean wild man with long messy ash-brown hair completely covering his ears, two small dark deer antlers growing from his head, no animal ears, calm melancholic anime face, a grey fur cloak over his shoulders, a simple charcoal sleeveless tunic, charcoal trousers, bandaged forearms, a necklace with one black feather, barefoot with ankle wraps, empty open hands, no weapon. A few thin porcelain-like cracks glowing faint crimson on his antlers.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 3733
+  }
+ ]
+}
