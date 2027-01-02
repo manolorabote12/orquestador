@@ -1,0 +1,75 @@
+{
+ "piezas": {
+  "hueco_0": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "hueco_base_0": {
+   "tam": [
+    752,
+    1360
+   ],
+   "referencia": "hueco_0"
+  },
+  "hueco_base_1": {
+   "tam": [
+    752,
+    1360
+   ],
+   "referencia": "hueco_0"
+  },
+  "i_ataque": {
+   "tam": [
+    563,
+    597
+   ]
+  },
+  "i_salto": {
+   "tam": [
+    568,
+    590
+   ]
+  },
+  "i_esquiva": {
+   "tam": [
+    556,
+    564
+   ]
+  },
+  "i_marco": {
+   "tam": [
+    634,
+    641
+   ]
+  },
+  "i_vida": {
+   "tam": [
+    565,
+    511
+   ]
+  },
+  "i_vacia": {
+   "tam": [
+    558,
+    513
+   ]
+  },
+  "i_alma": {
+   "tam": [
+    362,
+    518
+   ]
+  },
+  "plataforma": {
+   "tam": [
+    737,
+    509
+   ]
+  }
+ },
+ "fallos": {},
+ "segundos": 314.0,
+ "usd": 0.1051
+}
