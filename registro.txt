@@ -1,0 +1,241 @@
+01-02 09:00:26.231  3566  3566 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:00:26.268  3566  3566 I AndroidRuntime: Using default boot image
+01-02 09:00:26.268  3566  3566 I AndroidRuntime: Leaving lock profiling enabled
+01-02 09:00:26.512  1408  2301 W libc    : Access denied finding property "ro.incremental.enable"
+01-02 09:00:26.678  3566  3566 D AndroidRuntime: Calling main entry com.android.commands.monkey.Monkey
+01-02 09:00:26.763   513  1793 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.orquestador.apagon/com.godot.game.GodotAppLauncher} from uid 2000
+01-02 09:00:26.826   820   881 W libc    : Access denied finding property "ro.incremental.enable"
+01-02 09:00:27.051   513   545 I ActivityManager: Start proc 3637:com.orquestador.apagon/u0a174 for next-top-activity {com.orquestador.apagon/com.godot.game.GodotAppLauncher}
+01-02 09:00:27.067  3566  3566 I AndroidRuntime: VM exiting with result code 0.
+01-02 09:00:28.389  3637  3637 D GodotActivity: Launch intent Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.orquestador.apagon/com.godot.game.GodotAppLauncher } with parameters []
+01-02 09:00:28.525  3637  3637 I GodotPluginRegistry: Registering runtime plugin AndroidRuntime
+01-02 09:00:28.877   513  1857 D CoreBackPreview: Window{2826f27 u0 com.orquestador.apagon/com.godot.game.GodotAppLauncher}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9736754, mPriority=0}
+01-02 09:00:29.069  3637  3715 I godot   : Godot Engine v4.6.3.stable.official.7d41c59c4 - https://godotengine.org
+01-02 09:00:29.869  2404  3256 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:00:29.869  2404  3256 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:00:30.472  3637  3715 I godot   : OpenGL API OpenGL ES 3.1 (OpenGL ES 3.1.0 (ANGLE 2.1.17841 git hash: 5fa2e61da947)) - Compatibility - Using Device: Google (Google Inc. (Google)) - Android Emulator OpenGL ES Translator (ANGLE (Google, Vulkan 1.2.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver-5.0.0))
+01-02 09:00:30.552  3637  3715 I godot   : 
+01-02 09:00:30.767   513   533 I ActivityTaskManager: Displayed com.orquestador.apagon/com.godot.game.GodotAppLauncher: +3s973ms
+01-02 09:00:31.237  1899  2379 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+01-02 09:00:31.237  1899  2379 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+01-02 09:00:31.647  2404  3256 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:00:31.647  2404  3256 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:00:32.417  1899  2379 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+01-02 09:00:32.417  1899  2379 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+01-02 09:00:36.062  1148  3642 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:00:36.062  1148  3642 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:00:36.062  1148  3642 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:36.062  1148  3642 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:00:36.062  1148  3642 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:36.062  1148  3642 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:00:36.087  1148  3642 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:00:36.087  1148  3642 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:00:36.087  1148  3642 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:36.087  1148  3642 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:00:36.087  1148  3642 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:36.087  1148  3642 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:00:36.250  1148  3642 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:00:36.250  1148  3642 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:00:36.250  1148  3642 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:36.250  1148  3642 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:00:36.250  1148  3642 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:36.250  1148  3642 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:00:36.623  2404  3427 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:00:36.623  2404  3427 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:00:37.322  1899  2379 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+01-02 09:00:37.322  1899  2379 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+01-02 09:00:37.783  2404  3427 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:00:37.783  2404  3427 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:00:37.831  3637  3715 E godot   : WARNING: Nodes with non-equal opposite anchors will have their size overridden after _ready(). 
+01-02 09:00:37.831  3637  3715 E godot   : If you want to set size, change the anchors or consider using set_deferred().
+01-02 09:00:37.831  3637  3715 E godot   :    at: _set_size (scene/gui/control.cpp:1487)
+01-02 09:00:37.831  3637  3715 E godot   :    GDScript backtrace (most recent call first):
+01-02 09:00:37.831  3637  3715 E godot   :        [0] _draw (res://interfaz.gd:358)
+01-02 09:00:37.962  2404  3256 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:00:37.962  2404  3256 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:00:38.143  2636  2967 D StrictMode: 	at libcore.io.BlockGuardOs.stat(BlockGuardOs.java:419)
+01-02 09:00:38.143  2636  2967 D StrictMode: 	at libcore.io.ForwardingOs.stat(ForwardingOs.java:846)
+01-02 09:00:38.424  2404  3427 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:00:38.451  2404  3427 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:00:38.787  2404  2428 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:00:38.788  2404  2428 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.access(ForwardingOs.java:128)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:272)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.fstat(ForwardingOs.java:261)
+01-02 09:00:45.551  1993  1993 D StrictMode: 	at libcore.io.IoBridge.open(IoBridge.java:563)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:447)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.write(ForwardingOs.java:943)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.IoBridge.write(IoBridge.java:646)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:81)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.stat(BlockGuardOs.java:419)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.stat(ForwardingOs.java:846)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.BlockGuardOs.remove(BlockGuardOs.java:365)
+01-02 09:00:45.555  1993  1993 D StrictMode: 	at libcore.io.ForwardingOs.remove(ForwardingOs.java:673)
+01-02 09:00:45.931   513  1900 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:00:45.931   513  1900 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+01-02 09:00:45.931   513  1900 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:45.931   513  1900 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:00:45.931   513  1900 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:00:46.454   513   592 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:00:46.454   513   592 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+01-02 09:00:46.454   513   592 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:46.454   513   592 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:00:46.454   513   592 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:00:46.815   513  1836 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:00:46.815   513  1836 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+01-02 09:00:46.815   513  1836 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:00:46.815   513  1836 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:00:46.815   513  1836 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:00:50.664  2404  3256 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:00:50.664  2404  3256 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:00:56.470  1073  1073 I ContentCaptureHelper: Setting logging level to DEBUG
+01-02 09:00:57.283   140   140 I lowmemorykiller: lmkd data connection established
+01-02 09:00:57.320   140   140 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-02 09:00:57.320   140   140 I lowmemorykiller: Properties reinitilized
+01-02 09:00:57.320  4488  4488 I lowmemorykiller: lmkd updated properties successfully
+01-02 09:00:57.320   140   140 I lowmemorykiller: lmkd data connection dropped
+01-02 09:00:57.320   140   140 I lowmemorykiller: closing lmkd data connection
+01-02 09:00:57.336   140   140 I lowmemorykiller: Kill 'com.google.android.sdksetup' (2070), uid 10149, oom_score_adj 999 to free 65032kB rss, 17456kB swap; reason: device is not responding
+01-02 09:01:01.373  4698  4799 W libc    : Access denied finding property "ro.incremental.enable"
+01-02 09:01:02.118  4605  4758 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:01:02.118  4605  4758 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:01:02.118  4605  4758 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:02.118  4605  4758 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:01:02.118  4605  4758 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:02.118  4605  4758 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:01:02.298  4605  4852 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:01:02.298  4605  4852 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:01:02.298  4605  4852 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:02.298  4605  4852 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:01:02.298  4605  4852 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:02.298  4605  4852 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:01:02.608  2404  3427 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:01:02.608  2404  3427 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:01:30.685  3637  3715 I godot   : CASA entra 0 barrio c_casa
+01-02 09:01:32.897  1175  1198 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:32.985  1175  1198 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:32.985  1175  5869 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:32.988  1175  5869 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.033  1175  1198 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.033  1175  5869 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.040  1175  1198 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.103  1175  5869 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.105  1175  1198 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.109  1175  5869 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.215  1175  5869 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.249  1175  1197 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.261  1175  1197 W libc    : Access denied finding property "ro.incremental.enable"
+01-02 09:01:33.268  1175  1197 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.335  1175  1197 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:33.360   513   754 W FileUtils: 	at libcore.io.Linux.chmod(Native Method)
+01-02 09:01:33.360   513   754 W FileUtils: 	at libcore.io.ForwardingOs.chmod(ForwardingOs.java:165)
+01-02 09:01:33.360   513   754 W FileUtils: 	at libcore.io.BlockGuardOs.chmod(BlockGuardOs.java:83)
+01-02 09:01:33.378  1175  1198 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:34.130  1175  5869 W libc    : Access denied finding property "ro.vendor.aware_available"
+01-02 09:01:49.364  3637  3715 I godot   : CASA entra 1 barrio c_bloque
+01-02 09:01:49.517   513   529 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:01:49.517   513   529 E RecoverySnapshotStorage: 	at libcore.io.Linux.open(Native Method)
+01-02 09:01:49.517   513   529 E RecoverySnapshotStorage: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:49.517   513   529 E RecoverySnapshotStorage: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:01:49.517   513   529 E RecoverySnapshotStorage: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:01:49.614  3637  3715 E godot   : WARNING: Failed to load cached shader, recompiling.
+01-02 09:01:49.614  3637  3715 E godot   :    at: _load_from_cache (drivers/gles3/shader_gles3.cpp:612)
+01-02 09:01:50.289  2404  2428 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:01:50.290  2404  2428 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:01:50.346  4698  6107 W libc    : Access denied finding property "ro.hardware.chipname"
+01-02 09:01:51.676  4605  6142 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:01:51.676  4605  6142 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:01:51.676  4605  6142 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:51.676  4605  6142 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:01:51.676  4605  6142 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:51.676  4605  6142 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:01:51.740  4605  6142 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:01:51.740  4605  6142 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:01:51.740  4605  6142 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:51.740  4605  6142 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:01:51.740  4605  6142 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:01:51.740  4605  6142 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:01:52.550  2404  3256 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:01:52.550  2404  3256 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:01:54.860  2404  3256 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:01:54.860  2404  3256 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:02:02.555  4698  6313 W libc    : Access denied finding property "ro.hardware.chipname"
+01-02 09:02:03.346  2404  6321 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:02:03.346  2404  6321 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:02:03.574  4605  4721 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:02:03.574  4605  4721 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:02:03.574  4605  4721 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:02:03.574  4605  4721 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:02:03.574  4605  4721 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:02:03.574  4605  4721 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:02:03.683  4605  4721 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:574)
+01-02 09:02:03.683  4605  4721 I SemanticLocation: 	at libcore.io.Linux.open(Native Method)
+01-02 09:02:03.683  4605  4721 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:02:03.683  4605  4721 I SemanticLocation: 	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:274)
+01-02 09:02:03.683  4605  4721 I SemanticLocation: 	at libcore.io.ForwardingOs.open(ForwardingOs.java:563)
+01-02 09:02:03.683  4605  4721 I SemanticLocation: 	at libcore.io.IoBridge.open(IoBridge.java:560)
+01-02 09:02:12.321  3637  3715 I godot   : CASA entra 2 barrio c_casa
+01-02 09:02:13.559  5486  5486 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 09:02:13.778  6444  6444 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 09:02:13.897  6464  6464 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 09:02:35.805  3637  3715 I godot   : CASA entra 3 bosque c_cabana
+01-02 09:02:43.210  3637  3715 I godot   : CASA entra 4 bosque c_cabana
+01-02 09:02:51.014  3637  3715 I godot   : CASA entra 5 bosque c_cabana
+01-02 09:03:03.278  2404  6623 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:03:03.278  2404  6623 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:03:12.694  3637  3715 I godot   : CASA entra 6 hospital c_bloque
+01-02 09:03:22.379  3637  3715 I godot   : CASA entra 7 hospital c_bloque
+01-02 09:03:31.597  2404  2475 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:03:31.598  2404  2475 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:03:31.869  3637  3715 I godot   : CASA entra 8 hospital c_bloque
+01-02 09:03:48.426  3637  3715 I godot   : CASA entra 9 sierra c_cabana
+01-02 09:03:55.928  3637  3715 I godot   : CASA entra 10 sierra c_cabana
+01-02 09:04:03.777  3637  3715 I godot   : CASA entra 11 sierra c_cabana
+01-02 09:04:29.642  3637  3715 I godot   : CASA entra 12 mina c_mina
+01-02 09:04:38.063  3637  3715 I godot   : CASA entra 13 mina c_mina
+01-02 09:04:45.761  3637  3715 I godot   : CASA entra 14 mina c_mina
+01-02 09:05:00.909   140   140 I lowmemorykiller: lmkd data connection established
+01-02 09:05:00.944   140   140 I lowmemorykiller: Using psi monitors for memory pressure detection
+01-02 09:05:00.944   140   140 I lowmemorykiller: Properties reinitilized
+01-02 09:05:00.944  6800  6800 I lowmemorykiller: lmkd updated properties successfully
+01-02 09:05:00.944   140   140 I lowmemorykiller: lmkd data connection dropped
+01-02 09:05:00.944   140   140 I lowmemorykiller: closing lmkd data connection
+01-02 09:05:01.017   140   140 I lowmemorykiller: Kill 'com.android.keychain' (1784), uid 1000, oom_score_adj 999 to free 69652kB rss, 20060kB swap; reason: device is not responding
+01-02 09:05:01.446  1073  1073 I ContentCaptureHelper: Setting logging level to DEBUG
+01-02 09:05:02.112  3637  3715 I godot   : CASA entra 15 laboratorio c_bloque
+01-02 09:05:11.245  3637  3715 I godot   : CASA entra 16 laboratorio c_bloque
+01-02 09:05:20.799  3637  3715 I godot   : CASA entra 17 laboratorio c_bloque
+01-02 09:05:45.836  3637  3715 I godot   : CASA entra 18 barrio c_casa
+01-02 09:05:45.970  2404  4602 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:05:45.970  2404  4602 W libc    : Access denied finding property "service.adb.tls.port"
+01-02 09:05:56.294  3637  3715 I godot   : CASA entra 19 barrio c_bloque
+01-02 09:06:06.899  3637  3715 I godot   : CASA entra 20 barrio c_bloque
+01-02 09:06:23.333  3637  3715 I godot   : CASA entra 21 bosque c_cabana
+01-02 09:06:31.375  3637  3715 I godot   : CASA entra 22 bosque c_cabana
+01-02 09:06:38.448  6923  6940 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+01-02 09:06:39.795  3637  3715 I godot   : CASA entra 23 bosque c_cabana
+01-02 09:07:00.915  3637  3715 I godot   : CASA entra 24 hospital c_bloque
+01-02 09:07:11.207  3637  3715 I godot   : CASA entra 25 hospital c_enfermeria
+01-02 09:07:21.500  3637  3715 I godot   : CASA entra 26 hospital c_bloque
+01-02 09:07:38.576  3637  3715 I godot   : CASA entra 27 sierra c_cabana
+01-02 09:07:46.278  3637  3715 I godot   : CASA entra 28 sierra c_cabana
+01-02 09:07:53.442  3637  3715 I godot   : CASA entra 29 sierra c_cabana
+01-02 09:08:19.859  3637  3715 I godot   : CASA entra 30 mina c_mina
+01-02 09:08:27.804  3637  3715 I godot   : CASA entra 31 mina c_mina
+01-02 09:08:36.869  3637  3715 I godot   : CASA entra 32 mina c_mina
+01-02 09:08:52.946  3637  3715 I godot   : CASA entra 33 laboratorio c_bloque
+01-02 09:09:03.616  3637  3715 I godot   : CASA entra 34 laboratorio c_bloque
+01-02 09:09:13.226  3637  3715 I godot   : CASA entra 35 laboratorio c_bloque
+01-02 09:09:29.449  3637  3715 I godot   : CASA FIN 36
+01-02 09:09:50.468  2404  3427 W libc    : Access denied finding property "persist.adb.tls_server.enable"
+01-02 09:09:50.470  2404  3427 W libc    : Access denied finding property "service.adb.tls.port"
