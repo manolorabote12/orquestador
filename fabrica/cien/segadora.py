@@ -137,7 +137,7 @@ class Abrigo:
 		for j in range(s.F): e=1+f[j]*1.15+.13*f[j]**.7*np.sin(th*9.0+.6); s.r[j]=np.stack([np.sin(th)*ax*e,cy+np.cos(th)*ay*e*(1+.25*f[j]),.645-lar*f[j]],1)
 		s.v=s.r.copy(); s.a=None; i=np.arange(s.F*s.M).reshape(s.F,s.M); s.tri=np.concatenate([np.stack([i[:-1,:-1],i[:-1,1:],i[1:,:-1]],-1).reshape(-1,3),np.stack([i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,3)])
 		r=s.r; s.e=[((0,1),np.linalg.norm(r[1:]-r[:-1],axis=-1)),((1,0),np.linalg.norm(r[:,1:]-r[:,:-1],axis=-1)),((2,0),np.linalg.norm(r[2:]-r[:-2],axis=-1)*.985)]
-		c=np.tile(np.array([.165,.165,.195]),(s.F*s.M,1)).reshape(s.F,s.M,3); c[:,0]=c[:,-1]=(.52,.05,.10); s.c=c.reshape(-1,3); s.cd=np.array([.46,.04,.085])
+		c=np.tile(np.array([.165,.165,.195]),(s.F*s.M,1)).reshape(s.F,s.M,3); fo=f[:,None]**.6; on=np.sin(th*9+.6)[None]; c*=(1-.40*fo*np.clip((on-.30)*5,0,1)+.22*fo*np.clip((-on-.72)*6,0,1))[...,None]; c[:,0]=c[:,-1]=(.52,.05,.10); s.c=c.reshape(-1,3); s.cd=np.array([.46,.04,.085])
 	def fija(s,Q): g,o=Q["G"][ID["LowerBack"]],Q["P"][ID["LowerBack"]]; h,oh=Q["G"][0],Q["P"][0]; a=(s.r-J["LowerBack"])@g.T+o; b=(s.r-J["Hips"])@h.T+oh; return (a+b)/2
 	def reinicia(s,Q): s.h=Hilos(s.F-1,13.,7.0,.62); ob=s.fija(Q); d=uni_(ob[1:]-ob[:-1]); s.h.pon(d.transpose(1,0,2),ob[0]); s.t=0; s.v=ob; s.l=np.linalg.norm(s.r[1:]-s.r[:-1],axis=-1)
 	def paso(s,Q,dt,viento,caps):
@@ -165,18 +165,20 @@ def choca(v,caps):
 class Melena:
 	peso=1.
 	def __init__(s):
-		rng=np.random.default_rng(5); filas=[(.915,.93,9,.52),(.893,.99,11,.50),(.872,1.0,12,.46),(.860,.90,8,.40)]; R=[];lg=[]; s.n=13
+		rng=np.random.default_rng(5); filas=[(.882,.62,9,.52),(.874,.74,11,.50),(.866,.80,11,.47),(.862,.64,8,.42)]; R=[];lg=[]; s.n=13
 		cy=.016; 
 		for z,e,n,l in filas:
 			for a in np.linspace(-1.42,1.42,n): R.append((math.sin(a)*.064*e,cy+.004+math.cos(a)*.066*e,z)); lg.append(l*(1-.17*abs(a)/1.42)*rng.uniform(.86,1.08))
-		s.R=np.array(R); s.l=np.array(lg)/(s.n-1); s.k=len(R); s.w=rng.uniform(.017,.026,s.k); s.fase=rng.uniform(0,6.28,s.k); s.dir=np.stack([s.R[:,0]*1.6,(s.R[:,1]-cy)*2.2,np.zeros(s.k)],1)
+		s.nf=4; [(R.append((sg*x_,-.018+y_,.866)),lg.append(l_)) for sg in(-1,1) for x_,y_,l_ in((.052,.0,.30),(.050,.016,.26))]
+		s.R=np.array(R); s.l=np.array(lg)/(s.n-1); s.k=len(R); s.w=rng.uniform(.017,.026,s.k); s.fase=rng.uniform(0,6.28,s.k); s.dir=np.stack([s.R[:,0]*.9,(s.R[:,1]-cy)*2.0,np.zeros(s.k)],1); s.w[-4:]=.0135
 	def raiz(s,Q): g,o=Q["G"][ID["Head"]],Q["P"][ID["Head"]]; return (s.R-J["Head"])@g.T+o,s.dir@g.T,g
 	def reinicia(s,Q): r,d,g=s.raiz(Q); s.h=Hilos(s.n-1,15.,6.5,.60); s.h.pon(np.repeat(uni_(d+np.array([0,0,-1.]))[:,None],s.n-1,1),r); s.v=np.zeros((s.k,s.n,3))
 	def paso(s,Q,dt,viento,caps,t):
 		r,d,g=s.raiz(Q); aba=g@np.array([0,0,-1.]); u=np.linspace(0,1,s.n-1)[None,:]; on=np.sin(t*3.2-u*4.2+s.fase[:,None]*.5)*(.25+u)*.9; rep=uni_(d*.9+aba)[:,None]
 		e=s.h.paso(r,rep,np.exp(-u*9)[...,None],np.array([0,0,-5.6])*s.peso,viento,dt,2.6,on); v=s.v; v[:,0]=r
 		for k in range(s.n-1): v[:,k+1]=v[:,k]+e[:,k]*s.l[:,None]
-		w=choca(v.copy(),caps); x=w-v; x[:,1:-1]=.5*x[:,1:-1]+.25*(x[:,:-2]+x[:,2:]); v=v+x; v[:,0]=r; s.v=v
+		w=choca(v.copy(),caps); G,o=Q["G"][ID["Spine1"]],Q["P"][ID["Spine1"]]; q=(w[:-s.nf]-o)@G; d_=np.clip((.055-np.abs(np.clip(q[...,2],-.17,.13)-q[...,2])*.6)-q[...,1],0,.2)*(np.abs(q[...,0])<.15); q[...,1]+=d_; w[:-s.nf]=q@G.T+o
+		x=w-v; x[:,1:-1]=.5*x[:,1:-1]+.25*(x[:,:-2]+x[:,2:]); v=v+x; v[:,0]=r; s.v=v
 def uni_(a): return a/(np.linalg.norm(a,axis=-1,keepdims=True)+1e-9)
 def capsulas(Q,pelo=False):
 	P=Q["P"]; G=Q["G"]; i=ID; o=[]
@@ -200,7 +202,7 @@ def pinta_todo(l,Q,ab,me,ca,brillo=0.0,arma=True):
 	c=ab.v.reshape(-1,3); n=normales(c,ab.tri); l.malla(c,ab.tri,n,c=ab.c,id=3,dos=True,cd=ab.cd)
 	u=np.linspace(0,1,me.n); perf=np.sin(np.pi*np.clip(u*.90+.10,0,1))**.55*(1-u**3*.2); perf[-1]=.02
 	for k in range(me.k):
-		t,i=tubo(me.v[k],me.w[k]*perf,6,.55,ref=(me.v[k][0]-Q["P"][ID["Head"]])); m=.5+.5*math.sin(k*2.4); cc=np.array([.80,.81,.88])*(.93+.07*m); gr=np.repeat(1-.16*u**2,6)[:,None]; l.malla(t,i,normales(t,i),c=cc*gr,id=10+k%3)
+		t,i=tubo(me.v[k],me.w[k]*perf,6,.55,ref=(me.v[k][0]-Q["P"][ID["Head"]])); m=.5+.5*math.sin(k*2.4); cc=np.array([.80,.81,.88])*(.93+.07*m); gr=np.repeat(1-.16*u**2,6)[:,None]; l.malla(t,i,normales(t,i),c=cc*gr,id=10+(k%4==0))
 	if not arma: return
 	o,S=Q["o"],Q["S"]; w=lambda p:o+np.asarray(p,float)@S.T
 	t,i=tubo(w([(x,0,0) for x in np.linspace(0,SH,9)]),[.0095]*9,8,ref=S[:,1]); l.malla(t,i,normales(t,i),c=np.array([.20,.145,.12]),id=20)
