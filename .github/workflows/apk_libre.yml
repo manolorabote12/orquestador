@@ -22,14 +22,16 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: numero-cien
       - name: Proyecto
-        env:
-          NOMBRE: ${{ inputs.nombre }}
-        run: |
-          git init -q libre && cd libre
-          git fetch -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" libre
-          git checkout -q FETCH_HEAD -- "$NOMBRE/proyecto.zip"
-          mkdir -p ../juego && cd ../juego && unzip -q "../libre/$NOMBRE/proyecto.zip"
+        run: cp -r "${{ inputs.nombre }}" ../juego_ && mkdir -p libre && mv ../juego_ juego
+      - name: Misma clave de pruebas en cada version (para actualizar sin desinstalar)
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/godot/keystores
+          key: clave-pruebas-cien-v1
       - name: Godot, plantillas y clave de depuracion
         run: |
           V=4.6.3
@@ -40,7 +42,7 @@ jobs:
           mv /tmp/t/templates/android_* ~/.local/share/godot/export_templates/${V}.stable/
           mv /tmp/t/templates/version.txt ~/.local/share/godot/export_templates/${V}.stable/
           mkdir -p ~/.local/share/godot/keystores ~/.config/godot
-          keytool -genkeypair -v -keystore ~/.local/share/godot/keystores/debug.keystore -storepass android -alias androiddebugkey \
+          test -f ~/.local/share/godot/keystores/debug.keystore || keytool -genkeypair -v -keystore ~/.local/share/godot/keystores/debug.keystore -storepass android -alias androiddebugkey \
             -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1
           printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' \
             "$ANDROID_HOME" "$JAVA_HOME_17_X64" "$HOME/.local/share/godot/keystores/debug.keystore" > ~/.config/godot/editor_settings-4.6.tres
@@ -70,7 +72,6 @@ jobs:
       - name: Guardar el apk
         run: |
           cd apk
-          git init -q -b apk && git add -A
-          git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "APK"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk
-          echo "::notice::APK en la rama apk: $(ls)"
+          git init -q -b apk-cien && git add -A
+          git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm "APK La Numero Cien"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk-cien
