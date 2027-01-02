@@ -1,0 +1,61 @@
+{
+ "piezas": {
+  "muralla_c": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "encadenado_c": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "druida_c": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "muralla_d": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "encadenado_d": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "druida_d": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "muralla_e": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "encadenado_e": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "druida_e": {
+   "tam": [
+    928,
+    1664
+   ]
+  }
+ },
+ "fallos": {},
+ "segundos": 86.1,
+ "usd": 0.0198
+}
