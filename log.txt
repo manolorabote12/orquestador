@@ -1,0 +1,7 @@
+[dibujar] hueco_0: (928, 1664)
+[dibujar] hueco_1: (928, 1664)
+[dibujar] fondo_0: (1664, 928)
+[dibujar] fondo_1: (1664, 928)
+[dibujar] suelo_0: (1664, 928)
+[dibujar] pilar_0: (928, 1664)
+{"piezas": {"hueco_0": {"tam": [928, 1664]}, "hueco_1": {"tam": [928, 1664]}, "fondo_0": {"tam": [1664, 928]}, "fondo_1": {"tam": [1664, 928]}, "suelo_0": {"tam": [1664, 928]}, "pilar_0": {"tam": [928, 1664]}}, "fallos": {}, "segundos": 124.0, "usd": 0.0388}
