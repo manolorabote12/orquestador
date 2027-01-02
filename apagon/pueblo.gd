@@ -94,6 +94,11 @@ func suma_r(g: Dictionary, k: String) -> float:
 	return f
 
 
+func nom(g: Dictionary, t: String) -> String:
+	# Oficios y rasgos concuerdan con la persona.
+	return j.D.fem.get(t, t) if int(j.D.caras.get(g.get("cara", ""), [0])[0]) == 1 else t
+
+
 func sano(g: Dictionary) -> bool:
 	return int(g.get("herido", 0)) < int(j.st.dia)
 

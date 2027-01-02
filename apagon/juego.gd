@@ -2871,7 +2871,7 @@ func rotulo(s) -> String:
 			return "recoger_taller"
 		if s.d.has("prod") or s.d.has("puesto") or s.t in ["c_ayuntamiento", "c_cuartel", "c_casona", "c_taberna"]:
 			return "abrir"
-		return ("apagar" if s.on else "encender") if s.d.kw > 0 else ""
+		return ("apagar" if s.on else "encender") if s.d.kw > 0 and not asedio else ""
 	return s.t
 
 

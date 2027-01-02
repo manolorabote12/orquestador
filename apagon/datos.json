@@ -3876,7 +3876,7 @@
   },
   "sonambulo": {
    "n": "Sonámbulo",
-   "d": "Pasea dormido de madrugada.",
+   "d": "Pasea por la base de madrugada, sin despertarse.",
    "trabajo": 0.95
   },
   "valiente": {
@@ -4042,7 +4042,7 @@
   "asedio_miedo": "Tiene miedo al próximo asedio",
   "amigo": "Trabaja con alguien que aprecia",
   "rival": "No aguanta a quien tiene al lado",
-  "pareja": "Está enamorado",
+  "pareja": "Tiene el corazón contento",
   "solo": "Trabaja a solas, como le gusta",
   "libre": "Le sobra el tiempo",
   "basico": "Así es su carácter",
@@ -4081,11 +4081,11 @@
   "calma": "Te sentaste con %s hasta que se calmó.",
   "muere": "%s cayó defendiendo el pueblo. No volverá.",
   "muere_hambre": "%s se fue: aquí ya no se comía.",
-  "herido": "%s cayó herido en la muralla.",
+  "herido": "Hirieron a %s en la muralla.",
   "asedio": "Aguantamos el asedio %d. Seguimos aquí.",
   "calabozo": "%s pasó el día en el calabozo.",
   "heredero": "Ahora es %s quien lleva las herramientas.",
-  "sonambulo": "Encontraron a %s dormido encima del tejado.",
+  "sonambulo": "Encontraron a %s durmiendo encima del tejado.",
   "cucharas": "%s ha perdido una cuchara. Nadie duerme.",
   "manitas": "%s arregló algo que nadie sabía que estaba roto.",
   "gafe": "%s tocó una máquina. La máquina ya no es la misma.",
@@ -4165,5 +4165,25 @@
   "¡Que vienen!",
   "¡Luz, dadme luz!",
   "¡No os durmáis!"
- ]
+ ],
+ "fem": {
+  "Chatarrero": "Chatarrera",
+  "Hortelano": "Hortelana",
+  "Mecánico": "Mecánica",
+  "Leñador": "Leñadora",
+  "Cantero": "Cantera",
+  "Tejedor": "Tejedora",
+  "Herrero": "Herrera",
+  "Cocinero": "Cocinera",
+  "Médico": "Médica",
+  "Pirómano": "Pirómana",
+  "Sonámbulo": "Sonámbula",
+  "Glotón": "Glotona",
+  "Forzudo": "Forzuda",
+  "Vago": "Vaga",
+  "Solitario": "Solitaria",
+  "Fiestero": "Fiestera",
+  "Rencoroso": "Rencorosa",
+  "Tierno": "Tierna"
+ }
 }

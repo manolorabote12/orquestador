@@ -1086,7 +1086,7 @@ func _aviso() -> void:
 	elif s in ["sed0", "hambre0", "sed12", "hambre12", "vida_baja"]:
 		txt(Vector2(W / 2, H * 0.3), T[s], 46, Color(ROJO, a), 1)
 	elif s.begins_with("caido:"):
-		txt(Vector2(W / 2, H * 0.32), s.substr(6) + " ha caído herido", 38, Color(ROJO, a), 1)
+		txt(Vector2(W / 2, H * 0.32), "Han herido a " + s.substr(6), 38, Color(ROJO, a), 1)
 	elif s.begins_with("jefe:"):
 		txt(Vector2(W / 2, H * 0.34), j.D.bichos[s.substr(5)].n, 74, Color(ROJO, a), 1)
 	else:
@@ -1455,7 +1455,7 @@ func _p_persona(z: Rect2) -> void:
 		panel = "gente"
 		return
 	icono(g.cara, z.position + Vector2(104, 190), 350)
-	txt(z.position + Vector2(104, 396), "%s · nivel %d" % [j.D.oficio_n.get(g.o, g.o), int(g.nv)], 23, AMBAR, 1)
+	txt(z.position + Vector2(104, 396), "%s · nivel %d" % [j.pueblo.nom(g, j.D.oficio_n.get(g.o, g.o)), int(g.nv)], 23, AMBAR, 1)
 	txt(z.position + Vector2(104, 424), _donde(g), 20, GRIS, 1, fuente)
 	txt(z.position + Vector2(104, 450), "%d bajas" % int(g.get("bajas", 0)), 18, GRIS, 1, fuente)
 	# Caracter
@@ -1463,11 +1463,11 @@ func _p_persona(z: Rect2) -> void:
 	var y := z.position.y + 8.0
 	for r in g.ra:
 		var t: Dictionary = j.D.rasgos.get(r, {})
-		txt(Vector2(x, y + 20), t.n, 25, AMBAR)
+		txt(Vector2(x, y + 20), j.pueblo.nom(g, t.n), 25, AMBAR)
 		y += 26.0 + parrafo(Vector2(x, y + 22), t.d, 336, 19, HUESO) + 8.0
 	txt(Vector2(x, y + 20), "Manía", 20, GRIS, 0, fuente)
 	y += 22.0 + parrafo(Vector2(x, y + 20), j.D.manias[int(g.mania) % j.D.manias.size()], 336, 19, HUESO) + 6.0
-	txt(Vector2(x, y + 20), "Le da miedo " + j.D.miedos[int(g.miedo) % j.D.miedos.size()], 19, HUESO, 0, fuente)
+	txt(Vector2(x, y + 20), "Su miedo: " + j.D.miedos[int(g.miedo) % j.D.miedos.size()], 19, HUESO, 0, fuente)
 	y += 34.0
 	for q in [["Trabajo", g.hab.t], ["Pelea", g.hab.p], ["Puntería", g.hab.m]]:
 		txt(Vector2(x, y + 18), q[0], 19, GRIS, 0, fuente)
@@ -1627,12 +1627,12 @@ func _p_llegan(z: Rect2) -> void:
 		_ficha(c)
 		icono(g.cara, c.position + Vector2(84, 150), 250)
 		txt(c.position + Vector2(170, 44), g.n, 31)
-		txt(c.position + Vector2(170, 72), j.D.oficio_n.get(g.o, g.o), 21, AMBAR, 0, fuente)
+		txt(c.position + Vector2(170, 72), j.pueblo.nom(g, j.D.oficio_n.get(g.o, g.o)), 21, AMBAR, 0, fuente)
 		var y := c.position.y + 86.0
 		for r in g.ra:
-			txt(Vector2(c.position.x + 170, y + 20), j.D.rasgos[r].n, 22, HUESO)
+			txt(Vector2(c.position.x + 170, y + 20), j.pueblo.nom(g, j.D.rasgos[r].n), 22, HUESO)
 			y += 24.0 + parrafo(Vector2(c.position.x + 170, y + 20), j.D.rasgos[r].d, c.size.x - 184, 18, GRIS) + 8.0
-		parrafo(c.position + Vector2(18, 296), j.D.manias[int(g.mania) % j.D.manias.size()] + ". Le da miedo " + j.D.miedos[int(g.miedo) % j.D.miedos.size()] + ".", c.size.x - 36, 20, Color("#c9c2b2"))
+		parrafo(c.position + Vector2(18, 296), j.D.manias[int(g.mania) % j.D.manias.size()] + ". Su miedo: " + j.D.miedos[int(g.miedo) % j.D.miedos.size()] + ".", c.size.x - 36, 20, Color("#c9c2b2"))
 		boton(Rect2(c.position.x + 14, c.end.y - 76, c.size.x * 0.56, 64), "acepta:%d" % i, "Que pase", 26, j.pueblo.tope() > j.st.gente.size())
 		boton(Rect2(c.position.x + 20 + c.size.x * 0.56, c.end.y - 76, c.size.x * 0.44 - 34, 64), "rechaza:%d" % i, "Hoy no", 23)
 
