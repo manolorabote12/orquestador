@@ -853,7 +853,7 @@ const RECURSOS := {
 	"c_manzano": {"t": "coger", "al": 3.4, "r": 0.5, "n": 1, "da": {"manzana": 4}, "luego": "c_arbol"},
 	"c_tronco": {"t": "talar", "al": 1.0, "r": 0.8, "n": 2, "da": {"madera": 3}, "con": "a_hacha"},
 	"c_mata": {"t": "coger", "al": 1.0, "r": 0.0, "n": 1, "da": {"fibra": 3}},
-	"c_arbusto": {"t": "coger", "al": 1.2, "r": 0.5, "n": 1, "da": {"bayas": 4, "fibra": 1}},
+	"c_arbusto": {"t": "coger", "al": 0.95, "r": 0.5, "n": 1, "da": {"bayas": 4, "fibra": 1}},
 	"c_setas": {"t": "coger", "al": 0.7, "r": 0.0, "n": 1, "da": {"seta": 2}},
 	"c_piedra": {"t": "picar", "al": 1.1, "r": 0.7, "n": 3, "da": {"piedra": 2}, "con": "a_pico"},
 	"c_roca": {"t": "picar", "al": 2.2, "r": 1.1, "n": 5, "da": {"piedra": 2}, "con": "a_pico"},
@@ -3609,7 +3609,7 @@ func _el_tiempo(dt: float) -> void:
 
 # Que modelo pequeno hace de cada detalle del suelo, su altura y su tinte.
 const FLORA := {"d_hierba": ["f_mata", 0.55, "#ffffff"], "d_seca": ["f_mata", 0.5, "#c9a86a"], "d_piedras": ["f_piedritas", 0.28, "#ffffff"], "d_flor": ["f_flor", 0.6, "#ffffff"], "d_huesos": ["f_huesos", 0.42, "#ffffff"],
-	"d_ojos": ["f_arbusto_ojos", 0.95, "#ffffff"], "d_tocon": ["f_tocon", 0.55, "#ffffff"], "d_helecho": ["f_helecho", 0.7, "#ffffff"], "d_setas": ["f_setas", 0.45, "#ffffff"], "d_setas2": ["f_setas2", 0.7, "#ffffff"],
+	"d_ojos": ["f_arbusto_ojos", 0.7, "#ffffff"], "d_tocon": ["f_tocon", 0.55, "#ffffff"], "d_helecho": ["f_helecho", 0.7, "#ffffff"], "d_setas": ["f_setas", 0.45, "#ffffff"], "d_setas2": ["f_setas2", 0.7, "#ffffff"],
 	"d_zarza": ["f_cactus", 0.8, "#ffffff"], "d_calabaza": ["f_calabaza", 0.55, "#ffffff"], "d_tumba": ["f_tumba", 0.95, "#ffffff"], "d_ladrillos": ["f_ladrillos", 0.35, "#ffffff"], "d_cristal": ["f_cristales", 0.7, "#ffffff"], "d_nieve": ["f_piedritas", 0.4, "#e8f2ff"]}
 
 
