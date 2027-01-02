@@ -1,0 +1,117 @@
+{
+ "estilo": "dark tragic anime character design sheet illustration, 2D cel animation look, crisp uniform thin black linework, flat cel shading with two tones and hard-edged shadows, clean simple readable costume shapes with few details, strict limited palette of charcoal black, ash grey, bone white and aged bronze with a single crimson accent, pale white rim light around the whole silhouette, young adult anime face proportions, correct anatomy, natural hands with five fingers, no text, no letters, no numbers, no watermark",
+ "piezas": [
+  {
+   "id": "segadora_a",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A slender woman with long straight white hair and crimson eyes, sad cold expression, long black high-collar coat with torn hem and crimson lining, black gloves and boots, bronze buttons. She holds upright in one hand one single tall scythe with one straight continuous black wooden shaft and one large curved dark steel blade; a small cracked aged-bronze church bell hangs where the blade meets the shaft. A few thin porcelain-like cracks glowing faint crimson on her left cheek.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 100
+  },
+  {
+   "id": "ronin_a",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A tall lean man with long black hair tied in a high ponytail, handsome tired anime face, a plain smooth white porcelain half mask covering only the right half of his face, the left half uncovered. Simple charcoal kimono and hakama with torn hem, bone white sash. One single sheathed katana at his left hip, left hand resting on the hilt, other hand hanging free. A few thin porcelain-like cracks glowing faint crimson on his right forearm.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 113
+  },
+  {
+   "id": "druida_a",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A lean wild man with long messy ash-brown hair, small dark deer antlers growing from his head, calm melancholic anime face, a grey wolf fur cloak over bare bandaged arms, simple charcoal trousers, a necklace with one black raven feather, barefoot with ankle wraps, empty open hands, no weapon. A few thin porcelain-like cracks glowing faint crimson on his antlers.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 126
+  },
+  {
+   "id": "muralla_a",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A very tall broad-shouldered woman knight with short bone white hair, stern kind anime face, simple heavy dark steel plate armor with bronze edges, short torn crimson cape. Her left arm holds one single huge rectangular tower shield standing on the ground beside her, made from a dark cathedral door with bronze hinges, right hand free. A few thin porcelain-like cracks glowing faint crimson on the shield.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 139
+  },
+  {
+   "id": "arquera_a",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A slim woman archer with black hair in one long braid, a plain bone white blindfold cloth covering both eyes, serene anime face, fitted charcoal tunic with a short hooded cape, leather bracers, tall boots, a quiver of arrows on her back. She holds one single tall simple curved black bow vertically in her left hand, right hand hanging free. A few thin porcelain-like cracks glowing faint crimson on her throat.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 152
+  },
+  {
+   "id": "encadenado_a",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A gigantic hulking muscular man twice as wide as normal, grey skin, long black mane of hair, an iron muzzle mask over his mouth, sorrowful crimson eyes, bare chest, torn charcoal trousers, heavy bronze shackles on both wrists each with one short broken chain hanging down, big clenched fists, no weapon. A few thin porcelain-like cracks glowing faint crimson on his chest.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 165
+  },
+  {
+   "id": "bruja_a",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. An elegant woman with long wavy dark crimson hair and a wide simple black pointed hat, pale skin, proud sad anime face, a long plain black dress with long sleeves and a bone white collar, bandages around her left wrist. One small floating ribbon of crimson blood curls above her open right palm, no weapon. A few thin porcelain-like cracks glowing faint crimson on her hand.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 178
+  },
+  {
+   "id": "mago_a",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A thin tall man completely wrapped in a long plain black hooded robe with bronze trim, pale young anime face half in shadow, silver white short hair under the hood, a closed old black book held against his chest with his left hand, right hand hanging free, the lower edge of the robe dissolving into black smoke, no staff. A few thin porcelain-like cracks glowing faint crimson on his left eyelid.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 191
+  },
+  {
+   "id": "segadora_b",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A slender woman with long straight white hair and crimson eyes, sad cold expression, long black high-collar coat with torn hem and crimson lining, black gloves and boots, bronze buttons. She holds upright in one hand one single tall scythe with one straight continuous black wooden shaft and one large curved dark steel blade; a small cracked aged-bronze church bell hangs where the blade meets the shaft. A few thin porcelain-like cracks glowing faint crimson on her left cheek.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 505
+  },
+  {
+   "id": "ronin_b",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A tall lean man with long black hair tied in a high ponytail, handsome tired anime face, a plain smooth white porcelain half mask covering only the right half of his face, the left half uncovered. Simple charcoal kimono and hakama with torn hem, bone white sash. One single sheathed katana at his left hip, left hand resting on the hilt, other hand hanging free. A few thin porcelain-like cracks glowing faint crimson on his right forearm.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 518
+  },
+  {
+   "id": "druida_b",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A lean wild man with long messy ash-brown hair, small dark deer antlers growing from his head, calm melancholic anime face, a grey wolf fur cloak over bare bandaged arms, simple charcoal trousers, a necklace with one black raven feather, barefoot with ankle wraps, empty open hands, no weapon. A few thin porcelain-like cracks glowing faint crimson on his antlers.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 531
+  },
+  {
+   "id": "muralla_b",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A very tall broad-shouldered woman knight with short bone white hair, stern kind anime face, simple heavy dark steel plate armor with bronze edges, short torn crimson cape. Her left arm holds one single huge rectangular tower shield standing on the ground beside her, made from a dark cathedral door with bronze hinges, right hand free. A few thin porcelain-like cracks glowing faint crimson on the shield.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 544
+  },
+  {
+   "id": "arquera_b",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A slim woman archer with black hair in one long braid, a plain bone white blindfold cloth covering both eyes, serene anime face, fitted charcoal tunic with a short hooded cape, leather bracers, tall boots, a quiver of arrows on her back. She holds one single tall simple curved black bow vertically in her left hand, right hand hanging free. A few thin porcelain-like cracks glowing faint crimson on her throat.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 557
+  },
+  {
+   "id": "encadenado_b",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A gigantic hulking muscular man twice as wide as normal, grey skin, long black mane of hair, an iron muzzle mask over his mouth, sorrowful crimson eyes, bare chest, torn charcoal trousers, heavy bronze shackles on both wrists each with one short broken chain hanging down, big clenched fists, no weapon. A few thin porcelain-like cracks glowing faint crimson on his chest.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 570
+  },
+  {
+   "id": "bruja_b",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. An elegant woman with long wavy dark crimson hair and a wide simple black pointed hat, pale skin, proud sad anime face, a long plain black dress with long sleeves and a bone white collar, bandages around her left wrist. One small floating ribbon of crimson blood curls above her open right palm, no weapon. A few thin porcelain-like cracks glowing faint crimson on her hand.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 583
+  },
+  {
+   "id": "mago_b",
+   "prompt": "One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A thin tall man completely wrapped in a long plain black hooded robe with bronze trim, pale young anime face half in shadow, silver white short hair under the hood, a closed old black book held against his chest with his left hand, right hand hanging free, the lower edge of the robe dissolving into black smoke, no staff. A few thin porcelain-like cracks glowing faint crimson on his left eyelid.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 596
+  }
+ ]
+}
