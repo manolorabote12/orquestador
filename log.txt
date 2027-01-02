@@ -1,0 +1,5 @@
+[dibujar] fondo_a: (1664, 928)
+[dibujar] fondo_b: (1664, 928)
+[dibujar] suelo_a: (1664, 928)
+[dibujar] pilar_a: (928, 1664)
+{"piezas": {"fondo_a": {"tam": [1664, 928]}, "fondo_b": {"tam": [1664, 928]}, "suelo_a": {"tam": [1664, 928]}, "pilar_a": {"tam": [928, 1664]}}, "fallos": {}, "segundos": 35.0, "usd": 0.0084}
