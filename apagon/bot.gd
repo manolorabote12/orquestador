@@ -28,6 +28,12 @@ func _ready() -> void:
 		lados.append(Vector2.from_angle(i * 2.4) * (3.2 + 0.23 * i))
 	await get_tree().create_timer(1.0).timeout
 	await foto("titulo")
+	if "--casas" in OS.get_cmdline_user_args():
+		casas()
+		return
+	if "--toques" in OS.get_cmdline_user_args():
+		toques()
+		return
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--muestra")):
 		muestra()
 		return
@@ -449,3 +455,127 @@ func muestra() -> void:
 			j.mensaje_t = 0.0
 			await foto(id)
 	get_tree().quit()
+
+
+func _dedo(i: int, p: Vector2, baja: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.position = p
+	e.pressed = baja
+	j.ui._input(e)
+	for k in 2:
+		await get_tree().process_frame
+
+
+func _arrastra(i: int, a: Vector2, b: Vector2) -> void:
+	for k in 10:
+		var e := InputEventScreenDrag.new()
+		e.index = i
+		e.position = a.lerp(b, (k + 1) / 10.0)
+		j.ui._input(e)
+		await get_tree().process_frame
+
+
+func _zona_de(id: String) -> Vector2:
+	for z in j.ui.zonas:
+		if z.id == id:
+			return z.r.get_center()
+	return Vector2(-1, -1)
+
+
+func toques() -> void:
+	# Prueba del modo obra con dedos de verdad.
+	set_process(false)
+	j.saltar_prologo = true
+	j.empezar(false)
+	j.charla = []
+	for k in j.D.objetos:
+		j.st.caja[k] = 60
+	await get_tree().create_timer(0.5).timeout
+	var t0 := _zona_de("obrar")
+	await _dedo(0, t0, true)
+	await _dedo(0, t0, false)
+	print("TOQUE abre ", j.obrando)
+	await get_tree().create_timer(0.8).timeout
+	var c0: Vector2 = j.cam_obra
+	await _dedo(0, Vector2(500, 250), true)
+	await _arrastra(0, Vector2(500, 250), Vector2(640, 330))
+	await _dedo(0, Vector2(640, 330), false)
+	print("TOQUE mueve camara ", c0, " ", j.cam_obra)
+	var jp: Vector2 = j.jug.p
+	t0 = _zona_de("obra:c_foco")
+	await _dedo(0, t0, true)
+	await _dedo(0, t0, false)
+	print("TOQUE elige ", j.ghost.get("t"), " ", j.ghost.get("p"))
+	await get_tree().create_timer(0.6).timeout
+	var g0: Vector2 = j.ghost.p
+	var q: Vector2 = j.cam.unproject_position(Vector3(g0.x, 0, g0.y))
+	await _dedo(0, q, true)
+	await _arrastra(0, q, q + Vector2(-260, 90))
+	await _dedo(0, q + Vector2(-260, 90), false)
+	print("TOQUE arrastra pieza ", g0, " ", j.ghost.p, " cabe ", j.cabe("c_foco", j.ghost.p))
+	var n: int = j.obras.size()
+	t0 = _zona_de("gira")
+	await _dedo(0, t0, true)
+	await _dedo(0, t0, false)
+	t0 = _zona_de("pon")
+	await _dedo(0, t0, true)
+	await _dedo(0, t0, false)
+	print("TOQUE construye ", n, " ", j.obras.size(), " giro ", j.obras[-1].giro)
+	var o: Dictionary = j.obras[-1]
+	q = j.cam.unproject_position(Vector3(o.p.x, 0.5, o.p.y))
+	await _dedo(0, q, true)
+	await _dedo(0, q, false)
+	print("TOQUE selecciona ", j.elegida != null)
+	t0 = _zona_de("coge")
+	await _dedo(0, t0, true)
+	await _dedo(0, t0, false)
+	t0 = Vector2(420, 260)
+	await _dedo(0, t0, true)
+	await _dedo(0, t0, false)
+	print("TOQUE lleva a ", j.ghost.get("p"), " cabe ", j.cabe("c_foco", j.ghost.p))
+	t0 = _zona_de("pon")
+	await _dedo(0, t0, true)
+	await _dedo(0, t0, false)
+	print("TOQUE movida ", j.obras.size(), " ", j.obras[-1].p)
+	var z0: float = j.zoom_obra
+	await _dedo(0, Vector2(400, 300), true)
+	await _dedo(1, Vector2(700, 300), true)
+	await _arrastra(1, Vector2(700, 300), Vector2(1000, 300))
+	await _dedo(1, Vector2(1000, 300), false)
+	await _dedo(0, Vector2(400, 300), false)
+	print("TOQUE zoom ", z0, " ", j.zoom_obra, " jugador quieto ", jp == j.jug.p)
+	t0 = _zona_de("obrar")
+	await _dedo(0, t0, true)
+	await _dedo(0, t0, false)
+	print("TOQUE cierra ", not j.obrando)
+	get_tree().quit()
+
+
+func casas() -> void:
+	# Entra y sale de edificios sin parar: la prueba del cierre al entrar.
+	set_process(false)
+	j.saltar_prologo = true
+	j.empezar(false)
+	var n := 0
+	for vuelta in 2:
+		for z in j.D.zonas:
+			if z.has("pueblo"):
+				continue
+			j.st.dia = 3
+			j.reloj = 60.0
+			j.montar_zona(z)
+			j.charla = []
+			await get_tree().create_timer(0.7).timeout
+			var q: Array = j.sitios.filter(func(s): return s.t == "entrar")
+			for s in q.slice(0, 3):
+				print("CASA entra %d %s %s" % [n, z.id, s.id])
+				j.entrar(s)
+				j.st.vida = 100.0
+				await get_tree().create_timer(0.8).timeout
+				j.salir_casa()
+				await get_tree().create_timer(0.3).timeout
+				n += 1
+	print("CASA FIN ", n)
+	if DisplayServer.get_name() == "headless":
+		get_tree().quit()
