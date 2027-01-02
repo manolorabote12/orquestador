@@ -35,8 +35,9 @@ void fragment() {
 	vec3 c = mix(a, b, smoothstep(1.0 - mezcla - 0.06, 1.0 - mezcla + 0.06, n));
 	if (via == 1) {
 		// Distancia al eje de la calle mas cercana; el borde tiembla un poco, como dibujado a mano.
-		float bx = abs(mundo.x);
-		float bz = abs(mundo.z + 4.0);
+		vec2 ce = vec2(mod(mundo.x + 15.0, 30.0) - 15.0, mod(mundo.z + 19.0, 30.0) - 15.0);
+		float bx = abs(ce.x);
+		float bz = abs(ce.y);
 		float d = min(bx, bz) + (ruido(p * 1.6) - 0.5) * 0.16;
 		vec3 ac = texture(acera, p * 0.16).rgb * 0.82;
 		vec3 ca = texture(calzada, p * 0.1).rgb * 0.8;
@@ -52,7 +53,7 @@ void fragment() {
 		c = mix(c, vec3(0.85, 0.8, 0.66), clamp(raya + cebra, 0.0, 1.0) * 0.75);
 		c = mix(c, vec3(0.02), clamp(tinta, 0.0, 1.0) * 0.8 * (1.0 - cruce));
 	} else if (via == 2) {
-		float eje = sin(mundo.z * 0.24) * 3.0 * smoothstep(20.0, 10.0, mundo.z);
+		float eje = sin(mundo.z * 0.24) * 3.0 * smoothstep(40.0, 30.0, mundo.z);
 		float d = abs(mundo.x - eje) + (ruido(p * 0.9) - 0.5) * 1.3;
 		vec3 ca = texture(calzada, p * 0.12).rgb * 1.12;
 		c = mix(ca, c, smoothstep(1.5, 1.75, d));

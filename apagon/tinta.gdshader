@@ -9,7 +9,7 @@ uniform float aleteo = 0.0;
 uniform float alto = 1.0;
 uniform float hueco = 0.0;
 uniform float mece = 0.0;
-global uniform float viento;
+uniform float viento = 0.25;
 
 void vertex() {
 	float bajo = clamp(1.0 - VERTEX.y / (alto * 0.45), 0.0, 1.0);
@@ -27,6 +27,10 @@ void vertex() {
 	float t = 0.75 + 0.5 * fract(sin(dot(floor(VERTEX.xy * 9.0) + q, vec2(12.98, 78.23))) * 43758.5);
 	// Mas fino cuanto mas lejos, y proporcional a la altura de la pantalla.
 	float g = grosor * t * clamp(15.0 / c.w, 0.5, 1.4) * VIEWPORT_SIZE.y / 720.0;
+	if (PROJECTION_MATRIX[3][3] > 0.5) {
+		// La foto del mapa, desde arriba: linea finisima.
+		g = 0.55;
+	}
 	c.xy += normalize(n + vec2(0.00001)) * g * 2.0 / VIEWPORT_SIZE * c.w;
 	POSITION = c;
 }

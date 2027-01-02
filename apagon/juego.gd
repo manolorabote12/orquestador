@@ -4,8 +4,8 @@ extends Node3D
 const CAP_GEN := 8.0
 const DIA := 210.0
 const NOCHE := 100.0
-const LADO_BASE := 17.0
-const LADO_ZONA := 24.0
+const LADO_BASE := 27.0
+const LADO_ZONA := 44.0
 const GUARDADO := "user://apagon.json"
 
 var D := {}
@@ -58,10 +58,28 @@ var animados: Array = []
 var clima := "claro"
 var clima_t := 30.0
 var llueve: MultiMeshInstance3D
+var luces: Array = []
+var luces_t := 0.0
+var lejanos: Array = []
+var lejanos_t := 0.0
+var obrando := false
+var cam_obra := Vector2.ZERO
+var zoom_obra := 1.0
+var elegida = null
+var causa := ""
+var cierre := ""
+var avisado := {}
+var marca := {}
+var plano_vp: SubViewport
+var plano_cam: Camera3D
+var plano := {"c": Vector2.ZERO, "l": 60.0}
+var plano_t := -1
 var llueve_m: ShaderMaterial
 var rayo_t := 4.0
 var fogonazo := 0.0
-var viento := 0.0
+var viento := 0.25
+var viento_dado := 0.25
+var al_viento: Array = []
 var hojas: Array = []
 var anim_t := 0.0
 var pasos_t := 0.0
@@ -86,6 +104,9 @@ var rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	rng.randomize()
+	if FileAccess.file_exists("user://rastro.txt"):
+		cierre = FileAccess.get_file_as_string("user://rastro.txt")
+	rastro("")
 	D = JSON.parse_string(FileAccess.get_file_as_string("res://datos.json"))
 	sombreador = load("res://cartoon.gdshader")
 	tinta = load("res://tinta.gdshader")
@@ -121,7 +142,24 @@ func _ready() -> void:
 func nueva() -> void:
 	st = {"dia": 1, "hora": 0.0, "caja": {"chatarra": 10, "madera": 8, "cable": 3, "bombilla": 1, "lata": 2, "agua": 2, "venda": 1}, "bolsa": {},
 		"vida": 100.0, "hambre": 90.0, "sed": 90.0, "gas": 70.0, "gen": 300.0, "arma": "a_llave", "armas": ["a_llave"], "traje": [], "obras": [],
-		"gente": [], "mision": 0, "viajes": 0, "noches": 0, "vistos": {}, "bajas": {}, "radio": {}, "perdida": {}, "dificil": 1.0, "xp": 0, "nivel": 1, "puntos": 0, "ramas": [], "energia": 100.0, "energia_t": 0.0, "asedios": 0, "asediado": 0, "gasolina": 0, "v": 3, "sabe": [], "gasto": {}, "rareza": {}, "van": [], "lobo": {}, "fama": 0, "encargo": 0, "dentro": 0, "zonas": {}, "villa_dia": 0, "villa_compras": [], "prologo": false, "semilla": rng.randi() % 99999, "total": 0}
+		"gente": [], "mision": 0, "viajes": 0, "noches": 0, "vistos": {}, "bajas": {}, "radio": {}, "perdida": {}, "dificil": 1.0, "xp": 0, "nivel": 1, "puntos": 0, "ramas": [], "energia": 100.0, "energia_t": 0.0, "asedios": 0, "asediado": 0, "gasolina": 0, "v": 4, "sabe": [], "gasto": {}, "rareza": {}, "van": [], "lobo": {}, "fama": 0, "encargo": 0, "dentro": 0, "zonas": {}, "villa_dia": 0, "villa_compras": [], "prologo": false, "semilla": rng.randi() % 99999, "total": 0}
+
+
+func rastro(t: String) -> void:
+	# Apunta por donde va el juego. Si se cierra solo, la portada lo ensena al volver a abrir.
+	var f := FileAccess.open("user://rastro.txt", FileAccess.WRITE)
+	if f != null:
+		f.store_string(t)
+		f.close()
+
+
+func _notification(q: int) -> void:
+	if q in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST, NOTIFICATION_WM_GO_BACK_REQUEST, NOTIFICATION_PREDELETE]:
+		rastro("")
+		if q in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and modo == "base" and not noche and not st.is_empty():
+			guardar()
+	elif q == NOTIFICATION_APPLICATION_RESUMED and modo in ["base", "zona"]:
+		rastro("jugando en " + str(zona.get("n", "la base")))
 
 
 func guardar() -> void:
@@ -144,10 +182,10 @@ func empezar(sigue: bool) -> void:
 		var x = JSON.parse_string(FileAccess.get_file_as_string(GUARDADO))
 		if x is Dictionary:
 			st.merge(x, true)
-			if int(x.get("v", 0)) < 3:
+			if int(x.get("v", 0)) < 4:
 				# Partida de una version anterior: las misiones se vuelven a repasar solas.
 				st.mision = 0
-				st.v = 3
+				st.v = 4
 				st.prologo = true
 	guardada = {}
 	casa = {}
@@ -184,9 +222,11 @@ func _ambiente() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = amb
 	add_child(we)
+	get_viewport().mesh_lod_threshold = 3.0
 	sol = DirectionalLight3D.new()
 	sol.shadow_enabled = true
-	sol.directional_shadow_max_distance = 45.0
+	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sol.directional_shadow_max_distance = 30.0
 	sol.rotation_degrees = Vector3(-52, 38, 0)
 	add_child(sol)
 	cam = Camera3D.new()
@@ -210,6 +250,7 @@ func _ambiente() -> void:
 	llueve.custom_aabb = AABB(Vector3(-40, -5, -40), Vector3(80, 40, 80))
 	llueve.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	llueve.visible = false
+	llueve.layers = 2
 	add_child(llueve)
 	linea_sh = ShaderMaterial.new()
 	linea_sh.shader = sombreador
@@ -288,9 +329,13 @@ func pieza(id: String, alto: float, brillo := 0.8) -> Dictionary:
 		tn.set_shader_parameter("grosor", 3.2 if id.substr(0, 2) in ["h_", "m_", "b_"] else 2.4)
 		mt.next_pass = tn
 		mi.material_override = mt
+		if id.substr(0, 2) in ["h_", "m_", "b_"]:
+			mi.layers = 2
 		r.mats.append(mt)
 		r.mats.append(tn)
 	e.scale = Vector3.ONE * alto
+	if id == "c_estatua":
+		e.position.y = -0.07 * alto
 	var an := e.find_children("*", "AnimationPlayer", true, false)
 	if an.size() > 0:
 		r.anim = an[0]
@@ -312,13 +357,7 @@ func anima(q: Dictionary, a: String, vel := 1.0, ya := false) -> void:
 	q.anim.speed_scale = vel
 
 
-# Piezas hechas a partir del dibujo: solo se ven bien de frente.
-const DE_FRENTE := ["c_furgon", "c_cabana", "c_torre_nuclear", "c_estante", "c_estatua", "c_flores", "c_tanque", "c_roca"]
-
-
 func pon(q: Dictionary, p: Vector2, giro := 0.0) -> void:
-	if q.get("id", "") in DE_FRENTE:
-		giro = sin(giro * 3.0) * 0.22
 	q.n.position = Vector3(p.x, 0, p.y)
 	q.n.rotation.y = giro
 	if q.n.get_parent() == null:
@@ -333,6 +372,10 @@ func limpia() -> void:
 	sitios.clear()
 	estorbos.clear()
 	tapan.clear()
+	lejanos.clear()
+	marca = {}
+	obrando = false
+	elegida = null
 	gente.clear()
 	hilos.clear()
 	numeros.clear()
@@ -371,13 +414,16 @@ func suelo(tex: String, lado: float, tinte: Color, via := 0) -> void:
 func decora(id: String, p: Vector2, alto: float, r: float, giro := 0.0) -> Dictionary:
 	var q := pieza(id, alto, 0.25)
 	pon(q, p, giro)
-	if id in ["c_arbol", "c_pino", "c_bandera"]:
+	if id in ["c_arbol", "c_pino", "c_bandera", "c_seco", "c_sauce", "c_abedul", "c_manzano", "c_mata", "c_arbusto"]:
 		for m in q.mats:
 			m.set_shader_parameter("mece", 1.0)
+			m.set_shader_parameter("viento", viento_dado)
+			al_viento.append(weakref(m))
 	if alto > 2.0:
 		tapan.append({"p": p, "alto": alto, "mats": q.mats, "v": 0.0, "r": maxf(r, alto * 0.34)})
+	lejanos.append({"n": q.n, "p": p, "r": alto * 0.7})
 	if r > 0.0:
-		estorbos.append({"p": p, "r": r})
+		estorbos.append({"p": p, "r": r, "n": q.n})
 	return q
 
 
@@ -400,6 +446,7 @@ func haz_jugador(p: Vector2) -> void:
 	jug.n.add_child(f)
 	jug.luz = f
 	var a := OmniLight3D.new()
+	luces.append(a)
 	a.position = Vector3(0, 2.2, 0)
 	a.omni_range = 7.0
 	a.light_color = Color("#b9b39c")
@@ -437,17 +484,30 @@ func montar_base() -> void:
 	var r2 := RandomNumberGenerator.new()
 	r2.seed = 77
 	decora("c_refugio", Vector2(-5.5, -5.5), 4.2, 2.1, 0.6)
-	for i in 26:
-		var a := TAU * i / 26.0 + r2.randf_range(-0.08, 0.08)
-		var d := LADO_BASE + r2.randf_range(1.5, 5.0)
-		var id: String = ["c_arbol", "c_arbol", "c_coche", "c_farola", "c_casa", "c_arbol", "c_contenedor"][r2.randi() % 7]
-		var al: float = {"c_arbol": 4.8, "c_coche": 1.6, "c_farola": 3.6, "c_casa": 6.5, "c_contenedor": 1.5}[id]
-		decora(id, Vector2(cos(a), sin(a)) * (d + (3.0 if id == "c_casa" else 0.0)), al, 0.0, r2.randf() * TAU)
-	decora("c_torre_alta", Vector2(-15, -17), 13.0, 1.5, 0.4)
-	for x in [["c_furgon", -8.5, 2.5, 2.3, 1.5, 2.1], ["c_caja", -3.2, -6.4, 0.9, 0.5, 0.3], ["c_caja", -2.4, -6.9, 0.8, 0.5, 1.0], ["c_contenedor", -8.6, -3.4, 1.5, 0.9, 1.6], ["c_farola", 9.5, -9.0, 3.6, 0.3, 2.2], ["c_coche", 11.0, 8.5, 1.6, 1.3, 0.7], ["c_arbol", 10.5, -3.0, 4.6, 0.5, 0.2], ["c_arbol", -11.0, 9.5, 5.0, 0.5, 1.9]]:
+	for i in 40:
+		var a := TAU * i / 40.0 + r2.randf_range(-0.06, 0.06)
+		var d := LADO_BASE * 1.25 + r2.randf_range(1.5, 6.0)
+		decora(["c_sauce", "c_pino", "c_abedul", "c_casa", "c_seco"][r2.randi() % 5], Vector2(cos(a), sin(a)) * d, r2.randf_range(4.6, 6.4), 0.0, r2.randf() * TAU)
+	decora("c_torre_alta", Vector2(-22, -27), 13.0, 1.5, 0.4)
+	for x in [["c_furgon", -8.5, 2.5, 2.3, 1.5, 2.1], ["c_caja", -3.2, -6.4, 0.9, 0.5, 0.3], ["c_caja", -2.4, -6.9, 0.8, 0.5, 1.0], ["c_contenedor", -8.6, -3.4, 1.5, 0.9, 1.6], ["c_coche", 17.0, 12.5, 1.6, 1.3, 0.7], ["c_autobus", -19.5, 10.0, 2.9, 2.2, 1.2]]:
 		decora(x[0], Vector2(x[1], x[2]), x[3], x[4], x[5])
+	# Alrededor de la base crece de todo; lo cortado tarda dos dias en volver.
+	if int(st.get("tala_dia", 0)) + 2 <= int(st.dia):
+		st.tala_dia = int(st.dia)
+		st.tala = []
+	var lista := ["c_arbol", "c_abedul", "c_mata", "c_sauce", "c_mata", "c_piedra", "c_arbusto", "c_pino", "c_mata", "c_tronco", "c_manzano", "c_seco", "c_piedra", "c_setas"]
+	for i in 62:
+		var p := Vector2.from_angle(r2.randf() * TAU) * r2.randf_range(12.0, 27.0)
+		var libre := p.distance_to(Vector2(-22, -27)) > 3.0
+		for e in estorbos:
+			libre = libre and e.p.distance_to(p) > e.r + 1.3
+		for o in st.obras:
+			libre = libre and Vector2(o.x, o.y).distance_to(p) > float(D.obras.get(o.t, {"r": 1.0}).r) + 1.0
+		var gi := r2.randf() * TAU
+		if libre and not float(i) in st.get("tala", []) and not i in st.get("tala", []):
+			recurso(lista[i % lista.size()], p, gi, i)
 	sitios.append({"t": "dormir", "p": Vector2(-5.5, -5.5), "r": 3.2, "s": 1.2, "hecho": false})
-	siembra(LADO_BASE, ["d_hierba", "d_seca", "d_piedras", "d_flor", "d_huesos", "d_ojos", "d_tocon"], 110, 77)
+	siembra(LADO_BASE, ["d_hierba", "d_seca", "d_piedras", "d_flor", "d_huesos", "d_ojos", "d_tocon"], 150, 77)
 	nueva_obra("c_generador", Vector2.ZERO, 0.3, st.gen, true)
 	for o in st.obras:
 		nueva_obra(o.t, Vector2(o.x, o.y), o.g, o.hp, o.on, int(o.get("nv", 1)))
@@ -465,6 +525,10 @@ func montar_base() -> void:
 	if tiene("c_comercio") and mercader.is_empty():
 		_trae_mercader()
 	red()
+	if not noche:
+		for i in 5:
+			nuevo_bicho(["b_conejo", "b_gallina", "b_conejo", "b_ciervo2", "b_gallina"][i], Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(14.0, 22.0))
+	foto_mapa()
 
 
 func tiene(t: String) -> int:
@@ -502,7 +566,7 @@ func coste_nivel(o: Dictionary) -> Dictionary:
 
 func mejorable():
 	# La construccion que se tiene delante, si admite otro nivel.
-	if modo != "base" or noche or not ghost.is_empty():
+	if modo != "base" or noche or obrando:
 		return null
 	var o = cerca()
 	if o == null or not o.has("hpmax") or o.t == "c_generador" or o.nv >= 3 or o.d.get("g", "") == "adorno" or o.d.has("suelo"):
@@ -510,8 +574,9 @@ func mejorable():
 	return o
 
 
-func mejora() -> void:
-	var o = mejorable()
+func mejora(o = null) -> void:
+	if o == null:
+		o = mejorable()
 	if o == null or not puede(coste_nivel(o)):
 		return
 	paga(coste_nivel(o))
@@ -553,6 +618,7 @@ func nueva_obra(t: String, p: Vector2, giro: float, hp := -1.0, on := true, nv :
 	o.foco = null
 	if color.has(t):
 		var l := OmniLight3D.new()
+		luces.append(l)
 		l.light_color = color[t]
 		l.omni_range = 8.0 if t == "c_foco" else 4.5
 		l.omni_attenuation = 0.8
@@ -632,17 +698,20 @@ func montar_zona(z: Dictionary) -> void:
 	r.seed = hash(str(st.semilla) + str(z.id))
 	suelo(z.suelo, LADO_ZONA, Color(0.9, 0.9, 0.9), int(z.get("via", 0)))
 	var altos := {"c_casa": 6.5, "c_bloque": 8.5, "c_cabana": 3.6, "c_enfermeria": 2.8, "c_taller": 3.6, "c_torre_alta": 11.0, "c_noria": 8.0, "c_comercio": 2.8, "c_forja": 2.8,
-		"c_coche": 1.6, "c_contenedor": 1.5, "c_caja": 0.9, "c_farola": 3.6, "c_arbol": 4.6, "c_furgon": 2.3, "c_bateria": 1.2, "c_deposito": 3.0, "c_surtidor": 1.9, "c_pino": 5.6, "c_roca": 2.4, "c_mina": 4.4, "c_vagoneta": 1.4, "c_tanque": 2.5, "c_maquina": 2.2, "c_bidon": 1.2, "c_torre_nuclear": 11.0, "c_reactor": 3.6, "c_farolillo": 1.7, "c_huerto": 1.2}
+		"c_coche": 1.6, "c_contenedor": 1.5, "c_caja": 0.9, "c_farola": 3.6, "c_arbol": 4.6, "c_furgon": 2.3, "c_bateria": 1.2, "c_deposito": 3.0, "c_surtidor": 1.9, "c_pino": 5.6, "c_roca": 2.4, "c_mina": 4.4, "c_vagoneta": 1.4, "c_tanque": 2.5, "c_maquina": 2.2, "c_bidon": 1.2, "c_torre_nuclear": 11.0, "c_reactor": 3.6, "c_farolillo": 1.7, "c_huerto": 1.2, "c_autobus": 2.9, "c_camion": 2.6, "c_tienda": 1.9, "c_iglesia": 7.5, "c_ayuntamiento": 9.0, "c_columpio": 2.3, "c_nido": 2.0, "c_caja_fuerte": 1.3, "c_hoguera": 0.8, "c_barca": 0.9, "c_pozo": 2.3}
 	var radios := {"c_casa": 2.6, "c_bloque": 2.8, "c_cabana": 1.8, "c_enfermeria": 1.6, "c_taller": 1.8, "c_torre_alta": 1.4, "c_noria": 2.4, "c_comercio": 1.7, "c_forja": 1.4,
-		"c_coche": 1.2, "c_contenedor": 0.9, "c_caja": 0.5, "c_farola": 0.25, "c_arbol": 0.45, "c_furgon": 1.4, "c_bateria": 0.7, "c_deposito": 1.0, "c_surtidor": 0.6, "c_pino": 0.45, "c_roca": 1.3, "c_mina": 2.6, "c_vagoneta": 0.9, "c_tanque": 0.8, "c_maquina": 1.1, "c_bidon": 0.5, "c_torre_nuclear": 3.6, "c_reactor": 1.8, "c_farolillo": 0.3, "c_huerto": 1.0}
+		"c_coche": 1.2, "c_contenedor": 0.9, "c_caja": 0.5, "c_farola": 0.25, "c_arbol": 0.45, "c_furgon": 1.4, "c_bateria": 0.7, "c_deposito": 1.0, "c_surtidor": 0.6, "c_pino": 0.45, "c_roca": 1.3, "c_mina": 2.6, "c_vagoneta": 0.9, "c_tanque": 0.8, "c_maquina": 1.1, "c_bidon": 0.5, "c_torre_nuclear": 3.6, "c_reactor": 1.8, "c_farolillo": 0.3, "c_huerto": 1.0, "c_autobus": 2.2, "c_camion": 1.9, "c_tienda": 1.4, "c_iglesia": 3.2, "c_ayuntamiento": 3.4, "c_columpio": 1.5, "c_nido": 1.2, "c_caja_fuerte": 0.7, "c_hoguera": 0.6, "c_barca": 1.3, "c_pozo": 1.1}
+	for k in RECURSOS:
+		altos[k] = RECURSOS[k].al
+		radios[k] = maxf(0.4, RECURSOS[k].r)
 	var puestos: Array = []
 	var pon_uno := func(id: String, sep: float) -> void:
 		for intento in 30:
-			var p := Vector2(r.randf_range(-LADO_ZONA + 3, LADO_ZONA - 3), r.randf_range(-LADO_ZONA + 3, LADO_ZONA - 6))
+			var p := Vector2(r.randf_range(-LADO_ZONA + 3, LADO_ZONA - 3), r.randf_range(-LADO_ZONA + 3, LADO_ZONA - 9))
 			var libre := p.distance_to(Vector2(0, LADO_ZONA - 3)) > 5.0
 			if int(z.get("via", 0)) == 2 and absf(p.x - sin(p.y * 0.24) * 3.0) < 1.6 + radios[id]:
 				libre = false
-			if int(z.get("via", 0)) == 1 and id != "c_coche" and id != "c_furgon" and minf(absf(p.x), absf(p.y + 4.0)) < 2.6:
+			if int(z.get("via", 0)) == 1 and id != "c_coche" and id != "c_furgon" and minf(absf(fposmod(p.x + 15.0, 30.0) - 15.0), absf(fposmod(p.y + 19.0, 30.0) - 15.0)) < 3.4:
 				libre = false
 			for q in puestos:
 				if q.p.distance_to(p) < q.r + radios[id] + sep:
@@ -650,10 +719,15 @@ func montar_zona(z: Dictionary) -> void:
 					break
 			if not libre:
 				continue
-			decora(id, p, altos[id], radios[id], PI / 2.0 * (r.randi() % 4) + r.randf_range(-0.15, 0.15))
+			if RECURSOS.has(id):
+				recurso(id, p, r.randf() * TAU)
+			else:
+				decora(id, p, altos[id], radios[id], PI / 2.0 * (r.randi() % 4) + r.randf_range(-0.15, 0.15))
 			puestos.append({"p": p, "r": radios[id]})
 			if id != "c_farola":
-				var abre: bool = id in ["c_casa", "c_bloque", "c_cabana", "c_mina", "c_enfermeria"] and sitios.filter(func(q): return q.t == "entrar").size() < 5
+				if RECURSOS.has(id):
+					return
+				var abre: bool = id in ["c_casa", "c_bloque", "c_cabana", "c_mina", "c_enfermeria"] and sitios.filter(func(q): return q.t == "entrar").size() < 10
 				sitios.append({"t": "entrar" if abre else "botin", "id": id, "p": p, "r": radios[id] + 1.1, "s": 0.8 if id == "c_arbol" else (2.2 if radios[id] > 1.5 else 1.3), "hecho": false})
 			return
 	if z.has("pueblo"):
@@ -662,30 +736,36 @@ func montar_zona(z: Dictionary) -> void:
 	if int(z.get("via", 0)) == 1:
 		_manzanas(z, r, puestos, altos, radios)
 	else:
-		for i in 9:
+		for i in 15:
 			pon_uno.call(z.casas[r.randi() % z.casas.size()], 1.6)
-	for i in 26:
+	# Sitios con historia: campamentos, nidos, cajas fuertes, vehiculos grandes.
+	for k in z.get("raros", []):
+		_lugar(k, r, puestos, pon_uno)
+	for i in 54:
 		pon_uno.call(z.cosas[r.randi() % z.cosas.size()], 0.6)
+	for i in int(z.get("n_rec", 60)):
+		pon_uno.call(z.recursos[r.randi() % z.recursos.size()], 0.5)
 	# Trastos pequenos que no se registran: dan vida y no estorban.
-	for i in 40:
+	for i in 60:
 		var q := Vector2(r.randf_range(-LADO_ZONA, LADO_ZONA), r.randf_range(-LADO_ZONA, LADO_ZONA))
-		var cual: Array = [["c_caja", 0.7], ["c_contenedor", 1.2], ["c_caja", 0.6], ["c_arbol", 1.5], ["c_arbol", 2.2]][r.randi() % 5]
+		var cual: Array = [["c_caja", 0.7], ["c_basura", 0.8], ["c_ladrillos", 0.6], ["c_basura", 0.9], ["c_caja", 0.5]][r.randi() % 5] if int(z.get("via", 0)) == 1 else [["c_tocon", 0.6], ["c_arbol", 1.8], ["c_pino", 2.2], ["c_huesos", 0.6], ["c_piedritas", 0.5]][r.randi() % 5]
 		var tapa := false
 		for w in puestos:
 			tapa = tapa or w.p.distance_to(q) < w.r + 0.5
 		if not tapa and q.distance_to(Vector2(0, LADO_ZONA - 3)) > 3.0:
 			var qd := decora(cual[0], q, cual[1], 0.0, r.randf() * TAU)
-			if cual[0] != "c_arbol":
-				qd.n.rotation.z = r.randf_range(-0.5, 0.5)
-	for i in 34:
-		var a := TAU * i / 34.0
+			if cual[0] == "c_caja":
+				qd.n.rotation.z = r.randf_range(-0.3, 0.3)
+	for i in 64:
+		var a := TAU * i / 64.0
 		var fo: Array = z.get("fondo", ["c_arbol", "c_casa", "c_arbol", "c_bloque"])
-		decora(fo[i % fo.size()], Vector2(cos(a), sin(a)) * (LADO_ZONA + 5.0 + r.randf() * 3.0), 6.0, 0.0, r.randf() * TAU)
+		decora(fo[i % fo.size()], (Vector2(cos(a), sin(a)) * LADO_ZONA * 1.5).clamp(Vector2(-LADO_ZONA - 4, -LADO_ZONA - 4), Vector2(LADO_ZONA + 4, LADO_ZONA + 4)) + Vector2(r.randf_range(-1.5, 1.5), r.randf_range(-1.5, 1.5)), 6.0, 0.0, r.randf() * TAU)
 	# La salida se ve: dos focos encendidos y un charco de luz.
 	sitios.append({"t": "salida", "p": Vector2(0, LADO_ZONA - 3), "r": 3.2, "s": 0.0, "hecho": false})
 	for x in [-2.6, 2.6]:
 		decora("c_foco", Vector2(x, LADO_ZONA - 2.0), 2.6, 0.4, PI)
 	var fl := OmniLight3D.new()
+	luces.append(fl)
 	fl.light_color = Color("#ffd27a")
 	fl.light_energy = 5.0
 	fl.omni_range = 7.0
@@ -695,45 +775,59 @@ func montar_zona(z: Dictionary) -> void:
 		var q := decora("c_caja", Vector2(2.5, LADO_ZONA - 7), 0.9, 0.0)
 		sitios.append({"t": "mochila", "p": Vector2(2.5, LADO_ZONA - 7), "r": 1.6, "s": 0.8, "hecho": false, "q": q})
 	if r.randf() < (0.9 if z.id == "hospital" else 0.5) and st.gente.size() < tiene_plazas():
-		var p2 := Vector2(r.randf_range(-15, 15), r.randf_range(-19, -4))
+		var p2 := Vector2(r.randf_range(-30, 30), r.randf_range(-36, -4))
 		var cara: String = ["h_ingeniera", "h_viejo", "h_guardia"][st.gente.size() % 3]
 		var h := pieza(cara, 1.75, 0.5)
 		pon(h, p2)
 		anima(h, "quieto")
 		sitios.append({"t": "rescate", "p": p2, "r": 1.9, "s": 2.0, "hecho": false, "q": h})
-	for i in 4 + mini(st.dia, 9):
-		var p3 := Vector2(r.randf_range(-20, 20), r.randf_range(-20, 10))
+	for i in 15 + mini(st.dia, 12):
+		var p3 := Vector2(r.randf_range(-40, 40), r.randf_range(-40, 24))
 		nuevo_bicho(z.bichos[r.randi() % z.bichos.size()], p3, true)
-	siembra(LADO_ZONA, z.get("flora", ["d_hierba", "d_papeles", "d_piedras", "d_ladrillos"]), 170, r.seed)
+	siembra(LADO_ZONA, z.get("flora", ["d_hierba", "d_papeles", "d_piedras", "d_ladrillos"]), 330, r.seed)
+	for k in z.get("caza", []):
+		nuevo_bicho(k, Vector2(r.randf_range(-36, 36), r.randf_range(-38, 26)))
 	cambia_clima()
 	if z.has("jefe") and int(st.bajas.get(z.jefe, 0)) == 0:
-		nuevo_bicho(z.jefe, Vector2(0, -14), true)
+		nuevo_bicho(z.jefe, Vector2(0, -30), true)
 	if z.has("lobo") and st.lobo.is_empty():
-		var pl := Vector2(r.randf_range(-14, 14), r.randf_range(-18, -8))
+		var pl := Vector2(r.randf_range(-26, 26), r.randf_range(-34, -14))
 		var lq := pieza("b_lobo_montura", 1.5, 0.5)
 		pon(lq, pl)
 		sitios.append({"t": "lobo", "p": pl, "r": 2.0, "s": 2.0, "hecho": false, "q": lq})
 	haz_jugador(Vector2(0, LADO_ZONA - 6.5))
 	_trae_amigos()
+	foto_mapa()
 	radio(str(z.id))
+	rastro("jugando en " + str(z.n))
 	aviso(z.n)
 	pista("noche")
 
 
 func _manzanas(z: Dictionary, r: RandomNumberGenerator, puestos: Array, altos: Dictionary, radios: Dictionary) -> void:
 	# Dos calles en cruz con los edificios alineados y mirando a la acera.
-	var huecos := [[-9.4, 13.5, 1], [9.4, 13.5, -1], [-9.4, 4.6, 1], [9.4, 4.6, -1], [-9.6, -12.6, 0], [9.6, -12.6, 0], [-18.6, -12.6, 0], [18.6, -12.6, 0], [-18.6, 5.0, 0], [18.6, 5.0, 0], [-18.6, 14.5, 0], [18.6, 14.5, 0], [0.0 - 9.6, -20.5, 0], [9.6, -20.5, 0]]
+	var huecos := []
+	for x in [-39.6, -20.4, -9.6, 9.6, 20.4, 39.6]:
+		for y in [-43.0, -24.6, -13.0, 5.4, 16.6, 35.2]:
+			# Cada casa mira a su calle mas cercana.
+			huecos.append([x, y, 0 if y in [-43.0, -13.0, 16.6] else (1 if x in [-39.6, -9.6, 20.4] else -1)])
 	for h in huecos:
-		if r.randf() < 0.14:
+		if r.randf() < 0.22:
+			# Solar vacio: un trozo de verde o un vehiculo abandonado.
+			recurso(z.recursos[r.randi() % z.recursos.size()], Vector2(h[0], h[1]), r.randf() * TAU)
 			continue
 		var id: String = z.casas[r.randi() % z.casas.size()]
 		var p := Vector2(h[0], h[1]) + Vector2(r.randf_range(-0.4, 0.4), r.randf_range(-0.4, 0.4))
 		decora(id, p, altos[id], radios[id], PI / 2.0 * h[2] + r.randf_range(-0.05, 0.05))
 		puestos.append({"p": p, "r": radios[id]})
-		var abre: bool = id in ["c_casa", "c_bloque", "c_cabana", "c_mina", "c_enfermeria"] and sitios.filter(func(q): return q.t == "entrar").size() < 6
+		var abre: bool = id in ["c_casa", "c_bloque", "c_cabana", "c_mina", "c_enfermeria"] and (r.randf() < 0.5 or sitios.filter(func(q): return q.t == "entrar").size() < 4)
 		sitios.append({"t": "entrar" if abre else "botin", "id": id, "p": p, "r": radios[id] + 1.1, "s": 2.2, "hecho": false})
 	var k := 0
-	for f in [[-4.3, 17.0], [4.3, 9.5], [-4.3, 1.6], [4.3, -9.0], [-4.3, -16.5], [-12.5, 0.6], [12.5, -8.6]]:
+	var faros := []
+	for x in [-30.0, 0.0, 30.0]:
+		for y in [-27.0, -13.0, 3.0, 17.0, 33.0]:
+			faros.append([x + (4.3 if int(y) % 4 == 1 else -4.3), y])
+	for f in faros:
 		var q := Vector2(f[0], f[1])
 		decora("c_farola", q, 3.8, 0.25, PI / 2.0 if q.x < 0.0 else -PI / 2.0)
 		puestos.append({"p": q, "r": 0.4})
@@ -741,6 +835,7 @@ func _manzanas(z: Dictionary, r: RandomNumberGenerator, puestos: Array, altos: D
 		if k % 3 == 1:
 			# Alguna farola aguanta encendida: se ve de lejos y da un respiro.
 			var l := OmniLight3D.new()
+			luces.append(l)
 			l.light_color = Color("#ffd27a")
 			l.light_energy = 2.4
 			l.omni_range = 6.0
@@ -748,10 +843,146 @@ func _manzanas(z: Dictionary, r: RandomNumberGenerator, puestos: Array, altos: D
 			mundo.add_child(l)
 
 
+# Lo que da la tierra. t: como se saca; n: golpes; da: por golpe; sale: con que herramienta cunde el doble.
+const RECURSOS := {
+	"c_arbol": {"t": "talar", "al": 4.8, "r": 0.45, "n": 4, "da": {"madera": 2}, "con": "a_hacha"},
+	"c_pino": {"t": "talar", "al": 5.6, "r": 0.45, "n": 4, "da": {"madera": 2}, "con": "a_hacha"},
+	"c_sauce": {"t": "talar", "al": 4.4, "r": 0.5, "n": 4, "da": {"madera": 2}, "con": "a_hacha"},
+	"c_abedul": {"t": "talar", "al": 5.2, "r": 0.4, "n": 4, "da": {"madera": 2}, "con": "a_hacha"},
+	"c_seco": {"t": "talar", "al": 4.0, "r": 0.4, "n": 2, "da": {"madera": 2}, "con": "a_hacha"},
+	"c_manzano": {"t": "coger", "al": 3.4, "r": 0.5, "n": 1, "da": {"manzana": 4}, "luego": "c_arbol"},
+	"c_tronco": {"t": "talar", "al": 1.0, "r": 0.8, "n": 2, "da": {"madera": 3}, "con": "a_hacha"},
+	"c_mata": {"t": "coger", "al": 1.0, "r": 0.0, "n": 1, "da": {"fibra": 3}},
+	"c_arbusto": {"t": "coger", "al": 1.2, "r": 0.5, "n": 1, "da": {"bayas": 4, "fibra": 1}},
+	"c_setas": {"t": "coger", "al": 0.7, "r": 0.0, "n": 1, "da": {"seta": 2}},
+	"c_piedra": {"t": "picar", "al": 1.1, "r": 0.7, "n": 3, "da": {"piedra": 2}, "con": "a_pico"},
+	"c_roca": {"t": "picar", "al": 2.2, "r": 1.1, "n": 5, "da": {"piedra": 2}, "con": "a_pico"},
+	"c_hierro": {"t": "picar", "al": 1.4, "r": 0.8, "n": 4, "da": {"hierro": 1, "cobre": 1}, "con": "a_pico"},
+	"c_cristales": {"t": "picar", "al": 1.3, "r": 0.6, "n": 2, "da": {"cristal": 1}, "con": "a_pico"}}
+
+
+func recurso(id: String, p: Vector2, giro := 0.0, ind := -1) -> void:
+	var d: Dictionary = RECURSOS[id]
+	var q := decora(id, p, d.al * (0.88 + 0.24 * absf(sin(p.x * 3.1 + p.y))), d.r, giro)
+	sitios.append({"t": d.t, "id": id, "p": p, "r": d.r + 0.95, "s": 0.35 if d.t == "coger" else 0.55, "hecho": false, "n": int(d.n), "q": q, "ind": ind, "rec": d})
+
+
+func _golpea_recurso(s: Dictionary) -> void:
+	# Un golpe: suelta algo, tiembla y, al ultimo, se cae o desaparece.
+	var d: Dictionary = s.rec
+	var doble: bool = st.arma == d.get("con", "-") or (d.get("con", "") == "a_hacha" and st.arma == "a_motosierra")
+	for k in d.da:
+		gana(k, int(d.da[k]) * (2 if doble else 1))
+	if d.has("con") and doble:
+		gasta_arma()
+	suena({"talar": "golpe", "picar": "golpe"}.get(d.t, "saquear"), -7, {"talar": 0.8, "picar": 1.5}.get(d.t, 1.3))
+	s.n = int(s.n) - 1
+	var n: Node3D = s.q.n
+	if int(s.n) > 0:
+		temblor = maxf(temblor, 0.08)
+		var tw := create_tween()
+		tw.tween_property(n, "rotation:z", 0.09, 0.05)
+		tw.tween_property(n, "rotation:z", -0.06, 0.07)
+		tw.tween_property(n, "rotation:z", 0.0, 0.08)
+		return
+	s.hecho = true
+	xp(3.0)
+	st.recogido = int(st.get("recogido", 0)) + 1
+	if int(s.ind) >= 0:
+		if not st.has("tala"):
+			st.tala = []
+			st.tala_dia = int(st.dia)
+		st.tala.append(int(s.ind))
+	estorbos = estorbos.filter(func(e): return e.get("n") != n)
+	tapan = tapan.filter(func(e): return e.p != s.p)
+	var tf := create_tween()
+	if d.has("luego"):
+		# El frutal se queda pelado, pero sigue dando lena.
+		n.queue_free()
+		tf.kill()
+		recurso(d.luego, s.p, 0.3, int(s.ind))
+	elif d.al > 3.0:
+		var lado := signf(s.p.x - jug.p.x + 0.01)
+		tf.set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tf.tween_property(n, "rotation:z", -lado * 1.5, 0.7)
+		tf.tween_callback(func(): suena("construir", -3, 0.6); temblor = maxf(temblor, 0.25))
+		tf.tween_property(n, "scale", Vector3.ONE * 0.01, 0.35).set_delay(0.35)
+		tf.tween_callback(n.queue_free)
+		decora("c_tocon", s.p, 0.55, 0.0, 0.5)
+	else:
+		tf.tween_property(n, "scale", Vector3.ONE * 0.01, 0.18)
+		tf.tween_callback(n.queue_free)
+	mision()
+
+
+func _lugar(k: String, r: RandomNumberGenerator, puestos: Array, pon_uno: Callable) -> void:
+	# Busca un claro y monta ahi una escena entera, no un objeto suelto.
+	var p := Vector2.ZERO
+	var ok := false
+	for i in 60:
+		p = Vector2(r.randf_range(-LADO_ZONA + 7, LADO_ZONA - 7), r.randf_range(-LADO_ZONA + 7, LADO_ZONA - 14))
+		ok = puestos.all(func(q): return q.p.distance_to(p) > q.r + 4.2)
+		if int(zona.get("via", 0)) == 1:
+			ok = ok and minf(absf(fposmod(p.x + 15.0, 30.0) - 15.0), absf(fposmod(p.y + 19.0, 30.0) - 15.0)) > 5.5 or (k in ["autobus", "camion"] and i > 40)
+		if ok:
+			break
+	if not ok:
+		return
+	puestos.append({"p": p, "r": 3.6})
+	var cosa := func(id: String, o: Vector2, al: float, ra: float, g: float, t := "", s := 1.3) -> Dictionary:
+		var q := decora(id, p + o, al, ra, g)
+		if t != "":
+			sitios.append({"t": t, "id": id, "p": p + o, "r": ra + 1.1, "s": s, "hecho": false, "q": q})
+		return q
+	match k:
+		"campamento":
+			cosa.call("c_hoguera", Vector2.ZERO, 0.8, 0.5, 0.0)
+			cosa.call("c_tienda", Vector2(-2.4, -1.2), 1.9, 1.3, 0.7, "botin")
+			cosa.call("c_tienda", Vector2(2.3, -1.6), 1.9, 1.3, -0.6, "botin")
+			cosa.call("c_tronco", Vector2(0.2, 1.9), 0.8, 0.6, 0.0)
+			cosa.call("c_caja", Vector2(-1.2, 1.4), 0.8, 0.4, 0.3, "botin")
+			nuevo_bicho(zona.bichos[0], p + Vector2(1.0, 0.9), true)
+			nuevo_bicho(zona.bichos[-1], p + Vector2(-1.0, -2.6), true)
+		"nido":
+			cosa.call("c_nido", Vector2.ZERO, 2.0, 1.2, r.randf() * TAU, "nido", 2.4)
+			for i in 4:
+				nuevo_bicho(zona.bichos[r.randi() % zona.bichos.size()], p + Vector2.from_angle(i * 1.57) * 2.6, true)
+		"caja_fuerte":
+			cosa.call("c_caja_fuerte", Vector2.ZERO, 1.3, 0.7, r.randf_range(-0.4, 0.4), "fuerte", 4.5)
+			cosa.call("c_huesos", Vector2(1.3, 0.8), 0.6, 0.0, 1.0)
+			nuevo_bicho(zona.bichos[r.randi() % zona.bichos.size()], p + Vector2(-1.9, 0.9), true)
+		"autobus":
+			cosa.call("c_autobus", Vector2.ZERO, 2.9, 2.2, r.randf() * TAU, "botin", 2.4)
+			nuevo_bicho(zona.bichos[0], p + Vector2(0, 3.1), true)
+		"camion":
+			cosa.call("c_camion", Vector2.ZERO, 2.5, 1.9, r.randf() * TAU, "botin", 2.4)
+			cosa.call("c_caja", Vector2(2.6, 0.9), 0.9, 0.5, 0.5, "botin")
+			cosa.call("c_caja", Vector2(2.0, 1.9), 0.8, 0.5, 1.5, "botin")
+		"iglesia":
+			cosa.call("c_iglesia", Vector2.ZERO, 7.5, 3.0, 0.0, "entrar")
+			for i in 6:
+				cosa.call("c_tumba", Vector2(-3.4 + 1.35 * i, 3.9 + 0.5 * (i % 2)), 1.0, 0.3, r.randf_range(-0.3, 0.3))
+		"ayuntamiento":
+			cosa.call("c_ayuntamiento", Vector2(0, -0.6), 9.0, 3.4, 0.0, "entrar")
+			cosa.call("c_farola", Vector2(-3.6, 3.0), 3.6, 0.3, 0.0)
+			cosa.call("c_farola", Vector2(3.6, 3.0), 3.6, 0.3, 0.0)
+		"parque":
+			cosa.call("c_columpio", Vector2.ZERO, 2.3, 1.4, 0.3)
+			cosa.call("c_basura", Vector2(2.2, 1.0), 0.8, 0.4, 0.0, "botin")
+			recurso("c_manzano", p + Vector2(-3.0, -1.4))
+			recurso("c_arbusto", p + Vector2(2.9, -1.8))
+			nuevo_bicho("b_gallina", p + Vector2(0.4, 2.4))
+		"huerta":
+			for i in 5:
+				recurso("c_manzano", p + Vector2(-3.2 + 1.9 * (i % 3) * 1.6, -1.7 + 3.4 * (i / 3)))
+			cosa.call("c_calabaza", Vector2(0.4, 0.0), 0.7, 0.4, 0.3, "botin")
+
+
 func _montar_pueblo(z: Dictionary, r: RandomNumberGenerator, puestos: Array, altos: Dictionary, radios: Dictionary) -> void:
 	# Villa Candil: plaza con luces, casas alrededor y gente que no muerde.
 	var luz := func(p: Vector2, e: float, al: float) -> void:
 		var l := OmniLight3D.new()
+		luces.append(l)
 		l.light_color = Color("#ffb75c")
 		l.light_energy = e
 		l.omni_range = al
@@ -770,9 +1001,9 @@ func _montar_pueblo(z: Dictionary, r: RandomNumberGenerator, puestos: Array, alt
 		decora("c_farolillo", p, 1.8, 0.3)
 		if i % 2 == 0:
 			luz.call(p, 2.6, 7.0)
-	for i in 22:
-		var b := PI * 1.06 * i / 21.0 + PI * 0.97
-		decora("c_muro", Vector2(cos(b), sin(b)) * 22.0, 1.6, 1.0, -b + PI / 2.0)
+	for i in 30:
+		var b := PI * 1.06 * i / 29.0 + PI * 0.97
+		decora("c_empalizada", Vector2(cos(b), sin(b)) * 22.0, 1.6, 1.0, -b + PI / 2.0)
 	decora("c_comercio", Vector2(-7, -5), 2.8, 1.7, 0.5)
 	luz.call(Vector2(-6, -3), 3.0, 6.0)
 	var t := pieza("h_tendera", 1.75, 0.5)
@@ -788,12 +1019,27 @@ func _montar_pueblo(z: Dictionary, r: RandomNumberGenerator, puestos: Array, alt
 		pon(h, Vector2(1.0, 4.0), 0.0)
 		anima(h, "quieto")
 		sitios.append({"t": "recluta", "p": Vector2(1.0, 4.0), "r": 1.9, "s": 1.0, "hecho": false, "q": h})
-	siembra(LADO_ZONA, z.flora, 150, 5)
+	# Alrededores de la villa: huertos, pozo y campo para recolectar.
+	decora("c_pozo", Vector2(-3.5, 9.5), 2.4, 1.0, 0.4)
+	decora("c_iglesia", Vector2(0, -31), 8.0, 3.2, 0.0)
+	var r3 := RandomNumberGenerator.new()
+	r3.seed = int(st.dia) + 400
+	for i in 70:
+		var q := Vector2(r3.randf_range(-41, 41), r3.randf_range(-41, 40))
+		var li := q.length() > 25.0 and absf(q.x - sin(q.y * 0.24) * 3.0) > 2.6
+		for e in estorbos:
+			li = li and e.p.distance_to(q) > e.r + 1.2
+		if li:
+			recurso(z.recursos[r3.randi() % z.recursos.size()], q, r3.randf() * TAU)
+	for k in z.get("caza", []):
+		nuevo_bicho(k, Vector2(r3.randf_range(-36, 36), r3.randf_range(-36, 36)))
+	siembra(LADO_ZONA, z.flora, 300, 5)
 	cambia_clima()
 	sitios.append({"t": "salida", "p": Vector2(0, LADO_ZONA - 3), "r": 3.2, "s": 0.0, "hecho": false})
 	luz.call(Vector2(0, LADO_ZONA - 3), 5.0, 7.0)
 	haz_jugador(Vector2(0, LADO_ZONA - 6.5))
 	_trae_amigos()
+	foto_mapa()
 	aviso(z.n)
 	pista("dia")
 	radio("villa")
@@ -982,6 +1228,7 @@ func amuebla(o: Vector2, tema: Array, botin: Dictionary, r: RandomNumberGenerato
 		var brilla: Dictionary = {"c_tanque": "#5dffb0", "c_vagoneta": "#5fe0e6", "c_bidon": "#b6ff4a", "c_reactor": "#a6e84a", "c_farolillo": "#ffb75c", "c_mesa": "#ffc67a", "c_maquina": "#7fd6ff"}
 		if brilla.has(id) and i in [0, 1, 6]:
 			var l := OmniLight3D.new()
+			luces.append(l)
 			l.light_color = Color(brilla[id])
 			l.light_energy = 1.5
 			l.omni_range = 4.2
@@ -1004,10 +1251,11 @@ func amuebla(o: Vector2, tema: Array, botin: Dictionary, r: RandomNumberGenerato
 
 
 func entrar(s: Dictionary) -> void:
+	rastro("entrando en %s de %s (preparando)" % [s.id, zona.n])
 	s.hecho = true
 	st.dentro = int(st.dentro) + 1
 	xp(12.0)
-	guardada = {"mundo": mundo, "bichos": bichos, "sitios": sitios, "estorbos": estorbos, "tapan": tapan, "p": jug.p}
+	guardada = {"mundo": mundo, "bichos": bichos, "sitios": sitios, "estorbos": estorbos, "tapan": tapan, "lejanos": lejanos, "p": jug.p}
 	mundo.visible = false
 	mundo = Node3D.new()
 	add_child(mundo)
@@ -1015,6 +1263,8 @@ func entrar(s: Dictionary) -> void:
 	sitios = []
 	estorbos = []
 	tapan = []
+	lejanos = []
+	marca = {}
 	muros = []
 	amigos = []
 	numeros = []
@@ -1038,6 +1288,7 @@ func entrar(s: Dictionary) -> void:
 	var pc := centro(casa.fondo)
 	decora("c_caja", pc, 1.0, 0.5, 0.4)
 	var lc := OmniLight3D.new()
+	luces.append(lc)
 	lc.light_color = Color("#ffb52e")
 	lc.light_energy = 1.6
 	lc.omni_range = 3.4
@@ -1049,11 +1300,20 @@ func entrar(s: Dictionary) -> void:
 	mirar = Vector2(0, -1)
 	_trae_amigos()
 	guarda_vista()
+	foto_mapa()
 	suena("puerta", -4)
+	rastro("dentro de %s en %s (primer dibujo)" % [s.id, zona.n])
+	_rastro_luego("dentro de %s en %s" % [s.id, zona.n])
 	mision()
 
 
+func _rastro_luego(t: String) -> void:
+	await get_tree().create_timer(1.5).timeout
+	rastro(t)
+
+
 func salir_casa() -> void:
+	rastro("saliendo de una casa en %s" % zona.get("n", ""))
 	mundo.queue_free()
 	mundo = guardada.mundo
 	mundo.visible = true
@@ -1061,6 +1321,8 @@ func salir_casa() -> void:
 	sitios = guardada.sitios
 	estorbos = guardada.estorbos
 	tapan = guardada.tapan
+	lejanos = guardada.lejanos
+	marca = {}
 	muros = []
 	amigos = []
 	numeros = []
@@ -1072,6 +1334,7 @@ func salir_casa() -> void:
 	guardada = {}
 	_trae_amigos()
 	guarda_vista()
+	foto_mapa()
 
 
 func _cofre() -> void:
@@ -1117,6 +1380,7 @@ func prologo() -> void:
 	mueble("c_cuadro", casa.cuadro, 0.0)
 	mueble("c_estante", centro(casa.fondo) + Vector2(2.4, -1.9), 0.0)
 	var l := OmniLight3D.new()
+	luces.append(l)
 	l.light_color = Color("#ffc67a")
 	l.light_energy = 5.5
 	l.omni_range = 12.0
@@ -1465,6 +1729,13 @@ func mover_bichos(dt: float) -> void:
 		b.golpe = maxf(0.0, b.golpe - dt * 6.0)
 		var d: Dictionary = b.d
 		var al_jug: float = b.p.distance_to(jug.p)
+		if b.dormido and al_jug > 20.0:
+			b.n.visible = plano_t >= 0
+			continue
+		b.n.visible = al_jug < 32.0
+		if d.has("manso") and not b.has("bravo"):
+			_animal(b, dt, al_jug)
+			continue
 		if b.dormido:
 			var oye := 2.2 if b.t == "b_mimico" else (6.5 if jug.v.length() > 2.0 else 3.5)
 			if not casa.is_empty() and cuarto(b.p) != cuarto(jug.p):
@@ -1487,7 +1758,7 @@ func mover_bichos(dt: float) -> void:
 						peso = 0.55
 					if o.t == "c_generador":
 						peso = 0.75
-					if b.p.distance_to(o.p) * peso < mejor and (o.t != "c_muro" or not d.has("vuela")):
+					if b.p.distance_to(o.p) * peso < mejor and (not o.t in MUROS or not d.has("vuela")):
 						mejor = b.p.distance_to(o.p) * peso
 						presa = o
 				if presa != null:
@@ -1594,6 +1865,45 @@ func mover_bichos(dt: float) -> void:
 		caer(true)
 
 
+func _animal(b: Dictionary, dt: float, dj: float) -> void:
+	# Pace, mira alrededor y sale corriendo si te oye o le das. El jabali, en vez de huir, embiste.
+	b.ht -= dt
+	var vel := 0.0
+	var dir := Vector2.ZERO
+	if b.hp < b.hpmax and b.d.has("embiste"):
+		b.bravo = true
+		suena("grito1", -6, 0.7)
+		return
+	var oye := 3.2 if jug.v.length() < 2.6 else 5.5
+	if dj < oye or b.hp < b.hpmax and dj < 11.0:
+		b.hace = "huye"
+		b.ht = 1.4
+		b.dir = (b.p - jug.p).normalized().rotated(0.5 * float(b.sen))
+	elif b.ht <= 0.0:
+		b.hace = "pasea" if b.hace != "pasea" and rng.randf() < 0.6 else "pace"
+		b.ht = rng.randf_range(1.2, 3.6)
+		b.dir = Vector2.from_angle(rng.randf() * TAU)
+		b.sen = -b.sen
+	if b.hace == "huye":
+		vel = b.v * (1.0 + 0.25 * sin(b.fase))
+		dir = b.dir
+	elif b.hace == "pasea":
+		vel = 0.8
+		dir = b.dir
+	var lim := (LADO_BASE if modo == "base" else LADO_ZONA) - 1.0
+	b.p += dir * vel * dt + b.emp * dt
+	if absf(b.p.x) > lim or absf(b.p.y) > lim:
+		b.p = b.p.clamp(Vector2(-lim, -lim), Vector2(lim, lim))
+		b.dir = -b.p.normalized().rotated(rng.randf_range(-1.0, 1.0))
+	b.emp = b.emp.lerp(Vector2.ZERO, dt * 8.0)
+	b.p = _saca(b.p, b.r * 0.8)
+	_pinta_bicho(b, dt, vel)
+	if vel > 1.5:
+		b.n.position.y += absf(sin(b.fase * 0.5)) * 0.22
+	if dir != Vector2.ZERO:
+		b.n.rotation.y = lerp_angle(b.n.rotation.y, atan2(dir.x, dir.y), dt * 9.0)
+
+
 func _caracter(b: Dictionary, dir: Vector2, dist: float, dt: float) -> Array:
 	# Cada criatura decide que hace durante un rato: por eso no se sabe por donde van a venir.
 	b.ht -= dt
@@ -1661,6 +1971,7 @@ func _revienta(p: Vector2, n: float) -> void:
 	for i in 9:
 		chispa(p, p + Vector2.from_angle(TAU * i / 9.0) * 3.0, 0.7, Color("#ffa24a"))
 	var l := OmniLight3D.new()
+	luces.append(l)
 	l.light_color = Color("#ff9a3c")
 	l.light_energy = 9.0
 	l.omni_range = 9.0
@@ -1720,7 +2031,11 @@ func _dana(b: Dictionary, n: float, empuje: Vector2, ver: bool) -> void:
 		st.bajas[b.t] = int(st.bajas.get(b.t, 0)) + 1
 		st.total = int(st.total) + 1
 		xp(b.hpmax / 7.0)
-		if paso_p < 0 and (b.d.has("jefe") or rng.randf() < 0.14):
+		for k in b.d.get("suelta", {}):
+			gana(k, int(b.d.suelta[k]))
+		if b.d.has("manso"):
+			st.caza = int(st.get("caza", 0)) + 1
+		elif paso_p < 0 and (b.d.has("jefe") or rng.randf() < 0.14):
 			gana("nucleo", 5 if b.d.has("jefe") else 1)
 		if b.d.has("jefe"):
 			gana("plano", 3)
@@ -1784,6 +2099,7 @@ func herir(n: float, b: Dictionary) -> void:
 	suena("dano", -5)
 	usando = null
 	if st.vida <= 0.0:
+		causa = "bicho:" + str(b.t) if b.has("t") else "rayo"
 		caer(false)
 
 
@@ -1795,6 +2111,8 @@ func caer(fundido: bool) -> void:
 	if modo == "zona":
 		st.perdida = {"zona": zona.id, "c": st.bolsa.duplicate()}
 		st.bolsa = {}
+	if fundido:
+		causa = ""
 	ui.motivo = "generador" if fundido else ("zona" if modo == "zona" else "noche")
 	modo = "muerto"
 	lento = 1.2
@@ -2060,20 +2378,56 @@ func equipa(id: String) -> void:
 	_arma_en_mano()
 
 
+# hambre, sed, vida
+const COMIDA := {"venda": [0, 0, 40], "lata": [35, 0, 0], "agua": [0, 40, 0], "guiso": [100, 15, 25], "bayas": [7, 6, 0], "manzana": [13, 9, 0], "seta": [9, 2, 0], "carne": [14, 0, -12], "asado": [48, 0, 12], "zumo": [8, 60, 8], "huevo": [16, 0, 2]}
+
+
 func consume(k: String) -> void:
 	if cuanto(k) <= 0:
 		return
 	paga({k: 1})
-	match k:
-		"venda":
-			st.vida = minf(vida_max(), st.vida + 40.0)
-		"lata":
-			st.hambre = minf(100.0, st.hambre + 35.0)
-		"agua":
-			st.sed = minf(100.0, st.sed + 40.0)
-		"guiso":
-			st.hambre = 100.0
-			st.vida = minf(vida_max(), st.vida + 25.0)
+	var e: Array = COMIDA[k]
+	st.hambre = clampf(st.hambre + e[0], 0.0, 100.0)
+	st.sed = clampf(st.sed + e[1], 0.0, 100.0)
+	st.vida = clampf(st.vida + e[2], 1.0, vida_max())
+	suena("saquear", -8, 1.5)
+	numeros.append({"p": Vector3(jug.p.x, 2.4, jug.p.y), "t": D.objetos[k], "v": 1.4, "c": Color("#bfe6b0"), "i": k})
+
+
+func mejor_comida(k: int, sin_malo := true) -> String:
+	# Lo que mas llena de lo que se lleva encima: 0 hambre, 1 sed.
+	var r := ""
+	for c in COMIDA:
+		if cuanto(c) > 0 and COMIDA[c][k] > 0 and (not sin_malo or COMIDA[c][2] >= 0) and (r == "" or COMIDA[c][k] > COMIDA[r][k]):
+			r = c
+	return r
+
+
+func _marca_rayo() -> void:
+	# Un corro de chispas dice donde va a caer: da tiempo a apartarse.
+	var p: Vector2 = jug.p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 10.0)
+	var o = null
+	if modo == "base" and not obras.is_empty() and rng.randf() < 0.35:
+		o = obras[rng.randi() % obras.size()]
+		p = o.p
+	var q := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 1.45
+	t.outer_radius = 1.6
+	t.rings = 24
+	t.ring_segments = 4
+	q.mesh = t
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color("#ffe27a")
+	q.material_override = m
+	q.position = Vector3(p.x, 0.06, p.y)
+	q.layers = 2
+	mundo.add_child(q)
+	var tw := create_tween()
+	tw.tween_property(q, "scale", Vector3(0.25, 1, 0.25), 1.3)
+	suena("zap", -10, 1.6)
+	marca = {"p": p, "n": q, "o": o}
 
 
 # ---------------------------------------------------------------- construir
@@ -2085,25 +2439,144 @@ func coste(t: String) -> Dictionary:
 	return c
 
 
+func abre_obra() -> void:
+	if modo != "base" or jug.is_empty():
+		return
+	obrando = true
+	elegida = null
+	cam_obra = jug.p
+	zoom_obra = 1.15
+	mov = Vector2.ZERO
+
+
+func cierra_obra() -> void:
+	soltar_obra()
+	elegida = null
+	obrando = false
+	if modo == "base":
+		foto_mapa()
+		if not noche:
+			guardar()
+
+
 func elegir_obra(t: String) -> void:
 	if not puede(coste(t)) or not sabe(t):
+		suena("fallo", -8)
 		return
+	var g: float = ghost.giro if not ghost.is_empty() else 0.0
 	soltar_obra()
+	elegida = null
+	if not obrando:
+		abre_obra()
+	_fantasma(t, g, _hueco_cerca(t, cam_obra))
+
+
+func _fantasma(t: String, g: float, p: Vector2) -> void:
 	ghost = pieza(t, D.obras[t].alto, 1.0)
 	ghost.t = t
-	ghost.giro = 0.0
+	ghost.giro = g
+	ghost.p = p
+	ghost.de = null
 	mundo.add_child(ghost.n)
+
+
+func _hueco_cerca(t: String, c: Vector2) -> Vector2:
+	c = Vector2(snappedf(c.x, 0.5), snappedf(c.y, 0.5))
+	for k in 60:
+		var q := c + Vector2.from_angle(k * 2.4) * 0.45 * sqrt(float(k)) * 1.6
+		q = Vector2(snappedf(q.x, 0.5), snappedf(q.y, 0.5))
+		if cabe(t, q):
+			return q
+	return c
+
+
+func mueve_ghost(p: Vector2) -> void:
+	if ghost.is_empty():
+		return
+	var l := LADO_BASE - 1.0
+	p = p.clamp(Vector2(-l, -l), Vector2(l, l))
+	ghost.p = Vector2(snappedf(p.x, 0.5), snappedf(p.y, 0.5))
+
+
+func suelo_en(q: Vector2) -> Vector2:
+	# Que punto del suelo hay debajo del dedo.
+	var o := cam.project_ray_origin(q)
+	var d := cam.project_ray_normal(q)
+	var u := -o.y / minf(d.y, -0.01)
+	return Vector2(o.x + d.x * u, o.z + d.z * u)
+
+
+func obra_en(p: Vector2):
+	var mejor = null
+	var dm := 1e9
+	for o in obras:
+		var d: float = minf(o.p.distance_to(p), o.p.distance_to(p + Vector2(0, float(o.d.alto) * 0.45))) - float(o.d.r)
+		if d < 0.7 and d < dm:
+			dm = d
+			mejor = o
+	return mejor
+
+
+func coge_obra() -> void:
+	# Levantar lo construido para llevarlo a otro sitio, sin gastar nada.
+	if elegida == null or elegida.t == "c_generador":
+		return
+	var o: Dictionary = elegida
+	elegida = null
+	o.n.visible = false
+	obras.erase(o)
+	tapan = tapan.filter(func(e): return e.p != o.p)
+	_fantasma(o.t, o.giro, o.p)
+	ghost.de = o
+	red()
+
+
+func gira_obra() -> void:
+	if not ghost.is_empty():
+		ghost.giro += PI / 4.0
+	elif elegida != null:
+		elegida.giro += PI / 4.0
+		pon(elegida, elegida.p, elegida.giro)
+	suena("golpe", -18, 1.6)
+
+
+func vende_obra() -> void:
+	if elegida == null or elegida.t == "c_generador":
+		return
+	for k in D.obras[elegida.t].c:
+		gana(k, maxi(1, int(D.obras[elegida.t].c[k]) / 2))
+	tapan = tapan.filter(func(e): return e.p != elegida.p)
+	elegida.n.queue_free()
+	obras.erase(elegida)
+	elegida = null
+	suena("plomos", -10, 1.3)
+	red()
 
 
 func soltar_obra() -> void:
 	if not ghost.is_empty():
 		ghost.n.queue_free()
+		if ghost.get("de") != null:
+			var o: Dictionary = ghost.de
+			o.n.visible = true
+			obras.append(o)
+			red()
 	ghost = {}
 
 
 func sitio_ghost() -> Vector2:
-	var p: Vector2 = jug.p + mirar * 2.4
-	return Vector2(snappedf(p.x, 0.5), snappedf(p.y, 0.5))
+	return ghost.p
+
+
+func conecta(t: String, p: Vector2) -> bool:
+	# Si al ponerlo ahi le llegaria la corriente.
+	for o in obras:
+		if o.con and o.p.distance_to(p) <= (9.0 if "c_poste" in [o.t, t] else 5.5):
+			return true
+	return false
+
+
+const MUROS := ["c_valla", "c_muro", "c_empalizada", "c_puerta"]
 
 
 func cabe(t: String, p: Vector2) -> bool:
@@ -2111,32 +2584,57 @@ func cabe(t: String, p: Vector2) -> bool:
 	if absf(p.x) > LADO_BASE - 1.0 or absf(p.y) > LADO_BASE - 1.0:
 		return false
 	for o in obras:
-		var junta: float = 0.75 if (t in ["c_valla", "c_muro"] and o.t in ["c_valla", "c_muro"]) else 0.95
+		var junta: float = 0.75 if (t in MUROS and o.t in MUROS) else 0.95
 		if o.p.distance_to(p) < (float(o.d.r) + r) * junta:
 			return false
 	for e in estorbos:
-		if e.p.distance_to(p) < e.r + r:
+		if e.p.distance_to(p) < e.r + r * 0.9:
 			return false
-	return true
+	return p.distance_to(jug.p) > r * 0.6 + 0.2
 
 
 func confirma_obra() -> void:
 	if ghost.is_empty():
 		return
 	var t: String = ghost.t
-	var p := sitio_ghost()
+	var p: Vector2 = ghost.p
+	if ghost.de != null:
+		if not cabe(t, p):
+			suena("fallo", -6)
+			return
+		var o: Dictionary = ghost.de
+		o.p = p
+		o.giro = ghost.giro
+		o.n.visible = true
+		pon(o, p, o.giro)
+		obras.append(o)
+		if o.alto > 2.0 and t != "c_poste":
+			tapan.append({"p": p, "alto": o.alto, "mats": o.mats, "v": 0.0, "r": maxf(o.d.r, 1.0)})
+		ghost.de = null
+		soltar_obra()
+		suena("construir", -3)
+		red()
+		return
 	if not cabe(t, p) or not puede(coste(t)):
 		suena("fallo", -6)
 		return
 	paga(coste(t))
 	xp(10.0)
-	nueva_obra(t, p, ghost.giro)
+	var g: float = ghost.giro
+	nueva_obra(t, p, g)
 	suena("construir", -3)
+	temblor = maxf(temblor, 0.12)
 	red()
 	if t == "c_comercio":
 		_trae_mercader()
-	if not (t in ["c_valla", "c_muro"] and puede(coste(t))):
-		soltar_obra()
+	soltar_obra()
+	if t in MUROS and puede(coste(t)):
+		# Las murallas siguen solas en linea: se confirma y ya esta la siguiente.
+		var paso := Vector2(cos(g), -sin(g)) * float(D.obras[t].r) * 1.9
+		var q := p + paso
+		if not cabe(t, Vector2(snappedf(q.x, 0.5), snappedf(q.y, 0.5))):
+			q = p - paso
+		_fantasma(t, g, Vector2(snappedf(q.x, 0.5), snappedf(q.y, 0.5)))
 	guardar()
 	mision()
 
@@ -2244,7 +2742,12 @@ func usar(dt: float) -> void:
 				salir_casa()
 			return
 		suena("saquear" if r in ["botin", "mochila"] else "construir", -8)
-	anima(jug, "recoge")
+	if r in ["talar", "picar"]:
+		if uso_t == 0.0:
+			anima(jug, "ataca", 1.5, true)
+		mirar = (s.p - jug.p).normalized()
+	else:
+		anima(jug, "recoge")
 	uso_t += dt
 	var dura: float = {"reparar": 1.0, "rearmar": 2.2, "repostar": 1.0}.get(r, s.get("s", 1.0))
 	if uso_t < dura:
@@ -2279,6 +2782,23 @@ func usar(dt: float) -> void:
 			st.hambre = maxf(15.0, st.hambre - 12.0)
 			st.sed = maxf(15.0, st.sed - 15.0)
 			amanecer(true)
+		"talar", "picar", "coger":
+			_golpea_recurso(s)
+		"nido":
+			s.hecho = true
+			_revienta(s.p, 40.0)
+			s.q.n.queue_free()
+			xp(30.0)
+			gana("nucleo", 1)
+			gana("cobre", 4)
+			st.nidos = int(st.get("nidos", 0)) + 1
+			aviso("nido_fuera")
+		"fuerte":
+			s.hecho = true
+			xp(25.0)
+			ruido = 16.0
+			_cofre()
+			gana("municion", 6)
 		"botin":
 			s.hecho = true
 			xp(5.0)
@@ -2369,9 +2889,6 @@ func _reparte(s: Dictionary) -> void:
 	if s.has("fijo"):
 		for k in s.fijo:
 			gana(k, int(s.fijo[k]))
-		return
-	if s.id == "c_arbol":
-		gana("madera", 6 if st.arma == "a_hacha" else 3)
 		return
 	# En el primer viaje sale seguro una garrafa.
 	if not st.get("garrafa", false) and paso_p < 0:
@@ -2490,7 +3007,7 @@ func mover_jugador(dt: float) -> void:
 	jug.p = _saca(jug.p, 0.4)
 	for o in obras:
 		var m: float = float(o.d.r) * 0.75 + 0.35
-		if o.p.distance_to(jug.p) < m and o.t != "c_valla" and not o.d.has("suelo"):
+		if o.p.distance_to(jug.p) < m and o.t != "c_valla" and not o.d.has("suelo") and not o.d.has("pasa"):
 			jug.p = o.p + (jug.p - o.p).normalized() * m
 	var lim := (LADO_BASE if modo == "base" else LADO_ZONA)
 	if casa.is_empty():
@@ -2552,7 +3069,7 @@ func corriente(dt: float) -> void:
 				var mejor = null
 				var dm: float = 7.5 + 1.0 * (o.nv - 1)
 				for b in bichos:
-					if b.muere <= 0.0 and b.p.distance_to(o.p) < dm:
+					if b.muere <= 0.0 and not b.d.has("manso") and b.p.distance_to(o.p) < dm:
 						dm = b.p.distance_to(o.p)
 						mejor = b
 				if mejor != null:
@@ -2560,6 +3077,21 @@ func corriente(dt: float) -> void:
 					chispa(o.p, mejor.p, 1.9)
 					suena("zap", -8)
 					_dana(mejor, 15.0 * (1.35 if pk("luz4") else 1.0) * (1.0 + 0.5 * (o.nv - 1)), (mejor.p - o.p).normalized() * 2.0, true)
+		if o.d.has("tiro"):
+			o.cd -= dt
+			if o.cd <= 0.0:
+				o.cd = 0.25
+				var bl = null
+				var dt2: float = float(o.d.alcance) + 1.0 * (o.nv - 1)
+				for b in bichos:
+					if b.muere <= 0.0 and not b.d.has("manso") and not b.dormido and b.p.distance_to(o.p) < dt2:
+						dt2 = b.p.distance_to(o.p)
+						bl = b
+				if bl != null:
+					o.cd = float(o.d.cada)
+					chispa(o.p, bl.p, float(o.d.alto) * 0.8, Color("#f4e3b8"))
+					suena("golpe", -12, 1.8)
+					_dana(bl, float(o.d.tiro) * (1.0 + 0.5 * (o.nv - 1)), (bl.p - o.p).normalized() * 2.5, true)
 		if o.t == "c_enfermeria" and o.luzok and o.p.distance_to(jug.p) < 3.0:
 			st.vida = minf(vida_max(), st.vida + dt * 3.0)
 	motor.volume_db = lerpf(motor.volume_db, (-20.0 + minf(carga, 16.0) * 0.6) if hay and modo == "base" else -70.0, dt * 4.0)
@@ -2571,11 +3103,13 @@ func tiempo(dt: float) -> void:
 	if paso_p >= 0:
 		return
 	reloj += dt
+	_avisa_cuerpo(dt)
 	st.hambre = maxf(0.0, st.hambre - dt * 0.2 * (0.75 if pk("vida2") else 1.0))
 	st.sed = maxf(0.0, st.sed - dt * 0.26 * (0.75 if pk("vida2") else 1.0))
 	if st.hambre <= 0.0 or st.sed <= 0.0:
-		st.vida -= dt * 0.8
+		st.vida -= dt * 0.55
 		if st.vida <= 0.0:
+			causa = "sed" if st.sed <= 0.0 else "hambre"
 			caer(false)
 	elif st.hambre > 50.0 and st.sed > 50.0:
 		st.vida = minf(vida_max(), st.vida + dt * 0.35)
@@ -2602,7 +3136,7 @@ func tiempo(dt: float) -> void:
 				sig_bicho = total * rng.randf_range(0.5, 1.4) / (1.0 + carga * 0.03)
 				var a2 := float(st.get("lado", 0.0)) + rng.randf_range(-1.1, 1.1)
 				var t: String = por_salir.pop_front()
-				nuevo_bicho(t, Vector2(cos(a2), sin(a2)) * (LADO_BASE + 6.0))
+				nuevo_bicho(t, Vector2(cos(a2), sin(a2)) * 25.0)
 				if D.bichos[t].has("jefe"):
 					aviso("jefe:" + t)
 					suena("alarma", 0)
@@ -2614,10 +3148,30 @@ func tiempo(dt: float) -> void:
 			amanecer(true)
 
 
+func _avisa_cuerpo(_dt: float) -> void:
+	# Avisa con tiempo, tres veces, antes de que el hambre o la sed hagan dano.
+	for k in ["hambre", "sed"]:
+		for u in [30, 12, 0]:
+			var id := "%s%d" % [k, u]
+			if float(st[k]) <= float(u) + 0.01:
+				if not avisado.has(id):
+					avisado[id] = true
+					aviso(id)
+					suena("fallo", -4, 0.7)
+			elif float(st[k]) > float(u) + 8.0:
+				avisado.erase(id)
+	if st.vida < 28.0 and not avisado.has("vida"):
+		avisado.vida = true
+		aviso("vida_baja")
+		suena("alarma", -10)
+	elif st.vida > 45.0:
+		avisado.erase("vida")
+
+
 func _vivos() -> int:
 	var n := 0
 	for b in bichos:
-		if b.muere <= 0.0:
+		if b.muere <= 0.0 and not b.d.has("manso"):
 			n += 1
 	return n
 
@@ -2695,7 +3249,7 @@ func amanecer(viva: bool) -> void:
 	reloj = 0.0
 	por_salir = []
 	for b in bichos:
-		if b.muere <= 0.0:
+		if b.muere <= 0.0 and not b.d.has("manso"):
 			b.muere = 0.01
 	if viva:
 		st.noches = int(st.noches) + 1
@@ -2711,6 +3265,14 @@ func amanecer(viva: bool) -> void:
 				suma.call("agua", 2 + int(o.get("nv", 1)))
 			"c_huerto":
 				suma.call("lata", 2 + int(o.get("nv", 1)))
+			"c_secadero":
+				var se := mini(int(st.caja.get("carne", 0)), 3 + int(o.get("nv", 1)))
+				suma.call("carne", -se)
+				suma.call("asado", se)
+			"c_pozo":
+				suma.call("agua", 4 + 2 * int(o.get("nv", 1)))
+			"c_gallinero":
+				suma.call("huevo", 2 + int(o.get("nv", 1)))
 	var tur := (2.0 if pk("villa3") else 1.0) * (1.0 + minf(1.0, animo() / 40.0))
 	for g in st.gente:
 		if g.n in st.van:
@@ -2755,7 +3317,9 @@ func mision() -> void:
 				n = int(st.gasolina) if modo == "base" else 0
 			"gente":
 				n = st.gente.size()
-			"dentro", "encargo", "nv2":
+			"hacha":
+				n = int("a_hacha" in st.armas)
+			"dentro", "encargo", "nv2", "recogido":
 				n = int(st.get(m.k, 0))
 			"sabe":
 				n = st.sabe.size()
@@ -2858,7 +3422,7 @@ func _process(dt0: float) -> void:
 		animados = vivos
 		anim_t = 0.0
 	escena_t += dt0
-	var quieto: bool = (ui.panel != "" and modo in ["base", "zona"]) or not escena.is_empty()
+	var quieto: bool = (ui.panel != "" and modo in ["base", "zona"]) or (obrando and not asedio) or not escena.is_empty()
 	if not quieto:
 		if modo in ["base", "zona"]:
 			usar(dt)
@@ -2880,10 +3444,86 @@ func _process(dt0: float) -> void:
 	if not ghost.is_empty():
 		var p := sitio_ghost()
 		pon(ghost, p, ghost.giro)
+		ghost.n.position.y = 0.12 + 0.06 * sin(Time.get_ticks_msec() * 0.006)
 		for m in ghost.mats:
 			m.set_shader_parameter("tinte", Color(0.5, 1.6, 0.7) if cabe(ghost.t, p) else Color(1.8, 0.4, 0.4))
 	_cielo(dt0)
 	_camara(dt0)
+	_cerca_y_lejos(dt0)
+
+
+func _cerca_y_lejos(dt: float) -> void:
+	# El movil solo aguanta unas pocas luces a la vez: se encienden las seis mas cercanas al centro de la vista.
+	luces_t -= dt
+	var eje: Vector2 = cam_obra if obrando else jug.p
+	if luces_t <= 0.0:
+		luces_t = 0.2
+		var q := []
+		for l in luces:
+			if is_instance_valid(l) and not l.is_queued_for_deletion():
+				q.append(l)
+		luces = q
+		var orden := []
+		for l in luces:
+			var en: bool = l.is_inside_tree() and mundo.is_ancestor_of(l)
+			var g: Vector3 = l.global_position if en else Vector3(999, 0, 999)
+			orden.append([Vector2(g.x, g.z).distance_squared_to(eje) if en and l.light_energy > 0.02 else 1e9, l])
+		orden.sort_custom(func(a, b): return a[0] < b[0])
+		for i in orden.size():
+			orden[i][1].visible = i < 6 and orden[i][0] < 500.0
+	if plano_t >= 0:
+		plano_t -= 1
+		if plano_t == 3:
+			plano_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+		return
+	lejanos_t -= dt
+	if lejanos_t <= 0.0:
+		lejanos_t = 0.25
+		var lim := 21.0 * (maxf(1.0, zoom_obra) if obrando else 1.0)
+		for x in lejanos:
+			if is_instance_valid(x.n):
+				x.n.visible = modo == "titulo" or x.p.distance_squared_to(eje) < (lim + x.r) * (lim + x.r)
+
+
+func foto_mapa() -> void:
+	# El minimapa es una foto del propio mundo visto desde arriba.
+	if plano_vp == null:
+		plano_vp = SubViewport.new()
+		plano_vp.size = Vector2i(1024, 1024)
+		plano_vp.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		plano_vp.positional_shadow_atlas_size = 0
+		add_child(plano_vp)
+		plano_vp.world_3d = get_viewport().find_world_3d()
+		plano_cam = Camera3D.new()
+		plano_cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+		plano_cam.cull_mask = 1
+		plano_cam.far = 90.0
+		var e := Environment.new()
+		e.background_mode = Environment.BG_COLOR
+		e.background_color = Color("#0c0d11")
+		e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		e.ambient_light_color = Color("#fff4dc")
+		e.ambient_light_energy = 0.75
+		plano_cam.environment = e
+		plano_vp.add_child(plano_cam)
+	if casa.is_empty():
+		plano.c = Vector2.ZERO
+		plano.l = 2.0 * ((LADO_BASE if modo != "zona" else LADO_ZONA) + 5.0)
+	else:
+		plano.c = casa.lim.get_center()
+		plano.l = maxf(casa.lim.size.x, casa.lim.size.y) + 2.0
+	plano_cam.size = plano.l
+	plano_cam.position = Vector3(plano.c.x, 50, plano.c.y)
+	plano_cam.rotation_degrees = Vector3(-90, 0, 0)
+	for x in lejanos:
+		if is_instance_valid(x.n):
+			x.n.visible = true
+	plano_t = 4
+
+
+func en_plano(p: Vector2) -> Vector2:
+	# De metros a fraccion del dibujo del mapa.
+	return (p - plano.c) / plano.l + Vector2(0.5, 0.5)
 
 
 func cambia_clima(c := "") -> void:
@@ -2924,17 +3564,19 @@ func _el_tiempo(dt: float) -> void:
 	if not fuera or modo == "titulo" or clima != "tormenta":
 		return
 	rayo_t -= dt
+	if rayo_t < 1.3 and marca.is_empty():
+		_marca_rayo()
 	if rayo_t > 0.0:
 		return
 	# Cae un rayo cerca. En la base busca el metal: si da en el generador, regala corriente.
 	rayo_t = rng.randf_range(5.0, 13.0)
-	var p: Vector2 = jug.p + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(3.5, 11.0)
-	if modo == "base" and not obras.is_empty() and rng.randf() < 0.3:
-		var o: Dictionary = obras[rng.randi() % obras.size()]
-		p = o.p
-		if o.t in ["c_generador", "c_bateria", "c_poste", "c_torreta"]:
-			st.gas = minf(100.0, st.gas + 12.0)
-			aviso("rayo_bueno")
+	var p: Vector2 = marca.p
+	if is_instance_valid(marca.n):
+		marca.n.queue_free()
+	if marca.o != null and marca.o.t in ["c_generador", "c_bateria", "c_poste", "c_torreta"]:
+		st.gas = minf(100.0, st.gas + 12.0)
+		aviso("rayo_bueno")
+	marca = {}
 	fogonazo = 1.0
 	temblor = maxf(temblor, 0.4)
 	suena("zap", -4, 0.5)
@@ -2965,41 +3607,94 @@ func _el_tiempo(dt: float) -> void:
 		herir(14.0, {"p": p})
 
 
+# Que modelo pequeno hace de cada detalle del suelo, su altura y su tinte.
+const FLORA := {"d_hierba": ["f_mata", 0.55, "#ffffff"], "d_seca": ["f_mata", 0.5, "#c9a86a"], "d_piedras": ["f_piedritas", 0.28, "#ffffff"], "d_flor": ["f_flor", 0.6, "#ffffff"], "d_huesos": ["f_huesos", 0.42, "#ffffff"],
+	"d_ojos": ["f_arbusto_ojos", 0.95, "#ffffff"], "d_tocon": ["f_tocon", 0.55, "#ffffff"], "d_helecho": ["f_helecho", 0.7, "#ffffff"], "d_setas": ["f_setas", 0.45, "#ffffff"], "d_setas2": ["f_setas2", 0.7, "#ffffff"],
+	"d_zarza": ["f_cactus", 0.8, "#ffffff"], "d_calabaza": ["f_calabaza", 0.55, "#ffffff"], "d_tumba": ["f_tumba", 0.95, "#ffffff"], "d_ladrillos": ["f_ladrillos", 0.35, "#ffffff"], "d_cristal": ["f_cristales", 0.7, "#ffffff"], "d_nieve": ["f_piedritas", 0.4, "#e8f2ff"]}
+
+
 func siembra(lado: float, tipos: Array, n: int, semilla: int) -> void:
-	# Detalles recortados, como piezas de un teatro de papel: siempre miran a la camara.
+	# Detalles con volumen, repetidos por trozos de mapa para dibujar solo lo que se ve.
 	var r2 := RandomNumberGenerator.new()
 	r2.seed = semilla
 	for t in tipos:
-		var ruta := "res://d/%s.png" % t
-		if not ResourceLoader.exists(ruta):
+		if t in ["d_papeles", "d_hojas"]:
+			_tirados(t, lado, n / 3, r2)
 			continue
-		var tx: Texture2D = load(ruta)
-		var al: float = {"d_tumba": 0.9, "d_ojos": 0.95, "d_zarza": 0.9, "d_helecho": 0.75, "d_setas2": 0.85, "d_tocon": 0.7, "d_calabaza": 0.6}.get(t, 0.55)
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		var q := QuadMesh.new()
-		q.size = Vector2(al * tx.get_width() / tx.get_height(), al)
-		q.center_offset = Vector3(0, al / 2.0, 0)
-		mm.mesh = q
-		var cu: int = n if t in ["d_hierba", "d_seca", "d_nieve", "d_piedras"] else maxi(4, n / 5)
-		mm.instance_count = cu
+		var f: Array = FLORA.get(t, [])
+		if f.is_empty() or not ResourceLoader.exists("res://m/%s.glb" % f[0]):
+			continue
+		if not modelos.has(f[0]):
+			modelos[f[0]] = load("res://m/%s.glb" % f[0])
+		var e: Node3D = modelos[f[0]].instantiate()
+		var mi0: MeshInstance3D = e.find_children("*", "MeshInstance3D", true, false)[0]
+		var malla: Mesh = mi0.mesh
+		var mt := material(mi0.get_active_material(0).albedo_texture, 1.2 if t in ["d_setas2", "d_cristal", "d_ojos"] else 0.0)
+		mt.set_shader_parameter("tinte", Color(f[2]))
+		mt.set_shader_parameter("mece", 1.2 if t in ["d_hierba", "d_seca", "d_flor", "d_helecho", "d_zarza"] else 0.0)
+		var tn := ShaderMaterial.new()
+		tn.shader = tinta
+		tn.set_shader_parameter("grosor", 1.9)
+		tn.set_shader_parameter("mece", 1.2 if t in ["d_hierba", "d_seca", "d_flor", "d_helecho", "d_zarza"] else 0.0)
+		mt.next_pass = tn
+		for m in [mt, tn]:
+			m.set_shader_parameter("viento", viento_dado)
+			al_viento.append(weakref(m))
+		e.free()
+		var trozos := {}
+		var cu: int = n if t in ["d_hierba", "d_seca", "d_nieve"] else (n / 2 if t == "d_piedras" else maxi(5, n / 8))
 		for i in cu:
-			var p := Vector2(r2.randf_range(-lado - 7, lado + 7), r2.randf_range(-lado - 8, lado + 5))
-			for k in 4:
-				if estorbos.any(func(e): return e.p.distance_to(p) < e.r + 0.3):
-					p = Vector2(r2.randf_range(-lado - 7, lado + 7), r2.randf_range(-lado - 8, lado + 5))
-			var es := r2.randf_range(0.75, 1.35)
-			mm.set_instance_transform(i, Transform3D(Basis(Vector3.RIGHT, -0.42).scaled(Vector3(es * (1.0 if r2.randf() < 0.5 else -1.0), es, es)), Vector3(p.x, 0, p.y)))
-		var mt := ShaderMaterial.new()
-		mt.shader = load("res://recorte.gdshader")
-		mt.set_shader_parameter("tex", tx)
-		mt.set_shader_parameter("brilla", 1.0 if t in ["d_setas2", "d_cristal", "d_ojos"] else 0.0)
-		mt.set_shader_parameter("mece", 0.0 if t in ["d_piedras", "d_huesos", "d_tumba", "d_ladrillos", "d_calabaza", "d_cristal", "d_tocon"] else 1.0)
-		var mi := MultiMeshInstance3D.new()
-		mi.multimesh = mm
-		mi.material_override = mt
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		mundo.add_child(mi)
+			var p := Vector2(r2.randf_range(-lado - 5, lado + 5), r2.randf_range(-lado - 6, lado + 4))
+			var mal := false
+			for k in 3:
+				mal = estorbos.any(func(q): return q.p.distance_squared_to(p) < (q.r + 0.35) * (q.r + 0.35))
+				if int(zona.get("via", 0)) == 1 and not t in ["d_piedras", "d_ladrillos", "d_huesos"]:
+					mal = mal or minf(absf(fposmod(p.x + 15.0, 30.0) - 15.0), absf(fposmod(p.y + 19.0, 30.0) - 15.0)) < 5.1
+				if not mal:
+					break
+				p = Vector2(r2.randf_range(-lado - 5, lado + 5), r2.randf_range(-lado - 6, lado + 4))
+			if mal:
+				continue
+			var c := Vector2i((p / 15.0).floor())
+			if not trozos.has(c):
+				trozos[c] = []
+			var es := float(f[1]) * r2.randf_range(0.75, 1.35)
+			trozos[c].append(Transform3D(Basis(Vector3.UP, r2.randf() * TAU).scaled(Vector3(es, es, es)), Vector3(p.x, -0.02, p.y)))
+		for c in trozos:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = malla
+			mm.instance_count = trozos[c].size()
+			for i in trozos[c].size():
+				mm.set_instance_transform(i, trozos[c][i])
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			mi.material_override = mt
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mundo.add_child(mi)
+			lejanos.append({"n": mi, "p": (Vector2(c) + Vector2(0.5, 0.5)) * 15.0, "r": 7.0})
+
+
+func _tirados(t: String, lado: float, n: int, r2: RandomNumberGenerator) -> void:
+	# Hojas y papeles: estan tumbados en el suelo, como tiene que ser.
+	var tx: Texture2D = load("res://d/%s.png" % t)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	var q := PlaneMesh.new()
+	q.size = Vector2(0.55 * tx.get_width() / tx.get_height(), 0.55)
+	mm.mesh = q
+	mm.instance_count = n
+	for i in n:
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, r2.randf() * TAU).scaled(Vector3.ONE * r2.randf_range(0.7, 1.2)), Vector3(r2.randf_range(-lado, lado), 0.015 + 0.0004 * i, r2.randf_range(-lado, lado))))
+	var mt := ShaderMaterial.new()
+	mt.shader = load("res://recorte.gdshader")
+	mt.set_shader_parameter("tex", tx)
+	mt.set_shader_parameter("mece", 0.0)
+	var mi := MultiMeshInstance3D.new()
+	mi.multimesh = mm
+	mi.material_override = mt
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mundo.add_child(mi)
 
 
 func _cielo(dt: float) -> void:
@@ -3017,7 +3712,11 @@ func _cielo(dt: float) -> void:
 		jug.luz.light_energy = lerpf(0.0, 9.0, u)
 		jug.halo.light_energy = lerpf(0.0, 2.2, u)
 	_el_tiempo(dt)
-	RenderingServer.global_shader_parameter_set("viento", viento)
+	if absf(viento - viento_dado) > 0.04:
+		viento_dado = viento
+		al_viento = al_viento.filter(func(m): return m.get_ref() != null)
+		for m in al_viento:
+			m.get_ref().set_shader_parameter("viento", viento)
 	if fogonazo > 0.0:
 		sol.light_energy = lerpf(sol.light_energy, 2.2, fogonazo)
 		sol.light_color = sol.light_color.lerp(Color("#dfe9ff"), fogonazo)
@@ -3035,7 +3734,7 @@ func _destapa(dt: float) -> void:
 	# Lo alto que queda entre la camara y el personaje se vuelve de trama.
 	for t in tapan:
 		var dz: float = t.p.y - jug.p.y
-		var si: bool = modo != "titulo" and dz > -t.r * 0.5 and dz < t.r + t.alto * 0.85 and absf(t.p.x - jug.p.x) < t.r + 0.9
+		var si: bool = modo != "titulo" and not obrando and dz > -t.r * 0.5 and dz < t.r + t.alto * 0.85 and absf(t.p.x - jug.p.x) < t.r + 0.9
 		var v := move_toward(float(t.v), 0.72 if si else 0.0, dt * 3.5)
 		if v != t.v:
 			t.v = v
@@ -3049,6 +3748,9 @@ func _camara(dt: float) -> void:
 	var lejos := Vector3(0, 12.2, 9.6)
 	if not casa.is_empty():
 		lejos = Vector3(0, 10.6, 6.6)
+	if obrando:
+		c = Vector3(cam_obra.x, 0.4, cam_obra.y)
+		lejos = Vector3(0, 14.5, 8.0) * zoom_obra
 	if modo == "titulo":
 		c = Vector3(0, 1.0, 0)
 		var a := Time.get_ticks_msec() * 0.00005
@@ -3059,8 +3761,3 @@ func _camara(dt: float) -> void:
 	cam.look_at(cam.position - lejos)
 	cam.h_offset = rng.randf_range(-1, 1) * temblor * 0.35
 	cam.v_offset = rng.randf_range(-1, 1) * temblor * 0.35
-
-
-func _notification(q: int) -> void:
-	if q in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST] and modo == "base" and not noche:
-		guardar()

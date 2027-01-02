@@ -38,13 +38,44 @@ def pinta(p, nor, ref, cuello=.72):
 	nuca = (v < 1 - cuello) & (nor[:, 2] < .15); iz = np.argmax(al, 1); de = l - 1 - np.argmax(al[:, ::-1], 1); k = np.where(u < .5, iz[y] + 6, de[y] - 6).clip(0, l - 1); c[nuca] = C[y, k][nuca]; return c
 
 
+def _vista(yaw, pitch):
+	a, b = np.radians(yaw), np.radians(pitch); d = np.array([np.sin(a) * np.cos(b), np.sin(b), np.cos(a) * np.cos(b)]); u = np.array([np.cos(a), 0, -np.sin(a)]); return d, u, np.cross(d, u)
+
+
+def pinta3(p, nor, col, ref):
+	"""El dibujo casi nunca esta de frente: se busca desde que angulo se hizo (silueta y claros/oscuros) y se proyecta desde ahi. Lo que no se ve toma el color de su simetrico o de lo mas cercano que si se ve."""
+	im = np.asarray(Image.open(ref).convert("RGBA")).astype(np.float32); al = im[..., 3] > 200; ys, xs = np.where(al); im = im[ys.min():ys.max() + 1, xs.min():xs.max() + 1]; al = im[..., 3] > 200
+	R = 112; h, l = al.shape; e = R / max(h, l); chico = Image.fromarray(im.astype(np.uint8)).resize((max(2, int(l * e)), max(2, int(h * e)))); a = np.zeros((R, R, 4), np.float32); q = np.asarray(chico); oy, ox = (R - q.shape[0]) // 2, (R - q.shape[1]) // 2; a[oy:oy + q.shape[0], ox:ox + q.shape[1]] = q
+	M = a[..., 3] > 128; G = a[..., :3].mean(2); sel = np.random.default_rng(3).choice(len(p), 90000, replace=False); P, N, L = p[sel], nor[sel], col[sel].mean(1)
+	def nota(yaw, pitch):
+		d, u, w = _vista(yaw, pitch); X, Y, Z = P @ u, -(P @ w), P @ d; x0, y0 = X.min(), Y.min(); g = (R - 1) / max(np.ptp(X), np.ptp(Y)); ix = ((X - x0) * g + (R - 1 - np.ptp(X) * g) / 2).astype(int); iy = ((Y - y0) * g + (R - 1 - np.ptp(Y) * g) / 2).astype(int)
+		k = iy * R + ix; z = np.full(R * R, -9.); np.maximum.at(z, k, Z); S = (z > -9).reshape(R, R); S = nd.binary_closing(S, iterations=1); iou = (S & M).sum() / (S | M).sum()
+		f = Z > z[k] - .02; s = np.zeros(R * R); c = np.zeros(R * R); np.add.at(s, k[f], L[f]); np.add.at(c, k[f], 1); ok = (c > 0) & M.ravel(); v = s[ok] / c[ok]; gr = G.ravel()[ok]; r = np.corrcoef(v, gr)[0, 1] if ok.sum() > 50 and v.std() > 1 else 0
+		return iou + .35 * r, iou, r
+	mejor = max((nota(y, t) + (y, t) for y in range(-72, 73, 12) for t in (-5, 5, 15, 25, 35))); mejor = max((nota(mejor[3] + y, mejor[4] + t) + (mejor[3] + y, mejor[4] + t) for y in range(-9, 10, 3) for t in (-6, -3, 0, 3, 6)))
+	print("vista", ref.split("/")[-1], "iou %.2f corr %.2f yaw %d pitch %d" % (mejor[1], mejor[2], mejor[3], mejor[4])); d, u, w = _vista(mejor[3], mejor[4])
+	X, Y, Z = p @ u, -(p @ w), p @ d; fx = (X - X.min()) / np.ptp(X); fy = (Y - Y.min()) / np.ptp(Y); RR = 420; k = (fy * (RR - 1)).astype(int) * RR + (fx * (RR - 1)).astype(int); z = np.full(RR * RR, -9.); np.maximum.at(z, k, Z); z = nd.maximum_filter(z.reshape(RR, RR), 3).ravel()
+	ve = (Z > z[k] - .03) & (nor @ d > .12); borde = nd.binary_erosion(al, iterations=max(2, h // 140)); _, (iy, ix) = nd.distance_transform_edt(~borde, return_indices=True); C = im[iy, ix, :3]; c = C[np.clip((fy * (h - 1)).astype(int), 0, h - 1), np.clip((fx * (l - 1)).astype(int), 0, l - 1)].copy()
+	# Lo oculto: primero el lado simetrico; si tampoco se ve, color liso de los vecinos visibles (sin lineas de tinta).
+	pv, cv = p[ve], c[ve]; t = cKDTree(pv); cx = (p[:, 0].max() + p[:, 0].min()) / 2; oc = np.where(~ve)[0]; sim = p[oc].copy(); sim[:, 0] = 2 * cx - sim[:, 0]; ds, js = t.query(sim, workers=-1); r = np.zeros((len(oc), 3), np.float32); b = ds < .02; r[b] = cv[js[b]]
+	if (~b).any():
+		# Sin las lineas de tinta: si no, la espalda sale negra.
+		lu = cv.max(1); claro = lu > max(52, np.percentile(lu, 30)); claro = claro if claro.sum() > 2000 else lu >= 0; t2 = cKDTree(pv[claro][::3]); _, jj = t2.query(p[oc[~b]], k=40, workers=-1); r[~b] = np.median(cv[claro][::3][jj], axis=1)
+	c[oc] = r; return c, mejor[3]
+
+
+def densa(v, f, n=5000000):
+	"""Muchos puntos, solo posicion: la piel no puede quedar porosa."""
+	a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]; ar = np.linalg.norm(np.cross(b - a, c - a), axis=1); r = np.random.default_rng(2); t = np.searchsorted(np.cumsum(ar) / ar.sum(), r.random(n)).clip(0, len(f) - 1); x = np.sqrt(r.random(n, np.float32))[:, None]; y = r.random(n, np.float32)[:, None]; return (1 - x) * a[t] + x * (1 - y) * b[t] + x * y * c[t]
+
+
 def piel(p, res):
 	"""Una sola piel cerrada alrededor de la nube de puntos: adios cascaras interiores y migas."""
 	from skimage import measure
 	mn = p.min(0); h = np.ptp(p, 0).max() / res; q = ((p - mn) / h).astype(int) + 4; G = np.zeros(q.max(0) + 5, bool); G[tuple(q.T)] = True
-	G = nd.binary_closing(G, iterations=2); L = np.stack([nd.binary_fill_holes(G)] + [np.stack([nd.binary_fill_holes(x) for x in np.moveaxis(G, e, 0)]).swapaxes(0, 0) if e == 0 else np.moveaxis(np.stack([nd.binary_fill_holes(x) for x in np.moveaxis(G, e, 0)]), 0, e) for e in range(3)]).sum(0) >= 2
+	G = nd.binary_closing(np.pad(G, 2), iterations=3)[2:-2, 2:-2, 2:-2]; D = nd.binary_dilation(G); G |= nd.binary_erosion(nd.binary_fill_holes(D)); L = np.stack([nd.binary_fill_holes(G)] + [np.stack([nd.binary_fill_holes(x) for x in np.moveaxis(G, e, 0)]).swapaxes(0, 0) if e == 0 else np.moveaxis(np.stack([nd.binary_fill_holes(x) for x in np.moveaxis(G, e, 0)]), 0, e) for e in range(3)]).sum(0) >= 2
 	L |= G; e, n = nd.label(L); t = nd.sum(L, e, range(1, n + 1)); L = np.isin(e, [i + 1 for i, x in enumerate(t) if x > max(t) * .01])
-	v, f, _, _ = measure.marching_cubes(nd.gaussian_filter(L.astype(np.float32), .9), .5); v = (v - 4 + .5) * h + mn
+	v, f, _, _ = measure.marching_cubes(nd.gaussian_filter(L.astype(np.float32), .8), .36); v = (v - 4 + .5) * h + mn
 	m = trimesh.Trimesh(v, f[:, ::-1]); trimesh.smoothing.filter_taubin(m, iterations=8)
 	if m.volume < 0: m.invert()
 	return np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.int32)
@@ -53,9 +84,16 @@ def piel(p, res):
 def aligera(ruta, caras, lado, gamma=1.0):
 	v, f, uv, tex = leer(ruta); q = por_fuera(v, f); print('caras por fuera', int(q.sum()), 'de', len(f)); f = f[q]; p, col, nor = nube(v, f, uv, tex); ref = __import__('os').environ.get('REF')
 	if ref: col = pinta(p, nor, ref)
+	giro = 0
+	if __import__('os').environ.get('REF3'): col, giro = pinta3(p, nor, col, __import__('os').environ['REF3'])
 	m = trimesh.Trimesh(v, f, process=False); m.merge_vertices(merge_tex=True, merge_norm=True); m.update_faces(m.nondegenerate_faces()); m.update_faces(m.unique_faces())
 	V, F = np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.int32)
-	if __import__('os').environ.get('PIEL'): V, F = piel(p, int(__import__('os').environ['PIEL']))
+	if __import__('os').environ.get('PIEL'): V, F = piel(densa(v, f), int(__import__('os').environ['PIEL']))
+	return acaba(V, F, p, col, caras, lado, gamma)
+
+
+def acaba(V, F, p, col, caras, lado, gamma=1.0):
+	"""Simplifica, despliega la textura y copia el color de la nube de puntos."""
 	if len(F) > caras: V, F = fast_simplification.simplify(V, F, target_count=caras, agg=4)
 	m = trimesh.Trimesh(V, F, process=True); m.update_faces(m.nondegenerate_faces()); m.remove_unreferenced_vertices(); N = np.asarray(m.vertex_normals); V, F = np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)
 	at = xatlas.Atlas(); at.add_mesh(V, F); o = xatlas.PackOptions(); o.resolution = lado; o.padding = 3; o.bilinear = True; at.generate(xatlas.ChartOptions(), o); mp, I, U = at[0]

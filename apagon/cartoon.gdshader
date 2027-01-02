@@ -12,7 +12,7 @@ uniform float aleteo = 0.0;
 uniform float alto = 1.0;
 uniform float hueco = 0.0;
 uniform float mece = 0.0;
-global uniform float viento;
+uniform float viento = 0.25;
 
 void vertex() {
 	float bajo = clamp(1.0 - VERTEX.y / (alto * 0.45), 0.0, 1.0);

@@ -43,6 +43,7 @@ func foto(n: String) -> void:
 	for i in 3:
 		await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("%s/%02d_%s.png" % [fotos, hechas.size(), n])
+	print("FOTO %s dibujos %d triangulos %d" % [n, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	RenderingServer.render_loop_enabled = false
 
 
@@ -94,13 +95,15 @@ func _process(dt: float) -> void:
 		print("BOT FIN asedios %d muertes %d mision %d bajas %d vistos %d armas %s fotograma_peor %.3f" % [int(j.st.asedios), muertes, int(j.st.mision), int(j.st.total), j.st.vistos.size(), str(j.st.armas), pico])
 		get_tree().quit()
 		return
-	for k in [["venda", "vida", 55.0], ["lata", "hambre", 50.0], ["agua", "sed", 50.0]]:
-		if j.st[k[1]] < k[2] and j.cuanto(k[0]) > 0:
-			j.consume(k[0])
+	if j.st.vida < 55.0 and j.cuanto("venda") > 0:
+		j.consume("venda")
+	for k in [["hambre", 0], ["sed", 1]]:
+		if j.st[k[0]] < 50.0 and j.mejor_comida(k[1]) != "":
+			j.consume(j.mejor_comida(k[1]))
 	var peligro = null
 	var dm := 7.0
 	for b in j.bichos:
-		if b.muere <= 0.0 and not b.dormido and b.p.distance_to(j.jug.p) < dm:
+		if b.muere <= 0.0 and not b.dormido and not b.d.has("manso") and b.p.distance_to(j.jug.p) < dm:
 			dm = b.p.distance_to(j.jug.p)
 			peligro = b
 	if peligro != null and (dm < 4.5 or j.noche):
@@ -289,7 +292,10 @@ func _base() -> void:
 	for g in j.st.gente:
 		if j.st.van.size() < 2 and not g.n in j.st.van and g.o != "mecanico":
 			j.lleva(g.n)
-	for w in ["botas", "traje", "a_bate", "a_hacha", "a_escopeta", "a_lanza", "casco", "chaleco", "c_moto", "a_rayo"]:
+	if j.cuanto("cuerda") < 4:
+		j.hacer("cuerda")
+	j.hacer("asado")
+	for w in ["botas", "traje", "a_hacha", "a_bate", "a_pico", "a_escopeta", "a_lanza", "casco", "chaleco", "c_moto", "a_rayo"]:
 		j.hacer(w)
 	if j.cuanto("municion") < 12 and "a_escopeta" in j.st.armas:
 		j.hacer("municion")
@@ -297,7 +303,7 @@ func _base() -> void:
 		j.equipa("a_hacha" if "a_hacha" in j.st.armas else "a_llave")
 	if j.cuanto("venda") < 3:
 		j.hacer("venda")
-	var plan := ["c_foco", "c_foco", "c_valla", "c_valla", "c_taller", "c_mesa_plano", "c_cabana", "c_torreta", "c_pinchos", "c_farolillo", "c_deposito", "c_bateria", "c_torreta", "c_huerto", "c_molino", "c_forja", "c_foco", "c_torreta", "c_comercio", "c_solar", "c_cocina", "c_enfermeria", "c_bateria", "c_torreta"]
+	var plan := ["c_foco", "c_hoguera", "c_foco", "c_valla", "c_valla", "c_empalizada", "c_empalizada", "c_empalizada", "c_empalizada", "c_torre", "c_taller", "c_pozo", "c_gallinero", "c_mesa_plano", "c_cabana", "c_torreta", "c_pinchos", "c_farolillo", "c_deposito", "c_bateria", "c_torreta", "c_huerto", "c_molino", "c_forja", "c_foco", "c_torreta", "c_comercio", "c_solar", "c_cocina", "c_enfermeria", "c_bateria", "c_torreta"]
 	var van := {}
 	for o in plan:
 		van[o] = int(van.get(o, 0)) + 1
@@ -364,6 +370,24 @@ func muestra() -> void:
 		j.cambia_clima("claro")
 		await get_tree().create_timer(1.0).timeout
 		await foto("base_dia")
+		j.abre_obra()
+		j.cam_obra = Vector2(0, 5)
+		await get_tree().create_timer(0.8).timeout
+		j.elegir_obra("c_muro")
+		j.mueve_ghost(Vector2(3, 7.5))
+		await get_tree().create_timer(0.3).timeout
+		await foto("obra")
+		j.soltar_obra()
+		j.elegida = j.obra_en(Vector2(4.5, -3))
+		j.cam_obra = Vector2(3, 0)
+		await get_tree().create_timer(0.8).timeout
+		await foto("obra_elegida")
+		j.cierra_obra()
+		await get_tree().create_timer(0.8).timeout
+		j.ui.panel = "plano"
+		await get_tree().create_timer(0.3).timeout
+		await foto("panel_plano")
+		j.ui.panel = ""
 		for x in ["construir", "mochila", "gente", "planos", "encargo", "tienda", "ramas", "bestias"]:
 			j.ui.panel = x
 			await get_tree().create_timer(0.3).timeout
@@ -379,6 +403,10 @@ func muestra() -> void:
 		await get_tree().create_timer(2.6).timeout
 		j.mensaje_t = 0.0
 		await foto("asedio")
+		j.causa = "sed"
+		j.ui.motivo = "noche"
+		j.modo = "muerto"
+		await foto("muerte")
 		get_tree().quit()
 		return
 	var cuales: Array = []

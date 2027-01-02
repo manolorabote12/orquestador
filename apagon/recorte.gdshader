@@ -4,7 +4,7 @@ render_mode cull_disabled, specular_disabled;
 uniform sampler2D tex : source_color, filter_linear_mipmap;
 uniform float brilla = 0.0;
 uniform float mece = 1.0;
-global uniform float viento;
+uniform float viento = 0.25;
 
 void vertex() {
 	vec3 w = (MODEL_MATRIX * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
