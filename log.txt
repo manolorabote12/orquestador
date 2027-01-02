@@ -1,0 +1,5 @@
+[dibujar] druida_b: (928, 1664)
+[dibujar] druida_f0: (752, 1360)
+[dibujar] druida_f1: (752, 1360)
+[dibujar] druida_f2: (752, 1360)
+{"piezas": {"druida_b": {"tam": [928, 1664]}, "druida_f0": {"tam": [752, 1360], "referencia": "druida_b"}, "druida_f1": {"tam": [752, 1360], "referencia": "druida_b"}, "druida_f2": {"tam": [752, 1360], "referencia": "druida_b"}}, "fallos": {}, "segundos": 69.0, "usd": 0.0204}
