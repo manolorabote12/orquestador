@@ -399,3 +399,13 @@ lancero) y construir; de noche las sombras salen de las grietas de los dos extre
 - `libre/combate.gd`: guardia, bloqueo, esquiva, retirada, habilidades cuando convienen; monstruos que esperan turno, pican y se asustan.
 - Hojas nuevas `guard`, `block` y golpes enlazados con la guardia para 16 personajes y 21 monstruos (`fabrica/rig/combate.py`, comun a todos).
 - Los heroes que siguen a la reina ya usan sus habilidades (antes no las usaban).
+
+## 48 (2 ene): equilibrio, moviles justos y primera noche
+- Cada monstruo, tropa y heroe medido con el mismo rival (`qa/zz_bal`): golem, espectro, alado, capitan, escupidor y nimbo bajan; rape, arpia, momia, mono y mirona suben.
+- El jinete ya no es intocable al cargar, usa su dano real y el poder de su pueblo.
+- `Datos.PESO_HEROE`: los de cuerpo a cuerpo aguantan mas, los de lejos pegan algo menos.
+- Asaltos: la carga no se apaga sola y la guarnicion siempre tiene gente de cuerpo a cuerpo (el de las Islas del Cielo no se podia ganar).
+- Las animaciones sin usar se sueltan de la memoria (946 MB -> 519 MB en la prueba peor).
+- Ventanas nitidas: filtro de dibujo corregido y marcos sin compresion.
+- Primeras dos noches mas suaves y la primera derrota se repite gratis.
+- Registro de fallos en Ajustes (`diario.gd`), solo se copia a mano.
