@@ -39,13 +39,13 @@ jobs:
           arch: x86_64
           target: google_apis
           cores: 4
-          ram-size: 6144M
+          ram-size: 3072M
           disk-size: 4096M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swangle_indirect -noaudio -no-boot-anim -camera-back none
           script: bash prueba_android.sh
       - name: Guardar
         if: always()
         run: |
-          mkdir -p sal && cd sal && git init -q -b apagon-registro && git add -A
+          mkdir -p sal && cd sal && RR=$(cat ../rama_registro.txt); git init -q -b $RR && git add -A
           git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm registro --allow-empty
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apagon-registro
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" $RR
