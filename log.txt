@@ -1,0 +1,8 @@
+[dibujar] 1_segadora: (928, 1664)
+[dibujar] 2_ronin: (928, 1664)
+[dibujar] 3_partida: (1664, 928)
+[dibujar] 4_catedral: (1664, 928)
+[dibujar] 5_cadaver: (1664, 928)
+[dibujar] 6_segadora_ataque: (752, 1360)
+[dibujar] 7_retrato: (752, 1360)
+{"piezas": {"1_segadora": {"tam": [928, 1664]}, "2_ronin": {"tam": [928, 1664]}, "3_partida": {"tam": [1664, 928]}, "4_catedral": {"tam": [1664, 928]}, "5_cadaver": {"tam": [1664, 928]}, "6_segadora_ataque": {"tam": [752, 1360], "referencia": "1_segadora"}, "7_retrato": {"tam": [752, 1360], "referencia": "1_segadora"}}, "fallos": {}, "segundos": 171.5, "usd": 0.059}

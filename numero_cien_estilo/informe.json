@@ -1,0 +1,51 @@
+{
+ "piezas": {
+  "1_segadora": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "2_ronin": {
+   "tam": [
+    928,
+    1664
+   ]
+  },
+  "3_partida": {
+   "tam": [
+    1664,
+    928
+   ]
+  },
+  "4_catedral": {
+   "tam": [
+    1664,
+    928
+   ]
+  },
+  "5_cadaver": {
+   "tam": [
+    1664,
+    928
+   ]
+  },
+  "6_segadora_ataque": {
+   "tam": [
+    752,
+    1360
+   ],
+   "referencia": "1_segadora"
+  },
+  "7_retrato": {
+   "tam": [
+    752,
+    1360
+   ],
+   "referencia": "1_segadora"
+  }
+ },
+ "fallos": {},
+ "segundos": 171.5,
+ "usd": 0.059
+}
