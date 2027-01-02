@@ -1,0 +1,30 @@
+{
+ "estilo": "",
+ "piezas": [
+  {
+   "id": "druida_b",
+   "prompt": "dark tragic anime character design sheet illustration, 2D cel animation look, crisp uniform thin black linework, flat cel shading with two tones and hard-edged shadows, clean simple readable costume shapes with few details, strict limited palette of charcoal black, ash grey, bone white and aged bronze with a single crimson accent, pale white rim light around the whole silhouette, young adult anime face proportions, correct anatomy, natural hands with five fingers, no text, no letters, no numbers, no watermark. One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A lean wild man with long messy ash-brown hair, small dark deer antlers growing from his head, calm melancholic anime face, a grey wolf fur cloak over bare bandaged arms, simple charcoal trousers, a necklace with one black raven feather, barefoot with ankle wraps, empty open hands, no weapon. A few thin porcelain-like cracks glowing faint crimson on his antlers.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 531
+  },
+  {
+   "id": "druida_f0",
+   "referencia": "druida_b",
+   "prompt": "Remove both animal ears from the man's head and cover that area with his messy brown hair. Keep everything else exactly the same: same face, same antlers, same fur cloak, same tunic, same pose, same hands, same feet, same linework and same background",
+   "semilla": 5
+  },
+  {
+   "id": "druida_f1",
+   "referencia": "druida_b",
+   "prompt": "Remove both animal ears from the man's head and cover that area with his messy brown hair. Keep everything else exactly the same: same face, same antlers, same fur cloak, same tunic, same pose, same hands, same feet, same linework and same background",
+   "semilla": 77
+  },
+  {
+   "id": "druida_f2",
+   "referencia": "druida_b",
+   "prompt": "Remove both animal ears from the man's head and cover that area with his messy brown hair. Keep everything else exactly the same: same face, same antlers, same fur cloak, same tunic, same pose, same hands, same feet, same linework and same background",
+   "semilla": 901
+  }
+ ]
+}
