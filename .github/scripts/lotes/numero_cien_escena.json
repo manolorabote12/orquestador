@@ -1,0 +1,47 @@
+{
+ "estilo": "dark tragic anime character design sheet illustration, 2D cel animation look, crisp uniform thin black linework, flat cel shading with two tones and hard-edged shadows, clean simple readable costume shapes with few details, strict limited palette of charcoal black, ash grey, bone white and aged bronze with a single crimson accent, pale white rim light around the whole silhouette, young adult anime face proportions, correct anatomy, natural hands with five fingers, no text, no letters, no numbers, no watermark",
+ "piezas": [
+  {
+   "id": "hueco_0",
+   "prompt": "One single enemy creature, full body from head to feet, side view facing left, menacing hunched combat stance with knees bent, centered, plain flat bright green background #00FF00, no shadow on the ground. A hollow knight-like soldier made of cracked white porcelain, thin long limbs, smooth blank porcelain face mask with two dark empty eye holes, torn charcoal hooded rags over the shoulders, a few aged bronze armor plates, long porcelain claws, no weapon. Crimson glow visible inside its cracks",
+   "semilla": 12,
+   "ancho": 928,
+   "alto": 1664
+  },
+  {
+   "id": "hueco_1",
+   "prompt": "One single enemy creature, full body from head to feet, side view facing left, menacing hunched combat stance with knees bent, centered, plain flat bright green background #00FF00, no shadow on the ground. A hollow knight-like soldier made of cracked white porcelain, thin long limbs, smooth blank porcelain face mask with two dark empty eye holes, torn charcoal hooded rags over the shoulders, a few aged bronze armor plates, long porcelain claws, no weapon. Crimson glow visible inside its cracks",
+   "semilla": 340,
+   "ancho": 928,
+   "alto": 1664
+  },
+  {
+   "id": "fondo_0",
+   "prompt": "Empty 2D game background, strict flat side view of the interior wall of a vast ruined gothic cathedral, no people, no statues, tall pointed arches and ribbed columns repeating across the image, in the centre a huge broken stained glass rose window glowing crimson, soft crimson light shafts and dust, cold grey stone, misty, darker at the edges, low contrast, no floor visible",
+   "semilla": 61,
+   "ancho": 1664,
+   "alto": 928
+  },
+  {
+   "id": "fondo_1",
+   "prompt": "Empty 2D game background, strict flat side view of a vast ruined gothic cathedral nave, no people, no statues, rows of tall columns fading into pale grey mist, tall narrow broken windows with faint crimson glass, hanging chains, soft light shafts, low contrast, no floor visible",
+   "semilla": 88,
+   "ancho": 1664,
+   "alto": 928
+  },
+  {
+   "id": "suelo_0",
+   "prompt": "2D side scrolling game platform, strict flat side view, one long horizontal ancient stone floor block spanning the full width of the image, perfectly flat straight top edge, large cracked cathedral flagstones seen from the side with worn carved gothic trim, broken lower edge with hanging rubble and roots, plain flat bright green background #00FF00 above and below",
+   "semilla": 19,
+   "ancho": 1664,
+   "alto": 928
+  },
+  {
+   "id": "pilar_0",
+   "prompt": "One single tall gothic cathedral column with pointed arch fragment, strict flat side view, very dark charcoal stone, almost silhouette, for the foreground of a 2D game, a hanging broken bronze chain, plain flat bright green background #00FF00",
+   "semilla": 23,
+   "ancho": 928,
+   "alto": 1664
+  }
+ ]
+}
