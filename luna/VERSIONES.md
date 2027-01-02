@@ -1,5 +1,19 @@
 # Bajo la Luna Roja
 
+## v46 (versión 3 de Google Play)
+- La reina ya no se sale del mapa cuando cae el soldado que llevas, ni es inmortal mientras llevas a otro.
+- A los caídos se les puede levantar siempre, también llevando a otro. Los arqueros caídos que vuelven disparan, y los soldados enemigos ya no andan al revés.
+- Cuartel: nunca cobra sin dar soldado, sale el jinete y la X cierra siempre.
+- Las misiones dicen qué falta y avisan de la última noche solo cuando lo es.
+- El jefe del asedio no llega antes del día 5.
+- Aullido del lobo: los enemigos salen por el aire y huyen de miedo. Los ladrones corren hasta su portal también de día.
+- El pueblo del fondo ya no desaparece de golpe. Los ciervos no se quedan dentro de la muralla.
+- Vagabundos: dos al día por campamento, y los sueltos se reclutan uno a uno.
+- Palanca a la izquierda también a caballo (se cambia en Ajustes). Botón «Vestir» en la portada.
+- Cofres: 30 minutos el de luna y 2 horas el rojo. Un vídeo abre el primero y le quita una hora al segundo.
+- Detrás del portal ya no se está a salvo. A pie se pueden cazar ciervos.
+- Lluvia que moja el suelo y bandidos que ya no se atascan.
+
 ## v45 (versión 2 de Google Play)
 - La partida entra en la copia de seguridad de Android.
 - La voz narra los doce capítulos, en español y en inglés (antes, solo los seis primeros y en español).
