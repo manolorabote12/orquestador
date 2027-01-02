@@ -31,13 +31,14 @@ _,SOL=np.unique(np.round(V,4),axis=0,return_inverse=True); SOL=SOL.ravel()
 TEX=np.clip(D["tex"],0,1).copy()
 def pinta(t):
 	mx,mn=t.max(-1,keepdims=True),t.min(-1,keepdims=True); osc=np.clip((.30-mx)/.16,0,1); gris=t.mean(-1,keepdims=True)
-	tela=np.array([.135,.135,.160])+(gris-.08)*np.array([.75,.75,.8]); rojo=(t[...,0:1]>1.9*t[...,1:2]+.02)&(t[...,0:1]>.10); o=t*(1-osc)+np.clip(tela,.07,1)*osc
+	tela=np.array([.175,.175,.205])+(gris-.08)*np.array([.75,.75,.8]); rojo=(t[...,0:1]>1.9*t[...,1:2]+.02)&(t[...,0:1]>.10); o=t*(1-osc)+np.clip(tela,.07,1)*osc
 	return np.where(rojo&(mx<.5),np.array([.50,.055,.10])*(.7+mx),o)
 TEX=np.ascontiguousarray(pinta(TEX),np.float32)
 # la melena corta del modelo va entera con la cabeza; cuello y hombros, no
 vc=np.zeros((len(V),3)); k=np.repeat(TRI.ravel(),1); hh,ww=TEX.shape[:2]; uvc=UV.reshape(-1,2); vc[k]=TEX[np.clip((uvc[:,1]*hh).astype(int),0,hh-1),np.clip((uvc[:,0]*ww).astype(int),0,ww-1)]
 claro=(vc.mean(1)>.42)&(V[:,2]>.80)&(np.abs(V[:,0])<.1); alto=V[:,2]>.862; c=(claro|alto); W[c]=0; W[c,ID["Head"]]=1
 cu=(V[:,2]>.785)&(V[:,2]<=.862)&~claro&(np.abs(V[:,0])<.055); u=np.clip((V[cu,2]-.80)/.05,0,1)[:,None]; W[cu]=0; W[cu,ID["Neck"]]=u[:,0]; W[cu,ID["Spine1"]]+=1-u[:,0]
+q=(V[:,2]>.49)&(V[:,2]<.632)&(np.abs(V[:,0])<.135)&(W[:,[ID[a+b] for a in("Left","Right") for b in("Arm","ForeArm","Hand")]].sum(1)<.3); k=np.clip((.632-V[q,2])/.02,0,1)*.17; V[q,0]*=1-k; V[q,1]=.012+(V[q,1]-.012)*(1-k)
 # puno cerrado: se doblan los dedos en reposo
 def cierra(V,L):
 	sg=1 if L=="Left" else -1; w=W[:,ID[L+"Hand"]]; d=uni(J[L+"Dedos"]-J[L+"Hand"]); pal=uni(np.array([-sg*.55,0,-.35])-d*(np.array([-sg*.55,0,-.35])@d)); ax=np.cross(d,pal); V=V.copy(); lar=np.linalg.norm(J[L+"Dedos"]-J[L+"Hand"])+.006
@@ -94,7 +95,10 @@ def resolver(p,raiz):
 			else: M=minrot(T@uni(J[L+"Hand"]-J[L+"ForeArm"]),ante)@T
 			mu=tg-M@(cen-J[L+"Hand"]); m,e,pp=dos(hom[L],mu,LEN["b"],LEN["a"],pol); ante=uni(e-m)
 		err=max(err,np.linalg.norm(e-mu)); p0=np.array([0,1,0]); G[b]=marco(m-hom[L],pp)@marco(J[L+"ForeArm"]-J[L+"Arm"],p0).T; b2=ID[L+"ForeArm"]; P[b2]=m; G[b2]=marco(e-m,pp)@marco(J[L+"Hand"]-J[L+"ForeArm"],p0).T; b3=ID[L+"Hand"]; P[b3]=e; G[b3]=M
-	return dict(G=G,P=P,S=S,o=agar-d*p["mr"],err=err)
+	o=agar-d*p["mr"]
+	if abs(p["vt"])>1e-3:
+		X=Ry(g2(p["vt"])); pv=(P[0]+P[ID["Spine1"]])/2; G=np.einsum("ij,bjk->bik",X,G); P=(P-pv)@X.T+pv; S=X@S; o=X@(o-pv)+pv
+	return dict(G=G,P=P,S=S,o=o,err=err,est=p["est"],pie=R.copy())
 JO=np.array([J[n] for n in NOM])
 def piel(Q):
 	vb=np.einsum("bij,vbj->vbi",Q["G"],V[:,None]-JO[None])+Q["P"][None]; return (vb*W[...,None]).sum(1)
@@ -125,60 +129,60 @@ def haciafuera(v,t,c): n=normales(v,t); return n
 CAMP=np.array([(.0,.010),(-.008,.022),(-.020,.030),(-.045,.034),(-.065,.041),(-.082,.056),(-.088,.060)])  # perfil de la campana
 # ------------------------------------------------------------------ telas
 class Abrigo:
+	peso=1.
 	M,F=45,13
 	def __init__(s):
 		th=np.linspace(-np.pi+.30,np.pi-.30,s.M); s.th=th  # 0 = espalda
 		q=(V[:,2]>.625)&(V[:,2]<.655)&(np.abs(V[:,0])<.1); ax=np.abs(V[q,0]).max()+.007; cy=(V[q,1].max()+V[q,1].min())/2; ay=np.ptp(V[q,1])/2+.008; pat=np.array([1,.90,.97,.86,1.0,.92,.84,.99,.88]); lar=.47*pat[np.arange(s.M)%9]*(1-.10*np.cos(th)*0)*(1+.05*np.cos(th)); s.r=np.zeros((s.F,s.M,3)); f=np.linspace(0,1,s.F)
-		for j in range(s.F): e=1+f[j]*1.15; s.r[j]=np.stack([np.sin(th)*ax*e,cy+np.cos(th)*ay*e*(1+.25*f[j]),.645-lar*f[j]],1)
+		for j in range(s.F): e=1+f[j]*1.15+.13*f[j]**.7*np.sin(th*9.0+.6); s.r[j]=np.stack([np.sin(th)*ax*e,cy+np.cos(th)*ay*e*(1+.25*f[j]),.645-lar*f[j]],1)
 		s.v=s.r.copy(); s.a=None; i=np.arange(s.F*s.M).reshape(s.F,s.M); s.tri=np.concatenate([np.stack([i[:-1,:-1],i[:-1,1:],i[1:,:-1]],-1).reshape(-1,3),np.stack([i[:-1,1:],i[1:,1:],i[1:,:-1]],-1).reshape(-1,3)])
 		r=s.r; s.e=[((0,1),np.linalg.norm(r[1:]-r[:-1],axis=-1)),((1,0),np.linalg.norm(r[:,1:]-r[:,:-1],axis=-1)),((2,0),np.linalg.norm(r[2:]-r[:-2],axis=-1)*.985)]
-		c=np.tile(np.array([.125,.125,.150]),(s.F*s.M,1)).reshape(s.F,s.M,3); c[:,0]=c[:,-1]=(.52,.05,.10); s.c=c.reshape(-1,3); s.cd=np.array([.46,.04,.085])
+		c=np.tile(np.array([.165,.165,.195]),(s.F*s.M,1)).reshape(s.F,s.M,3); c[:,0]=c[:,-1]=(.52,.05,.10); s.c=c.reshape(-1,3); s.cd=np.array([.46,.04,.085])
 	def fija(s,Q): g,o=Q["G"][ID["LowerBack"]],Q["P"][ID["LowerBack"]]; h,oh=Q["G"][0],Q["P"][0]; a=(s.r-J["LowerBack"])@g.T+o; b=(s.r-J["Hips"])@h.T+oh; return (a+b)/2
-	def reinicia(s,Q): s.v=s.fija(Q); s.a=s.v.copy()
+	def reinicia(s,Q): s.h=Hilos(s.F-1,13.,7.0,.62); ob=s.fija(Q); d=uni_(ob[1:]-ob[:-1]); s.h.pon(d.transpose(1,0,2),ob[0]); s.t=0; s.v=ob; s.l=np.linalg.norm(s.r[1:]-s.r[:-1],axis=-1)
 	def paso(s,Q,dt,viento,caps):
-		ob=s.fija(Q); v=s.v; vel=(v-s.a)*math.exp(-dt*2.6); s.a=v.copy(); f=np.linspace(0,1,s.F)[:,None,None]; v=v+vel+(np.array([0,0,-5.2])+viento*f)*dt*dt; v=v+(ob-v)*(1-np.exp(-dt*np.array([9*(1-x)**3+.5*(1-x) for x in np.linspace(0,1,s.F)])[:,None,None]*1.0)); v[0]=ob[0]; v[1]=ob[1]*.75+v[1]*.25
-		for _ in range(5):
-			for (k,_z),r in s.e:
-				if k==0 and _z==1: a,b=v[:-1],v[1:]
-				elif k==1: a,b=v[:,:-1],v[:,1:]
-				else: a,b=v[:-2],v[2:]
-				d=b-a; l=np.linalg.norm(d,axis=-1)+1e-9; x=(l-r)/l
-				if k==1: x=np.where(x<0,x*.35,x)
-				if k==2: x=np.minimum(x,0)*.3
-				d=d*x[...,None]*.5
-				if k==0: m=np.ones((s.F-1,1,1)); m[0]=0; a+=d*m; b-=d*(2-m)
-				elif k==1: a+=d; b-=d; v[0]=ob[0]
-				else: a+=d; b-=d; v[0]=ob[0]
-			v=choca(v,caps); v[0]=ob[0]
+		ob=s.fija(Q); rep=uni_(ob[1:]-ob[:-1]).transpose(1,0,2); f=np.linspace(1,0,s.F-1)[None,:,None]; fuera=(ob[-1]-ob[-1].mean(0))*np.array([1,1,0])
+		d=s.h.paso(ob[0],rep,.10+.75*f**1.6,np.array([0,0,-7.5])*s.peso+uni_(fuera)[:,None]*1.5,viento*.8,dt,1.75,s.ondas(dt)); v=np.zeros_like(ob); v[0]=ob[0]
+		for j in range(s.F-1): v[j+1]=v[j]+d[:,j]*s.l[j][:,None]
+		for _ in range(2):
+			w=choca(v.copy(),caps); e=w-v; e[:,1:-1]=.5*e[:,1:-1]+.25*(e[:,:-2]+e[:,2:]); e[1:]=np.maximum(.0,1)*e[1:]; v=v+e; v[0]=ob[0]
 		s.v=v
+	def ondas(s,dt):
+		s.t+=dt; v=np.linalg.norm(s.h.vel[:,0].mean(0)); u=np.linspace(0,1,s.F-1)[None]; return np.sin(s.th[:,None]*3+u*4.5-s.t*(5+4*min(v,3)))*u*(.45+1.7*min(v,3))
+class Hilos:
+	"""Mechones y tiras de tela: cada tramo es una direccion con muelle que persigue a la de antes. Nunca se arruga: hace ondas con retraso."""
+	def __init__(s,n,w0,w1,z): s.n=n; s.w=np.linspace(w0,w1,n)[None,:,None]; s.z=z
+	def pon(s,d,r): s.d=d.copy(); s.o=np.zeros_like(d); s.r=r.copy(); s.vel=np.zeros((r.shape[0],s.n,3))
+	def paso(s,r,rep,rig,grav,viento,dt,arr,onda=0):
+		vr=(r-s.r)/dt; l=np.linalg.norm(vr,axis=1,keepdims=True); vr=vr*np.minimum(1,3.4/(l+1e-9)); s.r=r.copy(); k=1-math.exp(-dt*34); s.vel[:,0]+=(vr-s.vel[:,0])*k
+		for j in range(1,s.n): s.vel[:,j]+=(s.vel[:,j-1]-s.vel[:,j])*k
+		u=np.linspace(.3,1,s.n)[None,:,None]; F=grav-s.vel*arr+(viento)*u*2.2; F=F+np.array([.25,1.,.55])*np.asarray(onda)[...,None]; t=uni_(F); t=uni_(t*(1-rig)+rep*rig); ant=np.concatenate([t[:,:1],s.d[:,:-1]],1); t=uni_(t*.55+ant*.45)
+		s.o+=((t-s.d)*s.w**2-2*s.z*s.w*s.o)*dt; s.d=uni_(s.d+s.o*dt); return s.d
 def choca(v,caps):
 	for a,b,ra,rb in caps:
 		d=b-a; t=np.clip(((v-a)@d)/(d@d+1e-9),0,1); c=a+t[...,None]*d; r=ra+(rb-ra)*t; q=v-c; l=np.linalg.norm(q,axis=-1)+1e-9; m=l<r; v=np.where(m[...,None],c+q/l[...,None]*r[...,None],v)
 	v[...,2]=np.maximum(v[...,2],.012); return v
 class Melena:
+	peso=1.
 	def __init__(s):
-		rng=np.random.default_rng(5); filas=[(.915,.95,9,.50),(.885,1.0,11,.47),(.862,.96,10,.42)]; R=[];lg=[]; s.n=13
+		rng=np.random.default_rng(5); filas=[(.915,.93,9,.52),(.893,.99,11,.50),(.872,1.0,12,.46),(.860,.90,8,.40)]; R=[];lg=[]; s.n=13
 		cy=.016; 
 		for z,e,n,l in filas:
 			for a in np.linspace(-1.42,1.42,n): R.append((math.sin(a)*.064*e,cy+.004+math.cos(a)*.066*e,z)); lg.append(l*(1-.17*abs(a)/1.42)*rng.uniform(.86,1.08))
-		s.R=np.array(R); s.l=np.array(lg)/(s.n-1); s.k=len(R); s.w=rng.uniform(.013,.019,s.k); s.fase=rng.uniform(0,6.28,s.k); s.dir=np.stack([s.R[:,0]*1.6,(s.R[:,1]-cy)*2.2,np.zeros(s.k)],1)
+		s.R=np.array(R); s.l=np.array(lg)/(s.n-1); s.k=len(R); s.w=rng.uniform(.017,.026,s.k); s.fase=rng.uniform(0,6.28,s.k); s.dir=np.stack([s.R[:,0]*1.6,(s.R[:,1]-cy)*2.2,np.zeros(s.k)],1)
 	def raiz(s,Q): g,o=Q["G"][ID["Head"]],Q["P"][ID["Head"]]; return (s.R-J["Head"])@g.T+o,s.dir@g.T,g
-	def reinicia(s,Q): r,d,_=s.raiz(Q); u=np.arange(s.n)[None,:,None]; s.v=r[:,None]+(np.array([0,0,-1])+d[:,None]*np.exp(-u*.5))*u*s.l[:,None,None]; s.a=s.v.copy()
+	def reinicia(s,Q): r,d,g=s.raiz(Q); s.h=Hilos(s.n-1,15.,6.5,.60); s.h.pon(np.repeat(uni_(d+np.array([0,0,-1.]))[:,None],s.n-1,1),r); s.v=np.zeros((s.k,s.n,3))
 	def paso(s,Q,dt,viento,caps,t):
-		r,d,g=s.raiz(Q); v=s.v; vel=(v-s.a)*math.exp(-dt*2.2); s.a=v.copy(); u=np.linspace(0,1,s.n)[None,:,None]; on=np.stack([np.zeros(s.k),np.sin(t*2.1+s.fase)*.5,np.zeros(s.k)],1)[:,None]; v=v+vel+(np.array([0,0,-4.6])+(viento+on)*(.35+.65*u))*dt*dt
-		v[:,0]=r; aba=g@np.array([0,0,-1.]); d1=uni_(d*1.0+aba*.75); v[:,1]=r+d1*s.l[:,None]
-		for _ in range(7):
-			for k in range(1,s.n-1):
-				q=v[:,k+1]-v[:,k]; l=np.linalg.norm(q,axis=1,keepdims=True)+1e-9; v[:,k+1]=v[:,k]+q/l*s.l[:,None]
-			b=v[:,2:]-2*v[:,1:-1]+v[:,:-2]; v[:,2:]-=b*.10; v=choca(v,caps); v[:,0]=r; v[:,1]=r+d1*s.l[:,None]
-		for k in range(1,s.n-1):
-			q=v[:,k+1]-v[:,k]; l=np.linalg.norm(q,axis=1,keepdims=True)+1e-9; v[:,k+1]=v[:,k]+q/l*s.l[:,None]
-		s.v=v
+		r,d,g=s.raiz(Q); aba=g@np.array([0,0,-1.]); u=np.linspace(0,1,s.n-1)[None,:]; on=np.sin(t*3.2-u*4.2+s.fase[:,None]*.5)*(.25+u)*.9; rep=uni_(d*.9+aba)[:,None]
+		e=s.h.paso(r,rep,np.exp(-u*9)[...,None],np.array([0,0,-5.6])*s.peso,viento,dt,2.6,on); v=s.v; v[:,0]=r
+		for k in range(s.n-1): v[:,k+1]=v[:,k]+e[:,k]*s.l[:,None]
+		w=choca(v.copy(),caps); x=w-v; x[:,1:-1]=.5*x[:,1:-1]+.25*(x[:,:-2]+x[:,2:]); v=v+x; v[:,0]=r; s.v=v
 def uni_(a): return a/(np.linalg.norm(a,axis=-1,keepdims=True)+1e-9)
 def capsulas(Q,pelo=False):
 	P=Q["P"]; G=Q["G"]; i=ID; o=[]
-	if pelo: o+=[(P[i["Spine"]],P[i["Spine1"]]+G[i["Spine1"]]@np.array([0,0,.06]),.078,.080),(P[i["Head"]]+G[i["Head"]]@np.array([0,.0,.04]),P[i["Head"]]+G[i["Head"]]@np.array([0,0,.075]),.062,.064),(P[i["LeftArm"]],P[i["RightArm"]],.040,.040),(P[0],P[i["Spine"]],.09,.078)]
+	if pelo: o+=[(P[i["Spine"]],P[i["Spine1"]]+G[i["Spine1"]]@np.array([0,0,.06]),.078,.080),(P[i["Head"]]+G[i["Head"]]@np.array([0,.0,.04]),P[i["Head"]]+G[i["Head"]]@np.array([0,0,.075]),.062,.064),(P[i["LeftArm"]],P[i["RightArm"]],.046,.046),(P[0],P[i["Spine"]],.09,.078)]
 	for L in("Left","Right"):
+		if pelo: break
 		if not pelo: o+=[(P[i[L+"UpLeg"]],P[i[L+"Leg"]],.069,.047),(P[i[L+"Leg"]],P[i[L+"Foot"]],.047,.040)]
 		else: o+=[(P[i[L+"Arm"]],P[i[L+"ForeArm"]],.036,.03)]
 	return o
@@ -186,8 +190,12 @@ class Campana:
 	def reinicia(s,Q): s.p=s.anc(Q)+np.array([0,0,-.15]); s.a=s.p.copy()
 	def anc(s,Q): return Q["o"]+Q["S"]@np.array([1.085,0,-.105])
 	def paso(s,Q,dt):
-		v=(s.p-s.a)*math.exp(-dt*1.2); s.a=s.p.copy(); s.p=s.p+v+np.array([0,0,-6.])*dt*dt; a=s.anc(Q); s.p=a+uni(s.p-a)*.15
+		v=(s.p-s.a)*math.exp(-dt*4.5); s.a=s.p.copy(); s.p=s.p+v+np.array([0,0,-11.])*dt*dt; a=s.anc(Q); s.p=a+uni(s.p-a)*.15
 def pinta_todo(l,Q,ab,me,ca,brillo=0.0,arma=True):
+	e=Q.get("est",1.0); pr=l.proy
+	if abs(e-1)>1e-3:
+		def nueva(v): v=v.copy(); v[:,2]=Q["pie"][2]+(v[:,2]-Q["pie"][2])*e; cx=Q["P"][0][0]; v[:,0]=cx+(v[:,0]-cx)/math.sqrt(e); return pr(v)
+		l.proy=nueva
 	v=piel(Q); l.malla(v,TRI,normales(v,TRI,SOL),uv=UV,tex=TEX,id=1)
 	c=ab.v.reshape(-1,3); n=normales(c,ab.tri); l.malla(c,ab.tri,n,c=ab.c,id=3,dos=True,cd=ab.cd)
 	u=np.linspace(0,1,me.n); perf=np.sin(np.pi*np.clip(u*.90+.10,0,1))**.55*(1-u**3*.2); perf[-1]=.02
@@ -201,7 +209,7 @@ def pinta_todo(l,Q,ab,me,ca,brillo=0.0,arma=True):
 	a=ca.anc(Q); d=uni(ca.p-a); b=a+d*.055; t,i=tubo([a,b],[.0025,.0025],5); l.malla(t,i,normales(t,i),c=np.array([.15,.12,.1]),id=23)
 	t,i=tubo([b-d*x for x in CAMP[:,0]],CAMP[:,1],14,ref=(0,1,.01)); l.malla(t,i,normales(t,i),c=np.array([.62,.45,.20]),id=24,dos=True,cd=np.array([.16,.10,.06]))
 # ------------------------------------------------------------------ claves
-BASE=dict(cx=0.,cy=0.,cz=-.01,cad=(38,0,0),pec=(34,2,0),cab=(38,0,0),pd=(.06,-.05,0,0,45),pi=(-.06,.05,0,0,30),rod=.15,ang=100.,til=0.,rol=0.,gx=.14,gy=-.10,gz=-.10,mr=.55,ml=.25,dos=1.,inv=0.,li=(.02,.14,-.28),cod=0.,suelo=1.)
+BASE=dict(cx=0.,cy=0.,cz=-.01,cad=(38,0,0),pec=(34,2,0),cab=(38,0,0),pd=(.06,-.05,0,0,45),pi=(-.06,.05,0,0,30),rod=.15,ang=100.,til=0.,rol=0.,gx=.14,gy=-.10,gz=-.10,mr=.55,ml=.25,dos=1.,inv=0.,li=(.02,.14,-.28),cod=0.,suelo=1.,vt=0.,est=1.)
 def pose(b=None,**k): o=dict(b or BASE); o.update(k); return o
 def _v(p): return np.concatenate([np.atleast_1d(np.asarray(p[k],float)) for k in BASE])
 def _d(v):

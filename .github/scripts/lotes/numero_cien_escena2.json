@@ -1,0 +1,33 @@
+{
+ "estilo": "environment background art for a 2D video game, empty architecture only, nobody present, dark tragic gothic fantasy, crisp thin black linework, flat cel shading with hard-edged shadows, palette of charcoal, ash grey, bone white and aged bronze with crimson light, no text",
+ "piezas": [
+  {
+   "id": "fondo_a",
+   "prompt": "Empty 2D game background, strict flat side view of the interior wall of a vast ruined gothic cathedral, no people, no statues, tall pointed arches and ribbed columns repeating across the image, in the centre a huge broken stained glass rose window glowing crimson, soft crimson light shafts and dust, cold grey stone, misty, darker at the edges, low contrast, no floor visible",
+   "semilla": 610,
+   "ancho": 1664,
+   "alto": 928
+  },
+  {
+   "id": "fondo_b",
+   "prompt": "Empty 2D game background, strict flat side view of a vast ruined gothic cathedral nave, no people, no statues, rows of tall columns fading into pale grey mist, tall narrow broken windows with faint crimson glass, hanging chains, soft light shafts, low contrast, no floor visible",
+   "semilla": 881,
+   "ancho": 1664,
+   "alto": 928
+  },
+  {
+   "id": "suelo_a",
+   "prompt": "Seamless horizontal stone floor strip seen exactly from the side like a cut section, straight flat top edge running across the whole image at one third of the height, below it big worn cathedral masonry blocks with small carved pointed gothic arches, everything above the top edge is plain flat pure green #00FF00, no perspective, no top surface visible",
+   "semilla": 190,
+   "ancho": 1664,
+   "alto": 928
+  },
+  {
+   "id": "pilar_a",
+   "prompt": "One single tall gothic cathedral column from bottom to top of the image, strict flat side view, very dark charcoal stone almost a silhouette, plain flat pure green #00FF00 background on both sides",
+   "semilla": 231,
+   "ancho": 928,
+   "alto": 1664
+  }
+ ]
+}
