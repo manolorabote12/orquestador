@@ -1,0 +1,100 @@
+{
+ "estilo": "dark tragic anime character design sheet illustration, 2D cel animation look, crisp uniform thin black linework, flat cel shading with two tones and hard-edged shadows, clean simple readable costume shapes with few details, strict limited palette of charcoal black, ash grey, bone white and aged bronze with a single crimson accent, pale white rim light around the whole silhouette, young adult anime face proportions, correct anatomy, natural hands with five fingers, no text, no letters, no numbers, no watermark",
+ "chroma": "#00FF00",
+ "piezas": [
+  {
+   "id": "hueco_0",
+   "prompt": "One single enemy creature, full body from head to feet, side view facing left, menacing hunched combat stance with knees bent, centered, plain flat bright green background #00FF00, no shadow on the ground. A hollow knight-like soldier made of cracked white porcelain, thin long limbs, smooth blank porcelain face mask with two dark empty eye holes, torn charcoal hooded rags over the shoulders, a few aged bronze armor plates, long porcelain claws, no weapon. Crimson glow visible inside its cracks",
+   "semilla": 12,
+   "ancho": 928,
+   "alto": 1664,
+   "estilo": "dark tragic anime character design sheet illustration, 2D cel animation look, crisp uniform thin black linework, flat cel shading with two tones and hard-edged shadows, clean simple readable costume shapes with few details, strict limited palette of charcoal black, ash grey, bone white and aged bronze with a single crimson accent, pale white rim light around the whole silhouette, young adult anime face proportions, correct anatomy, natural hands with five fingers, no text, no letters, no numbers, no watermark"
+  },
+  {
+   "id": "hueco_base_0",
+   "referencia": "hueco_0",
+   "estilo": "",
+   "prompt": "Turn this exact creature into a clean 3D modelling reference: same cracked white porcelain face mask, same charcoal hood, same cracked armour, same colours, same crisp black lines. Full body, strict front view facing the camera, perfectly symmetrical, standing upright in A-pose with both straight arms held away from the body pointing down at 45 degrees, open clawed hands, legs straight and slightly apart with a clear gap between them. Remove the long hanging cloak and the long hanging cloth: only the hood and a short scarf on the shoulders remain, slim black trousers and porcelain greaves visible. Plain flat light grey background, no shadow, entire figure visible from head to feet",
+   "semilla": 4
+  },
+  {
+   "id": "hueco_base_1",
+   "referencia": "hueco_0",
+   "estilo": "",
+   "prompt": "Turn this exact creature into a clean 3D modelling reference: same cracked white porcelain face mask, same charcoal hood, same cracked armour, same colours, same crisp black lines. Full body, strict front view facing the camera, perfectly symmetrical, standing upright in A-pose with both straight arms held away from the body pointing down at 45 degrees, open clawed hands, legs straight and slightly apart with a clear gap between them. Remove the long hanging cloak and the long hanging cloth: only the hood and a short scarf on the shoulders remain, slim black trousers and porcelain greaves visible. Plain flat light grey background, no shadow, entire figure visible from head to feet",
+   "semilla": 58
+  },
+  {
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "estilo": "single game interface icon, dark tragic gothic fantasy, crisp black linework, flat cel shading, bone white porcelain and aged bronze with crimson glow, simple bold readable silhouette, no text, no letters",
+   "id": "i_ataque",
+   "prompt": "a curved scythe blade with a small bronze bell, diagonal",
+   "semilla": 3
+  },
+  {
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "estilo": "single game interface icon, dark tragic gothic fantasy, crisp black linework, flat cel shading, bone white porcelain and aged bronze with crimson glow, simple bold readable silhouette, no text, no letters",
+   "id": "i_salto",
+   "prompt": "a pair of torn black feathered wings spread upwards",
+   "semilla": 5
+  },
+  {
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "estilo": "single game interface icon, dark tragic gothic fantasy, crisp black linework, flat cel shading, bone white porcelain and aged bronze with crimson glow, simple bold readable silhouette, no text, no letters",
+   "id": "i_esquiva",
+   "prompt": "three sharp crimson wind slashes moving to the right behind a torn black coat tail",
+   "semilla": 8
+  },
+  {
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "estilo": "single game interface icon, dark tragic gothic fantasy, crisp black linework, flat cel shading, bone white porcelain and aged bronze with crimson glow, simple bold readable silhouette, no text, no letters",
+   "id": "i_marco",
+   "prompt": "an empty round aged bronze ring frame with subtle gothic thorns, hollow centre completely empty",
+   "semilla": 12
+  },
+  {
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "estilo": "single game interface icon, dark tragic gothic fantasy, crisp black linework, flat cel shading, bone white porcelain and aged bronze with crimson glow, simple bold readable silhouette, no text, no letters",
+   "id": "i_vida",
+   "prompt": "a single small cracked white porcelain heart with crimson glow inside the cracks",
+   "semilla": 14
+  },
+  {
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "estilo": "single game interface icon, dark tragic gothic fantasy, crisp black linework, flat cel shading, bone white porcelain and aged bronze with crimson glow, simple bold readable silhouette, no text, no letters",
+   "id": "i_vacia",
+   "prompt": "a single small broken empty dark grey porcelain heart, dull, no glow",
+   "semilla": 14
+  },
+  {
+   "ancho": 768,
+   "alto": 768,
+   "recorte": true,
+   "estilo": "single game interface icon, dark tragic gothic fantasy, crisp black linework, flat cel shading, bone white porcelain and aged bronze with crimson glow, simple bold readable silhouette, no text, no letters",
+   "id": "i_alma",
+   "prompt": "a small crimson ghost flame",
+   "semilla": 21
+  },
+  {
+   "id": "plataforma",
+   "estilo": "environment background art for a 2D video game, empty architecture only, nobody present, dark tragic gothic fantasy, crisp thin black linework, flat cel shading with hard-edged shadows, palette of charcoal, ash grey, bone white and aged bronze with crimson light, no text",
+   "recorte": true,
+   "ancho": 1408,
+   "alto": 640,
+   "semilla": 33,
+   "prompt": "one short floating stone platform for a 2D side scrolling game, strict flat side view, perfectly flat straight top edge, worn cathedral masonry with small carved gothic arches under it, broken rubble hanging below"
+  }
+ ]
+}
