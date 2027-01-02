@@ -1,6 +1,15 @@
 # Bajo la Luna Roja
 
-## v46 (versión 3 de Google Play)
+## v47 (versión 3 de Google Play)
+- Ciudades: quien gobierna ahorra y construye solo mercado, campos, murallas, torres y cuartel. Mandan caravanas, los pueblos en paz comercian entre ellos y atraca un barco mercante.
+- Asalto a pueblos: murallas que derribar, torres de arqueros, guarnición y un rey con sus golpes.
+- Torres que disparan solas, con cuatro caminos: arqueros, ballesta, luna y catapulta. La de ballesta no llegaba a disparar: corregido.
+- Jugar con otra persona: modo nuevo «Dos reinos», elegir arquero o maga en «Juntos» y partida a distancia sin servidor (en pruebas).
+- Un recado distinto casi cada día: fiera, carta contra reloj, sacos, altar, perdido o trato.
+- Árbol y castillo tardan de 10 minutos a 2 horas; un vídeo quita media hora.
+- Botón «Ayuda» en la portada y páginas nuevas del manual.
+
+## v46 (juntada con la 47)
 - La reina ya no se sale del mapa cuando cae el soldado que llevas, ni es inmortal mientras llevas a otro.
 - A los caídos se les puede levantar siempre, también llevando a otro. Los arqueros caídos que vuelven disparan, y los soldados enemigos ya no andan al revés.
 - Cuartel: nunca cobra sin dar soldado, sale el jinete y la X cierra siempre.
