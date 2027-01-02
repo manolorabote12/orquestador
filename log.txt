@@ -1,0 +1,6 @@
+[dibujar] segadora_b: (928, 1664)
+[dibujar] base_0: (752, 1360)
+[dibujar] base_1: (752, 1360)
+[dibujar] base_2: (752, 1360)
+[dibujar] base_3: (752, 1360)
+{"piezas": {"segadora_b": {"tam": [928, 1664]}, "base_0": {"tam": [752, 1360], "referencia": "segadora_b"}, "base_1": {"tam": [752, 1360], "referencia": "segadora_b"}, "base_2": {"tam": [752, 1360], "referencia": "segadora_b"}, "base_3": {"tam": [752, 1360], "referencia": "segadora_b"}}, "fallos": {}, "segundos": 168.9, "usd": 0.0626}
