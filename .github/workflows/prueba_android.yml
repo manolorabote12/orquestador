@@ -1,0 +1,51 @@
+name: "Apagon en un Android virtual"
+# Exporta el juego para x86_64, lo deja jugar solo en un emulador y guarda registro y capturas.
+on:
+  push:
+    branches: [apagon-prueba]
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Godot y exportar
+        run: |
+          V=4.6.3
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_linux.x86_64.zip -O /tmp/g.zip
+          unzip -q /tmp/g.zip -d /tmp/g && sudo mv /tmp/g/Godot_v${V}-stable_linux.x86_64 /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/${V}-stable/Godot_v${V}-stable_export_templates.tpz -O /tmp/t.zip
+          mkdir -p ~/.local/share/godot/export_templates/${V}.stable ~/.local/share/godot/keystores ~/.config/godot && unzip -q /tmp/t.zip -d /tmp/t
+          mv /tmp/t/templates/android_* /tmp/t/templates/version.txt ~/.local/share/godot/export_templates/${V}.stable/; rm -rf /tmp/t /tmp/t.zip
+          keytool -genkeypair -keystore ~/.local/share/godot/keystores/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" > /dev/null 2>&1
+          printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\nexport/android/debug_keystore = "%s"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' "$ANDROID_HOME" "$JAVA_HOME_17_X64" "$HOME/.local/share/godot/keystores/debug.keystore" > ~/.config/godot/editor_settings-4.6.tres
+          mkdir juego && cd juego
+          if ls ../apagon/proyecto.zip.parte_* >/dev/null 2>&1; then cat ../apagon/proyecto.zip.parte_* > ../apagon/proyecto.zip; fi
+          unzip -q ../apagon/proyecto.zip
+          ARGS=$(cat ../prueba_args.txt)
+          sed -i 's/architectures\/x86_64=false/architectures\/x86_64=true/; s/architectures\/arm64-v8a=true/architectures\/arm64-v8a=false/; s/package\/signed=false/package\/signed=true/; /command_line\/extra_args/d' export_presets.cfg
+          echo "command_line/extra_args=\"$ARGS\"" >> export_presets.cfg
+          timeout 900 godot --headless --path . --import > /dev/null 2>&1 || true
+          timeout 900 godot --headless --path . --export-debug Android ../p.apk 2>&1 | tail -5; ls -la ../p.apk
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          cores: 4
+          ram-size: 6144M
+          disk-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash prueba_android.sh
+      - name: Guardar
+        if: always()
+        run: |
+          mkdir -p sal && cd sal && git init -q -b apagon-registro && git add -A
+          git -c user.name=orquestador -c user.email=orquestador@users.noreply.github.com commit -qm registro --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apagon-registro
