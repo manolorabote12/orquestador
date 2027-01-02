@@ -98,6 +98,11 @@ var musica: AudioStreamPlayer
 var motor: AudioStreamPlayer
 var ambiente: AudioStreamPlayer
 var ui: Control
+var pueblo: Node
+var ola := {}
+var mancha: CylinderMesh
+var modo_nuevo := "normal"
+var tumbado := 0.0
 var bot = null
 var rng := RandomNumberGenerator.new()
 
@@ -126,6 +131,9 @@ func _ready() -> void:
 	var capa := CanvasLayer.new()
 	capa.layer = 1
 	add_child(capa)
+	pueblo = load("res://pueblo.gd").new()
+	pueblo.j = self
+	add_child(pueblo)
 	ui = load("res://interfaz.gd").new()
 	ui.j = self
 	capa.add_child(ui)
@@ -140,9 +148,9 @@ func _ready() -> void:
 
 
 func nueva() -> void:
-	st = {"dia": 1, "hora": 0.0, "caja": {"chatarra": 10, "madera": 8, "cable": 3, "bombilla": 1, "lata": 2, "agua": 2, "venda": 1}, "bolsa": {},
+	st = {"dia": 1, "hora": 0.0, "caja": {"chatarra": 10, "madera": 8, "cable": 3, "bombilla": 1, "lata": 3, "agua": 3, "venda": 1, "fibra": 6, "piedra": 6}, "bolsa": {},
 		"vida": 100.0, "hambre": 90.0, "sed": 90.0, "gas": 70.0, "gen": 300.0, "arma": "a_llave", "armas": ["a_llave"], "traje": [], "obras": [],
-		"gente": [], "mision": 0, "viajes": 0, "noches": 0, "vistos": {}, "bajas": {}, "radio": {}, "perdida": {}, "dificil": 1.0, "xp": 0, "nivel": 1, "puntos": 0, "ramas": [], "energia": 100.0, "energia_t": 0.0, "asedios": 0, "asediado": 0, "gasolina": 0, "v": 4, "sabe": [], "gasto": {}, "rareza": {}, "van": [], "lobo": {}, "fama": 0, "encargo": 0, "dentro": 0, "zonas": {}, "villa_dia": 0, "villa_compras": [], "prologo": false, "semilla": rng.randi() % 99999, "total": 0}
+		"gente": [], "mision": 0, "viajes": 0, "noches": 0, "vistos": {}, "bajas": {}, "radio": {}, "perdida": {}, "dificil": 1.0, "xp": 0, "nivel": 1, "puntos": 0, "ramas": [], "energia": 100.0, "energia_t": 0.0, "asedios": 0, "asediado": 0, "gasolina": 0, "v": 5, "modo": "normal", "ruinas": [], "llega": [], "muertos": [], "diario": [], "nid": 0, "oid": 0, "orgullo": 0, "premio": [], "cara": "h_electricista", "sabe": [], "gasto": {}, "rareza": {}, "van": [], "lobo": {}, "fama": 0, "encargo": 0, "dentro": 0, "zonas": {}, "villa_dia": 0, "villa_compras": [], "prologo": false, "semilla": rng.randi() % 99999, "total": 0}
 
 
 func rastro(t: String) -> void:
@@ -166,7 +174,7 @@ func guardar() -> void:
 	st.obras = []
 	for o in obras:
 		if o.t != "c_generador":
-			st.obras.append({"t": o.t, "x": o.p.x, "y": o.p.y, "g": o.giro, "hp": o.hp, "on": o.on, "nv": o.nv})
+			st.obras.append(_plana(o, 0.0))
 	st.hora = reloj
 	var f := FileAccess.open(GUARDADO, FileAccess.WRITE)
 	f.store_string(JSON.stringify(st))
@@ -178,14 +186,16 @@ func hay_partida() -> bool:
 
 func empezar(sigue: bool) -> void:
 	nueva()
+	st.modo = modo_nuevo
+	st.dificil = float(pueblo.modo().dano)
 	if sigue and hay_partida():
 		var x = JSON.parse_string(FileAccess.get_file_as_string(GUARDADO))
 		if x is Dictionary:
 			st.merge(x, true)
-			if int(x.get("v", 0)) < 4:
+			if int(x.get("v", 0)) < 5:
 				# Partida de una version anterior: las misiones se vuelven a repasar solas.
 				st.mision = 0
-				st.v = 4
+				st.v = 5
 				st.prologo = true
 	guardada = {}
 	casa = {}
@@ -222,7 +232,7 @@ func _ambiente() -> void:
 	var we := WorldEnvironment.new()
 	we.environment = amb
 	add_child(we)
-	get_viewport().mesh_lod_threshold = 3.0
+	get_viewport().mesh_lod_threshold = 4.5
 	sol = DirectionalLight3D.new()
 	sol.shadow_enabled = true
 	sol.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
@@ -347,6 +357,31 @@ func pieza(id: String, alto: float, brillo := 0.8) -> Dictionary:
 	return r
 
 
+func _sombra_redonda(q: Dictionary, r: float) -> void:
+	# Con mucha gente en pantalla, la sombra es una mancha de tinta: cuesta casi nada.
+	for mi in q.n.find_children("*", "MeshInstance3D", true, false):
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if mancha == null:
+		mancha = CylinderMesh.new()
+		mancha.top_radius = 1.0
+		mancha.bottom_radius = 1.0
+		mancha.height = 0.004
+		mancha.radial_segments = 14
+		mancha.rings = 0
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.albedo_color = Color(0.02, 0.02, 0.04, 0.42)
+		mancha.material = m
+	var s := MeshInstance3D.new()
+	s.mesh = mancha
+	s.scale = Vector3(r, 1.0, r * 0.85)
+	s.position.y = 0.02
+	s.layers = 2
+	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	q.n.add_child(s)
+
+
 func anima(q: Dictionary, a: String, vel := 1.0, ya := false) -> void:
 	if q.anim == null or not q.anim.has_animation(a):
 		return
@@ -377,6 +412,9 @@ func limpia() -> void:
 	obrando = false
 	elegida = null
 	gente.clear()
+	if pueblo != null:
+		pueblo.cuerpos.clear()
+	tumbado = 0.0
 	hilos.clear()
 	numeros.clear()
 	muros.clear()
@@ -428,7 +466,7 @@ func decora(id: String, p: Vector2, alto: float, r: float, giro := 0.0) -> Dicti
 
 
 func haz_jugador(p: Vector2) -> void:
-	jug = pieza("h_electricista", 1.85, 0.7)
+	jug = pieza(str(st.get("cara", "h_electricista")), 1.85, 0.7)
 	jug.n.set_meta("jugador", true)
 	jug.p = p
 	jug.v = Vector2.ZERO
@@ -510,9 +548,12 @@ func montar_base() -> void:
 	siembra(LADO_BASE, ["d_hierba", "d_seca", "d_piedras", "d_flor", "d_huesos", "d_ojos", "d_tocon"], 150, 77)
 	nueva_obra("c_generador", Vector2.ZERO, 0.3, st.gen, true)
 	for o in st.obras:
-		nueva_obra(o.t, Vector2(o.x, o.y), o.g, o.hp, o.on, int(o.get("nv", 1)))
-	for g in st.gente:
-		_pon_gente(g)
+		var oo := nueva_obra(o.t, Vector2(o.x, o.y), o.g, o.hp, o.on, int(o.get("nv", 1)), int(o.get("id", 0)))
+		oo.alm = int(o.get("alm", 0))
+		oo.av = float(o.get("av", 0.0))
+	for r in st.ruinas:
+		_ruina(r)
+	pueblo.monta()
 	haz_jugador(Vector2(1.5, 3.0))
 	if not st.lobo.is_empty() and tiene("c_cama_perro"):
 		for o in obras:
@@ -557,11 +598,31 @@ func animo() -> int:
 
 func coste_nivel(o: Dictionary) -> Dictionary:
 	var c := {}
+	var f := 1.25 * pow(1.65, o.nv - 1)
 	for k in D.obras[o.t].c:
-		c[k] = int(ceil(float(D.obras[o.t].c[k]) * (1.2 if o.nv == 1 else 2.2)))
-	if o.nv >= 2:
-		c["cristal"] = 2
+		c[k] = int(ceil(float(D.obras[o.t].c[k]) * f))
+	if o.nv >= 3:
+		c["acero"] = int(c.get("acero", 0)) + 2 * (o.nv - 1)
+	elif o.nv >= 2:
+		c["cristal"] = int(c.get("cristal", 0)) + 2
+	if o.t == "c_ayuntamiento" and o.nv >= 2:
+		c["plano"] = o.nv - 1
 	return c
+
+
+func nivel_ayto() -> int:
+	var n := 0
+	for o in (obras if zona.is_empty() else st.obras):
+		if o.t == "c_ayuntamiento":
+			n = maxi(n, int(o.get("nv", 1)))
+	return n
+
+
+func nivel_max(o: Dictionary) -> int:
+	# Nada pasa del nivel que permite el ayuntamiento.
+	if o.t == "c_generador" or o.d.get("g", "") == "adorno" or o.d.has("suelo"):
+		return 1
+	return 6 if o.t == "c_ayuntamiento" else mini(6, 2 + nivel_ayto())
 
 
 func mejorable():
@@ -569,7 +630,7 @@ func mejorable():
 	if modo != "base" or noche or obrando:
 		return null
 	var o = cerca()
-	if o == null or not o.has("hpmax") or o.t == "c_generador" or o.nv >= 3 or o.d.get("g", "") == "adorno" or o.d.has("suelo"):
+	if o == null or not o.has("hpmax") or o.nv >= nivel_max(o):
 		return null
 	return o
 
@@ -577,9 +638,14 @@ func mejorable():
 func mejora(o = null) -> void:
 	if o == null:
 		o = mejorable()
-	if o == null or not puede(coste_nivel(o)):
+	if o == null or o.nv >= nivel_max(o) or not puede(coste_nivel(o)):
+		suena("fallo", -8)
 		return
 	paga(coste_nivel(o))
+	_sube_obra(o)
+
+
+func _sube_obra(o: Dictionary) -> void:
 	var p: Vector2 = o.p
 	var t: String = o.t
 	var nv: int = o.nv + 1
@@ -587,7 +653,12 @@ func mejora(o = null) -> void:
 	var on: bool = o.on
 	o.n.queue_free()
 	obras.erase(o)
-	nueva_obra(t, p, g, -1.0, on, nv)
+	tapan = tapan.filter(func(e): return e.p != p)
+	var n2 := nueva_obra(t, p, g, -1.0, on, nv, int(o.id))
+	n2.alm = o.alm
+	_brota(n2)
+	if elegida == o:
+		elegida = n2
 	st.nv2 = 1
 	xp(20.0 * nv)
 	suena("construir", -2)
@@ -597,11 +668,19 @@ func mejora(o = null) -> void:
 	mision()
 
 
-func nueva_obra(t: String, p: Vector2, giro: float, hp := -1.0, on := true, nv := 1) -> Dictionary:
+func nueva_obra(t: String, p: Vector2, giro: float, hp := -1.0, on := true, nv := 1, id := 0) -> Dictionary:
 	var d: Dictionary = D.obras.get(t, {"n": "Generador", "kw": 0, "hp": 300, "r": 1.1, "alto": 1.9})
 	var o := pieza(t, float(d.alto) * (1.0 + 0.07 * (nv - 1)), 0.5)
 	o.nv = nv
 	o.t = t
+	if id <= 0:
+		st.oid = int(st.get("oid", 0)) + 1
+		id = int(st.oid)
+	o.id = id
+	st.oid = maxi(int(st.get("oid", 0)), id)
+	o.alm = 0
+	o.av = 0.0
+	o.arde = 0.0
 	o.p = p
 	o.giro = giro
 	o.hpmax = float(d.hp) * (1.25 if pk("villa1") and t != "c_generador" else 1.0) * (1.0 + 0.6 * (nv - 1))
@@ -614,7 +693,7 @@ func nueva_obra(t: String, p: Vector2, giro: float, hp := -1.0, on := true, nv :
 	o.golpe = 0.0
 	pon(o, p, giro)
 	var color := {"c_foco": Color("#ffd27a"), "c_generador": Color("#ff9a3c"), "c_torreta": Color("#6fd6ff"), "c_huerto": Color("#c66bff"), "c_enfermeria": Color("#b8ffd8"),
-		"c_forja": Color("#ff7a2a"), "c_cabana": Color("#ffb75c"), "c_comercio": Color("#ffc46b"), "c_taller": Color("#ffc46b"), "c_farolillo": Color("#ffa94a"), "c_mesa_plano": Color("#9fd0ff"), "c_reactor": Color("#a6e84a"), "c_noria": Color("#ffc46b")}
+		"c_forja": Color("#ff7a2a"), "c_cabana": Color("#ffb75c"), "c_comercio": Color("#ffc46b"), "c_taller": Color("#ffc46b"), "c_farolillo": Color("#ffa94a"), "c_mesa_plano": Color("#9fd0ff"), "c_reactor": Color("#a6e84a"), "c_noria": Color("#ffc46b"), "c_fundicion": Color("#ff7a2a"), "c_taberna": Color("#ffb75c"), "c_casona": Color("#ffb75c"), "c_ayuntamiento": Color("#ffd27a"), "c_tesla": Color("#6fd6ff"), "c_hoguera": Color("#ff8a3a"), "c_llamas": Color("#ff8a3a")}
 	o.foco = null
 	if color.has(t):
 		var l := OmniLight3D.new()
@@ -629,6 +708,53 @@ func nueva_obra(t: String, p: Vector2, giro: float, hp := -1.0, on := true, nv :
 		tapan.append({"p": p, "alto": o.alto, "mats": o.mats, "v": 0.0, "r": maxf(d.r, 1.0)})
 	obras.append(o)
 	return o
+
+
+func _brota(o: Dictionary) -> void:
+	# La obra sale del suelo a golpes, con polvo.
+	o.n.scale = Vector3(1.15, 0.15, 1.15)
+	var tw := create_tween()
+	tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(o.n, "scale", Vector3.ONE, 0.55)
+	temblor = maxf(temblor, 0.12)
+
+
+func _ruina(r: Dictionary) -> void:
+	var p := Vector2(r.x, r.y)
+	var q := decora("c_ladrillos", p, 0.8, 0.0, float(r.g))
+	sitios.append({"t": "ruina", "p": p, "r": 1.6, "s": 1.4, "hecho": false, "q": q, "ru": r})
+
+
+func coste_ruina(r: Dictionary) -> Dictionary:
+	var f := maxf(0.1, float(pueblo.modo().rehacer)) * pow(1.5, int(r.nv) - 1)
+	var c := {}
+	for k in D.obras[r.t].c:
+		c[k] = maxi(1, int(ceil(float(D.obras[r.t].c[k]) * f)))
+	return c
+
+
+func rehace(s: Dictionary) -> bool:
+	var c := coste_ruina(s.ru)
+	if not puede(c):
+		return false
+	paga(c)
+	s.hecho = true
+	s.q.n.queue_free()
+	st.ruinas.erase(s.ru)
+	var nv := int(s.ru.nv)
+	if pueblo.modo().id == "dificil":
+		nv = maxi(1, nv - 1)
+	_brota(nueva_obra(s.ru.t, s.p, float(s.ru.g), -1.0, true, nv, int(s.ru.get("id", 0))))
+	suena("construir", -2)
+	red()
+	return true
+
+
+func rehace_todo() -> void:
+	for s in sitios.duplicate():
+		if s.t == "ruina" and not s.hecho:
+			rehace(s)
+	guardar()
 
 
 func gen() -> Dictionary:
@@ -1581,11 +1707,7 @@ func lleva(n: String) -> void:
 
 
 func tiene_plazas() -> int:
-	var n := 0
-	for o in st.obras:
-		if o.t == "c_cabana":
-			n += (3 if pk("villa4") else 2) + int(o.get("nv", 1)) - 1
-	return n
+	return pueblo.tope()
 
 
 func coste_viaje(z: Dictionary) -> Dictionary:
@@ -1650,14 +1772,7 @@ func volver() -> void:
 # ---------------------------------------------------------------- gente y mercader
 
 func _pon_gente(g: Dictionary) -> void:
-	var a := float(hash(g.n) % 628) / 100.0
-	var h := pieza(g.get("cara", "h_ingeniera"), 1.72, 0.5)
-	h.p = Vector2(cos(a), sin(a)) * 5.0
-	h.meta = h.p
-	h.g = g
-	h.cd = 0.0
-	pon(h, h.p)
-	gente.append(h)
+	pueblo._pon(pueblo.completa(g), Vector2(rng.randf_range(-3, 3), 12))
 
 
 func _trae_mercader() -> void:
@@ -1680,7 +1795,7 @@ func nuevo_bicho(t: String, p: Vector2, dormido := false) -> Dictionary:
 	b.t = t
 	b.d = d
 	b.p = p
-	b.hp = d.hp * fuerza
+	b.hp = d.hp * fuerza * (1.0 if d.has("manso") else float(pueblo.modo().vida))
 	b.hpmax = b.hp
 	b.cd = rng.randf()
 	b.quema = 0.0
@@ -1694,12 +1809,14 @@ func nuevo_bicho(t: String, p: Vector2, dormido := false) -> Dictionary:
 	b.ht = rng.randf_range(0.6, 2.2)
 	b.sen = 1.0 if rng.randf() < 0.5 else -1.0
 	b.r = clampf(d.alto * 0.26, 0.3, 1.2)
+	if modo == "base":
+		_sombra_redonda(b, b.r * 1.5)
 	b.escala = rng.randf_range(0.92, 1.1)
 	b.n.scale = Vector3.ONE * b.escala
 	for m in b.mats:
 		m.set_shader_parameter("alto", 1.0)
 		if not t.begins_with("m_"):
-			m.set_shader_parameter("paso", 0.0 if d.has("vuela") else 0.09)
+			m.set_shader_parameter("paso", 0.0 if d.has("vuela") else 0.17)
 			m.set_shader_parameter("aleteo", 0.45 if t in ["b_polilla", "b_cuervo"] else 0.0)
 	pon(b, p, rng.randf() * TAU)
 	bichos.append(b)
@@ -1728,7 +1845,7 @@ func mover_bichos(dt: float) -> void:
 		b.cd -= dt
 		b.golpe = maxf(0.0, b.golpe - dt * 6.0)
 		var d: Dictionary = b.d
-		var al_jug: float = b.p.distance_to(jug.p)
+		var al_jug: float = b.p.distance_to(jug.p) + (99.0 if tumbado > 0.0 else 0.0)
 		if b.dormido and al_jug > 20.0:
 			b.n.visible = plano_t >= 0
 			continue
@@ -1764,9 +1881,17 @@ func mover_bichos(dt: float) -> void:
 				if presa != null:
 					meta = presa.p
 		var amigo = null
+		var gentio: Array = pueblo.cuerpos if modo == "base" else amigos
+		if presa != null and not d.has("obra"):
+			for a in gentio:
+				if a.hp > 0.0 and a.n.visible and a.get("y", 0.0) < 0.5 and a.p.distance_squared_to(b.p) < 9.0:
+					presa = null
+					break
 		if presa == null:
-			for a in amigos:
-				if a.p.distance_to(b.p) < al_jug * 0.8 and (amigo == null or a.p.distance_to(b.p) < amigo.p.distance_to(b.p)):
+			for a in gentio:
+				if a.hp <= 0.0 or a.get("y", 0.0) > 0.5 or a.n.scale.x < 0.5:
+					continue
+				if a.p.distance_to(b.p) < al_jug * (1.0 if modo == "base" else 0.8) and (amigo == null or a.p.distance_to(b.p) < amigo.p.distance_to(b.p)):
 					amigo = a
 			if amigo != null:
 				meta = amigo.p
@@ -1844,7 +1969,7 @@ func mover_bichos(dt: float) -> void:
 					_explota(b)
 					continue
 				if presa == null and amigo != null:
-					amigo.hp -= float(d.dano) * 0.7
+					amigo.hp -= float(d.dano) * 0.7 * (float(st.dificil) if modo == "base" else 1.0)
 					amigo.golpe = 1.0
 					suena("dano", -12, 1.2)
 				elif presa == null:
@@ -2068,16 +2193,21 @@ func _rompe(o: Dictionary, n: float) -> void:
 	if o.hp <= 0.0 and o.t == "c_reactor" and not o.has("ya"):
 		o.ya = true
 		_revienta(o.p, 160.0)
-	if o.hp <= 0.0 and o.t != "c_generador":
+	if o.hp <= 0.0 and o.t != "c_generador" and o in obras:
 		temblor = maxf(temblor, 0.3)
 		suena("plomos", -8)
+		if float(pueblo.modo().rehacer) > 0.0 and not o.d.has("suelo"):
+			var r := {"t": o.t, "x": o.p.x, "y": o.p.y, "g": o.giro, "nv": o.nv, "id": int(o.id)}
+			st.ruinas.append(r)
+			_ruina(r)
+		tapan = tapan.filter(func(e): return e.p != o.p)
 		o.n.queue_free()
 		obras.erase(o)
 		red()
 
 
 func herir(n: float, b: Dictionary) -> void:
-	if st.vida <= 0.0 or jug.dolor > 0.0:
+	if st.vida <= 0.0 or jug.dolor > 0.0 or tumbado > 0.0:
 		return
 	var f := float(st.dificil) * 0.65
 	if "casco" in st.traje:
@@ -2106,6 +2236,13 @@ func herir(n: float, b: Dictionary) -> void:
 func caer(fundido: bool) -> void:
 	if modo == "muerto":
 		return
+	if asedio and not fundido and modo == "base" and pueblo.modo().id != "total" and pueblo.cuerpos.any(func(h): return h.hp > 0.0 and int(h.g.puesto) > 0):
+		# Los tuyos te arrastran dentro: pierdes un rato, no la noche.
+		st.vida = 1.0
+		tumbado = 9.0
+		anima(jug, "cae", 1.0, true)
+		aviso("tumbado")
+		return
 	st.vida = 0.0
 	anima(jug, "cae", 1.0, true)
 	if modo == "zona":
@@ -2120,6 +2257,28 @@ func caer(fundido: bool) -> void:
 
 
 func levantarse() -> void:
+	if pueblo.modo().id == "total":
+		# Apagon total: sigue otro vecino; si no queda nadie, se acabo.
+		var g: Dictionary = pueblo.heredero()
+		if g.is_empty():
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(GUARDADO))
+			noche = false
+			asedio = false
+			guardada = {}
+			casa = {}
+			modo = "titulo"
+			nueva()
+			montar_base()
+			pista("dia")
+			return
+		st.muertos.append(str(st.get("nombre", "El electricista")))
+		st.nombre = g.n
+		st.cara = g.cara
+		pueblo.quita(g)
+		pueblo.diario("heredero", [g.n])
+		st.arma = "a_llave"
+		st.armas = ["a_llave"]
+		st.traje = []
 	if not guardada.is_empty():
 		mundo.queue_free()
 		mundo = guardada.mundo
@@ -2147,12 +2306,16 @@ func guardar_obras_vivas() -> void:
 		st.obras = []
 		for o in obras:
 			if o.t != "c_generador":
-				st.obras.append({"t": o.t, "x": o.p.x, "y": o.p.y, "g": o.giro, "hp": maxf(o.hp, o.hpmax * 0.4), "on": o.on, "nv": o.nv})
+				st.obras.append(_plana(o, 0.4))
+
+
+func _plana(o: Dictionary, minimo: float) -> Dictionary:
+	return {"t": o.t, "x": o.p.x, "y": o.p.y, "g": o.giro, "hp": maxf(o.hp, o.hpmax * minimo), "on": o.on, "nv": o.nv, "id": int(o.id), "alm": int(o.get("alm", 0)), "av": float(o.get("av", 0.0))}
 
 
 # ---------------------------------------------------------------- efectos
 
-func chispa(a: Vector2, b: Vector2, h: float, color := Color("#9fe8ff")) -> void:
+func chispa(a: Vector2, b: Vector2, h: float, color := Color("#9fe8ff"), recto := false) -> void:
 	var im := ImmediateMesh.new()
 	im.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
 	var p0 := Vector3(a.x, h, a.y)
@@ -2160,7 +2323,7 @@ func chispa(a: Vector2, b: Vector2, h: float, color := Color("#9fe8ff")) -> void
 	var lado := (p1 - p0).cross(cam.global_basis.z).normalized()
 	for i in 9:
 		var u := i / 8.0
-		var p := p0.lerp(p1, u) + (Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 0.28 if i % 8 != 0 else Vector3.ZERO)
+		var p := p0.lerp(p1, u) + (Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)) * 0.28 if i % 8 != 0 and not recto else Vector3.ZERO)
 		im.surface_add_vertex(p + lado * 0.06)
 		im.surface_add_vertex(p - lado * 0.06)
 	im.surface_end()
@@ -2460,7 +2623,7 @@ func cierra_obra() -> void:
 
 
 func elegir_obra(t: String) -> void:
-	if not puede(coste(t)) or not sabe(t):
+	if not puede(coste(t)) or not sabe(t) or int(D.obras[t].get("ay", 0)) > nivel_ayto() or (t == "c_ayuntamiento" and tiene(t) > 0):
 		suena("fallo", -8)
 		return
 	var g: float = ghost.giro if not ghost.is_empty() else 0.0
@@ -2546,6 +2709,8 @@ func vende_obra() -> void:
 	for k in D.obras[elegida.t].c:
 		gana(k, maxi(1, int(D.obras[elegida.t].c[k]) / 2))
 	tapan = tapan.filter(func(e): return e.p != elegida.p)
+	for g in pueblo.en(elegida):
+		g.puesto = 0
 	elegida.n.queue_free()
 	obras.erase(elegida)
 	elegida = null
@@ -2576,7 +2741,7 @@ func conecta(t: String, p: Vector2) -> bool:
 	return false
 
 
-const MUROS := ["c_valla", "c_muro", "c_empalizada", "c_puerta"]
+const MUROS := ["c_valla", "c_muro", "c_empalizada", "c_puerta", "c_muralla", "c_portalon"]
 
 
 func cabe(t: String, p: Vector2) -> bool:
@@ -2621,7 +2786,7 @@ func confirma_obra() -> void:
 	paga(coste(t))
 	xp(10.0)
 	var g: float = ghost.giro
-	nueva_obra(t, p, g)
+	_brota(nueva_obra(t, p, g))
 	suena("construir", -3)
 	temblor = maxf(temblor, 0.12)
 	red()
@@ -2666,19 +2831,24 @@ func cerca():
 	var mejor = null
 	var dm := 1e9
 	for s in sitios:
-		if s.hecho or (s.t == "dormir" and (not noche or asedio)) or (not casa.is_empty() and cuarto(s.p) != cuarto(jug.p)):
+		if s.hecho or (asedio and s.t in ["talar", "picar", "coger", "ruina"]) or (s.t == "dormir" and (not noche or asedio)) or (not casa.is_empty() and cuarto(s.p) != cuarto(jug.p)):
 			continue
 		var d: float = s.p.distance_to(jug.p)
 		if d < s.r + 0.5 and d < dm:
 			dm = d
 			mejor = s
 	if modo == "base":
+		for h in pueblo.cuerpos:
+			if h.g.est != "" and h.p.distance_to(jug.p) < 2.0:
+				return {"t": "calmar", "p": h.p, "r": 2.0, "s": 1.6, "h": h, "hecho": false}
 		for o in obras:
 			if o.d.has("suelo") and o.hp >= o.hpmax * 0.95:
 				continue
 			var d2: float = o.p.distance_to(jug.p) - float(o.d.r)
-			if d2 < 1.2 and d2 < dm:
-				dm = d2
+			# Ver un edificio es lo ultimo: antes va dormir, apagar fuegos, reparar o recoger.
+			var pe := 6.0 if d2 < 1.2 and rotulo(o) in ["abrir", "encender", "apagar", ""] else 0.0
+			if d2 < 1.2 and d2 + pe < dm:
+				dm = d2 + pe
 				mejor = o
 	return mejor
 
@@ -2687,6 +2857,8 @@ func rotulo(s) -> String:
 	if s == null:
 		return ""
 	if s.has("hpmax"):
+		if float(s.get("arde", 0.0)) > 0.0:
+			return "sofocar"
 		if s.hp < s.hpmax * 0.95 and not (s.t == "c_generador" and saltado):
 			return "reparar"
 		if s.t == "c_generador":
@@ -2695,6 +2867,10 @@ func rotulo(s) -> String:
 			return "comerciar"
 		if s.t == "c_mesa_plano":
 			return "investigar"
+		if s.d.has("prod") and int(s.get("alm", 0)) > 0:
+			return "recoger_taller"
+		if s.d.has("prod") or s.d.has("puesto") or s.t in ["c_ayuntamiento", "c_cuartel", "c_casona", "c_taberna"]:
+			return "abrir"
 		return ("apagar" if s.on else "encender") if s.d.kw > 0 else ""
 	return s.t
 
@@ -2712,6 +2888,14 @@ func usar(dt: float) -> void:
 		if s.has("hpmax") and r in ["apagar", "encender"]:
 			s.on = not s.on
 			suena("zap", -14, 1.4)
+			pide_usar = false
+			return
+		if r == "recoger_taller":
+			pueblo.recoge(s)
+			pide_usar = false
+			return
+		if r == "abrir":
+			ui.abre_obra(s)
 			pide_usar = false
 			return
 		if r == "comerciar":
@@ -2749,12 +2933,29 @@ func usar(dt: float) -> void:
 	else:
 		anima(jug, "recoge")
 	uso_t += dt
-	var dura: float = {"reparar": 1.0, "rearmar": 2.2, "repostar": 1.0}.get(r, s.get("s", 1.0))
+	var dura: float = {"sofocar": 1.2, "reparar": 1.0, "rearmar": 2.2, "repostar": 1.0}.get(r, s.get("s", 1.0))
 	if uso_t < dura:
 		return
 	uso_t = 0.0
 	usando = null
 	match r:
+		"sofocar":
+			if cuanto("agua") > 0:
+				paga({"agua": 1})
+				s.arde = 0.0
+				suena("saquear", 0, 0.6)
+				xp(6.0)
+			else:
+				aviso("sin_agua")
+				pide_usar = false
+		"calmar":
+			if s.h.g.est != "":
+				pueblo.calma(s.h.g)
+			pide_usar = false
+		"ruina":
+			if not rehace(s):
+				aviso("falta_rehacer")
+				pide_usar = false
 		"reparar":
 			if cuanto("chatarra") > 0:
 				paga({"chatarra": 1})
@@ -2854,11 +3055,15 @@ func usar(dt: float) -> void:
 
 
 func _nuevo_vecino(cara: String) -> void:
-	var ofs: Array = D.oficios.keys()
-	var libres: Array = D.nombres.filter(func(n): return st.gente.all(func(g): return g.n != n))
-	st.gente.append({"n": libres[rng.randi() % libres.size()] if not libres.is_empty() else "Nº %d" % st.gente.size(), "o": ofs[st.gente.size() % ofs.size()], "cara": cara, "nv": 1, "xp": 0})
+	var g: Dictionary = pueblo.inventa()
+	if D.caras.has(cara):
+		g.cara = cara
+		var nn: Array = D["nombres_f" if int(D.caras[cara][0]) == 1 else "nombres_m"].filter(func(n): return st.gente.all(func(x): return x.n != n))
+		if not nn.is_empty():
+			g.n = nn[rng.randi() % nn.size()]
+		g.o = D.caras[cara][1][0]
+	pueblo.entra(g)
 	aviso("rescatado")
-	mision()
 
 
 func compra(i: int) -> void:
@@ -2993,6 +3198,15 @@ func pegar() -> void:
 
 
 func mover_jugador(dt: float) -> void:
+	if tumbado > 0.0:
+		tumbado -= dt
+		jug.cd = 0.3
+		if tumbado <= 0.0:
+			jug.p = Vector2(-5.5, -1.8)
+			st.vida = vida_max() * 0.5
+			jug.dolor = 1.5
+			jug.n.position = Vector3(jug.p.x, 0, jug.p.y)
+		return
 	jug.cd -= dt
 	jug.dolor = maxf(0.0, jug.dolor - dt)
 	jug.golpe -= dt
@@ -3077,26 +3291,105 @@ func corriente(dt: float) -> void:
 					chispa(o.p, mejor.p, 1.9)
 					suena("zap", -8)
 					_dana(mejor, 15.0 * (1.35 if pk("luz4") else 1.0) * (1.0 + 0.5 * (o.nv - 1)), (mejor.p - o.p).normalized() * 2.0, true)
-		if o.d.has("tiro"):
+		if o.d.has("tiro") and (float(o.d.kw) <= 0.0 or o.luzok):
 			o.cd -= dt
 			if o.cd <= 0.0:
-				o.cd = 0.25
-				var bl = null
-				var dt2: float = float(o.d.alcance) + 1.0 * (o.nv - 1)
-				for b in bichos:
-					if b.muere <= 0.0 and not b.d.has("manso") and not b.dormido and b.p.distance_to(o.p) < dt2:
-						dt2 = b.p.distance_to(o.p)
-						bl = b
-				if bl != null:
-					o.cd = float(o.d.cada)
-					chispa(o.p, bl.p, float(o.d.alto) * 0.8, Color("#f4e3b8"))
-					suena("golpe", -12, 1.8)
-					_dana(bl, float(o.d.tiro) * (1.0 + 0.5 * (o.nv - 1)), (bl.p - o.p).normalized() * 2.5, true)
+				_dispara(o)
 		if o.t == "c_enfermeria" and o.luzok and o.p.distance_to(jug.p) < 3.0:
 			st.vida = minf(vida_max(), st.vida + dt * 3.0)
 	motor.volume_db = lerpf(motor.volume_db, (-20.0 + minf(carga, 16.0) * 0.6) if hay and modo == "base" else -70.0, dt * 4.0)
 	if not motor.playing and motor.stream != null:
 		motor.play()
+
+
+func _dispara(o: Dictionary) -> void:
+	# Torres y torretas: cada una tira a su manera.
+	o.cd = 0.22
+	var d: Dictionary = o.d
+	var alc: float = float(d.alcance) + 0.6 * (o.nv - 1)
+	var bl = null
+	var dm := alc
+	for b in bichos:
+		if b.muere <= 0.0 and not b.d.has("manso") and not b.dormido:
+			var de: float = b.p.distance_to(o.p)
+			if de < dm and de > float(d.get("min", 0.0)):
+				dm = de
+				bl = b
+	if bl == null:
+		return
+	var f := 1.0
+	if d.has("puesto"):
+		f = 0.45
+		for g in pueblo.en(o):
+			if pueblo.sano(g) and g.est == "":
+				f += 0.55 * pueblo.punteria(g)
+	o.cd = float(d.cada) / f
+	var n: float = float(d.tiro) * (1.0 + 0.4 * (o.nv - 1)) * (1.35 if d.kw > 0 and pk("luz4") else 1.0)
+	o.n.rotation.y = lerp_angle(o.n.rotation.y, atan2(bl.p.x - o.p.x, bl.p.y - o.p.y), 0.6) if o.t in ["c_clavos", "c_llamas", "c_mortero", "c_ballesta"] else o.n.rotation.y
+	var boca: float = float(d.alto) * 0.8
+	if d.has("area"):
+		suena("disparo", -6, 0.55)
+		temblor = maxf(temblor, 0.1)
+		_bomba(o.p, bl.p, n, float(d.area))
+	elif d.has("llama"):
+		var dir: Vector2 = (bl.p - o.p).normalized()
+		for i in 2:
+			chispa(o.p + dir * 0.6, o.p + dir.rotated(rng.randf_range(-0.3, 0.3)) * alc, boca, Color("#ff9a3c"))
+		for b in bichos.duplicate():
+			if b.muere <= 0.0 and not b.d.has("manso") and b.p.distance_to(o.p) < alc and dir.dot((b.p - o.p).normalized()) > 0.7:
+				_dana(b, n, dir * 0.6, rng.randf() < 0.3)
+	elif d.has("cadena"):
+		suena("zap", 0, 0.7)
+		var de: Vector2 = o.p
+		var ya := []
+		for i in int(d.cadena):
+			chispa(de, bl.p, boca if i == 0 else 1.0)
+			_dana(bl, n * pow(0.85, i), Vector2.ZERO, true)
+			ya.append(bl)
+			de = bl.p
+			bl = null
+			var cer := 4.5
+			for b in bichos:
+				if b.muere <= 0.0 and not b in ya and not b.d.has("manso") and b.p.distance_to(de) < cer:
+					cer = b.p.distance_to(de)
+					bl = b
+			if bl == null:
+				break
+	else:
+		chispa(o.p, bl.p, boca, Color("#ffd98a") if o.t == "c_clavos" else Color("#f4e3b8"), true)
+		suena("golpe", -18 if o.t == "c_clavos" else -12, 2.2 if o.t == "c_clavos" else 1.8)
+		_dana(bl, n, (bl.p - o.p).normalized() * (0.8 if o.t == "c_clavos" else 2.5), o.t != "c_clavos" or rng.randf() < 0.25)
+
+
+func _bomba(a: Vector2, b: Vector2, n: float, area: float) -> void:
+	# Una bola que sube, cae y revienta.
+	var q := MeshInstance3D.new()
+	var e := SphereMesh.new()
+	e.radius = 0.24
+	e.height = 0.48
+	e.radial_segments = 10
+	e.rings = 6
+	q.mesh = e
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color("#141216")
+	q.material_override = m
+	q.layers = 2
+	mundo.add_child(q)
+	var tw := create_tween()
+	tw.tween_method(func(u: float):
+		if is_instance_valid(q):
+			var p := a.lerp(b, u)
+			q.position = Vector3(p.x, 1.4 + sin(u * PI) * 6.5, p.y), 0.0, 1.0, 0.75)
+	tw.tween_callback(func():
+		if not is_instance_valid(q):
+			return
+		q.queue_free()
+		suena("disparo", -5, 0.75)
+		for i in 7:
+			chispa(b, b + Vector2.from_angle(TAU * i / 7.0) * area, 0.6, Color("#ffa24a"))
+		for w in bichos.duplicate():
+			if w.muere <= 0.0 and not w.d.has("manso") and w.p.distance_to(b) < area + w.r:
+				_dana(w, n, (w.p - b).normalized() * 5.0, true))
 
 
 func tiempo(dt: float) -> void:
@@ -3128,23 +3421,13 @@ func tiempo(dt: float) -> void:
 				elif _vivos() < 6:
 					sig_bicho = 9.0
 					nuevo_bicho(zona.bichos[rng.randi() % zona.bichos.size()], centro(casa.entrada if cuarto(jug.p) != casa.entrada else casa.fondo))
-		else:
-			sig_bicho -= dt
-			if sig_bicho <= 0.0 and not por_salir.is_empty():
-				# El ruido del motor trae mas y mas deprisa.
-				var total := NOCHE * 0.72 / float(maxi(1, int(st.get("oleada", 10))))
-				sig_bicho = total * rng.randf_range(0.5, 1.4) / (1.0 + carga * 0.03)
-				var a2 := float(st.get("lado", 0.0)) + rng.randf_range(-1.1, 1.1)
-				var t: String = por_salir.pop_front()
-				nuevo_bicho(t, Vector2(cos(a2), sin(a2)) * 25.0)
-				if D.bichos[t].has("jefe"):
-					aviso("jefe:" + t)
-					suena("alarma", 0)
-					temblor = 0.6
-		if modo == "base" and not asedio:
+		elif asedio:
+			_asedio(dt)
+			return
+		if modo == "base":
 			# Noche tranquila: pasa sola, y durmiendo se salta.
 			pass
-		if reloj >= DIA + NOCHE and (modo == "zona" or (por_salir.is_empty() and _vivos() == 0) or reloj > DIA + NOCHE + 60.0):
+		if reloj >= DIA + NOCHE:
 			amanecer(true)
 
 
@@ -3202,18 +3485,106 @@ func toca_asedio() -> bool:
 func empieza_asedio() -> void:
 	asedio = true
 	st.asediado = int(st.dia)
-	por_salir = plan_noche(int(st.dia) / 5)
-	st.oleada = por_salir.size()
-	st.lado = rng.randf() * TAU
+	por_salir = []
+	ola = {"i": -1, "t": 24.0, "olas": planea_olas(maxi(1, int(st.dia) / 5)), "lados": []}
+	ola.lados = ola.olas[0].lados
+	st.lado = ola.lados[0]
 	reloj = DIA
-	sig_bicho = 5.0
+	pueblo.despierta()
 	if int(st.fama) >= 3:
 		# La villa cumple su palabra: dos guardias vienen a defender.
 		for i in 2:
-			_pon_gente({"n": "Aliado %d" % i, "o": "guardia", "cara": "h_guardia"})
+			_pon_gente({"n": "Aliado %d" % (i + 1), "o": "guardia", "cara": "h_guardia"})
 	suena("alarma", 0)
 	aviso("asedio")
 	pista("asalto")
+
+
+func planea_olas(k: int) -> Array:
+	var ns: Array = D.noches
+	var x: Dictionary = ns[mini(k, ns.size()) - 1] if k <= ns.size() else ns[4 + (k % 6)]
+	var tot := 3 + mini(4, k / 2) + int(pueblo.modo().id in ["dificil", "total"])
+	var base: float = float(x.n) * 1.5 * float(pueblo.modo().num) * (1.0 + 0.02 * st.gente.size()) + maxi(0, k - ns.size()) * 5.0
+	var r := []
+	var eje := rng.randf() * TAU
+	for i in tot:
+		var l := []
+		for w in int(ceil(base * (0.32 + 0.22 * i))):
+			l.append(x.g[mini(int(floor(pow(rng.randf(), 1.5 - 0.12 * i) * x.g.size())), x.g.size() - 1)])
+		if i == tot - 1:
+			l.insert(l.size() / 2, "!" + str(x.jefe))
+		elif k >= 3 and i == tot / 2:
+			l.append("+" + str(x.g[-1]))
+		var lados := []
+		for w in clampi(1 + int(i > 0) * int(k >= 2) + int(k >= 4 and i > 1) + int(k >= 7 and i > 2), 1, 4):
+			lados.append(fposmod(eje + w * TAU / 3.0 + rng.randf_range(-0.4, 0.4) + i * 1.1, TAU))
+		r.append({"l": l, "lados": lados})
+	return r
+
+
+func _asedio(dt: float) -> void:
+	var o: Dictionary = ola
+	reloj = DIA + NOCHE * 0.9 * maxf(0.0, o.i) / o.olas.size()
+	if o.t > 0.0:
+		o.t -= dt
+		if o.t <= 0.0:
+			o.i += 1
+			por_salir = o.olas[o.i].l.duplicate()
+			o.lados = o.olas[o.i].lados
+			o.ini = por_salir.size()
+			o.pasa = 0.0
+			st.lado = o.lados[0]
+			sig_bicho = 0.4
+			aviso("ola:%d:%d" % [o.i + 1, o.olas.size()])
+			suena("alarma" if o.i == o.olas.size() - 1 else "aullido", 0)
+		return
+	o.pasa += dt
+	sig_bicho -= dt
+	if sig_bicho <= 0.0 and not por_salir.is_empty() and _vivos() < 30:
+		# Salen en grupos, cada uno por uno de los lados anunciados.
+		sig_bicho = rng.randf_range(0.25, 0.9)
+		if rng.randf() < 0.15:
+			sig_bicho = 2.6
+		var t: String = por_salir.pop_front()
+		var a: float = o.lados[rng.randi() % o.lados.size()] + rng.randf_range(-0.28, 0.28)
+		var p := Vector2(cos(a), sin(a)) * 25.0
+		if t[0] in ["!", "+"]:
+			_grande(t.substr(1), p, t[0] == "!")
+		else:
+			nuevo_bicho(t, p)
+	var v := _vivos()
+	if por_salir.is_empty() and (v == 0 or (v <= 3 and o.pasa > 45.0) or o.pasa > 120.0):
+		if o.i >= o.olas.size() - 1:
+			if v == 0 or o.pasa > 160.0:
+				amanecer(true)
+		else:
+			o.t = 11.0
+			o.lados = o.olas[o.i + 1].lados
+			st.lado = o.lados[0]
+			suena("construir", -4, 1.5)
+
+
+func _grande(t: String, p: Vector2, jefe: bool) -> void:
+	# El jefe de la noche: la misma criatura, enorme y con nombre propio.
+	var b := nuevo_bicho(t, p)
+	var ya: bool = b.d.has("jefe")
+	b.d = b.d.duplicate()
+	var f := 1.0 if ya else (1.75 if jefe else 1.35)
+	b.escala *= f
+	b.n.scale = Vector3.ONE * b.escala
+	b.d.alto = float(b.d.alto) * f
+	b.d.dano = float(b.d.dano) * (1.0 if ya else (1.9 if jefe else 1.4))
+	b.hp *= 1.0 if ya else (9.0 if jefe else 3.5)
+	b.hp *= 1.0 + 0.03 * st.gente.size()
+	b.hpmax = b.hp
+	b.v *= 0.82
+	b.r *= f
+	if jefe:
+		b.d.jefe = 1
+		if not ya:
+			b.d.n = str(b.d.n) + " gigante"
+		aviso("jefe:" + t)
+		temblor = 0.6
 
 
 func anochecer() -> void:
@@ -3238,11 +3609,17 @@ func amanecer(viva: bool) -> void:
 	if asedio and viva:
 		st.asedios = int(st.asedios) + 1
 		xp(60.0)
+		st.orgullo = 4
+		pueblo.diario("asedio", [int(st.asedios)])
+		var ps: Array = range(D.premios.size())
+		ps.shuffle()
+		st.premio = ps.slice(0, 3)
+		ui.panel = "premio"
 	elif viva and modo == "zona" and toca_asedio():
 		# Nadie defendio la base: lo paga la base.
 		st.asediado = int(st.dia)
 		for o in st.obras:
-			o.hp = float(o.hp) * 0.55
+			o.hp = float(o.hp) * (0.8 if st.gente.any(func(g): return pueblo.defensa(pueblo.obra_id(int(g.puesto))) if int(g.puesto) > 0 and not pueblo.obra_id(int(g.puesto)).is_empty() else false) else 0.5)
 		aviso("sin_defensa")
 	asedio = false
 	noche = false
@@ -3273,20 +3650,14 @@ func amanecer(viva: bool) -> void:
 				suma.call("agua", 4 + 2 * int(o.get("nv", 1)))
 			"c_gallinero":
 				suma.call("huevo", 2 + int(o.get("nv", 1)))
-	var tur := (2.0 if pk("villa3") else 1.0) * (1.0 + minf(1.0, animo() / 40.0))
-	for g in st.gente:
-		if g.n in st.van:
-			continue
-		match g.o:
-			"chatarrero":
-				suma.call("chatarra", int(4 * tur))
-				suma.call("cable", int(2 * tur))
-			"hortelano":
-				suma.call("lata", int(2 * tur))
-				suma.call("agua", int(2 * tur))
+	pueblo.dia_nuevo()
+	if not fuera:
+		pueblo.despierta()
 	mercader = {}
 	if viva:
 		suena("amanece", 0)
+		if not st.llega.is_empty() and ui.panel == "" and not fuera:
+			ui.panel = "llegan"
 		if mensaje != "sin_defensa" or mensaje_t <= 0.0:
 			aviso("amanece")
 		if tiene("c_comercio"):
@@ -3317,6 +3688,12 @@ func mision() -> void:
 				n = int(st.gasolina) if modo == "base" else 0
 			"gente":
 				n = st.gente.size()
+			"trabaja":
+				n = st.gente.filter(func(g): return pueblo.obra_id(int(g.get("puesto", 0))).get("t", "") != "" and D.obras[pueblo.obra_id(int(g.puesto)).t].has("prod")).size()
+			"defiende":
+				n = st.gente.filter(func(g): return pueblo.obra_id(int(g.get("puesto", 0))).get("t", "") != "" and pueblo.defensa(pueblo.obra_id(int(g.puesto)))).size()
+			"ayto":
+				n = nivel_ayto()
 			"hacha":
 				n = int("a_hacha" in st.armas)
 			"dentro", "encargo", "nv2", "recogido":
@@ -3335,50 +3712,6 @@ func mision() -> void:
 		aviso("mision:" + m.t)
 		for k in ["chatarra", "madera", "cobre"]:
 			st.caja[k] = int(st.caja.get(k, 0)) + 3
-
-
-func mover_gente(dt: float) -> void:
-	for h in gente:
-		h.cd -= dt
-		var v: Vector2 = h.meta - h.p
-		if noche and h.g.o == "guardia":
-			h.meta = h.p
-			if h.cd <= 0.0:
-				var mejor = null
-				var dm := 9.0
-				for b in bichos:
-					if b.muere <= 0.0 and b.p.distance_to(h.p) < dm:
-						dm = b.p.distance_to(h.p)
-						mejor = b
-				if mejor != null:
-					h.cd = 1.3
-					h.n.rotation.y = atan2(mejor.p.x - h.p.x, mejor.p.y - h.p.y)
-					anima(h, "dispara", 1.4, true)
-					suena("disparo", -14, 1.3)
-					chispa(h.p, mejor.p, 1.2, Color("#ffc36b"))
-					_dana(mejor, 14.0, Vector2.ZERO, true)
-			continue
-		if h.g.o == "mecanico" and h.cd <= 0.0:
-			h.cd = 1.0
-			var roto = null
-			for o in obras:
-				if o.hp < o.hpmax * 0.9 and (roto == null or o.hp / o.hpmax < roto.hp / roto.hpmax):
-					roto = o
-			if roto != null:
-				h.meta = roto.p + (h.p - roto.p).normalized() * (float(roto.d.r) + 0.7)
-				if h.p.distance_to(roto.p) < float(roto.d.r) + 1.3:
-					roto.hp = minf(roto.hpmax, roto.hp + 8.0)
-		if v.length() > 0.25:
-			h.p += v.normalized() * 1.6 * dt
-			h.p = _saca(h.p, 0.4)
-			h.n.position = Vector3(h.p.x, 0, h.p.y)
-			h.n.rotation.y = lerp_angle(h.n.rotation.y, atan2(v.x, v.y), dt * 6.0)
-			anima(h, "anda")
-		else:
-			anima(h, "quieto")
-		if h.cd <= 0.0 and h.g.o != "mecanico":
-			h.cd = rng.randf_range(4.0, 9.0)
-			h.meta = Vector2(rng.randf_range(-7, 7), rng.randf_range(-7, 7))
 
 
 # ---------------------------------------------------------------- bucle
@@ -3429,7 +3762,10 @@ func _process(dt0: float) -> void:
 			if modo in ["base", "zona"]:
 				mover_jugador(dt)
 				mover_bichos(dt)
-				mover_gente(dt)
+				if modo == "base":
+					pueblo.mueve(dt)
+				elif modo == "zona":
+					pueblo._produce(dt)
 				mover_amigos(dt)
 				if paso_p >= 0:
 					sigue_prologo(dt)
@@ -3450,6 +3786,28 @@ func _process(dt0: float) -> void:
 	_cielo(dt0)
 	_camara(dt0)
 	_cerca_y_lejos(dt0)
+
+
+func premia(i: int) -> void:
+	# Se elige una de las tres recompensas del asedio.
+	if i >= st.premio.size():
+		return
+	var p: Dictionary = D.premios[int(st.premio[i])]
+	st.premio = []
+	for k in p.c:
+		st.caja[k] = int(st.caja.get(k, 0)) + int(p.c[k])
+	if p.has("cura"):
+		for g in st.gente:
+			g.herido = 0
+		pueblo.despierta()
+	for w in int(p.get("gente", 0)):
+		st.llega.append(pueblo.inventa())
+	if p.has("sube"):
+		var l: Array = obras.filter(func(o): return o.d.get("g", "") == "defensa" and o.nv < 6 and not o.d.has("suelo"))
+		if not l.is_empty():
+			_sube_obra(l[rng.randi() % l.size()])
+	suena("amanece", 0, 1.2)
+	guardar()
 
 
 func _cerca_y_lejos(dt: float) -> void:
@@ -3479,7 +3837,7 @@ func _cerca_y_lejos(dt: float) -> void:
 	lejanos_t -= dt
 	if lejanos_t <= 0.0:
 		lejanos_t = 0.25
-		var lim := 21.0 * (maxf(1.0, zoom_obra) if obrando else 1.0)
+		var lim := 21.0 * (maxf(1.0, zoom_obra) if obrando else (1.35 if asedio else 1.0))
 		for x in lejanos:
 			if is_instance_valid(x.n):
 				x.n.visible = modo == "titulo" or x.p.distance_squared_to(eje) < (lim + x.r) * (lim + x.r)
@@ -3705,7 +4063,7 @@ func _cielo(dt: float) -> void:
 	amb.background_color = amb.background_color.lerp(c, dt * 2.0)
 	amb.fog_light_color = amb.background_color
 	amb.ambient_light_color = Color("#7f95a0").lerp(Color("#2a3570"), u)
-	amb.ambient_light_energy = lerpf(0.34, 0.3, u)
+	amb.ambient_light_energy = lerpf(0.34, 0.6 if asedio else 0.34, u)
 	sol.light_color = Color("#d5e0dc").lerp(Color("#ff8a4a"), sin(u * PI)).lerp(Color("#5a78d8"), u)
 	sol.light_energy = lerpf(0.5, 0.1, u)
 	if jug.has("luz"):
@@ -3748,6 +4106,9 @@ func _camara(dt: float) -> void:
 	var lejos := Vector3(0, 12.2, 9.6)
 	if not casa.is_empty():
 		lejos = Vector3(0, 10.6, 6.6)
+	elif asedio and modo == "base":
+		# En el asedio se ve mas campo: hay que mandar, no solo pegar.
+		lejos *= 1.42
 	if obrando:
 		c = Vector3(cam_obra.x, 0.4, cam_obra.y)
 		lejos = Vector3(0, 14.5, 8.0) * zoom_obra

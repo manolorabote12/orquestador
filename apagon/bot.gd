@@ -14,6 +14,8 @@ var pos := Vector2.ZERO
 var lados: Array = []
 var muertes := 0
 var pico := 0.0
+var quedate := false
+var ola_v := -2
 
 
 func _ready() -> void:
@@ -28,6 +30,12 @@ func _ready() -> void:
 		lados.append(Vector2.from_angle(i * 2.4) * (3.2 + 0.23 * i))
 	await get_tree().create_timer(1.0).timeout
 	await foto("titulo")
+	if "--muertes" in OS.get_cmdline_user_args():
+		muertes_prueba()
+		return
+	if "--vistas" in OS.get_cmdline_user_args():
+		vistas()
+		return
 	if "--casas" in OS.get_cmdline_user_args():
 		casas()
 		return
@@ -37,7 +45,33 @@ func _ready() -> void:
 	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--muestra")):
 		muestra()
 		return
+	if Array(OS.get_cmdline_user_args()).any(func(a): return a.begins_with("--pueblo")):
+		quedate = true
+		j.saltar_prologo = true
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--modo="):
+				j.modo_nuevo = a.substr(7)
+		j.empezar(false)
+		monta_pueblo(18)
+		return
 	j.empezar(false)
+
+
+func monta_pueblo(n: int) -> void:
+	# Un pueblo ya crecido, para probar asedios y personalidades sin jugar horas.
+	j.charla = []
+	j.st.dia = 4
+	for k in j.D.objetos:
+		j.st.caja[k] = 400
+	for q in [["c_ayuntamiento", 0, -9, 3], ["c_casona", 9, -11, 3], ["c_casona", -12.5, -11, 2], ["c_cabana", 16, -6, 2], ["c_granja", -13, 1, 1], ["c_granja", -13, 6, 1], ["c_aserradero", 14, 1, 1], ["c_cantera", 14, 6, 1], ["c_cocina", 6, -4, 1], ["c_fundicion", -8, 9, 1], ["c_cuartel", 8, 3, 1], ["c_taberna", -7.5, -14, 1], ["c_enfermeria", 4, -13.5, 1], ["c_torre", -5, 13, 2], ["c_torre", 5, 13, 2], ["c_torre2", 17, -12, 1], ["c_puesto", 0, 14, 2], ["c_puesto", 14, 11, 1], ["c_clavos", -2.5, 11, 1], ["c_clavos", 9, 11, 1], ["c_mortero", 2, 5, 1], ["c_llamas", -9, 14, 1], ["c_tesla", 3, -5, 1], ["c_bateria", -3, 2.5, 2], ["c_molino", 4.5, 0.5, 2], ["c_bateria", -3.5, 5, 2], ["c_poste", -5, 9, 1], ["c_poste", 6.5, 8, 1], ["c_poste", 0, 9, 1], ["c_foco", 0, 11.5, 2], ["c_foco", 11, 8, 1], ["c_farolillo", 2.5, -6.8, 1], ["c_almacen", 20, -3, 1]]:
+		j.nueva_obra(q[0], Vector2(q[1], q[2]), 0.0, -1.0, true, q[3])
+	for i in 9:
+		j.nueva_obra("c_muralla" if i != 4 else "c_portalon", Vector2(-13 + i * 3.2 if i < 4 else -11.5 + i * 3.2, 17.5), 0.0)
+	for i in n:
+		j.pueblo.entra(j.pueblo.inventa())
+	j.pueblo.coloca_todos()
+	j.red()
+	j.foto_mapa()
 
 
 func foto(n: String) -> void:
@@ -73,6 +107,8 @@ func _process(dt: float) -> void:
 		foto("viaje")
 		return
 	t += dt
+	if int(t) % 400 == 0 and int(t) != int(t - dt):
+		dice("ESTADO t %d modo %s panel [%s] obrando %s escena %d asedio %s noche %s p %s mov %s usa %s cerca %s" % [int(t), j.modo, j.ui.panel, j.obrando, j.escena.size(), j.asedio, j.noche, j.jug.p, j.mov, j.pide_usar, j.rotulo(j.cerca())])
 	pico = maxf(pico, dt)
 	atasco = atasco + dt if j.mov.length() > 0.1 and j.jug.p.distance_to(pos) < 0.4 * dt else maxf(0.0, atasco - dt * 2.0)
 	pos = j.jug.p
@@ -91,6 +127,28 @@ func _process(dt: float) -> void:
 	if est != ult and dias > 0:
 		ult = est
 		dice("%s vida %d gas %d obras %d gente %d caja %s" % [est, int(j.st.vida), int(j.st.gas), j.obras.size(), j.st.gente.size(), JSON.stringify(j.st.caja)])
+	if j.asedio and int(j.ola.i) != ola_v:
+		ola_v = int(j.ola.i)
+		dice("OLA %d de %d, %d bichos, %d lados, vecinos en pie %d, obras %d, ruinas %d, vida %d" % [ola_v + 1, j.ola.olas.size(), j.por_salir.size(), j.ola.lados.size(), j.pueblo.cuerpos.size(), j.obras.size(), j.st.ruinas.size(), int(j.st.vida)])
+	elif not j.asedio:
+		ola_v = -2
+	if j.modo == "base":
+		for o in j.obras:
+			if o.d.has("prod") and int(o.get("alm", 0)) > 3:
+				j.pueblo.recoge(o)
+		if not j.st.premio.is_empty():
+			foto("premio")
+			dice("premio " + str(j.st.premio))
+			j.premia(0)
+		while not j.st.llega.is_empty():
+			dice("llega " + str(j.st.llega[0].n) + " " + str(j.st.llega[0].ra))
+			j.pueblo.acepta(0, true)
+		if j.ui.panel in ["premio", "llegan", "edificio"]:
+			j.ui.panel = ""
+		for h in j.pueblo.cuerpos:
+			if h.g.est != "" and not hechas.has("cr%d_%s" % [int(j.st.dia), h.g.n]):
+				hechas["cr%d_%s" % [int(j.st.dia), h.g.n]] = true
+				dice("crisis %s %s animo %d" % [h.g.n, h.g.est, int(h.g.an)])
 	if j.modo == "muerto":
 		foto("muerte")
 		muertes += 1
@@ -98,6 +156,7 @@ func _process(dt: float) -> void:
 		j.levantarse()
 		return
 	if int(j.st.dia) > dias or t > 6000.0:
+		dice("pueblo %d/%d animo %d ayto %d ruinas %d diario %s" % [j.st.gente.size(), j.pueblo.tope(), int(j.pueblo.animo_medio()), j.nivel_ayto(), j.st.ruinas.size(), str(j.st.diario.slice(0, 25).map(func(x): return x[1]))])
 		print("BOT FIN asedios %d muertes %d mision %d bajas %d vistos %d armas %s fotograma_peor %.3f" % [int(j.st.asedios), muertes, int(j.st.mision), int(j.st.total), j.st.vistos.size(), str(j.st.armas), pico])
 		get_tree().quit()
 		return
@@ -245,7 +304,7 @@ func _zona() -> void:
 
 
 func _obra(n: String) -> bool:
-	if not j.puede(j.D.obras[n].c):
+	if not j.puede(j.D.obras[n].c) or int(j.D.obras[n].get("ay", 0)) > j.nivel_ayto():
 		return false
 	for p in lados:
 		var q := Vector2(snappedf(p.x, 0.5), snappedf(p.y, 0.5))
@@ -293,6 +352,16 @@ func _base() -> void:
 			return
 		ve(Vector2(2.2, 2.2))
 		return
+	if not j.st.ruinas.is_empty():
+		j.rehace_todo()
+	if int(t) % 7 == 0:
+		j.pueblo.coloca_todos()
+	if int(t) % 5 == 0 and j.st.gente.size() > 2:
+		for o in j.obras.duplicate():
+			if o.t in ["c_ayuntamiento", "c_torre", "c_puesto", "c_granja", "c_cabana"] and o.nv < j.nivel_max(o) and j.puede(j.coste_nivel(o)):
+				j.mejora(o)
+				dice("sube " + o.t)
+				break
 	for id in ["c_bomba", "a_lanza", "a_ballesta", "traje", "a_rayo", "c_estatua", "a_motosierra"]:
 		j.investiga(id)
 	for g in j.st.gente:
@@ -309,7 +378,7 @@ func _base() -> void:
 		j.equipa("a_hacha" if "a_hacha" in j.st.armas else "a_llave")
 	if j.cuanto("venda") < 3:
 		j.hacer("venda")
-	var plan := ["c_foco", "c_hoguera", "c_foco", "c_valla", "c_valla", "c_empalizada", "c_empalizada", "c_empalizada", "c_empalizada", "c_torre", "c_taller", "c_pozo", "c_gallinero", "c_mesa_plano", "c_cabana", "c_torreta", "c_pinchos", "c_farolillo", "c_deposito", "c_bateria", "c_torreta", "c_huerto", "c_molino", "c_forja", "c_foco", "c_torreta", "c_comercio", "c_solar", "c_cocina", "c_enfermeria", "c_bateria", "c_torreta"]
+	var plan := ["c_foco", "c_hoguera", "c_ayuntamiento", "c_cabana", "c_aserradero", "c_foco", "c_granja", "c_torre", "c_puesto", "c_cabana", "c_cantera", "c_chatarreria", "c_empalizada", "c_empalizada", "c_taller", "c_antena", "c_cuartel", "c_valla", "c_valla", "c_cocina", "c_torre", "c_mesa_plano", "c_cabana", "c_torreta", "c_pozo", "c_enfermeria", "c_telar", "c_almacen", "c_casona", "c_fundicion", "c_clavos", "c_taberna", "c_bateria", "c_ballesta", "c_torreta", "c_calabozo", "c_clavos", "c_puesto", "c_muralla", "c_muralla", "c_mortero", "c_torre2", "c_molino", "c_forja", "c_comercio", "c_llamas", "c_tesla"]
 	var van := {}
 	for o in plan:
 		van[o] = int(van.get(o, 0)) + 1
@@ -318,13 +387,19 @@ func _base() -> void:
 			if j.carga + kw > j.tope and kw > 0:
 				continue
 			_obra(o)
-			break
 	if j.st.gas < 55.0 and j.cuanto("gasolina") > 0:
 		if j.gen().p.distance_to(j.jug.p) < 2.0:
 			j.mov = Vector2.ZERO
 			j.pide_usar = true
 		else:
 			ve(Vector2.ZERO)
+		return
+	if quedate:
+		if t > 3.0 and not hechas.has("dia_pueblo"):
+			foto("dia_pueblo")
+		if t > 20.0 and not j.noche and j.reloj < j.DIA - 20.0:
+			j.reloj += 0.1
+		ve(Vector2(1.5, 8.0))
 		return
 	if j.reloj < j.DIA - 90.0:
 		if t > 4.0:
@@ -579,3 +654,89 @@ func casas() -> void:
 	print("CASA FIN ", n)
 	if DisplayServer.get_name() == "headless":
 		get_tree().quit()
+
+
+func vistas() -> void:
+	# Fotos de las pantallas del pueblo y de un asedio en marcha.
+	set_process(false)
+	j.saltar_prologo = true
+	j.ui.panel = "modos"
+	await foto("modos")
+	j.ui.panel = ""
+	j.empezar(false)
+	monta_pueblo(20)
+	j.cambia_clima("claro")
+	j.jug.p = Vector2(1.5, 2.0)
+	await get_tree().create_timer(14.0).timeout
+	for g in j.st.gente:
+		j.pueblo._rel(g, j.st.gente[rng_i(g)], 70.0)
+	await foto("pueblo_dia")
+	j.jug.p = Vector2(0, 10)
+	await get_tree().create_timer(1.5).timeout
+	await foto("pueblo_sur")
+	j.ui.sel = j.obras.filter(func(o): return o.t == "c_granja")[0].id
+	for x in ["edificio", "gente", "persona", "destinos", "diario", "premio", "llegan"]:
+		if x == "persona":
+			j.ui.quien = j.st.gente[2].id
+		if x == "premio":
+			j.st.premio = [0, 3, 7]
+		if x == "llegan":
+			j.st.llega = [j.pueblo.inventa(), j.pueblo.inventa()]
+		j.ui.panel = x
+		await get_tree().create_timer(0.3).timeout
+		await foto("p_" + x)
+	j.ui.panel = "edificio"
+	j.ui.sel = j.obras.filter(func(o): return o.t == "c_ayuntamiento")[0].id
+	await foto("p_ayto")
+	j.ui.panel = ""
+	j.st.premio = []
+	j.pueblo.crisis(j.st.gente[3], "locura")
+	j.pueblo.crisis(j.st.gente[5], "fuego")
+	await get_tree().create_timer(1.0).timeout
+	await foto("crisis")
+	for g in j.st.gente:
+		g.est = ""
+	j.st.dia = 15
+	j.noche = true
+	j.empieza_asedio()
+	await get_tree().create_timer(3.0).timeout
+	await foto("asedio_prepara")
+	j.ola.t = 0.01
+	await get_tree().create_timer(13.0).timeout
+	await foto("asedio_1")
+	j.ola.i = 2
+	j.ola.t = 0.01
+	j.jug.p = Vector2(0, 12)
+	await get_tree().create_timer(14.0).timeout
+	j.st.vida = 100.0
+	await foto("asedio_2")
+	get_tree().quit()
+
+
+func rng_i(g: Dictionary) -> int:
+	return (j.st.gente.find(g) + 1) % j.st.gente.size()
+
+
+func muertes_prueba() -> void:
+	# Apagon total: hereda un vecino y, sin nadie, se borra la partida.
+	set_process(false)
+	j.saltar_prologo = true
+	j.modo_nuevo = "total"
+	j.empezar(false)
+	j.st.caja.madera = 500
+	j.nueva_obra("c_cabana", Vector2(8, 0), 0.0)
+	for i in 2:
+		j.pueblo.entra(j.pueblo.inventa())
+	j.guardar()
+	for i in 4:
+		j.montar_zona(j.D.zonas[1])
+		await get_tree().create_timer(0.5).timeout
+		j.causa = "sed"
+		j.caer(false)
+		print("MUERTE %d modo %s gente %d cara %s guardada %s" % [i, j.modo, j.st.gente.size(), str(j.st.cara), j.hay_partida()])
+		j.levantarse()
+		print("  despues modo %s gente %d cara %s guardada %s obras %d muertos %s" % [j.modo, j.st.gente.size(), str(j.st.cara), j.hay_partida(), j.obras.size(), str(j.st.muertos)])
+		if j.modo == "titulo":
+			break
+		await get_tree().create_timer(0.3).timeout
+	get_tree().quit()

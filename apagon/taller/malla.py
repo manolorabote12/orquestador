@@ -35,7 +35,14 @@ def pinta(p, nor, ref, cuello=.72):
 	"""Color del dibujo de frente proyectado sobre el modelo. Por detras se usa el mismo color, y en la nuca, el del borde del pelo."""
 	im = np.asarray(Image.open(ref).convert("RGBA")).astype(np.float32); al = im[..., 3] > 200; al = nd.binary_erosion(al, iterations=int(__import__("os").environ.get("BORDE", "11"))); _, (iy, ix) = nd.distance_transform_edt(~al, return_indices=True); C = im[iy, ix, :3]; h, l = al.shape
 	mn, mx = p.min(0), p.max(0); u = (p[:, 0] - mn[0]) / (mx[0] - mn[0]); v = 1 - (p[:, 1] - mn[1]) / (mx[1] - mn[1]); y = np.clip((v * (h - 1)).astype(int), 0, h - 1); x = np.clip((u * (l - 1)).astype(int), 0, l - 1); c = C[y, x].copy()
-	nuca = (v < 1 - cuello) & (nor[:, 2] < .15); iz = np.argmax(al, 1); de = l - 1 - np.argmax(al[:, ::-1], 1); k = np.where(u < .5, iz[y] + 6, de[y] - 6).clip(0, l - 1); c[nuca] = C[y, k][nuca]; return c
+	nuca = (v < 1 - cuello) & (nor[:, 2] < .15); H = int(h * (1 - cuello)) + 2; fila = np.zeros((h, 3), np.float32); ult = None
+	# La nuca lleva el color del borde de la cabeza en esa altura (pelo, gorro o piel), sin rayas de tinta ni ojos.
+	for q in range(H):
+		xs = np.where(al[max(0, q - 4):q + 5].any(0))[0]
+		if len(xs) < 4: fila[q] = ult if ult is not None else 0; continue
+		a0, b0 = xs.min(), xs.max(); an = b0 - a0; z = np.concatenate([C[max(0, q - 8):q + 9, a0 + int(an * .05):a0 + int(an * .2) + 1].reshape(-1, 3), C[max(0, q - 8):q + 9, b0 - int(an * .2):b0 - int(an * .05) + 1].reshape(-1, 3)]); cl = z[z.max(1) > 62]; z = cl if len(cl) > len(z) * .3 else z; ult = fila[q] = np.median(z, 0)
+	t0 = max(3, int(H * .22)); fila[:t0] = np.median(fila[t0:t0 + max(3, H // 10)], 0); arriba = (v < .03) & (nor[:, 1] > .45); nuca |= arriba
+	fila[:H] = nd.median_filter(fila[:H], (max(3, H // 14), 1)); c[nuca] = fila[y][nuca]; return c
 
 
 def _vista(yaw, pitch):

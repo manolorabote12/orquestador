@@ -29,7 +29,9 @@
   "huevo": "Huevo",
   "carne": "Carne cruda",
   "asado": "Carne asada",
-  "zumo": "Zumo"
+  "zumo": "Zumo",
+  "acero": "Acero",
+  "verdura": "Verdura"
  },
  "obras": {
   "c_foco": {
@@ -171,7 +173,7 @@
   },
   "c_cocina": {
    "n": "Cocina",
-   "d": "Permite hacer guisos.",
+   "d": "Hace guisos para todos. También puedes cocinar tú.",
    "kw": 0,
    "hp": 108,
    "r": 0.9,
@@ -180,11 +182,23 @@
     "chatarra": 6,
     "madera": 4
    },
-   "g": "vida"
+   "g": "prod",
+   "prod": {
+    "sale": {
+     "guiso": 1
+    },
+    "pide": {
+     "verdura": 2,
+     "agua": 1
+    },
+    "cada": 20,
+    "of": "cocinero",
+    "plazas": 1
+   }
   },
   "c_enfermeria": {
    "n": "Enfermería",
-   "d": "Te cura si estás cerca. Gasta 1 kW.",
+   "d": "Cura si estás cerca. Con alguien dentro, los heridos se salvan y vuelven antes.",
    "kw": 1,
    "hp": 108,
    "r": 1.2,
@@ -194,7 +208,8 @@
     "madera": 4,
     "venda": 1
    },
-   "g": "vida"
+   "g": "vida",
+   "puesto": 1
   },
   "c_cabana": {
    "n": "Cabaña",
@@ -205,8 +220,8 @@
    "alto": 2.7,
    "c": {
     "madera": 10,
-    "chatarra": 6,
-    "tela": 3
+    "chatarra": 4,
+    "tela": 2
    },
    "g": "gente"
   },
@@ -236,7 +251,8 @@
     "cobre": 6,
     "bateria": 2
    },
-   "g": "oficio"
+   "g": "oficio",
+   "ay": 1
   },
   "c_comercio": {
    "n": "Puesto de trueque",
@@ -308,7 +324,8 @@
     "uranio": 3
    },
    "g": "luz",
-   "pl": 4
+   "pl": 4,
+   "ay": 3
   },
   "c_cama_perro": {
    "n": "Establo",
@@ -379,7 +396,8 @@
    },
    "g": "adorno",
    "animo": 8,
-   "pl": 2
+   "pl": 2,
+   "ay": 1
   },
   "c_noria": {
    "n": "Noria",
@@ -396,7 +414,8 @@
    },
    "g": "adorno",
    "animo": 20,
-   "pl": 4
+   "pl": 4,
+   "ay": 2
   },
   "c_sofa": {
    "n": "Sofá",
@@ -442,7 +461,7 @@
   },
   "c_torre": {
    "n": "Torre de vigía",
-   "d": "Dispara flechas sola, sin gastar corriente.",
+   "d": "Dos tiradores arriba. Sin nadie, dispara a medio gas.",
    "kw": 0,
    "hp": 420,
    "r": 1.2,
@@ -450,16 +469,17 @@
    "c": {
     "madera": 14,
     "piedra": 6,
-    "cuerda": 3
+    "cuerda": 2
    },
    "g": "defensa",
    "tiro": 16,
    "alcance": 9.5,
-   "cada": 1.1
+   "cada": 1.1,
+   "puesto": 2
   },
   "c_ballesta": {
    "n": "Gran ballesta",
-   "d": "Un virote enorme cada tres segundos.",
+   "d": "Un virote enorme. Con alguien a los mandos dispara el doble de rápido.",
    "kw": 0,
    "hp": 300,
    "r": 1.1,
@@ -472,7 +492,8 @@
    "g": "defensa",
    "tiro": 70,
    "alcance": 11,
-   "cada": 3.0
+   "cada": 3.0,
+   "puesto": 1
   },
   "c_hoguera": {
    "n": "Hoguera",
@@ -526,6 +547,442 @@
     "cuerda": 2
    },
    "g": "vida"
+  },
+  "c_ayuntamiento": {
+   "n": "Ayuntamiento",
+   "d": "El corazón del pueblo. Su nivel permite más gente, mejores edificios y defensas.",
+   "kw": 0,
+   "hp": 900,
+   "r": 2.9,
+   "alto": 6.2,
+   "c": {
+    "madera": 14,
+    "piedra": 8
+   },
+   "g": "gente",
+   "animo": 3
+  },
+  "c_casona": {
+   "n": "Casa comunal",
+   "d": "Camas para mucha gente: seis plazas, y dos más por nivel.",
+   "kw": 0,
+   "hp": 420,
+   "r": 2.4,
+   "alto": 4.1,
+   "c": {
+    "madera": 30,
+    "piedra": 10,
+    "tela": 6
+   },
+   "g": "gente",
+   "ay": 2
+  },
+  "c_antena": {
+   "n": "Antena de radio",
+   "d": "Llama a otros supervivientes. Llega más gente cada mañana.",
+   "kw": 2,
+   "hp": 200,
+   "r": 1.2,
+   "alto": 5.4,
+   "c": {
+    "chatarra": 14,
+    "cable": 6,
+    "bateria": 1
+   },
+   "g": "gente",
+   "ay": 1
+  },
+  "c_taberna": {
+   "n": "Taberna",
+   "d": "Por la noche se ríen, cantan y hacen amigos. Sube mucho el ánimo.",
+   "kw": 1,
+   "hp": 300,
+   "r": 1.8,
+   "alto": 3.4,
+   "c": {
+    "madera": 18,
+    "piedra": 6,
+    "bombilla": 3
+   },
+   "g": "gente",
+   "ay": 2,
+   "animo": 8
+  },
+  "c_calabozo": {
+   "n": "Calabozo",
+   "d": "Quien pierda la cabeza duerme aquí un día y sale más tranquilo.",
+   "kw": 0,
+   "hp": 500,
+   "r": 1.3,
+   "alto": 2.5,
+   "c": {
+    "piedra": 16,
+    "hierro": 4
+   },
+   "g": "gente",
+   "ay": 2
+  },
+  "c_almacen": {
+   "n": "Almacén",
+   "d": "Los talleres guardan el doble antes de parar, y se recoge solo cada mañana.",
+   "kw": 0,
+   "hp": 420,
+   "r": 2.0,
+   "alto": 3.3,
+   "c": {
+    "madera": 24,
+    "piedra": 8,
+    "cuerda": 2
+   },
+   "g": "prod",
+   "ay": 1
+  },
+  "c_aserradero": {
+   "n": "Aserradero",
+   "d": "Dos leñadores sacan madera sin descanso.",
+   "kw": 0,
+   "hp": 260,
+   "r": 1.7,
+   "alto": 2.7,
+   "c": {
+    "madera": 10,
+    "piedra": 3
+   },
+   "g": "prod",
+   "prod": {
+    "sale": {
+     "madera": 2
+    },
+    "pide": {},
+    "cada": 15,
+    "of": "lenador",
+    "plazas": 2
+   }
+  },
+  "c_cantera": {
+   "n": "Cantera",
+   "d": "Piedra, y de vez en cuando hierro.",
+   "kw": 0,
+   "hp": 320,
+   "r": 1.8,
+   "alto": 2.7,
+   "c": {
+    "madera": 12
+   },
+   "g": "prod",
+   "prod": {
+    "sale": {
+     "piedra": 2
+    },
+    "pide": {},
+    "cada": 18,
+    "of": "cantero",
+    "plazas": 2
+   }
+  },
+  "c_chatarreria": {
+   "n": "Chatarrería",
+   "d": "Desguazan lo que traen: chatarra y cable.",
+   "kw": 0,
+   "hp": 260,
+   "r": 1.7,
+   "alto": 2.9,
+   "c": {
+    "madera": 8,
+    "piedra": 6
+   },
+   "g": "prod",
+   "prod": {
+    "sale": {
+     "chatarra": 2
+    },
+    "pide": {},
+    "cada": 16,
+    "of": "chatarrero",
+    "plazas": 2
+   }
+  },
+  "c_granja": {
+   "n": "Granja",
+   "d": "Verdura fresca para que coma el pueblo.",
+   "kw": 0,
+   "hp": 240,
+   "r": 1.9,
+   "alto": 2.9,
+   "c": {
+    "madera": 12,
+    "fibra": 5
+   },
+   "g": "prod",
+   "prod": {
+    "sale": {
+     "verdura": 2
+    },
+    "pide": {},
+    "cada": 15,
+    "of": "hortelano",
+    "plazas": 2
+   }
+  },
+  "c_telar": {
+   "n": "Telar",
+   "d": "Convierte fibra en tela.",
+   "kw": 0,
+   "hp": 200,
+   "r": 1.5,
+   "alto": 2.6,
+   "c": {
+    "madera": 14,
+    "cuerda": 2
+   },
+   "g": "prod",
+   "ay": 1,
+   "prod": {
+    "sale": {
+     "tela": 1
+    },
+    "pide": {
+     "fibra": 3
+    },
+    "cada": 18,
+    "of": "tejedor",
+    "plazas": 1
+   }
+  },
+  "c_fundicion": {
+   "n": "Fundición",
+   "d": "Funde hierro con leña y saca acero.",
+   "kw": 0,
+   "hp": 380,
+   "r": 1.7,
+   "alto": 4.0,
+   "c": {
+    "piedra": 20,
+    "hierro": 5,
+    "madera": 8
+   },
+   "g": "prod",
+   "ay": 2,
+   "prod": {
+    "sale": {
+     "acero": 1
+    },
+    "pide": {
+     "hierro": 1,
+     "madera": 2
+    },
+    "cada": 26,
+    "of": "herrero",
+    "plazas": 2
+   }
+  },
+  "c_destileria": {
+   "n": "Destilería",
+   "d": "Gasolina casera a partir de verdura.",
+   "kw": 0,
+   "hp": 260,
+   "r": 1.5,
+   "alto": 2.9,
+   "c": {
+    "chatarra": 12,
+    "cobre": 6,
+    "madera": 8
+   },
+   "g": "prod",
+   "ay": 2,
+   "prod": {
+    "sale": {
+     "gasolina": 1
+    },
+    "pide": {
+     "verdura": 3
+    },
+    "cada": 34,
+    "of": "herrero",
+    "plazas": 1
+   }
+  },
+  "c_armeria": {
+   "n": "Armería",
+   "d": "Hace cartuchos con chatarra y cobre.",
+   "kw": 0,
+   "hp": 300,
+   "r": 1.5,
+   "alto": 2.7,
+   "c": {
+    "piedra": 10,
+    "hierro": 4,
+    "madera": 10
+   },
+   "g": "prod",
+   "ay": 2,
+   "prod": {
+    "sale": {
+     "municion": 5
+    },
+    "pide": {
+     "chatarra": 1,
+     "cobre": 1
+    },
+    "cada": 24,
+    "of": "herrero",
+    "plazas": 1
+   }
+  },
+  "c_cuartel": {
+   "n": "Cuartel",
+   "d": "Entrena a tus defensores. Su nivel marca el máximo de cada uno.",
+   "kw": 0,
+   "hp": 420,
+   "r": 1.9,
+   "alto": 3.5,
+   "c": {
+    "madera": 20,
+    "piedra": 10,
+    "hierro": 2
+   },
+   "g": "defensa",
+   "ay": 1
+  },
+  "c_puesto": {
+   "n": "Puesto de guardia",
+   "d": "Tres vecinos salen a pelear cuerpo a cuerpo.",
+   "kw": 0,
+   "hp": 300,
+   "r": 1.2,
+   "alto": 1.9,
+   "c": {
+    "madera": 6,
+    "tela": 2,
+    "piedra": 3
+   },
+   "g": "defensa",
+   "puesto": 3,
+   "cerca": 1
+  },
+  "c_torre2": {
+   "n": "Torre de piedra",
+   "d": "Cuatro tiradores protegidos en lo alto.",
+   "kw": 0,
+   "hp": 1100,
+   "r": 2.1,
+   "alto": 3.7,
+   "c": {
+    "piedra": 30,
+    "acero": 4,
+    "cuerda": 3
+   },
+   "g": "defensa",
+   "ay": 3,
+   "tiro": 24,
+   "alcance": 11,
+   "cada": 0.8,
+   "puesto": 4
+  },
+  "c_clavos": {
+   "n": "Ametralladora de clavos",
+   "d": "Escupe clavos sin parar. Gasta 2 kW.",
+   "kw": 2,
+   "hp": 240,
+   "r": 0.9,
+   "alto": 1.9,
+   "c": {
+    "acero": 4,
+    "chatarra": 10,
+    "cobre": 4
+   },
+   "g": "defensa",
+   "ay": 2,
+   "tiro": 7,
+   "alcance": 8.5,
+   "cada": 0.22
+  },
+  "c_mortero": {
+   "n": "Mortero",
+   "d": "Bombas lejos y a muchos a la vez. De cerca no apunta.",
+   "kw": 0,
+   "hp": 320,
+   "r": 1.1,
+   "alto": 1.7,
+   "c": {
+    "acero": 6,
+    "piedra": 10
+   },
+   "g": "defensa",
+   "ay": 3,
+   "tiro": 48,
+   "alcance": 15,
+   "cada": 3.4,
+   "area": 2.6,
+   "min": 4.0
+  },
+  "c_llamas": {
+   "n": "Lanzallamas",
+   "d": "Quema todo lo que se acerca. Gasta 1 kW.",
+   "kw": 1,
+   "hp": 300,
+   "r": 0.9,
+   "alto": 1.9,
+   "c": {
+    "acero": 5,
+    "cobre": 6,
+    "gasolina": 2
+   },
+   "g": "defensa",
+   "ay": 3,
+   "tiro": 9,
+   "alcance": 4.6,
+   "cada": 0.3,
+   "llama": 1
+  },
+  "c_tesla": {
+   "n": "Gran bobina",
+   "d": "El rayo salta entre seis enemigos. Gasta 5 kW.",
+   "kw": 5,
+   "hp": 420,
+   "r": 1.3,
+   "alto": 4.6,
+   "c": {
+    "acero": 10,
+    "cobre": 20,
+    "bateria": 4,
+    "nucleo": 4
+   },
+   "g": "defensa",
+   "ay": 4,
+   "tiro": 36,
+   "alcance": 11,
+   "cada": 1.9,
+   "cadena": 6
+  },
+  "c_muralla": {
+   "n": "Muralla",
+   "d": "Piedra y chapa. Aguanta cinco veces más que la barricada.",
+   "kw": 0,
+   "hp": 1500,
+   "r": 1.0,
+   "alto": 2.9,
+   "c": {
+    "piedra": 12,
+    "acero": 1
+   },
+   "g": "defensa",
+   "ay": 2
+  },
+  "c_portalon": {
+   "n": "Gran portón",
+   "d": "La puerta de una ciudad. Tú y los tuyos pasáis.",
+   "kw": 0,
+   "hp": 2200,
+   "r": 1.7,
+   "alto": 3.9,
+   "c": {
+    "acero": 8,
+    "piedra": 14
+   },
+   "g": "defensa",
+   "ay": 3,
+   "pasa": 1
   }
  },
  "hechos": {
@@ -2204,7 +2661,8 @@
     "m_apagado",
     "b_rata"
    ],
-   "n": 8
+   "n": 8,
+   "jefe": "m_bruto"
   },
   {
    "g": [
@@ -2214,7 +2672,8 @@
     "m_susurro",
     "b_erizo"
    ],
-   "n": 11
+   "n": 11,
+   "jefe": "b_sapo"
   },
   {
    "g": [
@@ -2225,7 +2684,7 @@
     "b_perro"
    ],
    "n": 14,
-   "jefe": "m_bruto"
+   "jefe": "b_ciervo"
   },
   {
    "g": [
@@ -2235,7 +2694,8 @@
     "m_maniqui",
     "m_apagado"
    ],
-   "n": 15
+   "n": 15,
+   "jefe": "b_cangrejo"
   },
   {
    "g": [
@@ -2246,7 +2706,7 @@
     "b_buho"
    ],
    "n": 18,
-   "jefe": "b_ciervo"
+   "jefe": "m_payaso"
   },
   {
    "g": [
@@ -2256,7 +2716,8 @@
     "m_enfermera",
     "b_medusa"
    ],
-   "n": 21
+   "n": 21,
+   "jefe": "b_transformador"
   },
   {
    "g": [
@@ -2267,7 +2728,7 @@
     "b_gusano"
    ],
    "n": 24,
-   "jefe": "b_transformador"
+   "jefe": "b_arana"
   },
   {
    "g": [
@@ -2277,7 +2738,8 @@
     "m_bruto",
     "b_polilla"
    ],
-   "n": 27
+   "n": 27,
+   "jefe": "m_buzo"
   },
   {
    "g": [
@@ -2288,7 +2750,8 @@
     "b_cangrejo",
     "b_arana"
    ],
-   "n": 30
+   "n": 30,
+   "jefe": "b_gusano"
   },
   {
    "g": [
@@ -2380,6 +2843,26 @@
    "n": 1
   },
   {
+   "t": "Levanta el ayuntamiento",
+   "k": "c_ayuntamiento",
+   "n": 1
+  },
+  {
+   "t": "Construye una cabaña para tu gente",
+   "k": "c_cabana",
+   "n": 1
+  },
+  {
+   "t": "Consigue a alguien que viva contigo",
+   "k": "gente",
+   "n": 1
+  },
+  {
+   "t": "Construye un aserradero y pon a alguien a trabajar",
+   "k": "trabaja",
+   "n": 1
+  },
+  {
    "t": "Construye dos focos",
    "k": "c_foco",
    "n": 2
@@ -2410,6 +2893,11 @@
    "n": 1
   },
   {
+   "t": "Coloca a dos defensores",
+   "k": "defiende",
+   "n": 2
+  },
+  {
    "t": "Resiste el primer asedio (noche 5)",
    "k": "asedio",
    "n": 1
@@ -2430,13 +2918,8 @@
    "n": 1
   },
   {
-   "t": "Construye una cabaña para tu gente",
-   "k": "c_cabana",
-   "n": 1
-  },
-  {
-   "t": "Consigue a alguien que viva contigo",
-   "k": "gente",
+   "t": "Construye una granja",
+   "k": "c_granja",
    "n": 1
   },
   {
@@ -2455,6 +2938,16 @@
    "n": 1
   },
   {
+   "t": "Ayuntamiento a nivel 2",
+   "k": "ayto",
+   "n": 2
+  },
+  {
+   "t": "Funde tu primer acero en la fundición",
+   "k": "c_fundicion",
+   "n": 1
+  },
+  {
    "t": "Sube a Sierra Colmillo",
    "k": "z_sierra",
    "n": 1
@@ -2468,6 +2961,11 @@
    "t": "Construye la moto",
    "k": "moto",
    "n": 1
+  },
+  {
+   "t": "Junta a diez vecinos",
+   "k": "gente",
+   "n": 10
   },
   {
    "t": "Levanta la forja eléctrica",
@@ -2520,10 +3018,16 @@
   "Víctor"
  ],
  "oficios": {
-  "chatarrero": "Trae chatarra y cable cada día",
-  "hortelano": "Trae comida y agua cada día",
-  "guardia": "Dispara por la noche",
-  "mecanico": "Repara las defensas"
+  "chatarrero": "Se le da bien la chatarra",
+  "hortelano": "Buena mano con la tierra",
+  "guardia": "Sabe defenderse",
+  "mecanico": "Repara lo que se rompe si está libre",
+  "lenador": "Hacha en mano desde crío",
+  "cantero": "Entiende la piedra",
+  "tejedor": "Cose y teje",
+  "herrero": "Domina el fuego y el metal",
+  "cocinero": "Cocina con nada",
+  "medico": "Cura heridos"
  },
  "pila": {
   "venda": 10,
@@ -2549,7 +3053,9 @@
   "huevo": 10,
   "carne": 10,
   "asado": 10,
-  "zumo": 10
+  "zumo": 10,
+  "acero": 15,
+  "verdura": 20
  },
  "ramas": [
   {
@@ -3133,5 +3639,531 @@
    "cobre",
    4
   ]
+ ],
+ "modos": [
+  {
+   "id": "chill",
+   "n": "Chill",
+   "i": "chill",
+   "d": "Para disfrutar construyendo. Los monstruos pegan flojo, tu gente solo cae herida y las obras rotas se rehacen casi gratis.",
+   "dano": 0.6,
+   "vida": 0.75,
+   "num": 0.75,
+   "rehacer": 0.25,
+   "muere": 0.0,
+   "cura": 1
+  },
+  {
+   "id": "normal",
+   "n": "Normal",
+   "i": "normal",
+   "d": "Tenso, pero justo. Los heridos tardan días en volver y rehacer lo roto cuesta la mitad.",
+   "dano": 1.0,
+   "vida": 1.0,
+   "num": 1.0,
+   "rehacer": 0.5,
+   "muere": 0.0,
+   "cura": 2
+  },
+  {
+   "id": "dificil",
+   "n": "Difícil",
+   "i": "dificil",
+   "d": "Tu gente puede morir si no hay enfermería atendida. Lo roto se paga entero y pierde un nivel.",
+   "dano": 1.35,
+   "vida": 1.25,
+   "num": 1.25,
+   "rehacer": 1.0,
+   "muere": 0.45,
+   "cura": 3
+  },
+  {
+   "id": "total",
+   "n": "Apagón total",
+   "i": "total",
+   "d": "Quien muere, muere para siempre. Tú también: seguirá otro vecino, y si no queda nadie, se borra la partida. Lo roto no vuelve.",
+   "dano": 1.55,
+   "vida": 1.35,
+   "num": 1.4,
+   "rehacer": -1,
+   "muere": 1.0,
+   "cura": 3
+  }
+ ],
+ "tope_gente": [
+  5,
+  10,
+  18,
+  26,
+  36,
+  44,
+  50
+ ],
+ "oficio_n": {
+  "chatarrero": "Chatarrero",
+  "hortelano": "Hortelano",
+  "guardia": "Guardia",
+  "mecanico": "Mecánico",
+  "lenador": "Leñador",
+  "cantero": "Cantero",
+  "tejedor": "Tejedor",
+  "herrero": "Herrero",
+  "cocinero": "Cocinero",
+  "medico": "Médico"
+ },
+ "caras": {
+  "h_panadera": [
+   1,
+   [
+    "cocinero",
+    "tejedor"
+   ]
+  ],
+  "h_granjero": [
+   0,
+   [
+    "hortelano",
+    "lenador"
+   ]
+  ],
+  "h_lenador": [
+   0,
+   [
+    "lenador",
+    "cantero"
+   ]
+  ],
+  "h_ballestera": [
+   1,
+   [
+    "guardia"
+   ]
+  ],
+  "h_bruto": [
+   0,
+   [
+    "cantero",
+    "guardia",
+    "herrero"
+   ]
+  ],
+  "h_doctora": [
+   1,
+   [
+    "medico"
+   ]
+  ],
+  "h_cura": [
+   0,
+   [
+    "medico",
+    "cocinero"
+   ]
+  ],
+  "h_mecanica": [
+   1,
+   [
+    "mecanico",
+    "chatarrero",
+    "herrero"
+   ]
+  ],
+  "h_cartero": [
+   0,
+   [
+    "chatarrero",
+    "tejedor"
+   ]
+  ],
+  "h_ingeniera": [
+   1,
+   [
+    "mecanico",
+    "herrero"
+   ]
+  ],
+  "h_viejo": [
+   0,
+   [
+    "hortelano",
+    "chatarrero",
+    "cocinero"
+   ]
+  ],
+  "h_guardia": [
+   1,
+   [
+    "guardia"
+   ]
+  ]
+ },
+ "nombres_m": [
+  "Ismael",
+  "Tomás",
+  "Paco",
+  "Andrés",
+  "Dani",
+  "Víctor",
+  "Ramón",
+  "Julián",
+  "Eloy",
+  "Mateo",
+  "Curro",
+  "Benito",
+  "Fermín",
+  "Jacinto",
+  "Lucas",
+  "Hugo",
+  "Anselmo",
+  "Gregorio",
+  "Nicolás",
+  "Bruno",
+  "Saúl",
+  "Emilio",
+  "Blas",
+  "Cosme",
+  "Rafa",
+  "Óscar",
+  "Teo",
+  "Aitor",
+  "Gonzalo",
+  "Manolo"
+ ],
+ "nombres_f": [
+  "Marta",
+  "Rocío",
+  "Nerea",
+  "Lucía",
+  "Carmen",
+  "Sole",
+  "Pilar",
+  "Inés",
+  "Candela",
+  "Vega",
+  "Olga",
+  "Remedios",
+  "Jimena",
+  "Aurora",
+  "Elvira",
+  "Triana",
+  "Noa",
+  "Berta",
+  "Julia",
+  "Mercedes",
+  "Ángela",
+  "Paloma",
+  "Lola",
+  "Irene",
+  "Clotilde",
+  "Sara",
+  "Consuelo",
+  "Alba",
+  "Eugenia",
+  "Maruja"
+ ],
+ "rasgos": {
+  "piromano": {
+   "n": "Pirómano",
+   "d": "Le fascina el fuego. Si se agobia, quema algo.",
+   "crisis": "fuego",
+   "raro": 1
+  },
+  "cleptomano": {
+   "n": "Mano larga",
+   "d": "Desaparecen cosas del almacén.",
+   "robo": 1,
+   "crisis": "robo"
+  },
+  "sonambulo": {
+   "n": "Sonámbulo",
+   "d": "Pasea dormido de madrugada.",
+   "trabajo": 0.95
+  },
+  "valiente": {
+   "n": "Valiente",
+   "d": "No retrocede nunca. Pega más fuerte.",
+   "pelea": 1.35,
+   "miedo": 0
+  },
+  "cobarde": {
+   "n": "Cobarde",
+   "d": "Se esconde cuando suena la alarma.",
+   "pelea": 0.5,
+   "asedio": -10
+  },
+  "gloton": {
+   "n": "Glotón",
+   "d": "Come por dos, y se nota cuando falta.",
+   "come": 2
+  },
+  "manitas": {
+   "n": "Manitas",
+   "d": "Trabaja un 30 % más deprisa.",
+   "trabajo": 1.3
+  },
+  "insomne": {
+   "n": "Insomne",
+   "d": "Trabaja también de noche, pero anda de mal humor.",
+   "trabajo": 1.15,
+   "base": -8
+  },
+  "cotilla": {
+   "n": "Cotilla",
+   "d": "Lo cuenta todo. Une a unos y enfrenta a otros.",
+   "social": 2
+  },
+  "bombillas": {
+   "n": "Habla con las bombillas",
+   "d": "Necesita luz cerca. Dice que le contestan.",
+   "luz": 12
+  },
+  "lluvia": {
+   "n": "Odia la lluvia",
+   "d": "Un día de lluvia le hunde.",
+   "agua": -14
+  },
+  "optimista": {
+   "n": "Optimista",
+   "d": "Ve el lado bueno hasta de un apagón.",
+   "base": 12
+  },
+  "cenizo": {
+   "n": "Cenizo",
+   "d": "Todo va a salir mal. Y lo repite.",
+   "base": -10,
+   "contagia": -3
+  },
+  "forzudo": {
+   "n": "Forzudo",
+   "d": "Aguanta más golpes y carga más.",
+   "vida": 1.5,
+   "pelea": 1.15
+  },
+  "ojo": {
+   "n": "Ojo de halcón",
+   "d": "Acierta de lejos.",
+   "tiro": 1.4
+  },
+  "vago": {
+   "n": "Vago",
+   "d": "Trabaja un 30 % menos, pero vive feliz.",
+   "trabajo": 0.7,
+   "base": 6
+  },
+  "currante": {
+   "n": "Currante",
+   "d": "No sabe estar quieto.",
+   "trabajo": 1.2
+  },
+  "solitario": {
+   "n": "Solitario",
+   "d": "Prefiere trabajar sin nadie al lado.",
+   "social": -1,
+   "solo": 10
+  },
+  "fiestero": {
+   "n": "Fiestero",
+   "d": "La taberna le da la vida.",
+   "taberna": 14
+  },
+  "cucharas": {
+   "n": "Coleccionista de cucharas",
+   "d": "Ya tiene cuarenta y tres. No se tocan.",
+   "base": 3
+  },
+  "rencoroso": {
+   "n": "Rencoroso",
+   "d": "Nunca olvida. Nunca.",
+   "social": -2
+  },
+  "tierno": {
+   "n": "Tierno",
+   "d": "Cuida de los demás, pero llora cada pérdida.",
+   "duelo": 2,
+   "contagia": 3
+  },
+  "gafe": {
+   "n": "Gafe",
+   "d": "Los cacharros se rompen a su paso.",
+   "trabajo": 0.9,
+   "crisis": "plomos"
+  },
+  "sangre": {
+   "n": "Mecha corta",
+   "d": "Explota por nada.",
+   "crisis": "pelea",
+   "pelea": 1.15
+  }
+ },
+ "manias": [
+  "Cuenta los tornillos antes de dormir",
+  "Saluda a cada farola por su nombre",
+  "Nunca pisa las rayas del suelo",
+  "Silba siempre la misma canción",
+  "Guarda una carta que no quiere leer",
+  "Se lava las manos once veces",
+  "Pone nombre a las ratas",
+  "Duerme con las botas puestas",
+  "Colecciona botones de gente que se fue",
+  "Solo come en plato azul",
+  "Escribe su nombre en todo",
+  "Da los buenos días al generador",
+  "Lleva una piedra en el bolsillo desde el apagón",
+  "Habla en verso cuando se pone nervioso",
+  "Mira debajo de la cama tres veces",
+  "Afina cacharros como si fueran campanas"
+ ],
+ "miedos": [
+  "la oscuridad",
+  "los payasos",
+  "las arañas",
+  "los relojes parados",
+  "el sótano",
+  "los espejos",
+  "el silencio",
+  "las polillas",
+  "quedarse sin nadie",
+  "los cables sueltos"
+ ],
+ "pensar": {
+  "comido": "Ha comido bien",
+  "frio": "Solo verdura cruda otra vez",
+  "hambre": "Lleva días con hambre",
+  "cama": "Duerme en una cama",
+  "suelo": "No tiene dónde dormir",
+  "bonito": "El pueblo está bonito",
+  "feo": "Este sitio es deprimente",
+  "taberna": "Buenas noches en la taberna",
+  "lluvia": "No soporta esta lluvia",
+  "luz": "Las bombillas le hacen compañía",
+  "oscuro": "Echa de menos la luz",
+  "duelo": "Llora a quien se fue",
+  "asedio_ok": "¡Aguantamos el asedio!",
+  "asedio_miedo": "Tiene miedo al próximo asedio",
+  "amigo": "Trabaja con alguien que aprecia",
+  "rival": "No aguanta a quien tiene al lado",
+  "pareja": "Está enamorado",
+  "solo": "Trabaja a solas, como le gusta",
+  "libre": "Le sobra el tiempo",
+  "basico": "Así es su carácter",
+  "contagio": "El humor de los vecinos",
+  "tranquilo": "Alguien le ha escuchado",
+  "herido": "Le duelen las heridas",
+  "lider": "Confía en ti",
+  "triste_modo": "Ha visto morir gente",
+  "fuego": "Su casa ha ardido",
+  "buen_dia": "Se ha levantado con buen pie",
+  "mal_dia": "Hoy no es su día"
+ },
+ "crisis": {
+  "fuego": "¡%s va a quemar algo!",
+  "plomos": "¡%s quiere tirar los plomos!",
+  "encierro": "%s se ha encerrado y no quiere ver a nadie",
+  "atracon": "%s se está comiendo la despensa",
+  "pelea": "¡%s busca pelea!",
+  "fuga": "¡%s se marcha! Habla antes de que salga",
+  "locura": "%s ha perdido la cabeza",
+  "robo": "%s está vaciando el almacén"
+ },
+ "diario": {
+  "llega": "%s llegó al pueblo con lo puesto.",
+  "amigos": "%s y %s se han hecho inseparables.",
+  "rivales": "%s y %s ya no se hablan.",
+  "pareja": "%s y %s se han enamorado. Se veía venir.",
+  "crisis_fuego": "%s prendió fuego (%s) y se quedó mirando.",
+  "crisis_plomos": "%s apagó todas las luces porque «molestaban».",
+  "crisis_encierro": "%s se encerró con llave. No abre a nadie.",
+  "crisis_atracon": "%s se comió media despensa de madrugada.",
+  "crisis_pelea": "%s y %s acabaron a puñetazos.",
+  "crisis_fuga": "%s se marchó de noche sin despedirse.",
+  "crisis_locura": "%s corrió gritando alrededor del generador.",
+  "crisis_robo": "%s escondió cosas del almacén bajo su cama.",
+  "calma": "Te sentaste con %s hasta que se calmó.",
+  "muere": "%s cayó defendiendo el pueblo. No volverá.",
+  "muere_hambre": "%s se fue: aquí ya no se comía.",
+  "herido": "%s cayó herido en la muralla.",
+  "asedio": "Aguantamos el asedio %d. Seguimos aquí.",
+  "calabozo": "%s pasó el día en el calabozo.",
+  "heredero": "Ahora es %s quien lleva las herramientas.",
+  "sonambulo": "Encontraron a %s dormido encima del tejado.",
+  "cucharas": "%s ha perdido una cuchara. Nadie duerme.",
+  "manitas": "%s arregló algo que nadie sabía que estaba roto.",
+  "gafe": "%s tocó una máquina. La máquina ya no es la misma.",
+  "rata": "%s ha adoptado una rata de cobre y la ha llamado Sebastián.",
+  "cancion": "Anoche %s cantó y todo el pueblo se calló para escuchar.",
+  "carta": "%s por fin leyó la carta. No ha dicho qué ponía."
+ },
+ "premios": [
+  {
+   "n": "Vigas y piedra",
+   "c": {
+    "madera": 40,
+    "piedra": 30,
+    "cuerda": 4
+   }
+  },
+  {
+   "n": "Metal del bueno",
+   "c": {
+    "acero": 8,
+    "hierro": 10,
+    "cobre": 14
+   }
+  },
+  {
+   "n": "Despensa llena",
+   "c": {
+    "guiso": 8,
+    "asado": 8,
+    "agua": 14
+   }
+  },
+  {
+   "n": "Botiquín",
+   "c": {
+    "venda": 10,
+    "tela": 10
+   },
+   "cura": 1
+  },
+  {
+   "n": "Papeles viejos",
+   "c": {
+    "plano": 4
+   }
+  },
+  {
+   "n": "Corazones de monstruo",
+   "c": {
+    "nucleo": 8,
+    "cristal": 4
+   }
+  },
+  {
+   "n": "Arsenal",
+   "c": {
+    "municion": 40,
+    "molotov": 5,
+    "gasolina": 4
+   }
+  },
+  {
+   "n": "Han oído tu hazaña",
+   "c": {},
+   "gente": 2
+  },
+  {
+   "n": "Ingenio",
+   "c": {},
+   "sube": 1
+  }
+ ],
+ "gritos": [
+  "¡Aguantad!",
+  "¡A las murallas!",
+  "¡Por aquí no pasan!",
+  "¡Que vienen!",
+  "¡Luz, dadme luz!",
+  "¡No os durmáis!"
  ]
 }
