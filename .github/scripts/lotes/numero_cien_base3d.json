@@ -1,0 +1,36 @@
+{
+ "estilo": "",
+ "piezas": [
+  {
+   "id": "segadora_b",
+   "prompt": "dark tragic anime character design sheet illustration, 2D cel animation look, crisp uniform thin black linework, flat cel shading with two tones and hard-edged shadows, clean simple readable costume shapes with few details, strict limited palette of charcoal black, ash grey, bone white and aged bronze with a single crimson accent, pale white rim light around the whole silhouette, young adult anime face proportions, correct anatomy, natural hands with five fingers, no text, no letters, no numbers, no watermark. One single adult character, full body from head to feet, standing relaxed, three-quarter view facing right, centered, plain flat medium grey background, feet on the ground. A slender woman with long straight white hair and crimson eyes, sad cold expression, long black high-collar coat with torn hem and crimson lining, black gloves and boots, bronze buttons. She holds upright in one hand one single tall scythe with one straight continuous black wooden shaft and one large curved dark steel blade; a small cracked aged-bronze church bell hangs where the blade meets the shaft. A few thin porcelain-like cracks glowing faint crimson on her left cheek.",
+   "ancho": 928,
+   "alto": 1664,
+   "semilla": 505
+  },
+  {
+   "id": "base_0",
+   "referencia": "segadora_b",
+   "prompt": "Turn this exact woman into a clean 3D modelling reference: same face, same white hair colour, same anime style, same crisp black lines. Full body, strict front view, perfectly symmetrical, standing in A-pose with both straight arms held away from the body pointing down at 45 degrees, hands open and empty, legs straight and slightly apart with a clear gap between them. Remove the scythe, the bell and every weapon. Remove the whole lower part of the coat: she now wears only a short fitted black double-breasted jacket that ends exactly at the waist with high collar with crimson lining and bronze buttons, black belt, slim black trousers, tall black boots, black gloves. Her white hair is a short neat bob that ends at the jaw with long bangs, nothing falls on her shoulders or back. Plain flat light grey background, no shadow, entire figure visible from head to feet",
+   "semilla": 3
+  },
+  {
+   "id": "base_1",
+   "referencia": "segadora_b",
+   "prompt": "Turn this exact woman into a clean 3D modelling reference: same face, same white hair colour, same anime style, same crisp black lines. Full body, strict front view, perfectly symmetrical, standing in A-pose with both straight arms held away from the body pointing down at 45 degrees, hands open and empty, legs straight and slightly apart with a clear gap between them. Remove the scythe, the bell and every weapon. Remove the whole lower part of the coat: she now wears only a short fitted black double-breasted jacket that ends exactly at the waist with high collar with crimson lining and bronze buttons, black belt, slim black trousers, tall black boots, black gloves. Her white hair is a short neat bob that ends at the jaw with long bangs, nothing falls on her shoulders or back. Plain flat light grey background, no shadow, entire figure visible from head to feet",
+   "semilla": 41
+  },
+  {
+   "id": "base_2",
+   "referencia": "segadora_b",
+   "prompt": "Turn this exact woman into a clean 3D modelling reference: same face, same white hair colour, same anime style, same crisp black lines. Full body, strict front view, perfectly symmetrical, standing in A-pose with both straight arms held away from the body pointing down at 45 degrees, hands open and empty, legs straight and slightly apart with a clear gap between them. Remove the scythe, the bell and every weapon. Remove the whole lower part of the coat: she now wears only a short fitted black double-breasted jacket that ends exactly at the waist with high collar with crimson lining and bronze buttons, black belt, slim black trousers, tall black boots, black gloves. Her white hair is cut very short at the nape, with long front bangs and two side locks reaching the chin, shoulders and neck completely clear. Plain flat light grey background, no shadow, entire figure visible from head to feet",
+   "semilla": 9
+  },
+  {
+   "id": "base_3",
+   "referencia": "segadora_b",
+   "prompt": "Turn this exact woman into a clean 3D modelling reference: same face, same white hair colour, same anime style, same crisp black lines. Full body, strict front view, perfectly symmetrical, standing in A-pose with both straight arms held away from the body pointing down at 45 degrees, hands open and empty, legs straight and slightly apart with a clear gap between them. Remove the scythe, the bell and every weapon. Remove the whole lower part of the coat: she now wears only a short fitted black double-breasted jacket that ends exactly at the waist with high collar with crimson lining and bronze buttons, black belt, slim black trousers, tall black boots, black gloves. Her white hair is cut very short at the nape, with long front bangs and two side locks reaching the chin, shoulders and neck completely clear. Plain flat light grey background, no shadow, entire figure visible from head to feet",
+   "semilla": 77
+  }
+ ]
+}
